@@ -40,6 +40,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANUSCRIPT = ROOT / "paper" / "METHODS_PAPER.md"
 
+# The PLOS-variant candidate abstract, when it is present. It is a
+# compression of the manuscript's abstract, so it is held to two things:
+# the venue's cap, and the rule that a compression states no number the
+# manuscript's abstract does not state. The second is what keeps it a
+# compression -- an abridgement that quietly introduces a figure is a
+# different abstract.
+CANDIDATE = ROOT / "paper" / "METHODS_PAPER_PLOS_ABSTRACT.md"
+
 # PLOS Computational Biology's cap, from its own submission guidelines
 # (https://journals.plos.org/ploscompbiol/s/submission-guidelines, checked
 # 2026-11-26): "The Abstract should be succinct; it must not exceed 300
@@ -51,9 +59,15 @@ PLOS_WORD_LIMIT = 300
 # Every one of them is required to state it: a check that only verified a
 # number *if* it were there could be defeated by deleting it.
 STATED_IN = {
-    "CHANGELOG.md": r"abstract measures \*\*(\d+) words\*\*",
-    "docs/JOURNAL_SUBMISSION.md": r"abstract measures \*\*(\d+) words\*\*",
-    "paper/METHODS_PAPER_STATUS.md": r"abstract here measures (\d+)",
+    "CHANGELOG.md": (r"abstract measures \*\*(\d+) words\*\*", "manuscript"),
+    "docs/JOURNAL_SUBMISSION.md": (
+        r"abstract measures \*\*(\d+) words\*\*", "manuscript"),
+    "paper/METHODS_PAPER_STATUS.md": (
+        r"abstract here measures (\d+)", "manuscript"),
+    # The candidate's own header states its length, so it is held to its
+    # own measurement rather than the manuscript's.
+    "paper/METHODS_PAPER_PLOS_ABSTRACT.md": (
+        r"candidate measures \*\*(\d+) words\*\*", "candidate"),
 }
 
 
@@ -82,7 +96,7 @@ def measured(path: Path = MANUSCRIPT) -> int:
 def stated_counts() -> dict[str, list[int]]:
     """The word counts each document states, keyed by document."""
     found: dict[str, list[int]] = {}
-    for rel, pattern in STATED_IN.items():
+    for rel, (pattern, _source) in STATED_IN.items():
         path = ROOT / rel
         if not path.is_file():
             found[rel] = []
@@ -95,19 +109,61 @@ def stated_counts() -> dict[str, list[int]]:
 def check() -> list[str]:
     """The problems the documents have, if any."""
     problems: list[str] = []
-    count = measured()
-    for rel, values in stated_counts().items():
+    counts = {"manuscript": measured(), "candidate": candidate_words()}
+    for rel, (pattern, source) in STATED_IN.items():
+        path = ROOT / rel
+        if not path.is_file():
+            if source == "manuscript":
+                problems.append(
+                    f"{rel} does not state the methods abstract's word "
+                    f"count; state it ({counts['manuscript']} words) or "
+                    f"remove it from the guard")
+            continue
+        text = path.read_text(encoding="utf-8")
+        wanted = counts[source]
+        if wanted is None:
+            continue
+        values = [int(m) for m in re.findall(pattern, text)]
         if not values:
             problems.append(
-                f"{rel} does not state the methods abstract's word count; "
-                f"state it ({count} words) or remove it from the guard")
+                f"{rel} does not state the abstract's word count; state it "
+                f"({wanted} words) or remove it from the guard")
             continue
         for value in values:
-            if value != count:
+            if value != wanted:
                 problems.append(
                     f"{rel} states {value} words; the abstract measures "
-                    f"{count}")
+                    f"{wanted}")
+    problems.extend(_candidate_problems())
     return problems
+
+
+def _candidate_problems() -> list[str]:
+    """The problems the PLOS candidate abstract has, if it is present."""
+    if not CANDIDATE.is_file():
+        return []
+    problems: list[str] = []
+    candidate = abstract_text(CANDIDATE)
+    words = word_count(candidate)
+    if words > PLOS_WORD_LIMIT:
+        problems.append(
+            f"the PLOS candidate abstract is {words} words; PLOS's cap is "
+            f"{PLOS_WORD_LIMIT}")
+    manuscript_numbers = set(re.findall(r"\d+\.\d+", abstract_text(MANUSCRIPT)))
+    candidate_numbers = set(re.findall(r"\d+\.\d+", candidate))
+    extra = sorted(candidate_numbers - manuscript_numbers)
+    if extra:
+        problems.append(
+            "the PLOS candidate states numbers the manuscript's abstract does "
+            "not: " + ", ".join(extra))
+    return problems
+
+
+def candidate_words() -> int | None:
+    """The candidate abstract's word count, or None if it is absent."""
+    if not CANDIDATE.is_file():
+        return None
+    return word_count(abstract_text(CANDIDATE))
 
 
 def main() -> int:
@@ -115,6 +171,11 @@ def main() -> int:
     print(f"methods manuscript abstract: {count} words "
           f"(PLOS Comp Bio limit {PLOS_WORD_LIMIT}, "
           f"{count - PLOS_WORD_LIMIT} over)")
+    candidate = candidate_words()
+    if candidate is not None:
+        print(f"PLOS candidate abstract:   {candidate} words "
+              f"(limit {PLOS_WORD_LIMIT}, "
+              f"{PLOS_WORD_LIMIT - candidate} to spare)")
     problems = check()
     if problems:
         print()
