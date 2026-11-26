@@ -330,6 +330,48 @@ below describe what that release contains.
   not approved.** Whether they belong in the submitted manuscript is the
   author's call.
 
+- **The CANCER-SEEK modules, ported onto current `main` as a branch that
+  merges cleanly.** PR #7 (`feat/cancer-seek-integration`) has been open
+  since 2026-10-17 and carries the same twelve modules ported from three
+  archived sibling repositories, but it can no longer be merged: its head
+  is 72 commits behind `main`, and 16 of the files it touches are prose
+  `main` has rewritten since. This branch takes only the **additive**
+  part, which conflicts with nothing:
+  - `src/ultrasensitive/` (UMI correction, CNV analysis, low-VAF variant
+    calling, a beta-value methylation processor, a spike-in LOD
+    simulator), `src/methylation/` (cfRNA persistence coupling, a
+    methylation-array reader) and `src/screening_policy/` (an RL
+    screening policy), ported unchanged;
+  - the four accompanying documents (`docs/CANCER_SEEK_ARCHITECTURE.md`,
+    `docs/ROADMAP_CANCER_SEEK.md`, `docs/ultrasensitive/PHASE0_PLAN.md`,
+    `docs/legacy/DATA_SCIENCE_ML.md`);
+  - the `ultra` and `ultra-rl` optional-dependency extras, and the
+    `ultra` pytest marker, registered in `pyproject.toml`.
+
+  Two defects in the ported tests are fixed, because they had never run:
+  they lived in `test/test_methylation/__init__.py` and
+  `test/test_ultrasensitive/__init__.py`, and pytest's default
+  collection patterns are `test_*.py` and `*_test.py` — a file named
+  `__init__.py` matches neither, so all fourteen of them were silently
+  never collected. They are now `test_*.py` and they run (14 passed on
+  current `main`; the import chain needs only numpy, pandas and scipy,
+  all of which the core CI job installs).
+
+  The port raises the suite from **1040 tests to 1054** (868 core + 186
+  deep-learning; the fast-path gate from 855 collected to 869), so every
+  document that states the count moves with it: the four manuscripts, the
+  README badge and its suite table, the Chinese README, the reviewer
+  note, the venue map, the portfolio roadmap, the docs site, `RESULTS.md`
+  and `TEAM.md`. The submission PDF is rebuilt from the changed
+  manuscript (9 pages, 3 figures) and the methods manuscript's LaTeX is
+  regenerated from its markdown.
+
+  **This branch is local and unpushed.** Whether the CANCER-SEEK stack
+  belongs in a repository whose published methylation result is a
+  *measured null* on real public fragments is the author's call, not the
+  repository's: the architecture document states a 0.001% ctDNA design
+  goal that nothing here has measured.
+
 - **Both manuscripts now carry the AI-use disclosure.** bioRxiv expects
   it, arXiv asks for it, and PLOS's Ethical Publishing Practice requires
   it ("must be clearly reported in a dedicated section of the Methods,
