@@ -82,6 +82,9 @@ def main() -> int:
     check("phts cohort n", phts["cohort"]["n"], 99)
     check("phts cohort n_cancer", phts["cohort"]["n_cancer"], 49)
     check("phts cohort n_healthy", phts["cohort"]["n_healthy"], 50)
+    # The arm the depositor's published effect is visible in. The
+    # paragraph names it and its size, so the size is a drafted number.
+    check("phts post-SMN arm n", phts["cohort"]["arms"]["post_smn"], 22)
 
     # ---- item 5: the depth control on the held-out publications ----------
     ext = _load("external_validation_finaledb")
@@ -110,9 +113,20 @@ def main() -> int:
     sauna = _load("external_cohort_zenodo_sauna")
     dose = sauna["result"]["dose_response"]
     check("sauna rho all", dose["rho_model_vs_tumour_fraction"], 0.6611)
-    check("sauna rho all p", dose["permutation_p"], 0.064147, 1e-5)
+    # The p-values are written in the paragraph at four decimals, so the
+    # drafted values are the rounded ones and the comparison has to
+    # tolerate the rounding.
+    check("sauna rho all p", dose["permutation_p"], 0.0641)
     check("sauna rho crc", dose["rho_crc_only"], 0.8154)
-    check("sauna rho crc p", dose["permutation_p_crc_only"], 0.035548, 1e-5)
+    check("sauna rho crc p", dose["permutation_p_crc_only"], 0.0355)
+    # The short/long ratio carries more of the gradient than the model
+    # score does, and the paragraph quotes it -- so it is a drafted
+    # number too, with the limits the cohort's guard requires.
+    sauna_short_long = sauna["single_channel_readout"]["genome_short_long_ratio"]
+    check("sauna short/long rho crc",
+          sauna_short_long["rho_vs_tumour_fraction_crc_only"], 0.9643)
+    check("sauna short/long rho crc p",
+          sauna_short_long["permutation_p_crc_only"], 0.00305, 1e-5)
     check("sauna heldout short/long",
           sauna["cohort"]["library"]["heldout_median_short_long_ratio"], 0.0849)
     check("sauna training short/long",

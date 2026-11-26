@@ -281,7 +281,42 @@ below describe what that release contains.
   protocol would not be interpretable, so the plan makes the
   patient-grouped protocol a precondition and lists the missing
   patient mapping as the first thing it needs.
+- **The three candidate paragraphs, prepared for the submission manuscript**
+  (on a branch, not on `main`). The paragraph that reports the screening
+  cohort no longer calls it "the first stage-graded public plasma
+  cohort that ships fragment data": the ccRCC cohort was scored earlier
+  and carries a pT stage too (all six of its cancer samples are stage
+  III). What makes this cohort the one that can answer the Stage I
+  question is that its stage labels **span a gradient** (0: 5, 1: 22, 2:
+  10, 3: 2), and the ccRCC cohort's do not. Three measurements had been made and
+  drafted but not applied: the PHTS screening-cohort null, the
+  sequencing-depth control for the held-out publications, and the SAUNA
+  tumour-fraction gradient. This branch puts all three into
+  `paper/paper.tex`:
+  - a new paragraph in the external-validation section for the graded
+    cohort, with its own limits (nine samples, one patient sampled
+    three times, the cohort's fragment-size shape against the training
+    cohort's) and the two correlations the finding rests on (rho 0.8154
+    and 0.9643);
+  - a depth-control sentence and the graded cohort's limits on
+    limitation (6);
+  - the screening-cohort measurement on limitation (7) --- the null
+    about the data rather than the model, with the within-cohort
+    control (0.5465) that rules out the other reading, the depositor's
+    published effect visible only in the 22-sample post-SMN arm, and the
+    consequence: no public plasma cohort we could measure supports a
+    Stage I claim.
 
+  `scripts/check_candidate_paragraph_numbers.py` now checks 43 drafted
+  numbers against the artifacts (three more than before: the short/long
+  ratio's rho and its p-value, and the post-SMN arm's size), with the
+  two p-values compared at the precision they are written in. The
+  submission PDF is rebuilt (9 pages, 3 figures) and the arXiv bundle
+  still compiles standalone.
+
+  **This branch is local and unpushed, and the paragraphs are prepared,
+  not approved.** Whether they belong in the submitted manuscript is the
+  author's call.
 
 - **Both manuscripts now carry the AI-use disclosure.** bioRxiv expects
   it, arXiv asks for it, and PLOS's Ethical Publishing Practice requires
