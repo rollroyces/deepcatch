@@ -212,6 +212,89 @@ def test_the_manuscripts_declare_the_sections_and_the_assistance_their_venues_as
         f"the venue map says the JOSS paper's prose is {stated.group(1)} words; "
         f"paper.md measures {measured}")
 
+    # The venue map's PLOS row records PLOS's rules (Vancouver references,
+    # figure files named Fig1.tif..., "Figure" abbreviated to "Fig") and
+    # then states what the manuscripts do about them. Those second half
+    # are facts about the manuscripts, and they are measurable here, so
+    # the row is held to them: a new figure or a new reference entry
+    # would otherwise leave the map quietly wrong.
+    methods = (_REPO_ROOT / "paper" / "METHODS_PAPER.md").read_text(
+        encoding="utf-8")
+    assert "## 7. References" in methods, (
+        "the methods manuscript no longer has its references section; the "
+        "venue map states how many entries it has"
+    )
+    reference_list = methods[methods.index("## 7. References"):]
+    entries = re.findall(r"(?ms)^\d+\. .*?(?=^\d+\. |\Z)", reference_list)
+    with_doi = sum(1 for entry in entries if "doi:" in entry.lower())
+    assert f"holds {len(entries)} entries" in venue_map, (
+        f"the venue map's PLOS row does not state the methods manuscript's "
+        f"{len(entries)} reference entries; it has drifted"
+    )
+    assert f"{with_doi} of them carrying a DOI" in venue_map, (
+        f"the venue map's PLOS row does not state that {with_doi} of the "
+        f"methods manuscript's {len(entries)} references carry a DOI; it "
+        "has drifted"
+    )
+
+    # Which figures the methods manuscript cites in its text, and which it
+    # only indexes, is what PLOS's "cite in ascending numeric order upon
+    # first appearance" is checked against.
+    cited = sorted({int(number) for number in
+                    re.findall(r"\*\*Figure (\d+)\*\*", methods)})
+    indexed = sorted(set(re.findall(
+        r"docs/figures/(fig\d+_[a-z0-9_]+\.png)", methods)))
+    assert indexed, (
+        "the methods manuscript indexes no figure files; the venue map's "
+        "PLOS row names them"
+    )
+    cited_list = "Fig " + ", Fig ".join(str(number) for number in cited)
+    assert cited_list in venue_map, (
+        f"the venue map's PLOS row does not name the figures the methods "
+        f"manuscript cites in its text ({cited_list}); it has drifted"
+    )
+    assert f"`{indexed[0]}` … `{indexed[-1]}`" in venue_map, (
+        "the venue map's PLOS row does not name the first and last of the "
+        f"methods manuscript's figure files (`{indexed[0]}` … "
+        f"`{indexed[-1]}`); it has drifted"
+    )
+    count_words = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven",
+                   8: "eight"}
+    assert f"lists {count_words.get(len(indexed), len(indexed))} files" in venue_map, (
+        f"the venue map's PLOS row does not state how many figure files the "
+        f"methods manuscript indexes ({len(indexed)}); it has drifted"
+    )
+
+    # The preprint's references come from a manual thebibliography, so the
+    # venue map's claim that every cite resolves is checkable without
+    # compiling anything.
+    tex = (_REPO_ROOT / "paper" / "paper.tex").read_text(encoding="utf-8")
+    cite_keys = {key.strip()
+                 for match in re.finditer(r"\\cite\{([^}]*)\}", tex)
+                 for key in match.group(1).split(",") if key.strip()}
+    bibitems = set(re.findall(r"\\bibitem\{([^}]*)\}", tex))
+    assert not cite_keys - bibitems, (
+        "the preprint's LaTeX cites keys with no bibliography entry, so they "
+        f"render as [?]: {', '.join(sorted(cite_keys - bibitems))}"
+    )
+    assert not bibitems - cite_keys, (
+        "the preprint's LaTeX has bibliography entries no citation points "
+        f"at: {', '.join(sorted(bibitems - cite_keys))}"
+    )
+    assert f"renders its {len(bibitems)} from a manual" in venue_map, (
+        f"the venue map's PLOS row does not state that the preprint renders "
+        f"{len(bibitems)} references from a manual bibliography; it has drifted"
+    )
+
+    for bib in ("paper/references_final.bib",
+                "paper/METHODS_PAPER_CITATIONS.bib"):
+        count = len(re.findall(r"(?m)^@",
+                               (_REPO_ROOT / bib).read_text(encoding="utf-8")))
+        assert f"`{bib}`, {count} entries" in venue_map, (
+            f"the venue map's PLOS row does not state that `{bib}` holds "
+            f"{count} entries; it has drifted"
+        )
+
     # The methods manuscript's length was hand-counted too, and the hand
     # count was wrong in both of its forms: the status document gave the
     # whole file as 9,780 words (it reads 9,870) and the prose as ~7,800
