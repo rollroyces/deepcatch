@@ -107,6 +107,37 @@ SISTER_PIPELINE="${DEEPCATCH_SISTER_PIPELINE:-${SIBLING_DEFAULT}}"
 EXTERNAL_DIR="${DEEPCATCH_EXTERNAL_DIR:-${REPO_ROOT}/data/external_cohort}"
 METHYLATION_DIR="${DEEPCATCH_METHYLATION_DIR:-${REPO_ROOT}/../methylation_cohort}"
 
+# A directory test against a stale network mount blocks in the kernel
+# for the mount's timeout, so it is given a deadline. The methylation
+# cohort is reached through a symlink to a NAS share by default, and a
+# share that is mounted but not answering would otherwise hang this
+# script at a plain `[[ -d ]]` -- a reproduction run must skip a
+# channel it cannot reach, not stop on it.
+#
+# The check runs in a background process so that a blocked test can be
+# given up on; the kernel call itself cannot be interrupted.
+dir_reachable() {
+    local path="$1" timeout="${2:-10}" marker pid waited result
+    marker="$(mktemp -t deepcatch-dircheck-XXXXXX)"
+    ( [[ -d "$path" ]] && printf 'yes\n' >"$marker" || printf 'no\n' >"$marker" ) &
+    pid=$!
+    waited=0
+    while kill -0 "$pid" 2>/dev/null; do
+        sleep 0.2
+        waited=$((waited + 1))
+        if [[ "${waited}" -ge $((timeout * 5)) ]]; then
+            kill -9 "$pid" 2>/dev/null
+            wait "$pid" 2>/dev/null
+            rm -f "$marker"
+            return 1
+        fi
+    done
+    wait "$pid" 2>/dev/null
+    result="$(cat "$marker" 2>/dev/null)"
+    rm -f "$marker"
+    [[ "${result}" == "yes" ]]
+}
+
 # One temp root for everything this run needs but must not leave behind:
 # the baseline snapshot, the methylation work dir, and (in quick mode) the
 # scratch output tree.
@@ -398,7 +429,7 @@ echo "================================================================"
 # matrices. When any of those is missing the step is skipped and reported
 # as skipped — the other channels do not depend on it, and a missing local
 # tool is not a reproducibility failure.
-if [[ ! -d "${METHYLATION_DIR}/matrices" ]]; then
+if ! dir_reachable "${METHYLATION_DIR}/matrices" 10; then
     echo "[REPRODUCE] SKIP: no cached CpG matrices at ${METHYLATION_DIR}/matrices"
     echo "[REPRODUCE]       (the methylation channel needs the FinaleMe BAM+matrix stage;"
     echo "[REPRODUCE]        see docs/METHYLATION_PIPELINE.md §4)"
