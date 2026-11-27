@@ -1873,6 +1873,21 @@ below describe what that release contains.
 
 ### Changed
 
+- **The manuscript states its licence on the first page.** arXiv removes a
+  copyright notice from the metadata field -- "Copyright notices should not
+  be included in the separate metadata and will be removed" -- so a notice
+  that belongs to the work belongs on the first page of the text.
+  `paper/paper.tex` now carries "© 2026 Yu Ching Lam. This work is
+  licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+  in the title block, the submission PDF is rebuilt (still 9 pages, three
+  figures) and the arXiv bundle still compiles standalone to the same nine
+  pages. The line states the paper's own licence, so it has to agree with
+  the licence chosen on the arXiv form: it is prepared on
+  `feat/arxiv-cc-by-notice` and stays off `main` until the author picks
+  the licence it names. The submission PDF's guard now requires the notice
+  and requires it before the abstract, because "on the first page" is the
+  part that matters.
+
 - **The changelog now separates a release's notes from the work that came
   after it.** `## [2.3.0]` had grown entries that were written after the
   tag -- the release's own archiving and its DOI among them -- so the

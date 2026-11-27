@@ -156,7 +156,7 @@ def test_the_submission_pdf_carries_every_figure_the_manuscript_states(
 
 
 def test_the_submission_pdf_is_the_current_manuscript(pdf_text):
-    """The PDF's title, author and closing sentence are the current ones."""
+    """The PDF's title, author, licence notice and closing sentence are the current ones."""
     for phrase in (
         "An Open-Source Benchmark for Panel-Based",
         "Yu Ching Lam",
@@ -166,6 +166,23 @@ def test_the_submission_pdf_is_the_current_manuscript(pdf_text):
         assert phrase in pdf_text, (
             f"the submission PDF does not contain {phrase!r}; it is not the "
             f"current manuscript -- rebuild it from paper/paper.tex")
+
+    # arXiv strips a copyright notice from the metadata field and wants it
+    # on the first page of the text instead, so the licence the submission
+    # form records (CC BY 4.0) has to be stated where a reader of the paper
+    # sees it. The notice is checked BEFORE the abstract rather than
+    # anywhere in the document, because "on the first page" is the part
+    # that matters -- and the abstract starts on that page, so a notice
+    # that came after it would be on a later one.
+    notice = "This work is licensed under CC BY 4.0"
+    assert notice in pdf_text, (
+        f"the submission PDF does not carry the licence notice "
+        f"({notice!r}); it is not the current manuscript -- rebuild it from "
+        f"paper/paper.tex")
+    assert pdf_text.index(notice) < pdf_text.index("Background."), (
+        "the licence notice is not on the first page of the PDF; arXiv "
+        "removes notices from the metadata field, so the text has to carry "
+        "it")
 
 
 def test_the_submission_pdf_has_pages():
