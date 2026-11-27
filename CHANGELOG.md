@@ -436,6 +436,26 @@ cohort size.
 
 ### Fixed
 
+- **The results index's Gemma table quoted one seed of the companion's LR
+  baseline as its mean.** It said "LR-on-PCA(200), 5-channel (627
+  cohort) | 0.9745 ± 0.0022"; 0.9745 is the fifth seed's value in the
+  companion's `results/lr_no_pca_vs_pca200.json`, and the mean that same
+  file records is 0.9732 ± 0.0022 — which the table *above* it in the
+  same document quotes correctly. The delta was computed from the seed,
+  so it read +0.3989 where the mean gives +0.3976.
+
+  The table now quotes the mean, the delta follows from it, and the
+  section names the companion repository and the commit it reads
+  (`eb1529e`). The document named the companion elsewhere, but not in
+  the section that quotes it.
+
+  Two checks hold this. A section that states a companion figure has to
+  name the companion; and where the companion's figures are a snapshot,
+  the section has to state the snapshot's figures *together* — a
+  document-level check cannot see a disagreement between two tables in
+  the same file, which is exactly what a seed quoted as a mean looks
+  like.
+
 - **The ccRCC cohort's table understated the training cohort's depth.** It
   said "about 30 M in the training cohort"; the SAUNA and PHTS
   preparations both record that cohort's median fragment count as

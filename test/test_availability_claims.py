@@ -81,15 +81,25 @@ def _paragraphs(text: str) -> list[str]:
 # 0.9533). A document that states one of them has to name where it came
 # from, in the section that states it.
 _COMPANION_QUOTED = (
-    ("docs/V3_DESIGN.md", "0.843"),
-    ("docs/V3_DESIGN.md", "0.970"),
-    ("docs/V3_DESIGN.md", "0.934"),
-    ("docs/V3_DESIGN.md", "75.5%"),
-    ("docs/V3_DESIGN.md", "84.3%"),
-    ("docs/PORTFOLIO_ROADMAP.md", "0.9703"),
-    ("docs/PORTFOLIO_ROADMAP.md", "0.9338"),
-    ("docs/PORTFOLIO_ROADMAP.md", "0.9533"),
-    ("docs/PORTFOLIO_ROADMAP.md", "0.9921"),
+    # (document, the figure that identifies the section, the figures that
+    # section has to state as well)
+    ("docs/V3_DESIGN.md", "0.843", ()),
+    ("docs/V3_DESIGN.md", "0.970", ()),
+    ("docs/V3_DESIGN.md", "0.934", ()),
+    ("docs/V3_DESIGN.md", "75.5%", ()),
+    ("docs/V3_DESIGN.md", "84.3%", ()),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9703", ()),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9338", ()),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9533", ()),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9921", ()),
+    # The companion repository's benchmark is reseeded from time to time,
+    # so the figures a document quotes from it are a snapshot -- at the
+    # commit the document names. RESULTS.md's Gemma table once quoted ONE
+    # SEED of the LR baseline (0.9745) where the table above it quoted
+    # the mean (0.9732), and computed its delta from the seed. A
+    # document-level check cannot see that: the mean is still quoted
+    # somewhere. The section has to state it.
+    ("RESULTS.md", "0.5756", ("0.9732 ± 0.0022", "+0.3976")),
 )
 
 
@@ -956,7 +966,7 @@ def test_the_readme_says_where_the_benchmark_input_comes_from():
     # say nothing. The landing page's rows are pinned the same way, by
     # their labels, in `_COMPANION_ROWS` above.
     undeclared = []
-    for name, figure in _COMPANION_QUOTED:
+    for name, figure, also in _COMPANION_QUOTED:
         path = _REPO_ROOT / name
         try:
             text = path.read_text(encoding="utf-8")
@@ -977,6 +987,27 @@ def test_the_readme_says_where_the_benchmark_input_comes_from():
         "from -- the companion repository's public artifacts, or an "
         "archived run -- the way the landing page and the roadmap's own "
         "table do."
+    )
+
+    # And the snapshot itself is pinned, by the section that quotes it: the
+    # companion's figures move when its benchmark is reseeded, so the
+    # document has to quote the ones its named commit holds.
+    missing = []
+    for name, figure, also in _COMPANION_QUOTED:
+        if not also:
+            continue
+        text = (_REPO_ROOT / name).read_text(encoding="utf-8")
+        for section in _sections(text):
+            if figure not in section:
+                continue
+            for required in also:
+                if required not in section:
+                    missing.append(f"{name}: {required}")
+    assert not missing, (
+        "these documents no longer state the companion's snapshot: "
+        f"{missing}. The companion's benchmark is reseeded from time to "
+        "time, so its figures move; the document has to be refreshed "
+        "with them, and this pin refreshed with the document."
     )
 
 

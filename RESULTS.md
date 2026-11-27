@@ -249,13 +249,17 @@ synthetic mutation channel adds noise rather than information.
 ### LLM baseline (negative result for LLMs)
 
 Google's Gemma 2 9B IT (Q4_K_M quantized, runs locally via
-llama.cpp on Apple Silicon) was tested as a baseline:
+llama.cpp on Apple Silicon) was tested as a baseline. Both rows below
+are the **companion repository's** (`rollroyces/cfdna-fragmentomics-pipeline`
+at its commit `eb1529e`): its `results/gemma_baseline.json` and its
+`results/lr_no_pca_vs_pca200.json`. They move when that benchmark is
+reseeded, as the section above notes.
 
 | Method | AUC | Notes |
 |---|---|---|
-| LR-on-PCA(200), 5-channel (627 cohort) | 0.9745 ± 0.0022 | Strong baseline |
+| LR-on-PCA(200), 5-channel (627 cohort) | 0.9732 ± 0.0022 | Strong baseline |
 | Gemma 2 9B (4-shot, 627 cohort) | 0.5756 | LLM baseline |
-| **Δ (LR − Gemma)** | **+0.3989** | LR is **39.89 percentage points** (or 0.40 rounded to 2dp) higher |
+| **Δ (LR − Gemma)** | **+0.3976** | LR is **39.76 percentage points** (or 0.40 rounded to 2dp) higher |
 
 Despite structured summaries of all 5 channels and 4 few-shot
 training examples, Gemma is barely above random (0.50). This
