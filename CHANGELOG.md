@@ -344,6 +344,32 @@ below describe what that release contains.
 
 ### Fixed
 
+- **The submission PDF's page count was quoted in four documents and
+  checked in none.** "9 pages, 3 figures" appears in `paper/README.md`,
+  `paper/METHODS_PAPER_STATUS.md`, `NEXT_STEPS.md` and
+  `docs/JOURNAL_SUBMISSION.md`, and the count has moved before -- the PDF
+  was eight pages and became nine, and each document was edited by hand
+  to follow. Nothing compared any of them with the PDF: a manuscript that
+  grew a page would have left all four stating a length the submission
+  does not have, and the reader who downloaded the PDF would find a
+  document that does not describe it. The counts are now read out of the
+  submission PDF itself and out of the manuscript's figure list, and the
+  documents have to agree with them; the methods manuscript's own length
+  is a different document's claim and is left alone.
+
+- **The arXiv form's Comments field carried neither the length nor a
+  guarantee that what is pasted is ASCII.** arXiv asks for it -- "Indicate
+  number of pages and number of figures" -- and the sheet's Comments
+  field did not say how long the submission is, so the arXiv page would
+  have described the paper without its length. And arXiv's metadata
+  fields accept ASCII only ("Our metadata fields only accept ASCII
+  input"), whose usual cause of rejection is a curly quote or an em dash
+  copied out of a PDF viewer -- a risk this sheet carries in every cell,
+  because its prose is full of them. The sheet now states "9 pages, 3
+  figures", and the checker resolves those two numbers against the
+  committed PDF and the manuscript, and refuses any pasted value that
+  holds a character arXiv would reject.
+
 - **The submission form's field values were checked against nothing.** The
   form checker resolved every NUMBER the form quotes against the artifact
   it comes from, but the arXiv sheet's words -- the title, the byline, the

@@ -55,6 +55,47 @@ _FIGURE = re.compile(r"(?<![\d.])\d+\.\d{3,4}(?![\d])")
 _COUNT = re.compile(r"(?<![\d.,}\w])\d{3,4}(?![\d.])")
 
 
+# The documents that state how long the submission PDF is, or how many
+# figures it carries. The page count has moved before -- the PDF was
+# eight pages and became nine -- and each document was edited by hand to
+# follow, so the counts are checked rather than trusted.
+_PAGE_COUNT_DOCS = (
+    "paper/README.md",
+    "paper/METHODS_PAPER_STATUS.md",
+    "NEXT_STEPS.md",
+    "docs/JOURNAL_SUBMISSION.md",
+)
+
+# How a passage says it is talking about the submission PDF. A bare
+# "PDF" would not do: the methods manuscript is a different document
+# with its own length, and its paragraph names the "Compile Paper PDF"
+# workflow.
+_ABOUT_THE_SUBMISSION_PDF = (
+    "biorxiv_submission",
+    "submission PDF",
+    "committed PDF",
+    "Compiled PDF",
+)
+
+# A stated count: "9 pages", "3 figures".
+_STATED_COUNT = re.compile(r"\b(\d+)\s+(pages|figures)\b")
+
+
+def _stated_counts(path: Path):
+    """The numeric page and figure counts a document states about the PDF.
+
+    Only the passages that name the submission PDF are read, so a
+    document's claim about the methods manuscript's length is not
+    mistaken for a claim about this one.
+    """
+    text = path.read_text(encoding="utf-8")
+    for block in re.split(r"\n\s*\n", text):
+        if not any(marker in block for marker in _ABOUT_THE_SUBMISSION_PDF):
+            continue
+        for match in _STATED_COUNT.finditer(block):
+            yield int(match.group(1)), block
+
+
 @pytest.fixture(scope="module")
 def pdf_text() -> str:
     """The submission PDF's text, whitespace collapsed."""
@@ -128,10 +169,42 @@ def test_the_submission_pdf_is_the_current_manuscript(pdf_text):
 
 
 def test_the_submission_pdf_has_pages():
-    """A submission artefact that renders nothing is not a submission."""
+    """A submission artefact that renders nothing is not a submission.
+
+    The page count and the figure count are checked here too, because
+    four documents quote them and nothing checked them. The count has
+    moved before -- the PDF was eight pages and became nine, and each
+    document was edited by hand to follow -- so a manuscript that grows
+    a page would leave "9 pages" standing in every one of them, and a
+    reader who counted the pages of the PDF he downloaded would find a
+    document that does not describe his PDF.
+
+    Only the lines that talk about the submission PDF are checked: the
+    methods manuscript is a different document with its own length (the
+    LaTeX port compiles to twenty-five pages), and a line about that one
+    is not a claim about this PDF.
+    """
     pypdf = pytest.importorskip("pypdf", reason="pypdf is not installed here")
     reader = pypdf.PdfReader(str(_PDF))
-    assert len(reader.pages) >= 1
+    pages = len(reader.pages)
+    assert pages >= 1
+
+    figures = len(_manuscript_images())
+    assert figures, "no figures were read out of paper.tex -- the extractor broke"
+
+    for name in _PAGE_COUNT_DOCS:
+        path = _REPO_ROOT / name
+        if not path.exists():
+            continue
+        for number, block in _stated_counts(path):
+            if number in (pages, figures):
+                continue
+            assert False, (
+                f"{name} states {number} where the submission PDF has "
+                f"{pages} pages and the manuscript has {figures} figures: "
+                f"{block.strip()[:140]!r}. A document that says how long the "
+                "submission is has to say it right."
+            )
 
 
 def test_the_submission_pdf_embeds_the_committed_figures():

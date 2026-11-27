@@ -188,6 +188,23 @@ def arxiv_sheet(form: str) -> dict[str, str]:
     return rows
 
 
+def manuscript_figures(tex: str) -> int:
+    """How many figures the manuscript includes."""
+    return len(re.findall(r"\\includegraphics", tex))
+
+
+def submission_pdf_pages() -> int | None:
+    """The committed submission PDF's page count (None without pypdf)."""
+    try:
+        import pypdf
+    except ImportError:
+        return None
+    path = os.path.join(ROOT, "paper", "biorxiv_submission_v2.3.0.pdf")
+    if not os.path.isfile(path):
+        return None
+    return len(pypdf.PdfReader(path).pages)
+
+
 def main() -> int:
     if not os.path.isfile(FORM):
         print(f"the submission form is not present at {FORM} "
@@ -476,6 +493,50 @@ def main() -> int:
             problems.append(
                 f"the arXiv sheet does not name the archive the builder "
                 f"writes ({_bundle._STEM}.tar.gz)")
+
+        # arXiv's metadata fields accept ASCII only -- "Our metadata
+        # fields only accept ASCII input" -- and the usual cause of the
+        # rejection is a curly quote or an em dash copied out of a PDF
+        # viewer. These are the values that are typed into the form, so
+        # they are checked for the characters arXiv refuses. The sheet's
+        # own prose may hold them; the value may not.
+        author_value = re.search(r"`([^`]+)`", authors)
+        pasted = {
+            "the title": title,
+            "the author line": (author_value.group(1) if author_value
+                                else authors),
+            "the abstract field": field_text,
+            "the Comments field": comments,
+        }
+        for what, value in pasted.items():
+            bad = sorted({c for c in value if ord(c) > 127})
+            if bad:
+                problems.append(
+                    f"{what} holds the non-ASCII character(s) "
+                    f"{', '.join(repr(c) for c in bad)}; arXiv's metadata "
+                    "fields accept ASCII only")
+
+        # arXiv asks for the length in its Comments field -- "Indicate
+        # number of pages and number of figures" -- and the numbers have
+        # to be the ones the submission actually has: the page count of
+        # the committed PDF and the figure count of the manuscript.
+        counts = re.search(r"(\d+)\s+pages\D+(\d+)\s+figures", comments)
+        if not counts:
+            problems.append(
+                "the arXiv sheet's Comments field does not state the page "
+                "and figure counts; arXiv asks for them ('Indicate number "
+                "of pages and number of figures')")
+        else:
+            pages, figures = int(counts.group(1)), int(counts.group(2))
+            actual = submission_pdf_pages()
+            if actual is not None and pages != actual:
+                problems.append(
+                    f"the Comments field says {pages} pages; the committed "
+                    f"submission PDF has {actual}")
+            if figures != manuscript_figures(tex):
+                problems.append(
+                    f"the Comments field says {figures} figures; the "
+                    f"manuscript includes {manuscript_figures(tex)}")
 
     if problems:
         print()
