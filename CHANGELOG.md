@@ -436,6 +436,30 @@ cohort size.
 
 ### Fixed
 
+- **The cross-platform guide said the FinaleMe reference files were
+  missing, and they have not been missing since the download
+  succeeded.** `docs/CROSS_PLATFORM_FINALEME.md` quoted the readiness
+  probe's checklist as it stood on 2026-09-27, when the UCSC and Zenodo
+  fetches had failed and the 1.4 GB reference set was genuinely absent
+  -- and it never moved. The probe now reports all five reference files
+  present, so the guide was contradicting the tool it documents. It
+  also said that installing them would move the verdict to
+  `data_source: both`, which is no longer the whole story: the
+  methylation channel has since been measured on public data, and the
+  measurement is a negative one **about the data rather than about the
+  model**. The deposited GSE124600 plasma matrix is a normalised
+  call-count matrix (0.911 of its cells are exactly 0, meaning "not
+  called methylated", not "0% methylated"), so the per-locus summaries
+  run the wrong way (AUC 0.3661, permutation p = 1.0) and the only class
+  signal is the **coverage** of the matrix rather than its methylation
+  (AUC 0.7688); the called-CpG count does not rise with stage either
+  (Spearman rho = 0.0961). The cross-platform AUC is therefore still
+  not printed, but for a measured reason rather than an absent file.
+  The readiness document now says where the reference files actually
+  live (the NAS, reached through symlinks), and the probe test extends
+  to check the guide against the probe's own verdict and against the
+  artifact's numbers, so the copy cannot drift again.
+
 - **The screening cohort's superlative was not exact.** Two documents
   called the Cleveland Clinic PHTS cohort "the first stage-graded
   fragment cohort" -- but the ccRCC cohort was scored earlier and

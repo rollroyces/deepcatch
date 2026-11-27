@@ -83,28 +83,71 @@ Run the always-safe diagnostic:
 env -u PYTHONPATH ./.venv/bin/python scripts/_cross_platform_readiness_probe.py
 ```
 
-Expected output on this machine **today** (Sept 2026, after the 2026-09-27 install):
+Expected output on this machine **today** (2026-11-27, verified by
+running the probe):
 
 ```
 [OK]        Java runtime           openjdk 21.0.8 LTS (Zulu)
 [OK]        FinaleMe JAR            v0.58 (12 MB; built from Zenodo record 14013719 source)
 [OK]        Pretrained HMM models   healthy + cancer, 74 kB each (Zenodo 14013719)
-[MISSING]   Reference files         hg19.2bit, methylation prior bw, CpG motif, mappability BED, chrom sizes (1.4 GB; UCSC + Zenodo fetches failed)
-[MISSING]   FinaleMe output         no per-sample β-values decoded yet (needs reference files + a BAM/tabix input)
+[OK]        Reference files         all 5 reference files present
+[MISSING]   FinaleMe output         no per-sample β-values decoded yet (needs a BAM/tabix input)
 [OK]        FinaleDB features       630 samples × 5 channels
 
 data_source: fragmentomics_only
 cross-platform AUC will NOT be printed
 ```
 
-This is the honest verdict. Installing the **reference files** (~1.4 GB)
-moves the verdict to `data_source: both` once at least one sample has
-been decoded via `scripts/finaleme_pipeline.py decode` (which writes
-per-sample `*.decoded.bed.gz` to `~/.hermes/.local/finaleme/output/`).
-The reference download failed on 2026-09-27 (UCSC `hgdownload.soe.ucsc.edu`
-returned a partial/truncated stream and Zenodo record 14013719's larger
-files were not mirrored here); re-attempt from a network that has
-access to both hosts.
+This is the honest verdict, and the reference files are no longer the
+missing piece: the download that failed on 2026-09-27 (UCSC
+`hgdownload.soe.ucsc.edu` returned a partial/truncated stream and
+Zenodo record 14013719's larger files were not mirrored here)
+succeeded later -- all five reference files are present and the probe
+reports them as such. They are the ~1.4 GB set the recipe below
+downloads, and they now live on the NAS with symlinks left at the
+paths the tools expect, so the probe resolves them through those
+links.
+
+What is still missing is the **decode input**: the verdict moves to
+`data_source: both` once at least one sample has been decoded via
+`scripts/finaleme_pipeline.py decode` (which writes per-sample
+`*.decoded.bed.gz` to `~/.hermes/.local/finaleme/output/`). The
+training cohort's raw fragments are not on this machine.
+
+The methylation channel has since been measured on public data
+instead, and what came out of it is a **negative result about the
+data, not about the model**. Two separate measurements say so, and
+they are not the same experiment: `docs/METHYLATION_PIPELINE.md` covers
+the pipeline run on FinaleDB fragments (a null against library
+complexity), and the GSE124600 deposit covers what can be read from a
+publicly deposited plasma methylation matrix. That cohort is 274
+plasma samples -- 142 CRC and 132 controls, with the cancer arm
+carrying `crc grade: Stage_I`, `Stage_II`, `Stage_III` and `Stage_IV`
+-- and it is recorded in `results/geo_gse124600_cohort.json`; the
+matrix reading is in
+`results/methylation_cohort_geo_gse124600.json`.
+
+The matrix is a normalised **call-count** matrix, not a fractional
+methylome: 0.911 of
+its cells are exactly 0, which means "this CpG was not called
+methylated in this sample", not "this CpG is 0% methylated". Summarised
+per locus the signal therefore runs the wrong way -- the mean over
+shared loci scores AUC 0.3661 (permutation p = 1.0) against cancer
+status, because a normalised count matrix spreads its signal over more
+loci in the cancer samples rather than raising it at the same ones.
+The one summary that does carry signal is `called_loci_count` (AUC
+0.7688, permutation p = 5e-05), and that is the **coverage** of the
+matrix, not the methylation: it moves with how many loci a sample
+happens to have been called at. And the count does not rise with stage
+either (Spearman rho = 0.0961, p = 0.2552), so the stage-labelled
+cohort does not deliver a stage-stratified result.
+
+So the cross-platform AUC is still not printed, and the reason is now
+a measured property of the available methylation data rather than an
+absent file -- the readiness gap is closed with a measurement, and the
+measurement's answer is negative. The full reading, including the
+per-stage arm sizes and the cohort composition, is in
+`docs/PUBLIC_DATA_SOURCES.md` §4.1 and `ULTRA_EARLY_READINESS.md`.
 
 ## Prerequisites (~3 hours of one-time setup)
 
@@ -185,6 +228,20 @@ The cfdna-fragmentomics skill's references/finaledb-api.md has
 the parallel-download recipe. Verify SHA-256 against the Zenodo
 manifest before use (the methylation prior bw is the most likely
 to silently mismatch).
+
+**Where they actually are now.** The five files above are the
+*paths the tools read*, and they resolve through symlinks: the real
+files live on the NAS under
+`/Volumes/Download/projects/deepcatch/inputs/finaleme/` (`hg19.2bit`
+directly, the other four under `refs/hg19/`), with
+`~/.hermes/.local/finaleme/hg19.2bit` and
+`~/.hermes/.local/finaleme/refs/hg19` pointing at them. They were
+copied and then compared byte-for-byte before the local copies were
+replaced. Two consequences worth knowing: the probe reports the
+reference files as present **only while the NAS is mounted** -- the
+share drops off occasionally and is not permanently attached -- and
+re-running the download recipe would write real files over the
+symlinks, so it should be pointed at the NAS directory instead.
 
 ## Running the pipeline (when prerequisites are met)
 

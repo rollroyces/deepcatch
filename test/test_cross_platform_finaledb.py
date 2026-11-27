@@ -41,6 +41,7 @@ files + pretrained models to actually be installed — see
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -55,6 +56,23 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
+
+
+def _load_numbers_module():
+    """The one place the benchmark figures are read from.
+
+    The guide's figures are checked with its own ``quotes()`` so the
+    comparison is the repository's: a number matches when it is the
+    target rounded to the precision it was written at.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "benchmark_numbers", SCRIPTS / "benchmark_numbers.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_numbers = _load_numbers_module()
 PY = sys.executable  # venv-aware
 
 # Repo-relative fallback (when pytest is invoked from a different cwd)
@@ -156,6 +174,40 @@ def test_probe_exits_zero_and_reports_state():
         assert required.lower() in r.stdout.lower(), (
             f"probe output missing {required!r}\noutput={r.stdout!r}"
         )
+
+    # The operational guide quotes the probe's checklist verbatim, so a
+    # guide that still says "the reference files are missing" is a stale
+    # copy of an older probe run -- and that is exactly what it said
+    # until 2026-11-27, long after the download had succeeded. The
+    # reference-files line is checked against the probe's own verdict so
+    # the two cannot disagree again.
+    guide = (ROOT / "docs" / "CROSS_PLATFORM_FINALEME.md").read_text(
+        encoding="utf-8")
+    probe_says_present = "all 5 reference files present" in r.stdout
+    guide_claims_missing = "[MISSING]   Reference files" in guide
+    assert not (probe_says_present and guide_claims_missing), (
+        "the probe reports the reference files present but "
+        "docs/CROSS_PLATFORM_FINALEME.md still quotes a MISSING line for "
+        "them; the guide is a stale copy of an older probe run")
+
+    # And the numbers the guide gives for why the cross-platform AUC is
+    # still not printed must be the artifact's, not the guide's memory.
+    # A number matches when it is the target rounded to the precision it
+    # was written at, so "0.911" matches 0.911 and "0.9110" would not.
+    artifact = ROOT / "results" / "methylation_cohort_geo_gse124600.json"
+    if artifact.exists():
+        art = json.loads(artifact.read_text(encoding="utf-8"))
+        summaries = art["summaries"]["shared_loci_at_50pct"]
+        expected = {
+            "mean over shared loci": summaries["mean_over_shared_loci"]["auc"],
+            "called loci count": summaries["called_loci_count"]["auc"],
+            "zero fraction": art["matrix_semantics"]["fraction_of_cells_exactly_zero"],
+            "stage rho": art["stage_monotonicity"]["spearman_rho_stage_vs_called_loci"],
+        }
+        for label, value in expected.items():
+            assert _numbers.quotes(guide, value), (
+                f"docs/CROSS_PLATFORM_FINALEME.md does not quote {value:.6f} "
+                f"for the {label} of the GSE124600 methylation matrix")
 
 
 # ─────────────────────────────────────────────────────────────────────
