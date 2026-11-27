@@ -33,6 +33,14 @@ no-GC, and 0.9761 GC-corrected with the 4-mer motif block.
   a different kind of evidence. A wet-lab cohort is the missing piece,
   and it is what the collaboration notice in the top-level `README.md`
   asks for.
+- ❌ **The held-out external AUCs are a late-stage transfer result.**
+  The public records place publication 1's 52 cancer samples at Stage IV
+  and publication 9 at metastatic disease, and no case in the held-out
+  cohort is placed at Stage I by the records that were read
+  (`external_cohort_stage_annotation.json`). So those AUCs say nothing
+  about early detection; the stage breakdown the repository wants
+  remains a gap, and the one cohort with a stage gradient — the PHTS
+  screening cohort — has no class signal at all.
 - ❌ **The mutation-informed channel's plasma reads are simulated**
   (Poisson-sampled at a target ctDNA fraction); only the mutations
   themselves are real. The tumor-naive channel runs on real plasma.
@@ -84,6 +92,7 @@ bash RUN_ALL.sh
 | `cross_study_finallydb_shuffled_control.json` | Shuffled-label null control |
 | `cross_study_loso.json` | Leave-one-study-out transfer |
 | `external_validation_finaledb.json` | Held-out external validation on publications 1 / 7 / 9 |
+| `external_cohort_stage_annotation.json` | The **stage** of that held-out cohort, read from the public records that describe each publication: publication 1's GEO extract protocol says all 52 of its cancer samples are Stage IV, publication 9 is metastatic by its paper's title, and publication 7's per-sample annotation was not reachable from here. Each entry carries the record it came from, the sentence it says, and the date it was read — which is what makes "no case in the held-out cohort is Stage I" checkable rather than asserted |
 | `external_cohort_zenodo_ccrcc.json` | A **second external family**: ccRCC plasma from Zenodo 10.5281/zenodo.21269430 (AUC 0.9444, exact permutation p = 0.0043; all six patients are pT3a, the absolute threshold does not travel, and the cohort's depth confound is measured: depth alone separates the arms at AUC 0.8333, the model's separation survives it at 0.9722) |
 | `zenodo_cfdna_survey.json` | The Zenodo-side public-data survey: the queries, their hit counts and the candidate records that were read |
 | `zenodo_endmotif_prep.json` | The end-motif tables unpacked: 223 samples (87 healthy, 136 cancer across breast, NSCLC and metastatic colorectal) with their per-sample 4-mer frequencies in the repository's own motif order |

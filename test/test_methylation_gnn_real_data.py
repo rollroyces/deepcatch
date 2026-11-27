@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import gzip
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -208,6 +209,47 @@ def test_graph_builder_refuses_to_fall_back_to_synthetic_regions():
     strict.require_real_regions = True
     with pytest.raises(ValueError, match="require_real_regions"):
         strict._ensure_regions()
+
+    # The same has to hold in what the documents say. The GNN used to be
+    # architecture-only -- the graph builder filled the node set with
+    # randomly generated regions and the data module filled the beta
+    # matrix with random values -- and a document that still described
+    # it that way would be describing a limitation that was lifted in
+    # v2.3.0, and a reader would take it for the current state.
+    #
+    # The statements that are still true are left alone: the
+    # longitudinal CET tracker in `src/longitudinal/` is *still*
+    # architecture-only on synthetic data, and the mutation channel is
+    # *still* a synthetic proxy. So the check is about the methylation
+    # GNN by name.
+    offenders = []
+    for path in sorted(_REPO_ROOT.glob("*.md")) + sorted(
+            _REPO_ROOT.glob("docs/*.md")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for match in re.finditer(
+                r"[^\n]{0,200}(?:methylation_gnn|methylation GNN|GNN)"
+                r"[^\n]{0,200}", text, re.I):
+            sentence = match.group()
+            # "all synthetic" is not the claim being forbidden: the 46
+            # smoke tests really are synthetic, and saying so is correct.
+            # The claim that has to be gone is that the GNN *cannot* use
+            # real data.
+            if not re.search(r"architecture[- ]only|smoke[- ]tested only|"
+                             r"synthetic[- ]only|only synthetic", sentence,
+                             re.I):
+                continue
+            # "used to be architecture-only" is a statement about the
+            # past, and it is true.
+            if re.search(r"\b(used to be|was|were|until)\b", sentence, re.I):
+                continue
+            offenders.append(f"{path.name}: {sentence.strip()}")
+    assert not offenders, (
+        "a document still describes the methylation GNN as architecture-only "
+        "or synthetic-only:\n  "
+        + "\n  ".join(offenders)
+        + "\nIt runs on real public data -- `src/methylation_gnn/real_data.py` "
+          "reads the same FinaleMe decoded output the channel was measured "
+          "on, and this file is the test that proves it.")
 
 
 def test_per_sample_data_matches_the_cohort(decoded_fixture):

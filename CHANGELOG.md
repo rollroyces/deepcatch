@@ -436,6 +436,45 @@ cohort size.
 
 ### Fixed
 
+- **The results index did not name the stage annotation, and did not
+  state the limitation it backs.** `results/README.md` is the index of
+  "the artifacts every reported number is read from", and
+  `external_cohort_stage_annotation.json` -- the artifact the methods
+  manuscript cites for the held-out cohort's stage -- was in neither the
+  headline table nor the file index. It is now in the file index, and
+  the index's honest-limitations list now says what the artifact
+  establishes: the held-out external AUCs are a **late-stage transfer
+  result**, because the public records place publication 1's 52 cancer
+  samples at Stage IV and publication 9 at metastatic disease, and no
+  case in the held-out cohort is placed at Stage I.
+
+- **The v3 design proposal's evidence column pointed at eight files a
+  reader cannot open.** The "What didn't work (drop)" table cites the
+  artifact behind each finding, and `results/*.json` is git-ignored
+  here with none of the eight force-added: six are in the companion
+  repository's `results/` and two are in neither. The table now says
+  so, and says where the decisions are recorded instead -- the
+  8-channel result in `AUDIT_REPORT_2.md`, the optimization rounds in
+  the CHANGELOG, and the scripts that produced most of them in the
+  companion repository, listed in `USAGE.md` §4.1.
+
+- **The methylation project's plan still said the work had not been
+  done.** `METHYLATION_PROJECT.md` was written on 2026-09-10 and its
+  §5 "What's already done" table still said the GNN was "smoke-tested
+  only" and that its tests were "All synthetic", and it closed with
+  "What's missing is **wiring** + **FinaleMe feature extraction** +
+  **validation**". All three were done in v2.3.0: the pipeline runs
+  end to end on real public fragments and the channel was measured. The
+  plan -- its phases, exit criteria and timeline -- is kept as it was
+  written; the status table and the closing sentence now say what the
+  work found, and the header says which parts are the 2026-09-10 plan.
+
+  The GNN's own test file now also checks that no document still
+  describes it as architecture-only. The statements that are still true
+  are left alone: the longitudinal CET tracker in `src/longitudinal/`
+  *is* still architecture-only on synthetic data, and the mutation
+  channel *is* still a synthetic proxy.
+
 - **The Chinese README was a release behind the English one, in content
   and not only in figures.** Its front page was missing the note about
   the five further public plasma cohorts, and its recent-additions

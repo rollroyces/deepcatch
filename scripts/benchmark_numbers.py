@@ -160,7 +160,10 @@ QUOTED_NUMBERS.append(
     ("methylation_cohort_channel.json",
      ("common_cpg_set", "per_cpg_test", "n_cpgs_tested"),
      ["paper/METHODS_PAPER.md", "paper/paper.tex", "README.md",
-      "docs/METHYLATION_PIPELINE.md"]))
+      "docs/METHYLATION_PIPELINE.md",
+      # The project's own scope-and-plan document quotes it to state
+      # what the measured null rests on.
+      "METHYLATION_PROJECT.md"]))
 
 # The top-5 per-cancer rows of the §3.3 table. Generated rather than
 # written out, so a new cancer type joins the guard automatically.

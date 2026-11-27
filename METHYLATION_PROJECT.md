@@ -1,9 +1,33 @@
 # DeepCatch Methylation Project — Scope & Plan
 
-**Status:** Active planning (started 2026-09-10)
+**Status:** the plan below was written on 2026-09-10 and is kept as it
+was written. **Phases 0 to 2 have since been executed and measured**, so
+§5's status table and its closing sentence are updated to what the work
+actually found; the phases, their exit criteria and the timeline are
+the plan as it was set out.
 **Author:** Yu Ching Lam (Independent Researcher)
 **ORCID:** [0009-0008-9113-769X](https://orcid.org/0009-0008-9113-769X)
 **Scope:** CpG methylation-based cfDNA cancer detection as a complementary channel to the existing fragmentomics pipeline.
+
+**The headline the phases produced:** the channel runs end to end on
+real public fragments and the measurement is a **null** — its AUC
+(0.9444) is exactly the coverage baseline, the matched-locus
+difference over 103,863 CpGs is 0.0, and the permutation p is 1.0. The
+pipeline is sound; the signal is not there in this data. The write-up
+is `docs/METHYLATION_PIPELINE.md`, and the artifacts are
+`results/methylation_cohort_channel.json` and
+`results/methylation_channel_diagnosis.json`.
+
+**One scale difference worth stating plainly.** The plan's Phase 0 asked
+for a 50-sample subset and Phase 1 for the full 627-sample cohort. What
+was executed was FinaleDB publication 7 — 31 samples (18 colorectal
+cancer, 13 liver-transplant controls), because it is the one held-out
+publication with WGS fragments available. So the measurement is a null
+on a 31-sample cohort, not on 627, and the plan's per-cancer breakdown
+and its Phase 2 fusion comparison were not run on that scale. The
+`results/finaleme_smoke_validation.json` deliverable Phase 0 named was
+not produced either; what was produced is
+`results/methylation_cohort_channel.json`.
 
 ---
 
@@ -156,19 +180,35 @@ This is the **only realistic path to methylation features on a 627-sample cohort
 
 | Component | Location | Status |
 |---|---|---|
-| Methylation GNN architecture | `src/methylation_gnn/gnn_model.py` (640 lines) | Done; smoke-tested only |
-| Graph builder | `src/methylation_gnn/graph_builder.py` (762 lines) | Done; needs real BED files for production |
-| Trainer (2-phase pretrain + finetune) | `src/methylation_gnn/gnn_trainer.py` (686 lines) | Done; smoke-tested only |
-| Inference wrapper | `src/methylation_gnn/gnn_inference.py` (366 lines) | Done; needs checkpoint |
+| Methylation GNN architecture | `src/methylation_gnn/gnn_model.py` (640 lines) | Done; runs on real decoded output |
+| Graph builder | `src/methylation_gnn/graph_builder.py` (762 lines) | Done; refuses to fall back to synthetic regions once pointed at real loci |
+| Real-data loader | `src/methylation_gnn/real_data.py` | Done; reads the same FinaleMe decoded output the channel was measured on (`test/test_methylation_gnn_real_data.py`) |
+| Trainer (2-phase pretrain + finetune) | `src/methylation_gnn/gnn_trainer.py` (686 lines) | Done; **no trained checkpoint is committed** — Phase 4 |
+| Inference wrapper | `src/methylation_gnn/gnn_inference.py` (366 lines) | Done; needs a checkpoint |
 | Fusion adapter | `src/methylation_gnn/integration.py` (408 lines) | Done; not wired into headline fusion |
 | Reference-data catalog | `src/methylation_gnn/data.py` (619 lines) | URL list only; no downloader |
-| 46 smoke tests | `src/methylation_gnn/test_integration.py` | All synthetic; need real-data thresholds |
+| 46 smoke tests | `src/methylation_gnn/test_integration.py` | All synthetic; the real-data path is covered separately by `test/test_methylation_gnn_real_data.py` |
 | Fragmentomics pipeline (cross-study baseline) | `cfdna-fragmentomics-pipeline/scripts/honest_benchmark.py` | Production; AUC 0.974-0.978 (at `eb1529e`) |
 | 5-fold pooled OOF protocol | `cfdna-fragmentomics-pipeline/scripts/evaluate_cv.py` | Production |
 | Adapter to fragmentomics output | `deepcatch/src/fragmentomics/tumor_naive_adapter.py` | Production; extends to methylation trivially |
 | FinaleDB ingestion | `cfdna-fragmentomics-pipeline/scripts/fetch_finaledb.py` | Production; the WGS we already have |
 
-The scaffolding exists. The data exists (FinaleDB WGS). What's missing is **wiring** + **FinaleMe feature extraction** + **validation**.
+**The wiring, the FinaleMe feature extraction and the validation are
+all done** — Phases 0 to 2 ran end to end on real public fragments
+(FinaleDB publication 7, 31 samples) and the channel was measured. The
+answer was a null: the AUC the channel reaches (0.9444) is exactly the
+AUC of the library-depth coverage baseline, and over the 103,863 loci
+covered in both arms the median cancer-minus-control difference is 0.0
+(permutation p = 1.0). The mechanism is in
+`results/methylation_channel_diagnosis.json` and
+`results/methylation_library_check.json`: the public library was
+size-selected at ~300 bp (not one fragment in 330,975 is longer), so
+each CpG carries about 1.09 observations and the digestion feature
+FinaleMe reads is not in the data.
+
+What is still missing is the thing Phase 4 was waiting for — a trained
+checkpoint, a methylation expert, and an independent MspI cohort that
+was not size-selected.
 
 ---
 

@@ -53,6 +53,20 @@ These are the **green-light design choices** from the enhancement rounds:
 | Multinomial multiclass | Lower macro AUC than OvR | `results/multiclass_classification.json` |
 | 50-cancer TOO (deep model) | OvR LR is competitive, no need for complexity | `results/tissue_of_origin.json` |
 
+**The evidence files in the last column are not in this repository.**
+`results/*.json` is git-ignored here, and none of these eight was
+force-added, so a reader cannot open them: six of them are in the
+companion repository's `results/` (`8channel_eval`, `nuc_ablation`,
+`gemma_baseline`, `lr_reg_sweep`, `multiclass_classification`,
+`tissue_of_origin`), and two (`alphamissense_matchrate_unbuilt`,
+`cadd_indel_matches`) are in neither. The decisions they support are
+in this repository's own records — the 8-channel result is in
+`AUDIT_REPORT_2.md` (−0.0029 ± 0.0039, t = −1.49, p = 0.21), the
+optimization rounds are in the CHANGELOG, and the scripts that
+produced most of them are in the companion repository and listed in
+`USAGE.md` §4.1. What is not in either repository is the raw
+per-configuration output behind the numbers in the middle column.
+
 ### 1.4 What worked in other repos (cross-pollinate)
 
 | Finding | Source | v3 implication |
