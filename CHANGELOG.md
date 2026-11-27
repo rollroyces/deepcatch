@@ -344,6 +344,20 @@ below describe what that release contains.
 
 ### Fixed
 
+- **The JOSS paper had never been compiled in JOSS's own toolchain.**
+  `paper.md` is the file JOSS's build reads (`openjournals/inara` compiles
+  `paper.md` from the repository root with pandoc), and nothing in this
+  repository ever ran it through that toolchain: the CI compiles the two
+  LaTeX manuscripts and ignores the markdown paper that a JOSS reviewer
+  reads. It compiles -- `pandoc paper.md --standalone -t latex` and then
+  LaTeX gives a six-page PDF with the title, date and Summary intact --
+  and its YAML follows the format JOSS documents (`authors` with `name`,
+  `affiliation` and `orcid`; `affiliations` with `index` and `name`;
+  `date`), including an ORCID that passes the checksum JOSS's own author
+  filter applies before it keeps the iD. The venue map records it, so the
+  claim that the paper is submittable is now a measurement rather than
+  an expectation.
+
 - **The JOSS paper cited a release whose archive does not contain the
   paper.** `paper.md` named **10.5281/zenodo.24453044** -- the v2.3.0
   archive -- as "the release of this version", and JOSS's reviewers read
