@@ -177,7 +177,14 @@ experiment, not an end-to-end plasma measurement.
 | Shuffled-label foundation | 0.77 | Pair-broken shuffled control |
 | delta_auc_normalized | −3.04 | foundation < shuffled (negative result, reported honestly) |
 
-Source: `results/foundation_real_smoke.json`, commit `1d97f78` (Audit-2).
+Source: `scripts/foundation_real_smoke.py`, as it stood at commit
+`1d97f78` (Audit-2). The run writes
+`results/foundation_real_smoke.json`, and **that file is not committed**
+— `results/*.json` is gitignored, and this one was never force-added,
+so a reader cannot open it here. The script and the audit write-up are
+what can be checked: `AUDIT_2_FINDINGS.md` states the figures and the
+three bugs that produced the pre-fix headline, and CI runs the same
+script (`--quick`) so the gate is exercised on every push.
 The pre-fix headline "foundation AUC 0.93 ± 0.03" was inflated by
 three P0 bugs (CV patient-identity leak, synthetic-Gaussian
 substitution of the real frag channel, no-op shuffled-label

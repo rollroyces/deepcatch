@@ -436,6 +436,35 @@ cohort size.
 
 ### Fixed
 
+- **The methods manuscript cited an artifact that was not in the
+  repository.** It gave `results/external_cohort_stage_annotation.json`
+  as the source of the held-out cohort's stage annotation -- the
+  evidence for the statement that no case in that cohort is Stage I,
+  which is what makes the external AUCs a late-stage transfer result.
+  The file was never committed: `results/*.json` is gitignored and that
+  one was not force-added, so a reviewer who follows the citation finds
+  nothing, on the manuscript whose whole argument is that its evidence
+  can be checked. It is committed now, with its sources, quotes, URLs
+  and retrieval dates, so the stage claim can be read rather than
+  taken on trust.
+
+- **The model card cited an artifact that never existed in this
+  repository.** `MODEL.md` gave six `results/*.json` artifacts as the
+  sources of its figures -- all committed -- and a seventh,
+  `results/foundation_real_smoke.json`, which was never committed at
+  all. It now says where the numbers come from (the script, as it
+  stood at the audited commit), that the run writes that file, and
+  that it is not committed.
+
+- **Nothing checked that a cited artifact can be opened.** The check
+  covers the manuscripts and the model card -- the surfaces that make
+  the reproducibility claim. A `results/...` path there must be a
+  tracked file, or the document must say in words that the run writes
+  it and that it is not committed. Elsewhere a `results/...` path is
+  often the output a command writes, and a reproduce guide that lists
+  the files a run produces is describing what to expect rather than
+  what is already there, so those are out of scope.
+
 - **The release guide read as though the release had not happened yet.**
   `ZENODO_SETUP.md` opened with "Current release to tag: `v2.3.0`" and
   gave the tagging commands under a heading called "What needs to happen

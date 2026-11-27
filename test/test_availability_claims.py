@@ -73,6 +73,28 @@ def _paragraphs(text: str) -> list[str]:
     return [p for p in re.split(r"\n\s*\n", text) if p.strip()]
 
 
+# A `results/...` path a document points at.
+_CITED_ARTIFACT = re.compile(r"results/[A-Za-z0-9_./-]+\.json")
+
+# The files the repository tracks, as a set, for the membership check.
+_TRACKED_JSON: set[str] | None = None
+
+
+def _is_tracked(rel_path: str) -> bool:
+    """Whether the repository tracks this file.
+
+    The `results/*.json` ignore rule hides most of them from `ls-files`
+    and from disk, and the ones the repository pins are force-added past
+    it -- so "the file is on disk" and "the file is in the repository"
+    are two different questions, and only the second one makes a cited
+    path openable by a reader who cloned the repository.
+    """
+    global _TRACKED_JSON
+    if _TRACKED_JSON is None:
+        _TRACKED_JSON = set(_tracked("results/*.json"))
+    return rel_path in _TRACKED_JSON
+
+
 def test_a_named_checkpoint_either_exists_or_is_declared_not_distributed():
     """No path may be offered as available unless the file is there."""
     text = _MANUSCRIPT.read_text(encoding="utf-8")
@@ -204,6 +226,59 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
         "a tracked document hands the reader another machine's path: "
         f"{offenders}. Write the path relative to the repository (or "
         "relative to the reader's home directory) instead."
+    )
+
+    # A cited artifact has to be a file the reader can open. The
+    # methods manuscript cited `results/external_cohort_stage_annotation.json`
+    # as the source of the held-out cohort's stage annotation -- and it
+    # was never committed, because `results/*.json` is gitignored and
+    # that one was not force-added. A reviewer who follows the citation
+    # finds nothing, on the manuscript whose whole argument is that its
+    # evidence can be checked. It is committed now.
+    #
+    # The scope is the surfaces that make the reproducibility claim: the
+    # manuscripts and the model card. Elsewhere a `results/...` path is
+    # often the output a command writes, and a reproduce guide that lists
+    # the files a run produces is describing what to expect, not what is
+    # already there.
+    citation_surfaces = (
+        "paper/METHODS_PAPER.md",
+        "paper/METHODS_PAPER.tex",
+        "paper/paper.tex",
+        "paper.md",
+        "MODEL.md",
+    )
+    uncited = {}
+    for name in citation_surfaces:
+        path = _REPO_ROOT / name
+        if not path.exists():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for target in _CITED_ARTIFACT.findall(text):
+            if _is_tracked(target):
+                continue
+            # The file may legitimately be an output: the document has to
+            # say so near the path.
+            index = text.find(target)
+            window = text[max(0, index - 300):index]
+            if re.search(r"\b(not committed|is not committed|never (?:was )?"
+                         r"(?:committed|force-added)|gitignored|written by|"
+                         r"writes|output of|is produced by)", window, re.I):
+                continue
+            uncited.setdefault(name, []).append(target)
+    assert not uncited, (
+        "a manuscript or the model card cites an artifact that is not in "
+        "the repository:\n  "
+        + "\n  ".join(f"{name}: {sorted(set(paths))}"
+                      for name, paths in sorted(uncited.items()))
+        + "\nEither commit the artifact (the ones the repository pins are "
+          "force-added past the `results/*.json` ignore rule), or say in "
+          "words that the run writes it and that it is not committed. A "
+          "reader who opens the path and finds nothing has been told the "
+          "figure has a source it does not have."
     )
 
 

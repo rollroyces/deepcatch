@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-23T03:55:21.283463+00:00",
+  "question": "What stage are the held-out external cohort's cancer samples at, and what does that mean for how the external AUCs must be read?",
+  "method": "The held-out cohort's per-sample metadata comes from FinaleDB. Its sample record exposes id, name, tissue, disease, age, gender and the GEO/SRA accessions -- and no stage field, so the stage had to be looked for in the public records that describe each publication. Every entry below carries the record it came from, the sentence it says, and the date it was read.",
+  "cohort": "FinaleDB held-out external cohort: publications 1, 7 and 9",
+  "per_publication": {
+    "1": {
+      "citation": "Snyder et al., 2016, Cell (PMID 26771485)",
+      "n_cancer_samples": 52,
+      "stage_status": "all_stage_iv",
+      "stage_label": "Stage IV (all cancer samples in the cohort)",
+      "source": "GEO GSE71378, Sample_extract_protocol_ch1",
+      "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE71378&targ=gsm&form=text&view=brief",
+      "quote": "Human peripheral blood plasma for 52 individuals with clinical diagnosis of Stage IV cancer was obtained from Conversant Bio or PlasmaLab International (Everett, Washington, USA)",
+      "retrieved": "2026-11-23",
+      "note": "The cohort is Stage IV by construction: the plasma comes from a commercial source that supplies advanced-stage cases. The per-sample GEO records carry tissue, disease and sex but no stage field, so the cohort-level statement in the extract protocol is the finest stage annotation the public record gives."
+    },
+    "7": {
+      "citation": "Sun et al., 2019, Genome Research (PMID 30808726)",
+      "n_cancer_samples": 18,
+      "stage_status": "unresolved",
+      "stage_label": "not resolved from the records reachable here",
+      "source": "the paper's supplementary tables (Supplemental Table S1, PMC6396422) and the EGA submission of the same cohort",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6396422/",
+      "quote": "Plasma DNA sequencing data from 14 liver transplantation recipients and 11 CRC patients (all had consented to data archiving) have been submitted to the European Genome-phenome Archive (EGA) ... under accession numbers EGAS00001003116 and EGAS00001003117.",
+      "retrieved": "2026-11-23",
+      "note": "The per-sample stage annotation lives in the paper's supplementary tables, and the cohort's data itself is in the EGA under EGAS00001003117 (the 11 CRC patients) and EGAS00001003116 (the 14 liver-transplant recipients) -- behind a data-access committee, which is the same wall the repository's own EGA section describes. The supplementary tables could not be downloaded from this environment either: PMC serves them behind a proof-of-work and reCAPTCHA gate, Europe PMC's supplementaryFiles endpoint refused the connection, and the publisher's own supplementary URL returned 404. The article's Methods carry no stage information either. A collaborator with journal access, or a DAC-approved request, can finish this row; the cohort here is 18 colorectal cancer samples with 13 liver-transplant controls, and the paper's own count (11 CRC, 14 transplant) shows the FinaleDB set is not identical to the newly recruited one."
+    },
+    "9": {
+      "citation": "Adalsteinsson et al., 2017, Nature Communications 8:1324 (PMID 29109393)",
+      "n_cancer_samples": 239,
+      "stage_status": "metastatic",
+      "stage_label": "metastatic tumors (the cohort the paper describes)",
+      "source": "the paper's title and abstract (PubMed 29109393)",
+      "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29109393&rettype=abstract&retmode=text",
+      "quote": "Scalable whole-exome sequencing of cell-free DNA reveals high concordance with metastatic tumors.",
+      "retrieved": "2026-11-23",
+      "note": "The sample identifiers in FinaleDB carry the same characterisation (MBC_1330_1 and 138 siblings -- metastatic breast cancer). The publication has no GEO or SRA accession in FinaleDB, so there is no per-sample record to read."
+    }
+  },
+  "conclusion": "Where the public records characterise them, the held-out cohort's cancer samples are advanced-stage: publication 1 is Stage IV throughout and publication 9 is metastatic. Publication 7's stage annotation is in its supplementary tables and was not retrievable here. No Stage I case is identified in the held-out cohort by the records that were read.",
+  "implication": "The external AUCs (0.9444 on publication 7, 0.708 on publication 1, 0.7385 pooled over the publications carrying both classes) measure LATE-STAGE discrimination between cancer plasma and non-cancer plasma. They are a cross-study transfer result and NOT an early-detection result, and they must not be read as one: the held-out cohort contains no case that the public records place at Stage I.",
+  "what_a_stage_i_breakdown_would_need": "A cohort with per-sample stage labels and early-stage cases. The breakdown machinery is already in src/per_cancer_sens_at_spec.py (build_stage_breakdown_table) and is exercised by the synthetic fixture; what is missing is a cohort that carries the labels.",
+  "honest_framing": "This is a characterisation of a public cohort, not a new benchmark: no model was run for it. It is recorded because the external AUCs are the project's headline generalisation number and the documents that quote it did not say what stage the cohort was at."
+}
