@@ -230,18 +230,16 @@ manifest before use (the methylation prior bw is the most likely
 to silently mismatch).
 
 **Where they actually are now.** The five files above are the
-*paths the tools read*, and they resolve through symlinks: the real
-files live on the NAS under
-`/Volumes/Download/projects/deepcatch/inputs/finaleme/` (`hg19.2bit`
-directly, the other four under `refs/hg19/`), with
-`~/.hermes/.local/finaleme/hg19.2bit` and
-`~/.hermes/.local/finaleme/refs/hg19` pointing at them. They were
-copied and then compared byte-for-byte before the local copies were
-replaced. Two consequences worth knowing: the probe reports the
-reference files as present **only while the NAS is mounted** -- the
-share drops off occasionally and is not permanently attached -- and
-re-running the download recipe would write real files over the
-symlinks, so it should be pointed at the NAS directory instead.
+*paths the tools read*, and on this machine they resolve through
+symlinks: the real files live on an external network share, reached
+through `~/.hermes/.local/finaleme/hg19.2bit` and
+`~/.hermes/.local/finaleme/refs/hg19`. They were copied and then
+compared byte-for-byte before the local copies were replaced. Two
+consequences worth knowing: the probe reports the reference files as
+present **only while that share is mounted** -- it drops off
+occasionally and is not permanently attached -- and re-running the
+download recipe would write real files over the symlinks, so it should
+be pointed at the share rather than at the local paths.
 
 ## Running the pipeline (when prerequisites are met)
 

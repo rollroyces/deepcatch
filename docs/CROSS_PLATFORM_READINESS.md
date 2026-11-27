@@ -37,7 +37,7 @@ output, and the reason is the input, not the tool.
 | Java 21 runtime                                | present                       | `java -version` exits 0     |
 | FinaleMe JAR (hybrid v0.58.1)                   | **present** (12.4 MB)        | `~/.hermes/.local/finaleme/FinaleMe-0.58.1-jar-with-dependencies.jar` |
 | Pretrained HMM models                           | **present**                   | `~/.hermes/.local/finaleme/models` — FinaleMe's example cancer/healthy WGS HMMs; the per-chromosome model from the chr22 test run is alongside them |
-| Reference files (~1.4 GB: hg19.2bit + prior bw + CpG motif + mappability + chrom sizes) | **present** | all five resolve in `~/.hermes/.local/finaleme/refs/hg19/` — the real files are on the NAS (`/Volumes/Download/projects/deepcatch/inputs/finaleme/`), reached through symlinks, so they resolve **only while that share is mounted** |
+| Reference files (~1.4 GB: hg19.2bit + prior bw + CpG motif + mappability + chrom sizes) | **present** | all five resolve in `~/.hermes/.local/finaleme/refs/hg19/` — the real files are on an external network share, reached through symlinks, so they resolve **only while that share is mounted** |
 | FinaleMe output directory                       | **MISSING**                   | the directory exists but holds no decoded output; only a chr22 test run's `BH01.chr22.deep.decoded.txt.gz` was ever produced |
 | FinaleDB features cache                          | **PRESENT**                    | 630 samples × 5 channels in `../cfdna-fragmentomics-pipeline/data/features/` |
 

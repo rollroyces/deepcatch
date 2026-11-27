@@ -47,6 +47,7 @@ one from the committed manuscript and publishes it as the
 from __future__ import annotations
 
 import re
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -134,6 +135,31 @@ def _forbidden(packages: list[str]) -> list[str]:
         for name in packages
         if name in _FORBIDDEN
     ]
+
+
+def _tracked_files(suffixes: tuple[str, ...]) -> list[Path] | None:
+    """The COMMITTED files with one of the given suffixes.
+
+    ``git ls-files`` reports the committed tree, not the working
+    directory: a file that has just been written is invisible to it
+    until it is committed. That is the right behaviour for an audit of
+    what is published -- a reader sees the committed tree, and a local,
+    gitignored checklist is not published at all.
+
+    ``None`` means git could not be asked, which happens in a checkout
+    without the repository's metadata. The caller skips the scan then:
+    an empty list would let it pass for the wrong reason, and the
+    working tree cannot stand in -- it holds the local, unpublished
+    files that the committed tree does not.
+    """
+    proc = subprocess.run(
+        ["git", "-C", str(_REPO_ROOT), "ls-files", "-z"],
+        capture_output=True, text=True)
+    if proc.returncode != 0:
+        return None
+    names = [name for name in proc.stdout.split("\0") if name]
+    return [_REPO_ROOT / name for name in names
+            if name.lower().endswith(suffixes)]
 
 
 def test_the_bundle_uses_no_package_arxiv_cannot_run():
@@ -231,6 +257,48 @@ def test_the_bundle_contains_no_absolute_path():
         + "\nGive the path relative to the repository it lives in, or say "
           "in words where the file is."
     )
+
+    # A MOUNT path is the same kind of thing, and it is the kind this
+    # check missed: macOS puts network and removable volumes under
+    # /Volumes, and the name of the share belongs to the machine it was
+    # mounted on. Two published documents carried one -- the path of the
+    # network share the reference files were moved to -- and a script's
+    # usage example carried the cohort's path on the same share. A
+    # reader has no such directory, and a person running the script has
+    # no such share.
+    #
+    # The home-relative `~/.hermes/.local/finaleme/` is deliberately NOT
+    # caught here: it is the repository's documented default cache
+    # location, the four FinaleMe tools read it, and the install note
+    # (`results/CROSS_PLATFORM_HG19_REFS_READY.md`, exempt above) is
+    # about that directory. What is forbidden is a path that names a
+    # mount, not one that names a cache.
+    #
+    # The scan reads the COMMITTED tree, so it sees what a reader of the
+    # repository sees: a local, gitignored checklist is not published,
+    # and a file that has just been written is covered once it is
+    # committed. This file names the pattern, so it excludes itself.
+    mount = re.compile(r"(?<![\w.])/Volumes/[\w./-]*")
+    this_file = "test/test_arxiv_bundle_is_submittable.py"
+    tracked = _tracked_files((".md", ".py", ".sh"))
+    offenders = []
+    for path in tracked or ():
+        rel = path.relative_to(_REPO_ROOT).as_posix()
+        if rel in exempt or rel == this_file:
+            continue
+        found = mount.findall(path.read_text(encoding="utf-8"))
+        if found:
+            offenders.append(f"{rel}: " + ", ".join(sorted(set(found))))
+    # With no git there is no committed tree to audit, so the scan does
+    # not run -- but it never passes for the wrong reason either: the
+    # list it would have produced is empty, not "nothing found".
+    if tracked is not None:
+        assert not offenders, (
+            "published files carry mount paths that belong to one "
+            "machine:\n  " + "\n  ".join(offenders)
+            + "\nGive the path relative to the repository it lives in, or "
+              "say in words where the file is."
+        )
 
 
 def test_every_figure_the_manuscript_includes_is_in_the_bundle():

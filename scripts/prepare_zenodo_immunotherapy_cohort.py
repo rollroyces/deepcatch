@@ -56,8 +56,8 @@ from slightly different fragment sets, and the report says so.
 
 Usage:
     python3 scripts/prepare_zenodo_immunotherapy_cohort.py \
-        --frag-dir /Volumes/Download/projects/deepcatch/cohorts/immunotherapy/Frag_Files \
-        --reference /Volumes/Download/projects/deepcatch/inputs/hg38/hg38.fa \
+        --frag-dir <cohort-dir>/Frag_Files \
+        --reference <reference-dir>/hg38.fa \
         --metadata data/external_cohort/immunotherapy_sample_metadata.tsv \
         --out-dir data/external_cohort_zenodo_immunotherapy \
         --report results/zenodo_immunotherapy_prep.json
