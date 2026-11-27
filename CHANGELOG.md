@@ -436,6 +436,80 @@ cohort size.
 
 ### Fixed
 
+- **Two published documents and one script carried the path of a network
+  share.** The cross-platform guides said where the reference files
+  "actually are now" and named the share they were moved to; the
+  immunotherapy cohort script's usage example named the cohort's path on
+  the same share. A path under `/Volumes/` belongs to the machine it was
+  mounted on: no reader has that directory, and no person running the
+  script has that share. The guides now say what is true for anyone -- the
+  files resolve through symlinks, the probe reports them present only
+  while the share is mounted, and re-running the download recipe would
+  write real files over the symlinks -- and the script's usage example
+  takes placeholders.
+
+  The path check now covers this: the published-file scan reads the
+  committed tree and rejects a `/Volumes/` path in any markdown, script or
+  shell file. The home-relative `~/.hermes/.local/finaleme/` is
+  deliberately not caught -- it is the repository's documented default
+  cache location and the four FinaleMe tools read it. The path recorded
+  in `results/zenodo_immunotherapy_prep.json` is left as it is: it is the
+  record of what that run read.
+
+- **The PLOS row of the venue map did not record PLOS's own rules, and
+  the row it had mixed two manuscripts.** Three requirements were missing:
+  the **Vancouver reference style** and the template's BibTeX style sheet
+  (PLOS's LaTeX page), the figure-file naming (`Fig1.tif`, `Fig2.eps`)
+  with the **"Figure" → "Fig"** abbreviation, and the rule that figures
+  are cited in ascending numeric order on first appearance (PLOS's
+  figures page). All three are now quoted from PLOS, with the check date
+  refreshed. Recording them made a second problem visible: the row talked
+  about "the manuscript" for rules that bind two, and gave the methods
+  manuscript's six-figure set to both. Each claim is now attached to the
+  manuscript it is about, and the row says what each one still has to do
+  -- the methods manuscript cites four of the six figures it indexes, and
+  `Fig 1` and `Fig 3` are indexed but never cited, which PLOS's rule does
+  not allow.
+
+  The row's claims about the manuscripts are measurable, so the existing
+  venue-map check now holds them to the measurements: the reference count
+  and its DOI count, the cited-figure list, the indexed files' first and
+  last name and their count, that every `\cite{}` in the preprint resolves
+  to a `\bibitem` and that none is orphaned, and the size of the two
+  `.bib` files. Six mutations of the row were confirmed to fail it.
+
+- **The arXiv account row's quotes were attributed to pages that do not
+  carry them.** The row quoted two things from arXiv -- the registration
+  form's field list and the password rule -- from the submission overview
+  and the metadata page. Both are on a third page, the directions for
+  author registration, which the submit page links to; the old
+  `/help/register/index.html` now 404s. The row now names the page the
+  quotes are on, and every quote itself was re-read against arXiv's live
+  pages and is unchanged.
+
+- **The wiki headlined the figure with the leakage, not the one without
+  it.** The two wiki pages carried the Jiang 4-mer AUC of 0.985 as their
+  key result and noted only that the *nested-CV* figures were not
+  committed -- which reads as "the committed one is the rigorous one".
+  The committed run is the leaky one: the artifact records its method as
+  "Mann-Whitney U per motif → top-50 motifs → Logistic Regression fusion
+  → 5-fold stratified CV", so the motif selection is done on all 72
+  samples before the split. The protocol that does not leak is the nested
+  CV (0.986), and that run's input and output are not in this repository.
+  Both pages now say so, next to the figure rather than in a footnote, and
+  a check holds it: a block that states the Jiang 0.985 has to say it
+  carries feature-selection leakage.
+
+- **The reproduce driver could hang on a stale mount.** The step that
+  checks for the cached per-CpG matrices was a plain directory test, and
+  a directory test against a mount that is present but not answering
+  blocks in the kernel for the mount's timeout -- so a run stopped there
+  instead of skipping the channel, which is what it does for every other
+  missing input. The check now has a deadline: it runs the test in a
+  background process so the blocked call can be given up on, and a path
+  that does not answer within ten seconds is treated as absent. The fast
+  case is unaffected -- a directory that is there answers in about 300 ms.
+
 - **The results index did not name the stage annotation, and did not
   state the limitation it backs.** `results/README.md` is the index of
   "the artifacts every reported number is read from", and
