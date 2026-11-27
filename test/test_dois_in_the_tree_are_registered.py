@@ -97,7 +97,7 @@ def test_markup_is_not_part_of_the_identifier(text):
         f"a DOI inside a LaTeX \\href was read as {latex}")
 
 
-def test_every_doi_in_the_tree_is_registered():
+def test_every_doi_in_the_tree_is_registered(monkeypatch):
     """No DOI in the tracked tree may point at a record that does not exist."""
     assert _CHECKER.is_file(), "scripts/check_dois.py is missing"
 
@@ -123,4 +123,38 @@ def test_every_doi_in_the_tree_is_registered():
         "a DOI in the tracked tree does not resolve:\n"
         f"{proc.stdout[-1500:]}\n"
         "A DOI that resolves to nothing is a dead link a reader follows."
+    )
+
+    # A transient failure must not report the registry as unreachable.
+    # One timeout used to be enough: the script exits 2, and the check
+    # then skips itself -- so a dead-link check quietly stopped running
+    # whenever the machine was busy or the network blinked. It is
+    # measured here, because "the check is not there" is not something a
+    # count of passes and skips would ever show.
+    calls = []
+
+    class _Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return b'{"registered": true}'
+
+    def flaky(request, timeout=None):
+        calls.append(request)
+        if len(calls) < 3:
+            raise OSError("the registry did not answer")
+        return _Response()
+
+    monkeypatch.setattr(checker.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(checker.time, "sleep", lambda seconds: None)
+    assert checker._fetch("https://example.invalid/doi") == {
+        "registered": True}
+    assert len(calls) == 3, (
+        f"the DOI checker gave up after {len(calls)} attempt(s); one "
+        "transient error reports the whole registry as unreachable, and "
+        "the check that calls it then skips itself instead of running"
     )

@@ -436,6 +436,21 @@ cohort size.
 
 ### Fixed
 
+- **The dead-link check stopped running whenever the network blinked.**
+  `scripts/check_dois.py` asked the registry once per identifier, and a
+  single timeout or DNS failure reported the whole registry as
+  unreachable; the script then exits 2, and the test that calls it
+  skips rather than fails. The consequence was not visible in a count
+  of passes and skips: the same branch, the same commit, measured at
+  809 passed / 33 skipped in one run and 810 / 32 in the next, and the
+  extra skip was the dead-link check quietly standing down.
+
+  The fetch retries now -- twice more before it gives up -- so a
+  transient error stays a transient error and the check runs. A registry
+  that is really down still says so, and the check still skips. The
+  retry is measured, because "the check was not there" is exactly what
+  a pass/skip count cannot show.
+
 - **The results index's Gemma table quoted one seed of the companion's LR
   baseline as its mean.** It said "LR-on-PCA(200), 5-channel (627
   cohort) | 0.9745 ± 0.0022"; 0.9745 is the fifth seed's value in the

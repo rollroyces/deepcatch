@@ -171,10 +171,32 @@ def _dois_in_tree() -> dict[str, set[str]]:
     return found
 
 
-def _fetch(url: str) -> dict:
+def _fetch(url: str, attempts: int = 3) -> dict:
+    """The registry's answer, with a retry.
+
+    One transient failure -- a timeout when the machine is busy, a DNS
+    blip -- used to report the whole registry as unreachable, and the
+    check that calls this then skipped itself: a dead-link check that
+    quietly stops running is worse than one that fails. Two retries
+    make a hiccup a hiccup, and a registry that is really down still
+    says so.
+    """
     request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
-    with urllib.request.urlopen(request, timeout=40) as response:
-        return json.load(response)
+    last: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=40) as response:
+                return json.load(response)
+        except urllib.error.HTTPError:
+            # An HTTP error is an answer, not a failure: the caller
+            # reads 404 as "not registered".
+            raise
+        except Exception as exc:  # network, timeout, DNS
+            last = exc
+            if attempt + 1 < attempts:
+                time.sleep(1.0 + attempt)
+    assert last is not None
+    raise last
 
 
 def _is_registered(doi: str) -> tuple[bool | None, str]:
