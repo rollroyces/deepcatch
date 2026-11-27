@@ -206,6 +206,21 @@ def test_paired_fusion_delta_matches_the_artifact():
         f"the paired fusion delta quoted in the preprint is not the one in the "
         f"artifact ({rendered})")
 
+    # The preprint quotes the paired t as well, and that one is a derived
+    # statistic rather than a stored value: the mean delta over its
+    # standard error, over the same ten seeds. It is recomputed here,
+    # because a t-statistic that cannot be recomputed is a number with
+    # no source -- and it is the figure that carries the claim ("positive
+    # on every seed").
+    deltas = [b - a for a, b in zip(tn, na)]
+    mean = sum(deltas) / len(deltas)
+    variance = sum((d - mean) ** 2 for d in deltas) / (len(deltas) - 1)
+    t_value = mean / (variance ** 0.5 / len(deltas) ** 0.5)
+    rendered_t = f"{t_value:.2f}"
+    assert rendered_t in _read("paper/paper.tex"), (
+        f"the paired t quoted in the preprint is not the one the artifact's "
+        f"per-seed deltas give ({rendered_t})")
+
 
 # Figures that the v2.3.0 regeneration superseded. They must not reappear
 # in a current-facing document; the CHANGELOG and the dated audit records

@@ -658,9 +658,59 @@ def test_every_document_that_mentions_the_cohort_states_its_limits():
         for limit in REQUIRED_IMMUNOTHERAPY_LIMITS:
             if limit not in text:
                 problems.append(
-                    f"{rel} does not state {limit!r} -- one of the limits that "
-                    "has to travel with the number")
+                    f"{rel} does not state {limit!r} -- one of the limits "
+                    "that has to travel with the number")
     assert not problems, "\n  ".join(problems)
+
+    # One more number travels with the cohorts: the training cohort's
+    # depth. It is recorded by two preparations -- the SAUNA one and the
+    # PHTS one -- under the same key, and it is the same number in both.
+    # Two documents stated it: the SAUNA section says 38.8 M, and the
+    # ccRCC table said "about 30 M", which is 23% off and in the other
+    # direction. Nothing held either, because the depth is a property of
+    # the TRAINING cohort, not of the cohort being measured -- so it is
+    # not one of the cohorts' own figures, and none of the checks above
+    # covers it.
+    #
+    # The rule is therefore narrow: where a document gives the training
+    # cohort's depth in millions of fragments, the figure has to be the
+    # one the artifacts record. The CHANGELOG is exempt because it is a
+    # dated record of what was said and when, in the same sense the
+    # other checks exempt it.
+    sauna = _load("results/external_cohort_zenodo_sauna.json")
+    expected = sauna["cohort"]["library"]["training_median_fragment_count"]
+    assert _phts()["cohort"]["library"]["training_median_fragment_count"] == expected, (
+        "the SAUNA and PHTS preparations record different median fragment "
+        "counts for the training cohort, so there is no single figure to "
+        "state"
+    )
+    problems = []
+    for path in _documents_mentioning("training cohort"):
+        if path.name == "CHANGELOG.md":
+            continue
+        text = path.read_text(encoding="utf-8")
+        for paragraph in re.split(r"\n\s*\n", text):
+            # Sentence by sentence, not paragraph by paragraph: the
+            # SAUNA cohort's own depth ("about 148 M fragments per
+            # sample") is stated in the same paragraph as a comparison
+            # with the training cohort's, and it is the cohort's figure,
+            # not the training cohort's.
+            for sentence in re.split(r"(?<=[.;])\s+", paragraph):
+                if "training cohort" not in sentence.lower():
+                    continue
+                for match in re.finditer(r"(\d+(?:\.\d+)?)\s*M\b", sentence):
+                    stated = float(match.group(1))
+                    if abs(stated - expected / 1e6) > 0.5:
+                        problems.append(
+                            f"{path.relative_to(_REPO_ROOT)}: {stated} M")
+    assert not problems, (
+        "these documents state the training cohort's depth as something "
+        f"other than what the artifacts record ({expected / 1e6:.1f} M): "
+        f"{problems}. The depth is what the cohorts' depth comparisons "
+        "rest on -- the ccRCC cohort's is shallow enough for depth alone "
+        "to separate its arms, and the SAUNA cohort's is deep enough not "
+        "to carry that confound."
+    )
 
 
 def test_the_extractor_reads_a_bed_file_with_a_header():

@@ -262,7 +262,7 @@ only, the held-out cohort scored once). The result is in
 | **AUC** | **0.9444**, DeLong 95% CI [0.8156, 1.0] |
 | Exact permutation p | **0.0043** (all 924 label assignments; the scores never see the held-out labels) |
 | Harmonisation sensitivity | 0.9444 (per study / per publication) and 0.9722 (both global variants) — the ranking does not depend on the choice |
-| Assay depth | median 1,106,290 fragments per patient and 931,526 per control, against about 30 M in the training cohort -- and **depth alone separates the two arms at AUC 0.8333**, which the model's separation survives (0.9722 with the depth removed) |
+| Assay depth | median 1,106,290 fragments per patient and 931,526 per control, against 38.8 M in the training cohort (the median the SAUNA and PHTS preparations record) -- and **depth alone separates the two arms at AUC 0.8333**, which the model's separation survives (0.9722 with the depth removed) |
 
 Five things are true about this number, and only the first is a result:
 1. **The ranking transfers.** A model that never saw this cancer type,

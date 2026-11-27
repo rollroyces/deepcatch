@@ -436,6 +436,32 @@ cohort size.
 
 ### Fixed
 
+- **The ccRCC cohort's table understated the training cohort's depth.** It
+  said "about 30 M in the training cohort"; the SAUNA and PHTS
+  preparations both record that cohort's median fragment count as
+  38,774,835 — 38.8 M — and the SAUNA section of the same document said
+  38.8 M. The two statements were 23% apart and in opposite directions
+  from each other, and nothing held either: the depth is a property of
+  the *training* cohort, not of the cohort being measured, so it is not
+  one of the cohorts' own figures and no guard covered it.
+
+  A check holds it now: where a document gives the training cohort's
+  depth in millions of fragments, the figure has to be the one the
+  artifacts record. It reads sentence by sentence, because the SAUNA
+  cohort's own depth (148-307 M fragments per sample) is stated in the
+  same paragraph as a comparison with the training cohort's.
+
+  The rest of the five cohort sections was swept while this was found:
+  133 of their 134 numbers trace to a committed artifact, and the one
+  that did not was this.
+
+  The two manuscripts were swept the same way. Every number in them is
+  in a committed artifact, a rounded form of one, or recomputable from
+  one -- including the paired t = 54.50 in the preprint's abstract,
+  which is stored nowhere and is now recomputed from the artifact's
+  per-seed deltas by the check that already held the paired delta
+  beside it.
+
 - **Two documents stated the companion repository's numbers as this
   repository's own.** The V3 design's v2.2 baseline table (0.843 fusion
   Sens@99%, 0.970 macro OvR) and the portfolio roadmap's Phase C exit
