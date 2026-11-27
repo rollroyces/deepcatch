@@ -436,6 +436,31 @@ cohort size.
 
 ### Fixed
 
+- **The submission form was checked against six of the numbers it
+  quotes.** `paper/BIORXIV_SUBMISSION.md` is gitignored, so the check
+  that guards it runs only on the author's machine -- which is where
+  the form is filled in, so that is where it matters. But it resolved
+  six figures and the form quotes twelve, and the two lengths it
+  states -- the arXiv metadata field's 1,915 and the manuscript's own
+  2,940 -- were not checked at all.
+
+  All twelve are resolved against the artifact that holds them now
+  (the pooled cross-study figure and its spread, the two transfer
+  directions, the neural encoder's AUC and the LR baseline it is
+  compared with, the external AUCs, the fusion result and the
+  methylation null), and both lengths are checked against the text the
+  generator produces. The form's claim table is now checked row by
+  row: each row names the artifact its figures come from, and every
+  figure in it has to be one that artifact holds.
+
+  One rule in the checker was wrong and made it reject a correct
+  number: it compared by rounding, and Python rounds 0.6805 down to
+  0.68, so the form's "0.681" -- what every document in the repository
+  says, and what the artifact rounds to by half-up -- was reported as a
+  mismatch. It now uses the same tolerance the number guard uses for
+  the documents, so the form and the guard cannot disagree about what
+  a written figure means.
+
 - **The cohort write-ups were not held to their cohorts' headline
   figures.** The five public plasma cohorts' artifacts were pinned by
   the cohort check's expected constants — but only on the artifact side.
