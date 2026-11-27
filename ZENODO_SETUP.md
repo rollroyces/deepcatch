@@ -253,7 +253,26 @@ both.
   bioRxiv DOI to wait for.
 - **The Zenodo archive already exists** — `v2.3.0` is published as
   10.5281/zenodo.24453044. Its one stale detail is the creator
-  affiliation, which still reads as it stood at that tag ("…verified
-  email domain umich.edu"); Zenodo lets a published record's metadata
-  be edited without changing its DOI, so that is a two-minute fix
-  rather than a new version (`docs/JOURNAL_SUBMISSION.md` §4).
+  affiliation, which still reads as it stood at that tag; Zenodo lets a
+  published record's metadata be edited without changing its DOI, so
+  that is a two-minute fix rather than a new version
+  (`docs/JOURNAL_SUBMISSION.md` §4). The record was read on 2026-11-28,
+  and the affiliation is exactly this:
+
+  ```
+  Independent Researcher (no institutional affiliation; verified email domain umich.edu)
+  ```
+
+  The parenthetical is the stale part, and it is wrong twice over. It
+  names an institutional email domain in a record whose affiliation is
+  "Independent", and it calls that domain *verified* — the author has
+  since graduated, so the domain is no longer evidence of anything
+  current. Every other surface says "Independent Researcher" and
+  nothing more, so the replacement is:
+
+  ```
+  Independent Researcher
+  ```
+
+  Editing the record does not change its DOI, and the next release's
+  record carries the same string, so the two cannot drift apart.

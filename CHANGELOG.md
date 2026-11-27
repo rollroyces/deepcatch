@@ -344,6 +344,21 @@ below describe what that release contains.
 
 ### Fixed
 
+- **The Zenodo record's creator affiliation was flagged but not
+  written out.** `ZENODO_SETUP.md` said the published v2.3.0 record's
+  creator affiliation was stale -- it still reads as it stood at that
+  tag -- and left the string truncated and the replacement unstated. The
+  record was read on 2026-11-28 and the affiliation is exactly
+  "Independent Researcher (no institutional affiliation; verified email
+  domain umich.edu)". The parenthetical is wrong twice over: it names
+  an institutional email domain in a record whose affiliation is
+  "Independent", and it calls that domain *verified* when the author
+  has since graduated, so it is no longer evidence of anything current.
+  The guide now carries the string to find and the string to put in its
+  place -- "Independent Researcher", the one every other surface already
+  declares -- and the venue map's JOSS row no longer tells him to
+  submit against the archive whose paper.md is the old one.
+
 - **The JOSS paper had never been compiled in JOSS's own toolchain.**
   `paper.md` is the file JOSS's build reads (`openjournals/inara` compiles
   `paper.md` from the repository root with pandoc), and nothing in this
