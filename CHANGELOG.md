@@ -344,6 +344,22 @@ below describe what that release contains.
 
 ### Fixed
 
+- **The "publish the preprint" page did not say which order the release
+  and the upload had to come in.** `NEXT_STEPS.md` §0 was written when the
+  v2.3.0 archive was the manuscript's own archive, and it still read as a
+  three-step browser session. Two facts have changed it. The preprint's
+  availability statement and the form's Comments field both cite the
+  release DOI, so the release that is cited has to be the one that
+  *contains* the manuscript being uploaded -- and the v2.3.0 archive does
+  not contain it once anything changes `paper/paper.tex`, such as the
+  CC BY 4.0 notice or the candidate paragraphs. And the JOSS submission
+  needs a release cut from the tree that carries the JOSS paper whatever
+  else happens, because the v2.3.0 archive's `paper.md` predates JOSS's
+  format change. The section now gives the two orders, says which
+  decision picks between them (the licence, because the notice is the
+  only thing in the pair that changes the manuscript), and points at the
+  release guide and the ORCID steps that follow.
+
 - **The arXiv bundle's name was named in four places and checked in
   none.** The archive's file name carries the version --
   `deepcatch_v2_3_0.tar.gz` for 2.3.0 -- and it is written by

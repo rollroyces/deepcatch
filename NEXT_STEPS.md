@@ -19,44 +19,78 @@ asserts that the manuscript quotes the artifacts.
 
 ---
 
-## 0. Publish the preprint (TODAY — 10 minutes)
+## 0. Publish the preprint
 
 The manuscript is compiled and current: **`paper/biorxiv_submission_v2.3.0.pdf`**
 (9 pages, 3 figures, all results current), and the file arXiv actually
-receives — the TeX source archive — is built and verified by
-`python3 scripts/make_arxiv_bundle.py --verify`. Three steps, all of them
-need your browser session:
+receives -- the TeX source archive -- is built and verified by
+`python3 scripts/make_arxiv_bundle.py --verify`. Every field of the
+submission form is written down in `paper/BIORXIV_SUBMISSION.md` §3a, and
+each one is now checked against this repository
+(`scripts/check_biorxiv_form.py`).
 
-```bash
-# 1. Register the arXiv account (two steps, a captcha and an email
-#    verification) -> https://arxiv.org/user/register
-#    username rollroyces, organization "Independent", archives q-bio
-#
-#    (optional, and not blocking the preprint): Zenodo's v2.3.0 record
-#    carries the affiliation as it stood at that tag. It can be edited in
-#    place, or a new tag can be cut -- see docs/JOURNAL_SUBMISSION.md §4
+**One decision decides the order**, and it is the licence: the paper's
+data-availability statement and the form's Comments field both cite the
+release DOI, so the release that is cited has to be the one that
+*contains* the manuscript being uploaded.
 
-# 2. Download the source archive from the latest "Compile Paper PDF" run
-#    (it holds deepcatch_v2_3_0.tar.gz) -- not a locally built copy
-gh run list --workflow compile-paper.yml --limit 1
-gh run download <run-id> -n deepcatch-arxiv-source
+* **If you keep the manuscript exactly as it is** (the licence dropdown's
+  choice is the arXiv perpetual licence, or you take CC BY 4.0 without a
+  notice on the first page), the v2.3.0 archive already holds this
+  `paper.tex` -- the two are byte-identical -- and the upload can go
+  today:
 
-# 3. Fill in the submission form and press "Submit Article" yourself
-#    (every field is written down in paper/BIORXIV_SUBMISSION.md §3a)
-```
+  ```bash
+  # 1. Register the arXiv account (two steps, a captcha and an email
+  #    verification) -> https://arxiv.org/user/register
+  #    username rollroyces, organization "Independent", archives q-bio
+
+  # 2. Download the source archive from the latest "Compile Paper PDF" run
+  #    (it holds deepcatch_v2_3_0.tar.gz) -- not a locally built copy
+  gh run list --workflow compile-paper.yml --limit 1
+  gh run download <run-id> -n deepcatch-arxiv-source
+
+  # 3. Fill in the submission form and press "Submit Article" yourself
+  #    (every field is written down in paper/BIORXIV_SUBMISSION.md §3a)
+  ```
+
+* **If you want the CC BY 4.0 notice on the first page** (prepared on
+  `feat/arxiv-cc-by-notice`: the title block states the licence, the PDF
+  is rebuilt, the bundle is re-verified and the PDF's guard now requires
+  the notice before the abstract), that changes `paper/paper.tex` -- so
+  the v2.3.0 archive no longer contains the manuscript you are
+  uploading, and the release has to come first:
+
+  ```bash
+  # 4. Cut the release from the tree that carries the manuscript
+  #    (ZENODO_SETUP.md §2-4; Zenodo archives a published release by
+  #    itself, so this is a tag and a release, not a manual upload)
+  git tag -a v2.4.0 -m "DeepCatch v2.4.0: <what changed>"
+  git push origin v2.4.0
+
+  # 5. Wire the minted DOI into CITATION.cff, the papers and the
+  #    changelog -- test_release_doi_is_consistent.py names every
+  #    surface that still disagrees
+  ```
+
+  One archive then serves both the preprint and the JOSS submission,
+  which needs a release anyway: the v2.3.0 archive's `paper.md` predates
+  JOSS's 2025 format change and is missing four of the sections JOSS
+  asks for (`docs/JOURNAL_SUBMISSION.md`, the DOI row).
 
 **bioRxiv was the first route and it is closed.** It rejected the
 manuscript on 2026-11-25 because it requires an institutional
 affiliation, and `Independent Researcher` is not an entity it will open
-for. arXiv asks for none — its own directions say *"If you are
+for. arXiv asks for none -- its own directions say *"If you are
 unaffiliated you may enter 'Independent' as your organization"*.
 
-The submission fields are in `paper/BIORXIV_SUBMISSION.md` §3a (that file
-is gitignored: it carries personal details); the venue map for what comes
-after the preprint is in `docs/JOURNAL_SUBMISSION.md` (preprint first,
-then JOSS or PLOS Computational Biology). The ORCID is already registered
-and in `CITATION.cff`, and the release carries the DOI
-10.5281/zenodo.24453044 (v2.3.0), declared there too.
+**After the preprint**, in the same session and the same browser: the
+ORCID record -- end-date the Michigan employment, add the CUHK study,
+add the release's DOI as a work, add the GitHub researcher-URL
+(`docs/SCHOLAR_VISIBILITY.md` §3.2), and the Zenodo record's creator
+affiliation, whose exact string and its replacement are written out in
+`ZENODO_SETUP.md` (a published record's metadata can be edited without
+changing its DOI, so it is not a new version).
 
 ---
 
