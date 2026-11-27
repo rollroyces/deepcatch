@@ -49,7 +49,11 @@ QUOTED_NUMBERS = [
       "MODEL.md", "RESULTS.md", "TEAM.md", "CITATION.cff",
       "docs/EXTERNAL_VALIDATION.md", "docs/JOURNAL_SUBMISSION.md",
       "docs/PREPRINT_ABSTRACT.md", "docs/site/index.html",
-      "paper/README.md", "results/README.md"]),
+      "paper/README.md",
+      # The prepared PLOS-variant abstract quotes the held-out
+      # publication's AUC when it lists the transfer numbers.
+      "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
+      "results/README.md"]),
     # The second held-out whole-genome publication, and the case-only
     # one reported as sensitivity at the training threshold.
     # The second held-out whole-genome publication. Every document that
@@ -138,7 +142,10 @@ QUOTED_NUMBERS = [
      ("pooled", "harmonized", "auc_mean"),
      ["paper/METHODS_PAPER.md", "README.md", "README.zh-CN.md",
       "ULTRA_EARLY_READINESS.md", "MODEL.md", "RESULTS.md", "TEAM.md",
-      "results/README.md", "docs/CROSS_STUDY_BENCHMARK.md"]),
+      "results/README.md", "docs/CROSS_STUDY_BENCHMARK.md",
+      # The prepared PLOS-variant abstract quotes the legacy figure
+      # beside the GC-corrected one, so it is held to it as well.
+      "paper/METHODS_PAPER_PLOS_ABSTRACT.md"]),
     ("methylation_cohort_channel.json",
      ("beta_summary_auc_loo",),
      ["paper/paper.tex", "paper.md", "README.md", "MODEL.md",
@@ -193,6 +200,12 @@ for _cancer in _TOP5_CANCERS:
 # the deprecated v1.0 draft, the dated status note) are excluded, because
 # naming them would require them to keep quoting figures forever.
 EXTRA_DOCS_ENTRIES = [
+    (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), [
+        "docs/FRAGMA_ABLATION_PLAN.md",
+    ]),
+    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
+        "docs/FRAGMA_ABLATION_PLAN.md",
+    ]),
     # The entries below are PAIRS, not dict keys. A dict literal
     # with a repeated key silently keeps only the LAST list, so
     # naming a document for a figure that already had an entry
@@ -225,6 +238,9 @@ EXTRA_DOCS_ENTRIES = [
         # what the ccRCC cohort would change about it (§6).
         "docs/PUBLIC_DATA_SOURCES.md",
         "docs/site/index.html",
+        # The prepared PLOS-variant abstract quotes the pooled transfer
+        # figure when it lists what the paper's abstract leaves out.
+        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
         "paper/README.md",
         "paper/REPRODUCE.md",
         "paper/paper.tex",
@@ -249,7 +265,9 @@ EXTRA_DOCS_ENTRIES = [
         # repository table, and it is a state document: if the number
         # moves, the roadmap has to move with it.
         "docs/PORTFOLIO_ROADMAP.md",
-        "docs/FRAGMA_ABLATION_PLAN.md",
+        # The prepared PLOS-variant abstract quotes the GC-corrected
+        # headline as its Results figure.
+        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
     ]),
     (("cross_study_finallydb_gc_corrected.json", ('per_publication', '6', 'auc_mean')), [
         "MODEL.md",
@@ -348,7 +366,6 @@ EXTRA_DOCS_ENTRIES = [
         "docs/CROSS_STUDY_BENCHMARK.md",
         "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md",
         "paper/REPRODUCE.md",
-        "docs/FRAGMA_ABLATION_PLAN.md",
     ]),
     (("fusion_regularized_smoke.json", ('summary', 'bayesian_model_average', 'auc_mean')), [
         "docs/CROSS_STUDY_BENCHMARK.md",
@@ -410,6 +427,21 @@ EXTRA_DOCS_ENTRIES = [
     ]),
     (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), [
         "docs/V3_DESIGN.md",
+    ]),
+    # The prepared PLOS-variant abstract quotes three more of the pinned
+    # figures: the second held-out publication's AUC (0.708), and the two
+    # ends of the per-cancer spread it summarises (OV 0.989, HCC_J 0.704).
+    # It is named here for the same reason every other copy is named -- a
+    # regenerated artifact must not move the candidate's numbers without
+    # anything noticing.
+    (("external_validation_finaledb.json", ('per_publication_auc', '1', 'auc')), [
+        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
+    ]),
+    (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'OV', 'auc_mean')), [
+        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
+    ]),
+    (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
+        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
     ]),
 ]
 
@@ -534,6 +566,10 @@ EXCUSED_COPIES = {
         "paper/METHODS_PAPER_STATUS.md":
             "the pooled sensitivity at 99% specificity (sens@99 = 0.700), "
             "not the decision curve's operating threshold",
+        "paper/METHODS_PAPER_PLOS_ABSTRACT.md":
+            "the sensitivity operating points the abstract lists (sens@95/98"
+            "/99 = 0.865/0.796/0.700), not the decision curve's operating "
+            "threshold",
     },
     ("cross_study_loso.json", "in_domain cristiano"): {
         "review/agent_review_2026-08-10.md":
