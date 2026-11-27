@@ -436,6 +436,24 @@ cohort size.
 
 ### Fixed
 
+- **A test that checked the network share at collection time could
+  silently stop running.** The methylation cohort is reached through a
+  symlink to the NAS, and the test that loads the real published cohort
+  decided whether to run with a plain directory test on that path, in
+  pytest's collection phase. A mount that is present but not answering
+  blocks such a test in the kernel for the mount's timeout, and the
+  call cannot be interrupted — so the suite's collection could sit
+  there, and a share that had dropped off turned the test into a skip
+  rather than a run. The same run of the same branch was measured once
+  at 809 passed / 33 skipped and once at 810 / 32: the check was
+  present or absent according to the share's mood.
+
+  The check now runs in a child process with a deadline, the same
+  reasoning `paper/REPRODUCE.sh` uses for its directory check: a path
+  that does not answer within five seconds is not there, as far as a
+  reader of the result is concerned. A healthy path answers in about
+  20 ms.
+
 - **The landing page quoted two cohorts it does not have, and hid two
   measurements.** The multi-cancer row said "236 cancer" — DELFI's
   published cohort size, recorded in the comparison table — beside a

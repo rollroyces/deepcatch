@@ -57,6 +57,41 @@ REAL_LABELS = Path(os.environ.get(
 )) / "cohort_labels.tsv"
 
 
+def _reachable(path: Path, *, directory: bool = True,
+               timeout: float = 5.0) -> bool:
+    """Whether a path is there AND answering, without hanging on it.
+
+    The methylation cohort is reached through a symlink to a network
+    share. A directory test against a mount that is present but not
+    answering blocks in the kernel for the mount's timeout, and that
+    call cannot be interrupted -- so the check is made in a child
+    process, and a child that does not answer within the deadline is
+    given up on.
+
+    Without the deadline the suite's collection would sit there for the
+    mount's timeout on every run, and -- worse -- a share that had
+    dropped off would turn this test into a skip instead of a run,
+    which is the same kind of quiet loss the check is there to prevent.
+    A path that cannot be reached is a path that is not there, as far as
+    a reader of the result is concerned.
+    """
+    probe = "os.path.isdir" if directory else "os.path.isfile"
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-c",
+             f"import os, sys; print({probe}(sys.argv[1]))", str(path)],
+            capture_output=True, text=True, timeout=timeout)
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+    return proc.stdout.strip() == "True"
+
+
+_REAL_COHORT_PRESENT = (
+    _reachable(REAL_DECODED_DIR)
+    and _reachable(REAL_LABELS, directory=False)
+)
+
+
 def _write_decoded(path: Path, calls: list[tuple[str, int, int, float]]) -> None:
     """Write one file in FinaleMe's decoded format.
 
@@ -336,7 +371,7 @@ def test_the_package_imports_without_torch():
 
 
 @pytest.mark.skipif(
-    not (REAL_DECODED_DIR.is_dir() and REAL_LABELS.is_file()),
+    not _REAL_COHORT_PRESENT,
     reason="the cached FinaleMe decoded output is not present",
 )
 def test_the_real_published_cohort_loads():
