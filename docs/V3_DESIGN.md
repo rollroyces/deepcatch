@@ -95,6 +95,13 @@ because:
    screening prevalence, that's ~3:1 false-positive-to-true-positive. The model
    needs to push spec to 99.5% or 99.9% (Galleri territory), not accept 99%.
 
+Those two figures were measured in the **companion repository**
+(`results/fusion_ablation.json`): its frag-only Sens@99% is 0.755 and its
+fusion Sens@99% is 0.843. The frag-only 0.755 is in this repository too, with
+the same value (`results/fusion_ablation_isotonic.json`); the fusion figure is
+not — this repository's own isotonic run of the same pairing gives a lower
+figure for both of its strategies, in the same artifact.
+
 ### v3 target metrics (revised 2026-09-17 after post-design session)
 
 The original 09-13 targets were aspirational. The 09-13→09-17 optimization rounds
@@ -122,6 +129,16 @@ plausibly ship:
 | Macro OvR AUC (5-class) | 0.970 | **0.97 (no regression)** | Saturation, no gain expected | Same reason |
 | Calibration (Brier score) | not reported | **<0.05** | Mandatory | Isotonic calibration now the lever for Sens@spec, not model capacity |
 | Per-cancer-type AUC, min over types | ~0.92 | **0.85 minimum** (preserved) | Avoid >0.10 spread | Floor only; ceiling not chased |
+
+**Where the v2.2 baselines come from.** Two of the numbers in the table
+above were measured in the companion repository, not in this one: the
+**0.843** fusion Sens@99% is its `results/fusion_ablation.json`, and the
+**0.970** five-class macro OvR is its
+`results/multiclass_classification.json`. The frag-only **0.755** is in
+this repository as well (`results/fusion_ablation_isotonic.json`), and
+the companion holds the same value. This repository's own isotonic run
+of the same pairing gives a lower figure for both of its strategies, so a
+reader who looks for 0.843 here will not find it.
 
 **Honest framing.** The 0.85 Sens@99% target was wishful: no technique this
 session exceeded 0.84 at 99% spec, and the only path that moved it (CADD
@@ -405,6 +422,13 @@ Total estimate: **5-6 hours wall time** for an experienced engineer + ~30 min CP
 
 v3 is shippable as v3.0 when **all** of the following are met. Criteria 1–4
 are the v3.0 acceptance gate; criterion 5 is the v3.1 stretch bar.
+
+The v2.2 baselines these criteria are written against were measured in the
+companion repository: the **0.755** and **0.843** Sens@99% figures are its
+`results/fusion_ablation.json` (the frag-only 0.755 is in this repository
+too, in `results/fusion_ablation_isotonic.json`), and the **0.970**
+five-class macro OvR is its `results/multiclass_classification.json`. See
+§2 for the full note.
 
 **v3.0 acceptance (revised 2026-09-17):**
 

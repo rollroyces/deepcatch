@@ -74,6 +74,46 @@ def _paragraphs(text: str) -> list[str]:
     return [p for p in re.split(r"\n\s*\n", text) if p.strip()]
 
 
+# The figures the companion repository measured, as the documents that
+# quote them write them. They are not in this repository's artifacts: the
+# fusion Sens@99% (0.843), the five-class macro OvR (0.970 / 0.9703), the
+# cross-channel fusion (0.9921) and the tissue-of-origin runs (0.9338,
+# 0.9533). A document that states one of them has to name where it came
+# from, in the section that states it.
+_COMPANION_QUOTED = (
+    ("docs/V3_DESIGN.md", "0.843"),
+    ("docs/V3_DESIGN.md", "0.970"),
+    ("docs/V3_DESIGN.md", "0.934"),
+    ("docs/V3_DESIGN.md", "75.5%"),
+    ("docs/V3_DESIGN.md", "84.3%"),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9703"),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9338"),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9533"),
+    ("docs/PORTFOLIO_ROADMAP.md", "0.9921"),
+)
+
+
+def _sections(text: str) -> list[str]:
+    """The document's sections, each with its heading.
+
+    A source note belongs next to the number it explains, and "next to"
+    has to mean something a reader can act on: the same section, not the
+    same document. The V3 design explains its evidence files in §1.3 and
+    states the companion's baselines in §2, so a document-level check
+    would have passed while a reader of §2 still had no way to know.
+    """
+    sections: list[str] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        if re.match(r"^#{1,6}\s", line) and current:
+            sections.append("\n".join(current))
+            current = []
+        current.append(line)
+    if current:
+        sections.append("\n".join(current))
+    return sections
+
+
 # A `results/...` path a document points at.
 _CITED_ARTIFACT = re.compile(r"results/[A-Za-z0-9_./-]+\.json")
 
@@ -896,6 +936,48 @@ def test_the_readme_says_where_the_benchmark_input_comes_from():
                 "that every number on it is in a committed artifact, and "
                 "that claim has to be true."
             )
+
+    # The same rule for the documents, and by SECTION rather than by
+    # document: a number's source belongs next to the number. Two
+    # documents stated the companion repository's figures as if they
+    # were this repository's own -- the V3 design's v2.2 baseline table
+    # (0.843 fusion Sens@99%, 0.970 macro OvR) and the portfolio
+    # roadmap's Phase C exit criterion (0.9921 cross-channel fusion) --
+    # and a reader who looked for them here would not find them, because
+    # this repository's own runs of the same measurements give slightly
+    # different numbers.
+    #
+    # The documents and the figures are NAMED here rather than found by
+    # value, because a value cannot identify them: every one of these
+    # numbers coincides with an unrelated value in this repository's own
+    # artifacts -- 0.843 in four of them, 0.992 in thirteen, 0.953 in
+    # eleven, 0.934 in five, 0.970 in thirteen -- so a check that asked
+    # "does some artifact hold this number?" would find all of them and
+    # say nothing. The landing page's rows are pinned the same way, by
+    # their labels, in `_COMPANION_ROWS` above.
+    undeclared = []
+    for name, figure in _COMPANION_QUOTED:
+        path = _REPO_ROOT / name
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for section in _sections(text):
+            if figure not in section:
+                continue
+            if re.search(r"companion|cfdna-fragmentomics-pipeline|archived",
+                         section, re.I):
+                continue
+            undeclared.append(f"{name}: {figure}")
+    assert not undeclared, (
+        "these documents state a figure the companion repository measured "
+        f"without naming it: {undeclared}. The number is real, but it is "
+        "not in this repository's artifacts, so a reader who looks for it "
+        "here will not find it. Say in the same section where it came "
+        "from -- the companion repository's public artifacts, or an "
+        "archived run -- the way the landing page and the roadmap's own "
+        "table do."
+    )
 
 
 def test_every_figure_the_manuscript_includes_exists():

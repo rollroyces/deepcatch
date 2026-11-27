@@ -143,7 +143,7 @@ pretrained-model breakthrough.
 | Integrate GNN embeddings as 6th channel | 1 week | trained GNN |
 | Re-evaluate fusion AUC with methylation channel | 1 week | integrated model |
 
-**Exit criteria:** AUC improvement over 0.9921 fusion baseline (currently no signal that methylation will help at this cohort size — **honest**).
+**Exit criteria:** AUC improvement over the 0.9921 cross-channel fusion baseline (the companion repository's `results/fusion_ablation.json`; this repository's own run of the same pairing is lower — currently no signal that methylation will help at this cohort size — **honest**).
 
 ### Phase D — Clinical validation (6-12 months, requires external collaborators)
 

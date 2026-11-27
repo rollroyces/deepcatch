@@ -436,6 +436,26 @@ cohort size.
 
 ### Fixed
 
+- **Two documents stated the companion repository's numbers as this
+  repository's own.** The V3 design's v2.2 baseline table (0.843 fusion
+  Sens@99%, 0.970 macro OvR) and the portfolio roadmap's Phase C exit
+  criterion (0.9921 cross-channel fusion) are measurements made in the
+  public companion repository. This repository's own runs of the same
+  measurements give slightly different numbers — 0.8405 and 0.8325 for
+  the fusion pairing, 0.9884 for the cross-channel fusion — so a reader
+  who looked for 0.843 or 0.9921 here would not find them. Both
+  documents now say where the numbers came from, in the section that
+  states them.
+
+  A check holds it: the section that states one of the companion's
+  figures has to name the companion repository. The documents and the
+  figures are named in the check rather than found by value, because
+  every one of these numbers coincides with an unrelated value in this
+  repository's own artifacts — 0.843 in four of them, 0.992 in
+  thirteen, 0.953 in eleven, 0.934 in five, 0.970 in thirteen — so a
+  check that asked "does some artifact hold this number?" would find
+  all of them and say nothing.
+
 - **A test that checked the network share at collection time could
   silently stop running.** The methylation cohort is reached through a
   symlink to the NAS, and the test that loads the real published cohort
