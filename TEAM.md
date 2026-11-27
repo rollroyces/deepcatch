@@ -13,7 +13,7 @@ collaborative team as the right people appear.
 
 ---
 
-## 1. Current team (as of 2026-08-28)
+## 1. Current team (unchanged since 2026-08-28; confirmed 2026-11-27)
 
 ### 1.1 Lead — Yu Ching Lam (Independent Researcher)
 
@@ -361,11 +361,11 @@ in the next 6 months:
 
 | Quarter | Goal | Required collaboration |
 |---|---|---|
-| **Q1 (now)** | arXiv preprint — `paper/biorxiv_submission_v2.3.0.pdf` is compiled and current; the upload needs the author's account, and the Zenodo DOI needs the GitHub integration (see `ZENODO_SETUP.md`) | None — Yu Ching Lam |
+| **Q1 (now)** | arXiv preprint — `paper/biorxiv_submission_v2.3.0.pdf` is compiled and current, and the source bundle is built and verified; **the upload needs the author's arXiv account and his own Submit Article click**, and the licence choice is his (CC BY 4.0 recommended) | None — Yu Ching Lam |
 | **Q1 (measured)** | **Methylation channel**: FinaleMe runs end-to-end on real public fragments and the channel is a **null** (its AUC equals the library-depth baseline; matched-locus difference 0.0 over 103,863 CpGs, p=1.0). The blocker is a deep, size-unselected MspI cohort that is not publication 6 | §2.2 methylation expert, to review the mechanism and the null |
-| Q1 | ORCID + Zenodo deposit (manual) | None — Yu Ching Lam |
-| Q2 | Per-cancer-type AUC table | §2.4 software engineer (data prep) |
-| Q2 | Head-to-head vs Galleri (methylation) | §2.2 methylation expert |
+| Q1 | **Zenodo deposit: done** — v2.3.0 is archived as 10.5281/zenodo.24453044. **ORCID: the record exists** (0009-0008-9113-769X) and needs three edits — end the Michigan employment, add the CUHK study under Educations, add the Zenodo DOI as a work — plus the GitHub link it has no record of | None — Yu Ching Lam |
+| Q2 | ~~Per-cancer-type AUC table~~ **done** — LUAD 0.9825, OV 0.9930, CRC 0.9754, BRCA 0.9738, HCC 0.7221 (`results/per_cancer_sens_at_spec.json`) | — |
+| Q2 | Head-to-head vs Galleri (methylation) — a comparator table for DELFI, CancerSEEK, Galleri, CAPP-Seq and FinaleMe is in the methods manuscript §3.5; the open-data Sens@99% comparison is in the sibling's published benchmark | §2.2 methylation expert |
 | Q2 (conditional) | Methylation GNN training on real data (Phase 4) | §2.2 methylation expert + GPU access |
 | Q3 | Held-out clinical validation | §2.1 clinical co-author |
 | Q3 | ComBat / limma harmonization comparison | §2.3 statistician |
@@ -385,7 +385,11 @@ Bioinformatics or PLOS Computational Biology.
 
 - **GitHub Issues** (preferred): open an issue on either repo with
   the `question` tag.
-- **GitHub Discussions** (if enabled): for open-ended conversation.
+- **GitHub Discussions**: enabled on **DeepCatch**
+  (<https://github.com/rollroyces/deepcatch/discussions>), for
+  open-ended conversation. It is *not* enabled on
+  `cfdna-fragmentomics-pipeline`, so a discussion started there has
+  nowhere to live.
 - **Email**: for sensitive or off-the-record questions, use the
   address in `paper/BIORXIV_SUBMISSION.md` (after you fill in
   the placeholder).
@@ -416,7 +420,7 @@ Bioinformatics or PLOS Computational Biology.
 
 ---
 
-## 7. Current state (v2.3.0, 2026-11-16)
+## 7. Current state (v2.3.0 plus the public plasma cohorts, 2026-11-26)
 
 Every figure in this table is quoted from a committed artifact in
 `results/`, not from a memory of an earlier run. The audit summary this
@@ -425,10 +429,16 @@ behind: it still listed the per-cancer AUC, the methylation channel and
 the mutation panel as not done, and quoted a fusion AUC the fusion
 artifact no longer holds.
 
+This table had started to fall behind in the same way — it was written
+for v2.3.0 (released 2026-11-23) and did not mention the five further
+public plasma cohorts scored after it, which is what the collaborator
+ask below now rests on.
+
 | Asset | Status | Documented in |
 |---|---|---|
 | Tumor-naive fragmentomics, cross-study (public FinaleDB) | ✅ pooled AUC 0.9684 ± 0.0027 (GC-corrected); 0.9770 legacy; 0.9761 with motifs | `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md` |
 | **Held-out external validation on public data** | ✅ **0.9444** (pub 7, WGS, n=31), **0.708** (pub 1, WGS, n=52), **0.7385** pooled over the publications carrying both classes; pub 9 (case-only) sensitivity 0.6569 | `docs/EXTERNAL_VALIDATION.md` |
+| **Five further public plasma cohorts** (ccRCC, SAUNA, PHTS, end-motif, immunotherapy) | ✅ each scored with a confound control, so a null is readable as "this data has no signal" rather than "our model does not transfer". **ccRCC**: the ranking transfers — 0.9444 [0.8156, 1.0], exact permutation p = 0.0043 — with sequencing depth as a disclosed confound (0.8333 alone; 0.9722 with the depth removed). **SAUNA**: a graded label, so the score tracks tumour fraction (Spearman rho 0.8154 within the CRC samples, p = 0.0355; the short/long ratio carries more, 0.9643). **PHTS**: a screening cohort with no class signal at all (0.4506 [0.3343, 0.5669]; an in-cohort model reaches 0.5465). **End-motif**: 0.8207 on the published statistic (permutation p = 5e-05), but the same features separate two cancer groups from different studies at 0.9996. **Immunotherapy**: a treatment-response endpoint (0.3373), while the same features separate two collection centres at 0.9813 | `docs/PUBLIC_DATA_SOURCES.md` §6.1–§6.5, `results/external_cohort_zenodo_*.json` |
 | Leave-one-study-out transfer | ✅ 0.6805 (Jiang→Cristiano) / 0.9361 (Cristiano→Jiang) against in-domain 0.9789 / 0.969 | `docs/CROSS_STUDY_LOSO.md` |
 | Cross-repo fusion | ✅ naive average **0.9884 ± 0.0010**, LR fusion 0.9884 ± 0.0009, isotonic 0.9849 ± 0.0014 (10 seeds, n=627; the mutation channel is synthetic, calibrated to AUC 0.92) | `RESULTS.md` §3 |
 | Per-cancer-type AUC and sens@spec | ✅ LUAD 0.9825, OV 0.9930, CRC 0.9754, BRCA 0.9738, HCC 0.7221 — **the spread is real, and that is the interesting part** | `results/per_cancer_sens_at_spec.json` |
@@ -469,11 +479,18 @@ artifact no longer holds.
 | 2026-08-28 | USAGE.md (510-520 lines) added to both repos |
 | **2026-08-28** | **This TEAM.md (project team structure documented)** |
 | 2026-08-28 | bioRxiv preprint submission: **2 user actions pending (ORCID + email)** |
-| 2026-Q3 (planned) | If collaborators appear: per-cancer-type AUC, head-to-head vs Galleri, held-out validation |
+| 2026-11-23 | **v2.3.0 released** — held-out external validation (0.9444), leave-one-study-out (0.6805), regularized late fusion (0.9825) replacing the neural encoder, the methylation channel measured as a null. Archived by Zenodo as **10.5281/zenodo.24453044** |
+| 2026-11-25 | **bioRxiv rejected the manuscript** under its affiliation rule; the preprint route moved to **arXiv** (the author's choice the same day) |
+| 2026-11-25 | The **ccRCC** public plasma cohort scored (the ranking transfers, 0.9444, with the depth confound disclosed) and the **PHTS** screening cohort scored (no class signal) |
+| 2026-11-25 | The **SAUNA** public plasma cohort scored (a graded tumour-fraction label; the score tracks it) |
+| 2026-11-26 | The **end-motif** (0.8207 on the published statistic, but the study structure is larger than any class effect) and **immunotherapy** (a treatment-response endpoint whose structure is the collection centre) public plasma cohorts scored |
+| 2026-11-26 | The arXiv source bundle is built and verified (9 pages, standalone), and every field of the submission form is written down. **Awaiting the author's arXiv account and his own Submit Article click** |
+| 2026-Q3 (planned) | If collaborators appear: per-cancer-type AUC ~~and held-out validation~~ — both done; a clinical cohort with a **tumour-burden axis** is what is now wanted (§2.1) |
 | 2026-Q4 (planned) | Methods-journal submission to Bioinformatics or PLOS Comp Bio |
 
 ---
 
-*Last updated: 2026-08-28* (round-4 audit consolidation + USAGE.md + TEAM.md)
+*Last updated: 2026-11-27* (v2.3.0, the five public plasma cohorts, and the
+arXiv route)
 
 *See git log for the precise commit.*

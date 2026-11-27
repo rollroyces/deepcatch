@@ -436,6 +436,24 @@ cohort size.
 
 ### Fixed
 
+- **The team document's current-state table had fallen a generation
+  behind.** `TEAM.md` §7 was headed "Current state (v2.3.0, 2026-11-16)"
+  -- a date before v2.3.0 was even released (2026-11-23) -- and it did
+  not mention the five further public plasma cohorts scored after it.
+  The section exists precisely because the summary it replaced "had
+  fallen a generation behind", and it had started to do the same. The
+  table now carries those five cohorts, each with the verdict its
+  artifact holds, and the date says what it covers.
+
+  The collaborator ask in §2.1 is the reason this matters: it tells a
+  wet-lab group that a low-burden screening cohort "is not what this
+  project needs", and the five cohorts are the evidence for that --
+  ccRCC transfers with a disclosed depth confound, SAUNA carries a
+  graded tumour fraction, PHTS is a screening cohort with no class
+  signal, end-motif's class AUC is larger than any study effect, and
+  immunotherapy's structure is the collection centre. §7 now says so
+  too.
+
 - **The collaborator quickstart pointed at a directory that is not in the
   repository.** Its "Need help" section offered
   `data/synthetic_collaborator_cohort/` as "the exact layout you can
