@@ -212,6 +212,28 @@ def test_the_manuscripts_declare_the_sections_and_the_assistance_their_venues_as
         f"the venue map says the JOSS paper's prose is {stated.group(1)} words; "
         f"paper.md measures {measured}")
 
+    # The methods manuscript's length was hand-counted too, and the hand
+    # count was wrong in both of its forms: the status document gave the
+    # whole file as 9,780 words (it reads 9,870) and the prose as ~7,800
+    # (it is 8,389). It is measured by its own script now, and the
+    # document has to agree with it.
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "count_methods_paper_words",
+        _REPO_ROOT / "scripts" / "count_methods_paper_words.py")
+    counter = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(counter)
+    methods_counts = counter.measure()
+    status = (_REPO_ROOT / "paper" / "METHODS_PAPER_STATUS.md").read_text(
+        encoding="utf-8")
+    for label, value in methods_counts.items():
+        written = f"{value:,} words"
+        assert written in status, (
+            f"paper/METHODS_PAPER_STATUS.md does not state the measured "
+            f"{label} count ({written}); it is measured by "
+            f"scripts/count_methods_paper_words.py")
+
     # The AI usage disclosure is the one section whose CONTENT JOSS
     # checks, not just its presence: the policy asks for the tools used,
     # the nature and scope of the assistance, and the author's

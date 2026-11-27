@@ -46,11 +46,20 @@
 **Total: ~4,470 words** (well under the 5,000-word ceiling; measured by `wc -w paper/METHODS_PAPER.md` = 4,428 — `wc -w` under-counts markdown table cells)
 
 > **The word count above is the September snapshot's, and the manuscript has
-> grown since: ~7,800 prose words as of 2026-11-26** (`wc -w` on the whole
-> file reads 9,780, which counts the table cells). The 5,000-word figure
-> was a working target, not a venue's limit: both venues this manuscript
-> targets (PLOS Computational Biology and Bioinformatics Advances) record
-> **no length limit** in `docs/JOURNAL_SUBMISSION.md` §2's venue table.
+> grown since.** Measured on 2026-11-27 by
+> `python3 scripts/count_methods_paper_words.py`: the whole file reads
+> **9,870 words** (what `wc -w` reads, which counts every table cell and
+> code block) and the prose is **8,389 words** (the same count with the
+> fenced code blocks and the table rows removed — what a reviewer reads).
+> The earlier figures here were written by hand and were wrong in both
+> forms: the whole-file count was given as 9,780 and the prose as ~7,800.
+> The script now prints both, and `--check` fails the build if this
+> document stops agreeing with them.
+>
+> The 5,000-word figure was a working target, not a venue's limit: both
+> venues this manuscript targets (PLOS Computational Biology and
+> Bioinformatics Advances) record **no length limit** in
+> `docs/JOURNAL_SUBMISSION.md` §2's venue table.
 
 ---
 

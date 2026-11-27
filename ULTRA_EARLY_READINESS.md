@@ -258,7 +258,7 @@ Two properties of the corrected control matter for reading it. First, it is **li
 
 **Implication for ultra-early signaling**: the neural foundation encoder remains not a current headline, but the fusion *layer* is now carried by the late-fusion estimators. The cross-study fragmentomics pipeline (1.1) and the panel-LLR detector (2.1) still carry the ultra-early signal today.
 
-The path forward is documented in `docs/PRODUCTION_ROADMAP.md` §6.3 and `NEXT_STEPS.md` §6: replace the SPRT-based CET Stage 2 with a censored-Poisson hierarchical-Bayes tracker; build a per-arm sequencing-noise model; pair on real plasma.
+The path forward is documented in `docs/PRODUCTION_ROADMAP.md` §6 (item 3, the longitudinal Stage 2 redesign) and `NEXT_STEPS.md` §6: replace the SPRT-based CET Stage 2 with a censored-Poisson hierarchical-Bayes tracker; build a per-arm sequencing-noise model; pair on real plasma.
 
 ### 3.2 The methylation channel — measured, and a null
 

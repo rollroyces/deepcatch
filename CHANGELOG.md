@@ -436,6 +436,33 @@ cohort size.
 
 ### Fixed
 
+- **The methods manuscript's length was hand-counted, and the hand count
+  was wrong in both of its forms.** `paper/METHODS_PAPER_STATUS.md` gave
+  the whole file as 9,780 words and the prose as ~7,800; the file
+  actually reads **9,870** words (what `wc -w` reads) and its prose is
+  **8,389** (the same count with the fenced code blocks and the table
+  rows removed -- what a reviewer reads). A hand count of a document
+  that grows is a number that is wrong the moment the document is
+  edited, and this one was deciding whether the manuscript fits.
+  `scripts/count_methods_paper_words.py` now measures it by one rule
+  every time, prints both counts, and `--check` fails the build if the
+  status document stops agreeing with them. The count follows `wc -w`'s
+  own rule, so the number the document prints is the number the command
+  it tells the reader to run produces.
+
+- **Three documents pointed at a section that does not exist.** A link to
+  a file that exists is only half the promise: the reference usually
+  names a SECTION of it, and a section that was renumbered -- or that
+  never existed -- sends the reader to the wrong place with nothing to
+  signal that the citation was already stale. `USAGE.md` pointed twice
+  at a subsection of `RESULTS.md` that RESULTS.md does not have: its
+  decision-curve and PPV material is the file's Section 4. And
+  `ULTRA_EARLY_READINESS.md` pointed at a subsection of
+  `PRODUCTION_ROADMAP.md` that has no subsections at all -- the material
+  it meant is the roadmap's Section 6, item 3. The internal-link check
+  now reads the section number as well as the file, and both heading
+  styles the tree uses ("## 6. ..." and "## Section 4: ...").
+
 - **A published document carried a path only one person could follow.**
   `docs/PUBLICATION_READINESS.md` named the labels and features
   directories of the sibling repository as

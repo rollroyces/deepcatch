@@ -294,7 +294,7 @@ Output:
 - **0.4% (annual incidence)** is conservative; understates PPV.
 - **2.0-3.5% (point prevalence)** is realistic for US adults 50+.
 - For a screening program, use the point-prevalence numbers.
-- See [`RESULTS.md` §4.1](RESULTS.md) for the full table and discussion.
+- See [`RESULTS.md` §4](RESULTS.md) for the full table and discussion.
 
 ---
 
@@ -365,7 +365,7 @@ Most scripts accept:
 
 - **PPV** = P(cancer | test positive). Use **point prevalence** (not annual incidence) for a real screening program.
 - US 50+ point prevalence: ~1.5-2.0% (active treatment/surveillance), ~3.5% (5-year limited-duration).
-- See [RESULTS.md §4.1](RESULTS.md) for the full PPV table.
+- See [RESULTS.md §4](RESULTS.md) for the full PPV table.
 
 ### 5.4 When results look wrong
 
