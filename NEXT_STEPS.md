@@ -99,9 +99,22 @@ about DeepCatch (see `results/prof_jiang_4mer_analysis/summary_for_professor_jia
 ## 2. Validate the FLARE dataset longitudinal tracking (2-4 weeks)
 
 We downloaded **GSE317007** (FLARE pipeline, 6 HNSCC patients × 2 time points,
-ONT sequencing, 256 4-mer end-motif frequencies). The data is at
-`/tmp/GSE317007_motifs.txt.gz`. DeepCatch's fragmentomics module already
-validates against it (CG-depletion, AT-enrichment pattern confirmed).
+ONT sequencing, 256 4-mer end-motif frequencies). DeepCatch's fragmentomics module
+already validates against it (CG-depletion, AT-enrichment pattern confirmed).
+
+**The downloaded copy is gone.** It lived at
+`/tmp/GSE317007_motifs.txt.gz`, outside this repository, and has since
+been cleared -- there is no copy here or on the NAS. Fetch it again
+from GEO (open access; the deposit ships one processed 12×256 motif
+matrix under its own name):
+
+```bash
+curl -L -o data/GSE317007_normalized_motifs_matrix.txt.gz \
+  "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE317nnn/GSE317007/suppl/GSE317007_normalized_motifs_matrix.txt.gz"
+```
+
+`data/README.md` §3 and `docs/CADD_FLARE_VALIDATION.md` say the same
+thing.
 
 **What's needed for full validation:**
 - Patient-to-timepoint mapping (which QA IDs are the same patient at C1D1 vs C5D1)
@@ -142,7 +155,7 @@ Each requires a Data Access Committee application (2-6 month turnaround).
 | **CAPP-Seq NSCLC MRD** (Newman 2016) | 40 patients, serial draws | N/A (MRD) | EGA | Contact authors |
 | **PanSeer / Taizhou** | 123,115 enrolled | ✅ Yes | EGA DAC | Requires DAC approval |
 | **Snyder et al. 2016** | Healthy cfDNA nucleosome maps | N/A | GEO: GSE71378 | Open access |
-| **FLARE / GSE317007** | 6 pts × 2 time points | ❌ No | GEO | Open access ✅ Already downloaded |
+| **FLARE / GSE317007** | 6 pts × 2 time points | ❌ No | GEO | Open access ✅ **not on disk** — re-download (§2) |
 | **GSE185307** (cfDNA meth) | 24 samples, cancer + controls? | Possibly | GEO | Check → download if accessible |
 
 **Templates needed:**
@@ -210,20 +223,31 @@ a redesign before it can claim a clinical benefit. The 2026 literature points to
 
 ---
 
-## 7. Papers & preprints (when you have at least one real-data result)
+## 7. Papers & preprints
 
-**Minimum publishable unit:**
-"Panel-based ultra-sensitive MRD detection from cfDNA: a spike-in benchmark
-and real-plasma fragmentomics validation"
+**The condition this section used to carry is met.** It was headed "when
+you have at least one real-data result", and there are now several: the
+held-out public validation (0.9444 on a publication that contributed no
+training data), five further public plasma cohorts each scored with a
+confound control, the leave-one-study-out transfer measurement, and the
+methylation channel measured as a null on real public fragments.
 
-Content:
-- TCGA spike-in benchmark (panel AUC 0.92 @ 0.1% ctDNA, full sweep)
-- Jiang 4-mer real plasma (HCC AUC 0.98 nested CV)
-- FLARE fragmentomics cross-validation (independent dataset)
-- Assay sweep → production design guidance (duplex UMI + 50k× depth)
+**The preprint is the paper, and it is compiled.** The unit this section
+described -- a spike-in benchmark plus real-plasma fragmentomics
+validation -- is `paper/biorxiv_submission_v2.3.0.pdf` (9 pages, 3
+figures), with the arXiv source bundle built and verified. What remains
+is not writing but §0: the arXiv account, the licence choice, and the
+**Submit Article** click. The venue map, the order, and the reasoning
+behind it are in `docs/JOURNAL_SUBMISSION.md`: arXiv first, then **JOSS**
+if the contribution is the software and **PLOS Computational Biology** (or
+**Bioinformatics Advances**) if it is the measurement.
 
-**Target journals:** Bioinformatics, PLOS Computational Biology, BMC Genomics,
-or JCO Clinical Cancer Informatics (if you add clinical validation).
+**One real-data item is still missing from it, and it is §1.** The Jiang
+4-mer nested cross-validation needs Prof. Jiang's Table S1 file, which
+was removed from this repository for privacy and has to come from the
+lab. The preprint does not claim it. The figure this repository still
+quotes for that cohort (0.9845) carries feature-selection leakage, so
+the honest nested-CV number is unmeasured until the file is on disk.
 
 ---
 
@@ -247,7 +271,7 @@ or JCO Clinical Cancer Informatics (if you add clinical validation).
 | `review/agent_review_2026-08-10.md` | Full external review + fix log |
 | `docs/PRODUCTION_ROADMAP.md` | Production validation plan with literature references |
 | `results/real_tcga_validation.json` | Panel AUC 0.921 verified (20 LUAD patients) |
-| `/tmp/GSE317007_motifs.txt.gz` | Real cfDNA fragmentomics data (FLARE, downloaded & validated) |
+| `/tmp/GSE317007_motifs.txt.gz` | Real cfDNA fragmentomics data (FLARE) — **downloaded once, since cleared**; re-download from GEO (§2) |
 
 ---
 

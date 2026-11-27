@@ -39,13 +39,19 @@ The pipeline will:
 
 ## 3. FLARE fragmentomics (GSE317007)
 
-**File:** Already downloaded to `/tmp/GSE317007_motifs.txt.gz`
+**File:** **not on disk.** The motif matrix was downloaded once to
+`/tmp/GSE317007_motifs.txt.gz`, which was a temporary path outside this
+repository; it has since been cleared, so there is no copy here or on
+the NAS. `docs/CADD_FLARE_VALIDATION.md` records the same absence.
 **Source:** GEO GSE317007 — FLARE pipeline, 6 HNSCC patients × 2 time points
 **Status:** Fragmentomics features validated; clinical metadata (response labels)
 needed for full longitudinal validation
-**To copy permanently:**
+**To fetch it:**
 ```bash
-cp /tmp/GSE317007_motifs.txt.gz data/GSE317007_flare_motifs.txt.gz
+# The deposit ships exactly one processed file: a 12x256 normalized
+# 5'-end motif matrix. GEO's own supplementary file, under its own name.
+curl -L -o data/GSE317007_normalized_motifs_matrix.txt.gz \
+  "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE317nnn/GSE317007/suppl/GSE317007_normalized_motifs_matrix.txt.gz"
 ```
 **Contact for clinical metadata:**
 Loris De Cecco (loris.dececco@istitutotumori.mi.it)

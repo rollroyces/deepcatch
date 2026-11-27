@@ -436,6 +436,38 @@ cohort size.
 
 ### Fixed
 
+- **Three documents said the FLARE data was already downloaded, and it
+  was not.** The motif matrix was fetched once to
+  `/tmp/GSE317007_motifs.txt.gz` -- a temporary path outside this
+  repository -- and that path has since been cleared, so there is no
+  copy here or on the NAS. `data/README.md` still said "Already
+  downloaded to ..." and gave a `cp` command to copy it somewhere
+  permanent, which would have failed; `NEXT_STEPS.md` said the same in
+  its FLARE section, in its dataset table, and in its quick reference.
+  The repository already contradicted itself: `docs/CADD_FLARE_VALIDATION.md`
+  records the absence correctly. The three now say the file is gone and
+  give the fetch command -- GEO's own supplementary file, under its own
+  name, which the checked URL serves (12,012 bytes).
+
+  **Nothing stopped a document claiming a file is already there.** A
+  statement that something is present now has to name a path, and that
+  path has to exist; a claim that names no path is flagged as
+  unverifiable. Only the phrases that assert a *completed* presence are
+  read, so "once data is on disk" -- a statement about the future -- is
+  left alone.
+
+- **The next-steps document's papers section described a condition that
+  had already been met.** It was headed "when you have at least one
+  real-data result", and there are now several, so the section now says
+  so. Its "minimum publishable unit" and its target-journal list were
+  also stale: the unit it described is the compiled preprint, and the
+  venues it listed were not the ones the venue map chooses. The section
+  now points at §0 for what is left to do and at
+  `docs/JOURNAL_SUBMISSION.md` for the order, and it names the one
+  real-data item the preprint still does not carry -- the Jiang nested
+  cross-validation, whose honest number is unmeasured until the lab's
+  Table S1 file is on disk.
+
 - **The team document's current-state table had fallen a generation
   behind.** `TEAM.md` §7 was headed "Current state (v2.3.0, 2026-11-16)"
   -- a date before v2.3.0 was even released (2026-11-23) -- and it did

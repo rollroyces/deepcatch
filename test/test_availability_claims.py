@@ -560,6 +560,53 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
           "delivered. Say how it is made, or say that it is not included."
     )
 
+    # A document must not say a file is already there when it is not.
+    # The FLARE motif matrix was fetched once to a path outside the
+    # repository, and three documents kept saying "already downloaded"
+    # long after that path was cleared -- so a reader following them
+    # would not fetch it, and the FLARE validation could not run.
+    #
+    # The claim has to be checkable: a statement that something is
+    # already present must name a path, and that path must be there.
+    # Only the phrases that assert a *completed* presence are read;
+    # "once data is on disk" is a statement about the future and is
+    # left alone.
+    claimed = []
+    for name in _tracked("*.md"):
+        if name in {"CHANGELOG.md", "AUDIT_REPORT.md", "AUDIT_REPORT_2.md"}:
+            # These are records of what was said when, and the point of
+            # a record is that it keeps the old wording.
+            continue
+        path = _REPO_ROOT / name
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for match in re.finditer(
+                r"[^\n|]{0,160}\b(?:already downloaded|downloaded to|"
+                r"downloaded and validated|already present)\b[^\n|]{0,160}",
+                text, re.I):
+            sentence = match.group()
+            paths = re.findall(r"`(/[\w./-]+)`", sentence)
+            if not paths:
+                claimed.append(
+                    f"{name}: {sentence.strip()} (it names no path, so the "
+                    "claim cannot be checked)")
+                continue
+            for target in paths:
+                if not (Path(target) if target.startswith("/") else
+                        _REPO_ROOT / target).exists():
+                    claimed.append(
+                        f"{name}: {sentence.strip()} ({target} is not there)")
+    assert not claimed, (
+        "a document says a file is already present, but it is not "
+        "there:\n  "
+        + "\n  ".join(claimed)
+        + "\nA reader who takes that at face value will not fetch the file, "
+          "and the work that needs it will not run. Either make the file "
+          "part of the repository, or say where to fetch it from."
+    )
+
 
 def test_the_reproduce_driver_says_how_to_build_the_missing_feature_cache():
     """The missing-cache message must name the remedy, not just the knob.
