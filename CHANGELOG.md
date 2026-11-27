@@ -344,6 +344,25 @@ below describe what that release contains.
 
 ### Fixed
 
+- **The submission form's field values were checked against nothing.** The
+  form checker resolved every NUMBER the form quotes against the artifact
+  it comes from, but the arXiv sheet's words -- the title, the byline, the
+  affiliation, the ORCID, the categories, the DOI in the Comments field,
+  the licence and the archive's name -- were only as good as the day they
+  were typed. A sheet carrying the v2.0-era title (the one bioRxiv
+  rejected on 2026-11-25) or an institutional affiliation would have passed
+  every check and put a different paper on the arXiv page than the PDF
+  carries. Each of those fields is now read out of the repository and
+  compared: the title against `paper/paper.tex` and `CITATION.cff`, the
+  byline and the affiliation against the declared ones, the ORCID against
+  the citation metadata, the categories against the archive the author
+  registers with, the Comments field against the released DOI and the
+  repository URL, the licence against arXiv's own options and against the
+  licence the manuscript states on its first page, and the archive's name
+  against the file the bundle builder writes. Every field was tried
+  against a copy of the sheet with that field broken, and every one of
+  them is caught.
+
 - **The submission form was checked against six of the numbers it
   quotes.** `paper/BIORXIV_SUBMISSION.md` is gitignored, so the check
   that guards it runs only on the author's machine -- which is where

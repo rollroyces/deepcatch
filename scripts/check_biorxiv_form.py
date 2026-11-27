@@ -1,10 +1,21 @@
 #!/usr/bin/env python3
-"""Check that the bioRxiv submission form still matches the manuscript.
+"""Check that the submission form still matches the manuscript.
 
 `paper/BIORXIV_SUBMISSION.md` is the field-by-field form Royce fills in on
-bioRxiv. It states the abstract's character count and repeats the headline
-numbers, so it can go stale the moment `paper/paper.tex` changes. This
-script compares the two and reports any drift.
+the preprint server. It states the abstract's character count and repeats
+the headline numbers, so it can go stale the moment `paper/paper.tex`
+changes. This script compares the two and reports any drift.
+
+Two kinds of drift are checked:
+
+* the NUMBERS the form quotes, each resolved against the artifact it
+  claims to come from, and
+* the FIELD VALUES of the arXiv sheet -- the title, the byline, the
+  affiliation, the ORCID, the categories, the DOI in the Comments field,
+  the licence and the archive's name -- each read out of the repository
+  and compared. The second kind is the one that puts a different paper on
+  the arXiv page than the PDF carries: the numbers can all be right while
+  the title is the one bioRxiv rejected on 2026-11-25.
 
 The character count uses exactly the method the regression test
 (`test/test_paper_numbers_match_artifacts.py::
@@ -25,12 +36,25 @@ if os.path.join(ROOT, "scripts") not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import benchmark_numbers as _numbers  # noqa: E402
 import generate_preprint_abstract as _abstract  # noqa: E402
+import make_arxiv_bundle as _bundle  # noqa: E402
 
 TEX = os.path.join(ROOT, "paper", "paper.tex")
 FORM = os.path.join(ROOT, "paper", "BIORXIV_SUBMISSION.md")
+CITATION = os.path.join(ROOT, "CITATION.cff")
 
 LIMIT = 3000
 MARGIN = 2950
+
+# The licence options arXiv's form offers. The sheet has to name one of
+# them, because the dropdown and the sheet are two places the same choice
+# is written down.
+ARXIV_LICENCES = (
+    "CC BY 4.0",
+    "CC BY-SA 4.0",
+    "CC BY-NC-SA 4.0",
+    "CC BY-NC-ND 4.0",
+    "CC0",
+)
 
 
 def artifact_value(artifact: str, path) -> float | None:
@@ -135,6 +159,33 @@ def abstract_text(tex: str) -> str:
     counted a string nobody would ever paste.
     """
     return _abstract.latex_abstract(tex)
+
+
+def arxiv_sheet(form: str) -> dict[str, str]:
+    """The arXiv sheet's rows, as field name -> value.
+
+    The sheet holds two tables -- the registration form's fields and the
+    submission form's -- and this reads both. The first row of a name
+    wins, and the two tables name no field alike: the registration table
+    says "Full name" where the submission table says "Authors", so one
+    does not overwrite the other.
+    """
+    start = form.find("## 3a.")
+    if start == -1:
+        return {}
+    end = form.find("\n## ", start + 1)
+    section = form[start:end if end != -1 else len(form)]
+    rows: dict[str, str] = {}
+    for line in section.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or not cells[0]:
+            continue
+        if set(cells[0]) <= set("-: "):
+            continue
+        rows.setdefault(cells[0], cells[1])
+    return rows
 
 
 def main() -> int:
@@ -300,6 +351,131 @@ def main() -> int:
             problems.append(
                 f"the form quotes {value}, which the v2.3.0 regeneration "
                 f"superseded")
+
+    # The arXiv sheet's FIELD VALUES -- the title, the byline, the
+    # affiliation, the categories, the DOI in the Comments field, the
+    # licence -- are what the author types into arXiv's form. Every one
+    # of them is a fact the repository already holds, and each is checked
+    # against it here: a sheet that carries an older title or a different
+    # affiliation puts a different paper on the arXiv page than the one
+    # the PDF carries. The sheet's NUMBERS were already resolved against
+    # their artifacts; these are the words.
+    sheet = arxiv_sheet(form)
+    if sheet:
+        cff = open(CITATION, encoding="utf-8").read()
+        title = _abstract.latex_title(tex)
+        name, _affiliation, _orcid = _abstract.latex_author(tex)
+        cff_orcid = _abstract.citation_orcid(cff)
+        declared = re.search(r'^\s*affiliation:\s*"(.*?)"', cff, re.M)
+        declared = (declared.group(1).split("(")[0].strip()
+                    if declared else "")
+        doi = _abstract.citation_field(cff, "doi")
+        repo = _abstract.citation_field(cff, "repository-code")
+
+        def field(key: str) -> str:
+            return sheet.get(key, "")
+
+        title_cell = field("Title")
+        if title and title not in title_cell:
+            problems.append(
+                f"the arXiv sheet's title is {title_cell[:70]!r}; the "
+                f"manuscript's title is {title!r}")
+
+        authors = field("Authors")
+        if name and name not in authors:
+            problems.append(
+                f"the arXiv sheet's author line does not name {name!r}")
+        if declared and declared not in authors:
+            problems.append(
+                f"the arXiv sheet's author line does not carry the declared "
+                f"affiliation {declared!r}")
+
+        affiliation_cell = field("Author affiliation")
+        if declared and declared not in affiliation_cell:
+            problems.append(
+                f"the arXiv sheet's affiliation field is "
+                f"{affiliation_cell[:60]!r}; the declared affiliation is "
+                f"{declared!r}")
+
+        orcid_cell = field("ORCID")
+        if cff_orcid and cff_orcid not in orcid_cell:
+            problems.append(
+                f"the arXiv sheet's ORCID field does not carry {cff_orcid}")
+
+        # The categories decide which moderators see the paper and which
+        # archive's readers find it. A category outside the archive the
+        # author registered with is not a field arXiv accepts, so the
+        # sheet's categories are checked against the archive rather than
+        # against taste.
+        categories = field("Categories")
+        # The cell states the categories and then explains them -- which
+        # categories cover what, and why no computer-science one is named.
+        # Only the value is the field, so only the part before the
+        # explanation is read; otherwise the explanation's own mention of
+        # a category would count as the field's content.
+        value_part = categories.split("—")[0]
+        named = set(re.findall(r"\b([a-z-]+\.[A-Z]{2})\b", value_part))
+        if not named:
+            named = set(re.findall(r"\b([a-z-]+\.[A-Z]{2})\b", categories))
+        if not named:
+            problems.append(
+                "the arXiv sheet names no category; arXiv asks for a primary "
+                "one")
+        wrong = sorted(c for c in named if not c.startswith("q-bio."))
+        if wrong:
+            problems.append(
+                f"the arXiv sheet names {', '.join(wrong)}; the paper is a "
+                "q-bio paper, and the author registers with q-bio")
+        if "q-bio.GN" not in named:
+            problems.append(
+                "the arXiv sheet does not name q-bio.GN as a category")
+
+        comments = field("Comments")
+        if doi and doi not in comments:
+            problems.append(
+                f"the arXiv sheet's Comments field does not carry the "
+                f"released DOI {doi}")
+        if repo and repo not in comments:
+            problems.append(
+                f"the arXiv sheet's Comments field does not carry the "
+                f"repository URL {repo}")
+
+        licence = field("License")
+        if licence and not any(option in licence
+                               for option in ARXIV_LICENCES):
+            problems.append(
+                "the arXiv sheet does not name one of arXiv's licence "
+                f"options ({', '.join(ARXIV_LICENCES)})")
+        # The sheet's RECOMMENDED option is the bolded one, and it is what
+        # the author is expected to pick. A recommendation that is not one
+        # of arXiv's options cannot be picked at all.
+        first_bold = re.search(r"\*\*(.+?)\*\*", licence)
+        if first_bold:
+            choice = first_bold.group(1).strip()
+            if choice not in ARXIV_LICENCES and "perpetual" not in choice:
+                problems.append(
+                    f"the arXiv sheet recommends {choice!r}; arXiv's "
+                    f"options are {', '.join(ARXIV_LICENCES)} and the "
+                    "arXiv perpetual non-exclusive licence")
+        # When the manuscript states its own licence on the first page, the
+        # sheet's recommended option has to be that one: the dropdown and
+        # the paper are two places the same choice is written down, and a
+        # reader who compares them must find the same licence.
+        stated = re.search(r"licensed under (CC BY(?:-[A-Z]+)* 4\.0)", tex)
+        recommended = re.search(
+            r"\*\*(CC BY(?:-[A-Z]+)* 4\.0|CC0)\*\*", licence)
+        if stated and recommended and stated.group(1) != recommended.group(1):
+            problems.append(
+                f"the manuscript states it is licensed under "
+                f"{stated.group(1)}, but the arXiv sheet recommends "
+                f"{recommended.group(1)}; the first page and the dropdown "
+                "have to name the same licence")
+
+        files = field("Files")
+        if files and _bundle._STEM not in files:
+            problems.append(
+                f"the arXiv sheet does not name the archive the builder "
+                f"writes ({_bundle._STEM}.tar.gz)")
 
     if problems:
         print()
