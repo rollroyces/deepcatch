@@ -187,6 +187,19 @@ def _site_version() -> str | None:
     return match.group(1) if match else None
 
 
+def _bundle_stem() -> str:
+    """The arXiv source bundle's file stem, read out of its builder.
+
+    The builder is read rather than imported: importing it would run its
+    module level, and the name is the one thing this check needs.
+    """
+    path = _REPO_ROOT / "scripts" / "make_arxiv_bundle.py"
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r'^_STEM\s*=\s*"([^"]+)"', text, re.M)
+    assert match, f"{path.name} declares no _STEM"
+    return match.group(1)
+
+
 def test_the_release_doi_reaches_every_place_that_cites_it():
     """A declared DOI must appear in the model card and both manuscripts."""
     declared = _citation_doi()
@@ -242,6 +255,41 @@ def test_the_release_doi_reaches_every_place_that_cites_it():
         "artefact is what the GitHub release attaches and what the "
         "Zenodo archive is built from."
     )
+
+    # The arXiv source bundle's NAME carries the version too, and it is
+    # named in four places: the builder that writes it, the paper workflow
+    # that uploads it, and the two guards that read it. None of them was
+    # checked against the version, and the failure is silent on both
+    # sides: the workflow's upload step is `if-no-files-found: warn`, so a
+    # version bump that missed the workflow's path would publish an EMPTY
+    # artifact and leave the job green, and a bump that missed the guards'
+    # paths would turn them into skips -- which is exactly the guard that
+    # says "no local bundle, nothing to check". The upload would then have
+    # no archive to submit, and nothing would say so.
+    stem = _bundle_stem()
+    assert stem == f"deepcatch_v{version.replace('.', '_')}", (
+        f"the arXiv bundle is named {stem}.tar.gz, but the release is "
+        f"{version}. The archive's name carries the version, and the file "
+        "the workflow uploads and the file the builder writes have to be "
+        "the same one."
+    )
+    workflow = (_REPO_ROOT / ".github" / "workflows" / "compile-paper.yml")
+    workflow_text = workflow.read_text(encoding="utf-8")
+    assert f"path: dist/{stem}.tar.gz" in workflow_text, (
+        f"the paper workflow does not upload dist/{stem}.tar.gz. It uploads "
+        "a file the builder no longer writes, and the upload step only "
+        "warns when the file is missing -- so the run stays green and the "
+        "`deepcatch-arxiv-source` artifact is empty."
+    )
+    for guard in ("test/test_arxiv_bundle_is_current.py",
+                  "test/test_arxiv_bundle_is_submittable.py"):
+        text = (_REPO_ROOT / guard).read_text(encoding="utf-8")
+        assert f'"dist" / "{stem}.tar.gz"' in text, (
+            f"{guard} does not read dist/{stem}.tar.gz. It reads a file the "
+            "builder no longer writes, and a guard that cannot find its "
+            "file skips itself -- so the bundle would go unchecked and say "
+            "so in the least alarming way."
+        )
 
 
 def test_no_placeholder_doi_survives_in_the_citation_metadata():

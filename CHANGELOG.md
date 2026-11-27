@@ -344,6 +344,20 @@ below describe what that release contains.
 
 ### Fixed
 
+- **The arXiv bundle's name was named in four places and checked in
+  none.** The archive's file name carries the version --
+  `deepcatch_v2_3_0.tar.gz` for 2.3.0 -- and it is written by
+  `scripts/make_arxiv_bundle.py`, uploaded by the paper workflow, and
+  read by the two bundle guards. A version bump that missed one of them
+  fails silently on both sides: the workflow's upload step is
+  `if-no-files-found: warn`, so it would publish an EMPTY artifact and
+  leave the job green, and a guard whose file is not there skips itself
+  -- which is exactly the guard that says "no local bundle, nothing to
+  check". The upload would then have no archive to submit, and nothing
+  would say so. The name is now read out of the builder and checked
+  against the version the citation metadata declares, and the workflow
+  and the two guards are checked against it.
+
 - **The Zenodo record's creator affiliation was flagged but not
   written out.** `ZENODO_SETUP.md` said the published v2.3.0 record's
   creator affiliation was stale -- it still reads as it stood at that
