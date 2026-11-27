@@ -215,6 +215,23 @@ _COHORT_SIZE_KEYS = {
     "samples", "cohort_size", "n_cancer_patients", "n_control_samples",
 }
 
+# The landing page's rows whose numbers were measured in the companion
+# repository: (a fragment of the row label, the sample count the row
+# must state, the figure the row must state). They were read from that
+# repository's public artifacts on its `origin/main` --
+# `results/fusion_ablation.json` (the cross-channel fusion and the two
+# Sens@99% figures), `results/multiclass_classification.json` (the
+# multi-cancer macro AUC, on 281 cancer samples of a 545-sample cohort)
+# and `results/tissue_of_origin.json` (the within-Cristiano ablation,
+# on 247 cancer samples).
+_COMPANION_ROWS = (
+    ("Multi-cancer 5-class OvR", "281 cancer", "0.970"),
+    ("Tissue-of-origin (within-Cristiano", "247 cancer", "0.934"),
+    ("Tumor-naive fragmentomics + synthetic mutation", "627", "0.9921"),
+    ("fragmentomics alone", "627", "75.5%"),
+    ("fragmentomics + fusion", "627", "84.3%"),
+)
+
 _COHORT_SIZES: set[int] | None = None
 
 
@@ -225,6 +242,16 @@ def _cohort_sizes() -> set[int]:
     under some other key is not a cohort size: 545 is the tumour depth
     of a CADD match, and a check that counted every integer in every
     artifact would accept a benchmark row claiming 545 samples.
+
+    The cohort sizes of PUBLISHED studies are not this repository's
+    either. `results/benchmark_comparison.json` is a comparison table of
+    other people's work -- DELFI's 236 samples, CancerSEEK's 1005,
+    Galleri's 6689 -- and it records them under `study_type:
+    "CLINICAL STUDY"`. Those are cohort sizes, but a benchmark row of
+    ours that quoted one of them would be quoting somebody else's
+    cohort: one row said "236 cancer" beside a figure measured on a
+    different cohort entirely, and the number was accepted because
+    DELFI's cohort size was in the set.
     """
     global _COHORT_SIZES
     if _COHORT_SIZES is not None:
@@ -243,12 +270,74 @@ def _cohort_sizes() -> set[int]:
                 walk(value)
 
     for name in _tracked("results/*.json"):
+        path = _REPO_ROOT / name
         try:
-            walk(json.loads((_REPO_ROOT / name).read_text(encoding="utf-8")))
+            artifact = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             continue
+        if name == "results/benchmark_comparison.json":
+            # Only this repository's own rows count; the rest are other
+            # studies' cohorts.
+            for entry in artifact.get("entries", []):
+                if entry.get("study_type") == "CLINICAL STUDY":
+                    continue
+                size = entry.get("cohort_size")
+                if isinstance(size, int) and not isinstance(size, bool):
+                    sizes.add(size)
+            continue
+        walk(artifact)
     _COHORT_SIZES = sizes
     return sizes
+
+
+_ARTIFACT_PAIRS: dict[str, tuple[set[float], set[int]]] | None = None
+
+
+def _artifact_pairs() -> dict[str, tuple[set[float], set[int]]]:
+    """{artifact: (the measurements it holds, the cohort sizes it holds)}.
+
+    The two together are what a benchmark row's numbers have to come
+    from. A figure that SOME artifact holds says little -- 0.970 is a
+    value in several files -- and a count that some artifact holds
+    says little either. What says something is ONE artifact holding
+    both, because then the row's number and the row's sample size come
+    from the same measurement rather than from two that happen to
+    agree.
+    """
+    global _ARTIFACT_PAIRS
+    if _ARTIFACT_PAIRS is not None:
+        return _ARTIFACT_PAIRS
+    pairs: dict[str, tuple[set[float], set[int]]] = {}
+
+    def walk(obj, key, values, sizes):
+        if isinstance(obj, dict):
+            for name, value in obj.items():
+                walk(value, name, values, sizes)
+        elif isinstance(obj, list):
+            for value in obj:
+                walk(value, key, values, sizes)
+        elif key is not None:
+            if _METRIC_KEY.search(str(key)):
+                try:
+                    values.add(round(float(obj), 8))
+                except (TypeError, ValueError):
+                    pass
+            if (key in _COHORT_SIZE_KEYS and isinstance(obj, int)
+                    and not isinstance(obj, bool)):
+                sizes.add(obj)
+
+    for name in _tracked("results/*.json"):
+        path = _REPO_ROOT / name
+        try:
+            artifact = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        values: set[float] = set()
+        sizes: set[int] = set()
+        walk(artifact, None, values, sizes)
+        pairs[name] = (values, sizes)
+    _ARTIFACT_PAIRS = pairs
+    return pairs
 
 
 def test_a_named_checkpoint_either_exists_or_is_declared_not_distributed():
@@ -505,6 +594,13 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
         # count is still checkable here.
         cohort_sizes = _cohort_sizes()
         published_studies = ("Galleri", "CancerSEEK")
+        # A row that says where its numbers come from outside this
+        # repository is exempt from the count check: the companion
+        # repository's cohorts are not recorded here, and neither are
+        # the cohorts of an archived run. The provenance is the
+        # reader's way of knowing the number is not checked here.
+        provenance = re.compile(
+            r"archived|not recomputable|companion", re.I)
         mismatched = []
         for row in re.findall(r"<tr>(.*?)</tr>", site, re.S):
             cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip()
@@ -519,7 +615,7 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
             count = int(match.group(1).replace(",", ""))
             if count in cohort_sizes:
                 continue
-            if re.search(r"archived|not recomputable", row, re.I):
+            if provenance.search(row):
                 continue
             if any(name in label for name in published_studies):
                 continue
@@ -532,6 +628,84 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
             "a row that mixes two cohorts reads as a measurement of "
             "neither."
         )
+
+        # The count and the figure of a row have to come from the SAME
+        # measurement. Each on its own can be checked against some
+        # artifact, and that is not enough: the multi-cancer row said
+        # "236 cancer" -- DELFI's published cohort size, recorded in the
+        # comparison table -- beside a figure measured on a different
+        # cohort altogether, and both numbers were true of something.
+        # One artifact holding both is what makes a row a measurement.
+        pairs = _artifact_pairs()
+        unpaired = []
+        for row in re.findall(r"<tr>(.*?)</tr>", site, re.S):
+            cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+                     for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row,
+                                         re.S)]
+            if len(cells) < 4:
+                continue
+            label, samples, auc = cells[0], cells[1], cells[3]
+            match = re.match(r"^([\d,]+)", samples)
+            if not match:
+                continue
+            count = int(match.group(1).replace(",", ""))
+            figures = re.findall(r"(?<![\w.])(\d\.\d{3,})(?![\d])", auc)
+            if not figures:
+                continue
+            if provenance.search(row):
+                continue
+            if any(name in label for name in published_studies):
+                continue
+            held = False
+            for values, sizes in pairs.values():
+                if count not in sizes:
+                    continue
+                if any(_matches_at_written_precision(value, figure)
+                       for figure in figures for value in values):
+                    held = True
+                    break
+            if not held:
+                unpaired.append(f"{count} with {figures} ({label})")
+        assert not unpaired, (
+            "a benchmark row's sample count and its figure do not come "
+            f"from one artifact: {unpaired}. Each number may be true of "
+            "something, but a row whose two numbers come from two "
+            "measurements reads as a measurement of neither."
+        )
+
+        # The rows that were measured in the companion repository are
+        # pinned here. Their counts and figures were read from that
+        # repository's public artifacts on its `origin/main` --
+        # `results/fusion_ablation.json`,
+        # `results/multiclass_classification.json` and
+        # `results/tissue_of_origin.json` -- and this repository holds
+        # neither the labels nor the features those runs need, so they
+        # cannot be recomputed here. Pinning is what replaces the
+        # recomputation: a row that says where its numbers come from is
+        # exempt from the checks above, and without a pin its numbers
+        # would be unchecked. A change to one of them has to be re-read
+        # there, which is the point of a pin.
+        for label, samples, figure in _COMPANION_ROWS:
+            rows = [row for row in re.findall(r"<tr>(.*?)</tr>", site, re.S)
+                    if label in re.sub(r"\s+", " ",
+                                       re.sub(r"<[^>]+>", " ", row))]
+            assert len(rows) == 1, (
+                f"the landing page's '{label}' row is gone or appears more "
+                "than once; the companion repository's figures have to be "
+                "re-read and the pin updated"
+            )
+            cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+                     for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>",
+                                         rows[0], re.S)]
+            assert cells[1] == samples, (
+                f"the landing page's '{label}' row says {cells[1]}; the "
+                f"companion repository's run measured {samples}"
+            )
+            assert figure in cells[3], (
+                f"the landing page's '{label}' row no longer states {figure}; "
+                "the companion repository's run measured it, and a change "
+                "has to be re-read there"
+            )
 
     # A document must not say that a git-ignored artefact ships with the
     # repository. `data/` is ignored, so the collaborator reference
@@ -694,26 +868,30 @@ def test_the_readme_says_where_the_benchmark_input_comes_from():
         )
 
     # The public landing page says that every number on it is in a
-    # committed JSON artifact. The tissue-of-origin figures are the
-    # exception: they come from an archived experiment whose input,
-    # output and model are not in this repository, so they can be read
-    # but not recomputed here. A page that says "every number is in a
-    # committed artifact" has to name its exceptions next to them --
-    # otherwise the claim is false, and a reader cannot tell which
-    # figures they can check.
+    # committed JSON artifact. Some of its figures are not: the
+    # multi-cancer and tissue-of-origin runs were made in the companion
+    # repository, which is public and holds the script and the artifact
+    # for each of them. They cannot be recomputed *here* -- the labels
+    # and the features are not in this repository -- but they are not
+    # lost either, and saying "an archived experiment whose model is not
+    # committed" was both wrong and less useful than naming where they
+    # are. A page that says "every number is in a committed artifact"
+    # has to name its exceptions next to them -- otherwise the claim is
+    # false, and a reader cannot tell which figures they can check.
     site = (_REPO_ROOT / "docs" / "site" / "index.html").read_text(
         encoding="utf-8")
     blocks = re.split(r"(?:\n\s*\n|</tr>|</p>)", site)
-    for figure in ("0.9533", "0.9338", "79.4", "90.7", "0.934"):
+    for figure in ("0.9533", "0.9338", "79.4", "90.7", "0.934", "0.970"):
         if figure not in site:
             continue
         for block in blocks:
             if figure not in block:
                 continue
-            assert "archived" in block.lower(), (
+            assert re.search(r"archived|companion", block, re.I), (
                 f"the landing page states {figure} without saying where it "
-                "comes from. These figures are from an archived experiment "
-                "whose input, output and model are not in this repository, "
+                "comes from. These figures are from runs that are not in "
+                "this repository -- the companion repository's, whose "
+                "scripts and artifacts are committed on its public main -- "
                 "so the page has to say so next to them: the page claims "
                 "that every number on it is in a committed artifact, and "
                 "that claim has to be true."

@@ -436,6 +436,37 @@ cohort size.
 
 ### Fixed
 
+- **The landing page quoted two cohorts it does not have, and hid two
+  measurements.** The multi-cancer row said "236 cancer" — DELFI's
+  published cohort size, recorded in the comparison table — beside a
+  figure measured on a different cohort entirely: that run is on 281
+  cancer samples of a 545-sample cohort. The tissue-of-origin row said
+  "336 cancer", which is the six-class run's cohort, beside the
+  five-class within-Cristiano figure, which was measured on 247. Both
+  rows now state the cohort their figure was measured on and name the
+  companion repository the numbers come from, and the page's
+  traceability sentence names them among the exceptions.
+
+  The figures were not lost: the runs are in the **public** companion
+  repository, where the scripts and the artifacts are committed on its
+  `main`, so they cannot be recomputed *here* but can be recomputed
+  there — and calling them "an archived experiment whose model is not
+  committed" was wrong. The portfolio roadmap said the same about nine
+  commits: eight of them are on the companion's `main`, and only one is
+  in neither repository. Its multi-cancer entry also named the five
+  classes wrongly (colorectal was dropped at 27 samples, and one of the
+  five is healthy), and its tissue-of-origin entry did not say how many
+  samples the within-Cristiano ablation ran on.
+
+  Two checks now hold the page. A row's sample count and its figure
+  have to come from **one** artifact — each number on its own can be
+  true of something, which is how two wrong cohorts passed — and the
+  published studies' cohort sizes are no longer this repository's to
+  quote. The rows measured in the companion repository are pinned to the
+  counts and figures read from its public artifacts, so a change to one
+  of them has to be re-read there. Three mutations of the page were
+  confirmed to fail the checks.
+
 - **Two published documents and one script carried the path of a network
   share.** The cross-platform guides said where the reference files
   "actually are now" and named the share they were moved to; the

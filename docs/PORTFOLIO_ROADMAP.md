@@ -26,16 +26,16 @@ pretrained-model breakthrough.
 
 ### 1.2 What we have shipped (Phase 0–1, complete)
 
-> **These entries cite commits from branches that are not in this repository.** Nine of the ten hashes below (`d289348`, `a4c8dc6`, `e5a8fba`, `6f49638`, `91a95b0`, `1779422`, `7e6188e`, `60043ca`, `1e500c3`) belong to archived branches, so their figures are a record of what those runs produced and cannot be recomputed from here. The current, reproducible results are the ones in `results/`, which the committed code regenerates.
+> **These entries cite commits that are not in this repository.** Nine of the ten hashes below (`d289348`, `a4c8dc6`, `e5a8fba`, `6f49638`, `91a95b0`, `1779422`, `7e6188e`, `60043ca`, `1e500c3`) are commits of the **public companion repository** `rollroyces/cfdna-fragmentomics-pipeline` — eight of them are on its `main`, with the script and the artifact that produced the figure — while `60043ca` is in neither repository. So their figures cannot be recomputed *from here*: the code, the labels and the features they need are not in this repository. The eight that are in the companion can be recomputed from there, and their artifacts are versioned there. The current, reproducible results are the ones in `results/`, which the committed code regenerates.
 
 
-✅ **Multi-cancer fragmentomics** (Enhancement #1, `d289348`): Macro AUC 0.9703 on 5-class OvR (BRCA, CRC, HCC_J, LUAD, PAAD).
+✅ **Multi-cancer fragmentomics** (Enhancement #1, `d289348`): Macro AUC 0.9703 ± 0.0012 on the filtered 5-class OvR — BRCA, HCC_J, LUAD, PAAD and healthy, 281 of the 545 samples cancer. Colorectal, ovarian and gastric were dropped at fewer than 30 samples each, so the five classes are not five cancer types.
 
 ✅ **Sens@99% + published-test comparison** (Enhancement #2, `a4c8dc6` + `e5a8fba`): Sens@99% = 0.755 (frag), 0.843 (fusion). Competitive with Galleri (51.5% @ 99.5%).
 
 ✅ **Per-sample risk-score CLI** (Enhancement #3, `6f49638`): `cfdna-score` works in 0.3s with cache, 86.7% risk-tier accuracy on 30-sample demo.
 
-✅ **Tissue-of-origin from fragmentomics** (Enhancement #4, `91a95b0`): Macro AUC 0.9338 within-Cristiano (batch-effect removed), Top-1 79.4%, Top-2 90.7%. **These figures come from an archived run whose input and output are not in this repository** &mdash; `91a95b0` is not in this repository's history, and the deconvolution model that produced them is not committed either, so they can be read but not recomputed here.
+✅ **Tissue-of-origin from fragmentomics** (Enhancement #4, `91a95b0`): Macro AUC 0.9338 ± 0.0024 within-Cristiano (batch-effect removed, 247 cancer samples), Top-1 79.4%, Top-2 90.7%. **These figures cannot be recomputed from this repository** — `91a95b0` is not in its history, and the labels and the features the run needs are not here. They can be recomputed in the companion repository, where the script (`scripts/tissue_of_origin.py`), the artifact (`results/tissue_of_origin.json`, the `cristiano_only_ablation` block) and the write-up are committed on its public `main`. The six-class run on all 336 cancer samples reaches macro AUC 0.9533 ± 0.0022.
 
 ✅ **Optimization round** (this session, commits `1779422`–`7e6188e`): 1.4–6× speedup on the pipeline; honest memory report; honest no-improvement on sens@99% calibration sweep.
 
