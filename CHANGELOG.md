@@ -436,6 +436,21 @@ cohort size.
 
 ### Fixed
 
+- **The Chinese README was a release behind the English one, in content
+  and not only in figures.** Its front page was missing the note about
+  the five further public plasma cohorts, and its recent-additions
+  table had no row for the work after v2.3.0 at all -- so a reader
+  working in Chinese saw a repository that looked one release behind,
+  with the preprint route still unmentioned. Both are now there, and the
+  translation's row no longer labels v2.3.0 as "(HEAD)", which was
+  already false.
+
+  The translation guard now checks two more things: the Chinese README
+  has to say the preprint route is arXiv when the English one does,
+  and **no version row may claim to be HEAD** -- HEAD is a moving
+  target, so the label is wrong as soon as anything is committed, and
+  the row describes a moment that has passed.
+
 - **Three documents said the FLARE data was already downloaded, and it
   was not.** The motif matrix was fetched once to
   `/tmp/GSE317007_motifs.txt.gz` -- a temporary path outside this

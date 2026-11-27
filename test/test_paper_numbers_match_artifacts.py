@@ -429,6 +429,34 @@ def test_the_chinese_readme_carries_every_figure_the_english_one_does():
         "README.zh-CN.md does not carry these figures from README.md: "
         f"{sorted(missing)}")
 
+    # The translation also drifted in its content, not only its figures:
+    # it was missing the front-page note about the five further public
+    # plasma cohorts and the "after v2.3.0" row of the recent-additions
+    # table, so a reader working in Chinese saw a repository one
+    # release behind -- and the row it did have was labelled "(HEAD)",
+    # which was already false.
+    #
+    # The preprint route is the checkable part: the route moved to arXiv
+    # after bioRxiv's affiliation rule, and a reader of the Chinese
+    # README has to be told the same thing the English one says.
+    if "arXiv" in english:
+        assert "arXiv" in chinese, (
+            "README.zh-CN.md does not say the preprint route is arXiv, "
+            "which README.md does. The route moved after bioRxiv's "
+            "affiliation rule, and a reader of the translation is told "
+            "the same thing the English README says.")
+
+    # A version row may not claim to be HEAD. HEAD is a moving target:
+    # the moment anything is committed the label is wrong, and the
+    # document is describing a moment that has passed.
+    for name in ("README.md", "README.zh-CN.md"):
+        text = _read(name)
+        stale = re.findall(r"v\d+\.\d+\.\d+\W{0,8}\(HEAD\)", text)
+        assert not stale, (
+            f"{name} labels a released version as HEAD: {stale}. HEAD is "
+            "a moving target -- the label is wrong as soon as anything is "
+            "committed, and the row describes a moment that has passed.")
+
 
 def test_citation_metadata_agrees_with_the_manuscript():
     """CITATION.cff must describe the paper that is actually being published.
