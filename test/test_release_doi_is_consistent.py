@@ -5,7 +5,11 @@ Why this file exists
 `ZENODO_SETUP.md` says the minted DOI goes into three places besides
 `CITATION.cff`: `MODEL.md`'s BibTeX entry, the manuscript's data and code
 availability section, and the methods manuscript's availability section.
-Four files, one DOI, one hand -- and nothing checked that they agree.
+The JOSS paper cites the release too, in its own "Code availability" and
+"Research impact statement" sections -- and JOSS's reviewers read the
+ARCHIVE the paper points at, so a JOSS paper that cites an older release
+is a paper whose archive does not contain the paper. Five files, one DOI,
+one hand -- and nothing checked that they agree.
 
 A half-done release is worse than no release: a reader who follows the
 citation metadata to a Zenodo record and a reader who follows the
@@ -42,6 +46,7 @@ _CITATION = _REPO_ROOT / "CITATION.cff"
 _MODEL = _REPO_ROOT / "MODEL.md"
 _TEX = _REPO_ROOT / "paper" / "paper.tex"
 _METHODS = _REPO_ROOT / "paper" / "METHODS_PAPER.md"
+_JOSS = _REPO_ROOT / "paper.md"
 
 # A DOI-shaped string.
 #
@@ -77,6 +82,23 @@ def _section(text: str, start: str, end: str) -> str:
     return text[i:j] if j != -1 else text[i:]
 
 
+def _trim_doi(text: str) -> str:
+    """Drop the punctuation a sentence put after a DOI.
+
+    A DOI that ends a sentence is followed by a full stop, and the full
+    stop is not part of the identifier: "10.5281/zenodo.24453044." is
+    the record 10.5281/zenodo.24453044 followed by punctuation. The
+    repository's own DOI checker trims the same set, so the two cannot
+    disagree about what a DOI is.
+    """
+    return text.rstrip("`}*_.,;:\\，；：。（）、")
+
+
+def _dois(text: str) -> list[str]:
+    """The DOIs in a text, with the trailing punctuation removed."""
+    return [_trim_doi(raw) for raw in _DOI.findall(text)]
+
+
 def _citation_doi() -> str | None:
     """The DOI the citation metadata declares, if any."""
     text = _CITATION.read_text(encoding="utf-8")
@@ -88,7 +110,7 @@ def _model_dois() -> list[str]:
     """The DOIs in the model card's BibTeX entry."""
     text = _MODEL.read_text(encoding="utf-8")
     block = _section(text, "```bibtex", "```\n")
-    return _DOI.findall(block)
+    return _dois(block)
 
 
 def _tex_dois() -> list[str]:
@@ -96,14 +118,30 @@ def _tex_dois() -> list[str]:
     text = _TEX.read_text(encoding="utf-8")
     section = _section(text, r"\section*{Data and code availability}",
                        r"\section*{")
-    return _DOI.findall(section)
+    return _dois(section)
 
 
 def _methods_dois() -> list[str]:
     """The DOIs in the methods manuscript's availability section."""
     text = _METHODS.read_text(encoding="utf-8")
     section = _section(text, "## 5. Availability", "\n## ")
-    return _DOI.findall(section)
+    return _dois(section)
+
+
+def _joss_dois() -> list[str]:
+    """The DOIs in the JOSS paper's availability and impact sections.
+
+    The JOSS paper cites the release twice -- in "Code availability" and
+    in "Research impact statement" -- and its References section cites
+    other people's papers, which are not this project's release. Only
+    the two sections that speak about this release are read.
+    """
+    text = _JOSS.read_text(encoding="utf-8")
+    found: list[str] = []
+    for heading in ("# Code availability", "# Research impact statement"):
+        section = _section(text, heading, "\n# ")
+        found.extend(_dois(section))
+    return found
 
 
 def _citation_version() -> str | None:
@@ -161,6 +199,7 @@ def test_the_release_doi_reaches_every_place_that_cites_it():
         ("MODEL.md's BibTeX entry", _model_dois()),
         ("paper/paper.tex's availability section", _tex_dois()),
         ("paper/METHODS_PAPER.md's availability section", _methods_dois()),
+        ("paper.md's availability sections", _joss_dois()),
     ):
         assert declared in found, (
             f"{name} does not cite the DOI that CITATION.cff declares "
@@ -212,6 +251,7 @@ def test_no_placeholder_doi_survives_in_the_citation_metadata():
         ("MODEL.md", _MODEL),
         ("paper/paper.tex", _TEX),
         ("paper/METHODS_PAPER.md", _METHODS),
+        ("paper.md", _JOSS),
     ):
         text = path.read_text(encoding="utf-8")
         placeholders = _PLACEHOLDER.findall(text)
@@ -232,6 +272,7 @@ def test_a_doi_in_an_availability_statement_is_declared_somewhere():
     for name, found in (
         ("paper/paper.tex's availability section", _tex_dois()),
         ("paper/METHODS_PAPER.md's availability section", _methods_dois()),
+        ("paper.md's availability sections", _joss_dois()),
         ("MODEL.md's BibTeX entry", _model_dois()),
     ):
         undeclared = [doi for doi in found if doi not in known]

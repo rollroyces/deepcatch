@@ -344,6 +344,24 @@ below describe what that release contains.
 
 ### Fixed
 
+- **The JOSS paper cited a release whose archive does not contain the
+  paper.** `paper.md` named **10.5281/zenodo.24453044** -- the v2.3.0
+  archive -- as "the release of this version", and JOSS's reviewers read
+  the archive the paper points at. That archive's own `paper.md` is the
+  older paper: it predates JOSS's late-2025 format change and is
+  **missing four of the sections JOSS asks for** ("State of the field",
+  "Software design", "Research impact statement", "AI usage
+  disclosure"), so the paper a reviewer would have found fails the
+  format the same submission claims to meet. The DOI was also the one
+  surface of the release that no guard watched: the release-DOI check
+  covered `CITATION.cff`, the model card and the two manuscripts, and
+  not the JOSS paper. The JOSS paper is now one of the five places the
+  check watches, and its DOI is trimmed the way the repository's own
+  DOI checker trims one (a DOI that ends a sentence is followed by a
+  full stop, and the full stop is not part of it). The venue map now
+  records what the check cannot: that the JOSS submission needs a
+  release cut from the tree that carries the submitted paper.
+
 - **The submission PDF's page count was quoted in four documents and
   checked in none.** "9 pages, 3 figures" appears in `paper/README.md`,
   `paper/METHODS_PAPER_STATUS.md`, `NEXT_STEPS.md` and
