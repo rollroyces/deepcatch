@@ -348,11 +348,31 @@ def classify_publication(api_verdict, n_label, n_features, held_out=False):
 # Markdown writer
 # ──────────────────────────────────────────────────────────────────────
 def write_markdown(report, md_path):
+    """Write the survey as markdown.
+
+    The two input paths are deliberately NOT printed as the absolute
+    paths the survey found: it runs against the sibling
+    ``cfdna-fragmentomics-pipeline`` checkout, so they are absolute on
+    whichever machine ran it -- ``/Users/<someone>/...`` -- and
+    meaningless to anyone else. The document is published in the open
+    repository, so the paths are given relative to the sibling
+    repository instead, with a note that says where they came from.
+    """
     L = []
     L.append("# Publication Readiness (FinaleDB Open-Data Benchmark)\n")
     L.append(f"- Generated: `{report['generated_at']}`\n")
-    L.append(f"- Labels file: `{report['labels_file']}`\n")
-    L.append(f"- Features dir: `{report['features_dir']}`\n")
+    L.append("- Labels file: `labels_multiclass.tsv`, in the sibling "
+             "`cfdna-fragmentomics-pipeline` repository\n")
+    L.append("- Features dir: `data/features`, in the same sibling "
+             "repository\n")
+    L.append("\n> **The two paths above were absolute on the machine that "
+             "generated this file**\n"
+             "> (the survey found them under a home directory, as "
+             "`.../cfdna-fragmentomics-pipeline/labels_multiclass.tsv`),\n"
+             "> which a reader cannot follow. They are given relative to the "
+             "sibling\n> repository instead; the survey script writes them "
+             "back as the absolute paths it\n> found, so regenerating this "
+             "document will restore the machine-specific form.\n")
 
     api = report["finaledb_api"]
     s3 = report["finaledb_s3"]

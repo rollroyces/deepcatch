@@ -1,7 +1,14 @@
 # Publication Readiness (FinaleDB Open-Data Benchmark)
 - Generated: `2026-11-16T14:40:29.983122+00:00`
-- Labels file: `/Users/hermes/cfdna-fragmentomics-pipeline/labels_multiclass.tsv`
-- Features dir: `/Users/hermes/cfdna-fragmentomics-pipeline/data/features`
+- Labels file: `labels_multiclass.tsv`, in the sibling `cfdna-fragmentomics-pipeline` repository
+- Features dir: `data/features`, in the same sibling repository
+
+> **The two paths above were absolute on the machine that generated this
+> file** (the survey found them under a home directory, as
+> `.../cfdna-fragmentomics-pipeline/labels_multiclass.tsv`),
+> which a reader cannot follow. They are given relative to the sibling
+> repository instead; the survey script writes them back as the absolute paths it
+> found, so regenerating this document will restore the machine-specific form.
 
 ## FinaleDB infrastructure status
 

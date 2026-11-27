@@ -436,6 +436,23 @@ cohort size.
 
 ### Fixed
 
+- **A published document carried a path only one person could follow.**
+  `docs/PUBLICATION_READINESS.md` named the labels and features
+  directories of the sibling repository as
+  `/Users/hermes/cfdna-fragmentomics-pipeline/...` -- an absolute path
+  under one person's home directory, in a document the repository
+  publishes. A reader who downloads the repository has no such
+  directory and no way to guess where it was. The document now gives
+  the paths relative to the sibling repository and says what they are,
+  and the survey script that writes it writes the same thing, so
+  regenerating the file does not restore the machine-specific form.
+  The check that keeps it that way lives in the existing arXiv-bundle
+  path test, which now also scans the repository's published markdown
+  for home-directory paths; the dated audit reports, the dated
+  reproduce report, the reference-file install note, the CHANGELOG and
+  the dated external code review are exempt, each for a recorded
+  reason -- the code review's subject IS the hardcoded paths it found.
+
 - **The cross-platform guide said the FinaleMe reference files were
   missing, and they have not been missing since the download
   succeeded.** `docs/CROSS_PLATFORM_FINALEME.md` quoted the readiness

@@ -187,6 +187,51 @@ def test_the_bundle_contains_no_absolute_path():
           "exists here does not exist there."
     )
 
+    # The same holds for the documents the repository publishes. A path
+    # under someone's home directory is a path only that person can
+    # follow: `docs/PUBLICATION_READINESS.md` carried the labels and
+    # features directories of the sibling repository as
+    # `/Users/<someone>/cfdna-fragmentomics-pipeline/...`, which is
+    # exactly that -- a reader who downloaded the repository has no
+    # such directory and no way to guess where it was.
+    #
+    # Four kinds of document are exempt, each for a reason that is
+    # recorded rather than assumed:
+    #   - the dated audit reports and the dated reproduce report, which
+    #     record what a run on this machine actually printed, and are
+    #     dated snapshots like the CHANGELOG entries;
+    #   - `results/CROSS_PLATFORM_HG19_REFS_READY.md`, the install note
+    #     for the reference files, whose whole subject is this
+    #     machine's home directory;
+    #   - the CHANGELOG, which records the history of the path change
+    #     itself and therefore has to name the old path;
+    #   - the dated external code review, whose subject IS the
+    #     hardcoded paths it found -- replacing them would delete the
+    #     finding.
+    exempt = {
+        "AUDIT_REPORT_2.md",
+        "CHANGELOG.md",
+        "results/CROSS_PLATFORM_HG19_REFS_READY.md",
+        "results/REPRODUCE_REPORT.md",
+        "review/agent_review_2026-08-10.md",
+    }
+    offenders: list[str] = []
+    for path in sorted(_REPO_ROOT.rglob("*.md")):
+        rel = path.relative_to(_REPO_ROOT).as_posix()
+        if rel in exempt or any(part in (".git", "node_modules", ".venv")
+                                for part in path.relative_to(_REPO_ROOT).parts):
+            continue
+        text = path.read_text(encoding="utf-8")
+        found = re.findall(r"(?<![\w.])/(?:Users|home)/[\w./-]*", text)
+        if found:
+            offenders.append(f"{rel}: " + ", ".join(sorted(set(found))))
+    assert not offenders, (
+        "published documents carry home-directory paths that a reader "
+        "cannot follow:\n  " + "\n  ".join(offenders)
+        + "\nGive the path relative to the repository it lives in, or say "
+          "in words where the file is."
+    )
+
 
 def test_every_figure_the_manuscript_includes_is_in_the_bundle():
     """A figure the manuscript names but the bundle lacks is a dead build."""
