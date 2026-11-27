@@ -4,118 +4,11 @@ All notable changes to DeepCatch are recorded here. The project follows
 [semantic versioning](https://semver.org/); the Zenodo DOI for each
 release is minted from the corresponding GitHub release.
 
-## [2.3.0] — 2026-11-23
+## [Unreleased]
 
-The release that turns the internal benchmark into an externally validated
-one, and replaces the neural fusion layer with an estimator that fits the
-cohort size.
-
-### Added
-
-- **The methylation GNN can run on real public data.**
-  `src/methylation_gnn/` was architecture-only: the graph builder filled
-  the node set with randomly generated regions when none were loaded, and
-  the data module filled the beta matrix with random values, so the
-  "methylation" the GNN consumed had no relationship to any real sample.
-  `src/methylation_gnn/real_data.py` reads the same FinaleMe decoded
-  output the channel was measured on and returns the structure the graph
-  builder expects, with the **real CpG coordinates** as the graph's nodes.
-  On the published cohort it loads the 31 real samples over the same
-  1,550 most widely covered loci the channel used, applying the same
-  selection rule and recording which rule it used. Region-level
-  annotations the FinaleMe output does not carry (GC content, CpG
-  density) are left absent rather than filled with random numbers, and a
-  run pointed at real loci can no longer fall back to synthetic regions.
-  `src/methylation_gnn/real_data.py`,
-  `test/test_methylation_gnn_real_data.py`.
-- **External validation on held-out public cohorts.** FinaleDB publications 1
-  (Snyder 2016), 7 (Sun 2019) and 9 (Adalsteinsson 2017) are fetched from the
-  public API + S3 — no IRB, no data-use agreement — and scored by a model
-  trained only on publications 6 + 8. External AUC **0.9444** [0.8731, 1.0]
-  on publication 7 (WGS, n=31); **0.708** [0.5148, 0.9012] on publication 1
-  (WGS, n=52); **0.7385** [0.6281, 0.8488] pooled over the publications
-  carrying both classes. `scripts/fetch_external_cohort.py`,
-  `scripts/external_validation_finaledb.py`.
-- **Leave-one-study-out transfer measurement.** Train on one publication, test
-  on the other: 0.6805 (Jiang → Cristiano) and 0.9361 (Cristiano → Jiang)
-  against in-domain 0.9789 / 0.969, with a within-study leave-one-cancer-type
-  control showing that an unseen cancer type transfers at 0.857–1.000.
-  `scripts/cross_study_loso.py`.
-- **Regularized late fusion and Bayesian model averaging** for the Stage-1
-  multi-modal layer: 0.9825 ± 0.0094 and 0.9650 ± 0.0089 on the honest
-  paired TCGA-LUAD protocol, against the neural encoder's 0.554 and an LR
-  baseline re-computed in-run at 0.9042.
-  `src/foundation/regularized_fusion.py`,
-  `scripts/fusion_regularized_smoke.py`.
-- **Self-contained FinaleDB feature extraction** — the 5-channel DELFI + FSD
-  profile, bit-identical to the sibling pipeline's extractor, accepting both
-  FinaleDB fragment schemas. `src/fragmentomics/finale_features.py`.
-- **The methylation path runs on real public data**: fragment file → BAM →
-  per-CpG matrix → WGBS prior → HMM decode → `src/methylation_gnn`.
-  `scripts/finaleme_bam_from_frag.py`, `scripts/finaleme_decoder_input.py`,
-  `scripts/methylation_real_smoke.py`, `docs/METHYLATION_PIPELINE.md`.
-- **A methylation-channel diagnosis that reports a null.** The channel was
-  measured on 31 real samples (FinaleDB publication 7; 18 colorectal cancer,
-  13 liver-transplant controls) and it separates the arms with leave-one-out
-  AUC **0.9444** — exactly the AUC of the covered-CpG count alone and of the
-  observations-per-CpG count alone. At the 103,863 loci where both arms have
-  coverage, each tested on the samples that cover it, the median
-  cancer-minus-control difference in decoded β is exactly **0.0** (permutation
-  p = 1.0), and only 0.035% of the
-  decoder's calls carry a value strictly between 0 and 1. The cause is in the
-  libraries: they are size-selected at ~300 bp (0.000% of fragments longer)
-  and deliver 1.09 observations per CpG, so the digestion signature FinaleMe
-  reads is absent. `scripts/methylation_channel_diagnosis.py`,
-  `scripts/methylation_library_check.py`,
-  `scripts/methylation_cohort_channel.py` (depth instrumentation),
-  `docs/METHYLATION_PIPELINE.md` §5.
-- **A reproduction driver that checks itself.** `paper/REPRODUCE.sh` now
-  regenerates *every* artifact the manuscript quotes — the two cross-study
-  sweeps, the shuffled-label null, the LOSO transfer, the external
-  validation, the fusion ablation, the methylation channel and the figures —
-  not just the two cross-study sweeps it covered before. It then compares
-  the regenerated numbers against the committed ones, number by number
-  (`scripts/reproduce_check.py`), so a run that succeeds but writes a
-  different number fails instead of passing quietly. `--quick` runs the
-  same pipeline with fewer seeds into a scratch directory and leaves the
-  repository untouched. The data paths are environment-overridable
-  (`DEEPCATCH_FEATURES_DIR`, `DEEPCATCH_LABELS`, `DEEPCATCH_EXTERNAL_DIR`,
-  `DEEPCATCH_METHYLATION_DIR`). `paper/REPRODUCE.sh`,
-  `scripts/reproduce_check.py`, `paper/REPRODUCE.md`.
-  The driver's pytest gate now runs on macOS's bash 3.2 as well (expanding
-  an empty array under `set -u` raised "unbound variable" there), and the
-  `--timeout` flag is only passed when the `pytest-timeout` plugin is
-  actually installed — it was never declared as a dependency, so on a
-  clean checkout pytest rejected the unknown argument and the gate
-  failed.
-
-### Added
-
-- **The release is archived and citable: 10.5281/zenodo.24453044.**
-  Zenodo's GitHub integration is enabled for this repository, and the
-  v2.3.0 release was archived and published automatically: the record
-  is <https://zenodo.org/records/24453044> (v2.3.0, MIT, the source
-  archive `rollroyces/deepcatch-v2.3.0.zip`), the DOI is registered
-  with DataCite, and the GitHub release carries the submission PDF.
-  The DOI is declared in `CITATION.cff`, in `MODEL.md`'s BibTeX entry,
-  in the methods paper's availability section and in the preprint's
-  data-availability section, and
-  `test/test_release_doi_is_consistent.py` checks that all four agree,
-  that none of them carries a placeholder, and that no DOI appears in
-  an availability statement without being declared. The v2.2.0 release
-  predates the integration and still carries no DOI.
-- **The files a software-engineering journal asks for.** The JOSS
-  checklist wants a contribution guide, an author list and a code of
-  conduct; none of the three was in the repository. `CONTRIBUTING.md`
-  leads with the rule that is unusual here — every number must be
-  traceable to a committed artifact, and the artifact must be the one
-  the code actually produced — and then gives the setup, the two CI
-  test commands, the dataset-intake procedure and the release policy.
-  `AUTHORS` records the lead author with the ORCID iD already public
-  in `CITATION.cff`; `CODE_OF_CONDUCT.md` is plain-language and scoped
-  to the contribution (be accurate, keep patient data out, do not
-  present a simulation result as a clinical one). None of the three
-  adds a personal contact detail to the repository.
+Everything below is the work that has happened since v2.3.0. It is not
+in any release yet: the v2.3.0 tag predates it, and the release notes
+below describe what that release contains.
 
 ### Added
 
@@ -135,6 +28,7 @@ cohort size.
   the committed artifact. The disclosure took the submission PDF from 8
   pages to 9, and every document that states the page count was
   updated with it.
+
 - **The GSE124600 cohort is now measured, not quoted.** The GEO survey
   described GSE124600 from the series description; this measures it.
   `results/geo_gse124600_cohort.json` records what the three deposited
@@ -149,6 +43,7 @@ cohort size.
   arithmetic, pins the cohort size and the stage distribution, and finds
   the documents by scanning the tree for the accession, so a document that
   quotes GSE124600 without the artifact's numbers fails.
+
 - **The affiliation is now checked as a string, not only as "is an
   employer named".** The author guard compared the name string and the
   ORCID across six surfaces, and asked whether one of them named an
@@ -171,6 +66,7 @@ cohort size.
   The three new checks move the suite from 1024 to 1027 tests, so every
   document that states the count moves with them and the submission PDF
   and the arXiv bundle are rebuilt.
+
 - **Zenodo was searched for the first time, and it holds a second external
   cohort this repository can score.** The goal asked for processed cfDNA
   features that are public and need no IRB, and the survey had covered
@@ -182,7 +78,6 @@ cohort size.
   BED files for 12 plasma samples -- 6 clear-cell renal cell carcinoma
   patients and 6 matched healthy controls -- with a sample metadata table
   carrying the pT stage.
-
   `scripts/external_cohort_zenodo_ccrcc.py` extracts the repository's
   five benchmark channels from those files and scores them with the model
   trained on FinaleDB publications 6 + 8, importing the protocol from
@@ -192,7 +87,6 @@ cohort size.
   0.9444**, DeLong 95% CI [0.8156, 1.0], **exact permutation p =
   0.0043** over all 924 label assignments, and the ranking is stable
   across the three harmonisations (0.9444 / 0.9722 / 0.9722).
-
   This is a second external family -- a different cancer type, a
   different laboratory, a different data source -- and three honest
   limits travel with the number: all six patients are **pT3a (stage
@@ -206,7 +100,6 @@ cohort size.
   held-out cohort and a probability threshold taken from another cohort
   is not. `test/test_zenodo_cfdna_survey_and_ccrcc_cohort.py` keeps the
   artifacts, the documents and the pins together.
-
   A fourth limit was measured afterwards and travels with the number:
   **the cohort's depth is a confound**. The two arms were sequenced to
   different depths (median 1,106,290 fragments per patient against
@@ -217,12 +110,12 @@ cohort size.
   Spearman of score against label given depth 0.6777, against 0.7725
   uncontrolled). The confound is real, is disclosed, and the separation
   survives it. The artifact's `depth_control` block holds the numbers.
-
   Reading the deposited fragments needed one change to the repository's
   own code: the files are standard BED files and carry a header line
   (`#chrom start end name mapq strand`), which `read_fragments` could
   not parse, so it now skips a leading `#` line. The FinaleDB files do
   not have one, so the training cohort's features are unchanged.
+
 - **The stage-labelled cohort's methylation matrix was opened, and the
   answer is measured rather than planned.** `ULTRA_EARLY_READINESS.md`
   §1.3 called the stage breakdown the one readiness gap and said the
@@ -248,11 +141,11 @@ cohort size.
     per-sample stage labels does not deliver a Stage I result either, so
     the readiness gap is closed with a measurement rather than a plan --
     and it stays open.
-
   The checks live in `test/test_geo_gse124600_cohort_is_consistent.py`,
   next to the cohort they belong to, and they pin the finding, the stage
   answer, and the rule that a document quoting the finding has to carry
   the negative answer with it.
+
 - **The Zenodo survey now reads the deposits' cohort tables, not just
   their descriptions.** A survey that stops at the record's description
   reports a labelled cohort as unlabelled. SAUNA's deposit
@@ -272,6 +165,7 @@ cohort size.
   the guard fails when one is declared and not read -- the earlier note
   in the survey that said the labels were not in the record was wrong,
   and the guard is what makes that kind of claim checkable.
+
 - **A third external cohort, the first stage-graded *fragment* cohort, and
   a negative result with a measured cause.** The Cleveland Clinic PHTS
   screening cohort (Zenodo 10.5281/zenodo.15109495; Liu et al., *Cell
@@ -325,11 +219,11 @@ cohort size.
     di-nucleosome proportion is lower). Over the whole cancer arm the
     same channel's interval includes 0.5 again (0.5714 [0.4574, 0.6854]):
     the effect is in the highest-burden arm and not in the cohort.
-
   The checks live in `test/test_zenodo_cfdna_survey_and_ccrcc_cohort.py`,
   next to the cohorts they belong to, and they pin the finding, the null,
   the lead time, and the rule that a document quoting the numbers has to
   carry the limits with them.
+
 - **A cohort with enough tumour burden does separate -- and the model
   reads the burden.** The SAUNA deposit (Zenodo 10.5281/zenodo.15097509)
   is nine colorectal plasma samples at 15-33x, mapped to hg38, with
@@ -358,7 +252,6 @@ cohort size.
     monotone -- the channel moves under it, the score is at its ceiling;
   * the binary contrast is thin and is not the readout: CRC vs benign is
     0.7143 [0.3101, 1.0] on seven against two.
-
   Against the PHTS cohort's null (above), this is the other half of the
   picture: in a cohort with enough tumour burden the channels read it,
   and in a screening population whose malignant samples are mostly
@@ -367,13 +260,13 @@ cohort size.
   fragment-size shape differs from the training cohort's (short/long
   ratio 0.0849 against 0.2182), so the gradient is the honest number
   here and the absolute threshold is not.
-
   The extractor had to change to make the measurement possible at all:
   these files hold up to 307 million fragments each, and reading one
   whole -- with the chromosome column as Python strings -- needs more
   memory than the machine has. It now reads chunk by chunk, which gives
   exactly the same numbers (re-extracting three ccRCC samples with the
   new code reproduces the committed feature files bit for bit).
+
 - **The end-motif tables are scored, and the confound control is
   what they show.** Zenodo 10.5281/zenodo.17253504 publishes per-sample
   4-mer end-motif frequencies for 223 cfDNA samples -- 87 healthy
@@ -416,6 +309,7 @@ cohort size.
     strands' ends were counted per fragment, which is what the
     repository's extraction does. The ambiguity is stated in the
     artifact, and the inversion is the evidence for it.
+
 - **The methods manuscript has a LaTeX port, and the port is generated
   rather than transcribed.** `paper/METHODS_PAPER.md` is what the
   repository edits and reviews; the venue submission needs LaTeX, and a
@@ -434,6 +328,20 @@ cohort size.
   runs both checks. `scripts/markdown_to_latex_paper.py`,
   `paper/METHODS_PAPER.tex`.
 
+- **The release is archived and citable: 10.5281/zenodo.24453044.**
+  Zenodo's GitHub integration is enabled for this repository, and the
+  v2.3.0 release was archived and published automatically: the record
+  is <https://zenodo.org/records/24453044> (v2.3.0, MIT, the source
+  archive `rollroyces/deepcatch-v2.3.0.zip`), the DOI is registered
+  with DataCite, and the GitHub release carries the submission PDF.
+  The DOI is declared in `CITATION.cff`, in `MODEL.md`'s BibTeX entry,
+  in the methods paper's availability section and in the preprint's
+  data-availability section, and
+  `test/test_release_doi_is_consistent.py` checks that all four agree,
+  that none of them carries a placeholder, and that no DOI appears in
+  an availability statement without being declared. The v2.2.0 release
+  predates the integration and still carries no DOI.
+
 ### Fixed
 
 - **The submission form was checked against six of the numbers it
@@ -443,7 +351,6 @@ cohort size.
   six figures and the form quotes twelve, and the two lengths it
   states -- the arXiv metadata field's 1,915 and the manuscript's own
   2,940 -- were not checked at all.
-
   All twelve are resolved against the artifact that holds them now
   (the pooled cross-study figure and its spread, the two transfer
   directions, the neural encoder's AUC and the LR baseline it is
@@ -452,7 +359,6 @@ cohort size.
   generator produces. The form's claim table is now checked row by
   row: each row names the artifact its figures come from, and every
   figure in it has to be one that artifact holds.
-
   One rule in the checker was wrong and made it reject a correct
   number: it compared by rounding, and Python rounds 0.6805 down to
   0.68, so the form's "0.681" -- what every document in the repository
@@ -466,13 +372,11 @@ cohort size.
   the cohort check's expected constants — but only on the artifact side.
   A document could state a cohort's figure wrongly and the artifact
   would still match its expectation, because nothing connected the two.
-
   The two READMEs did it: they name the PHTS cohort and quote its
   in-cohort figure and its short/long ratio, but not the cross-cohort
   AUC — so the headline number, the one a reader checks first, was the
   one the front page did not carry. Both READMEs now carry it
   (0.4506, CI95 [0.3343, 0.5669]).
-
   Every document that mentions a cohort now has to state that cohort's
   headline figure — the same obligation the cohort's limits already
   had, and the one that makes a wrong number in a write-up fail
@@ -486,7 +390,6 @@ cohort size.
   of passes and skips: the same branch, the same commit, measured at
   809 passed / 33 skipped in one run and 810 / 32 in the next, and the
   extra skip was the dead-link check quietly standing down.
-
   The fetch retries now -- twice more before it gives up -- so a
   transient error stays a transient error and the check runs. A registry
   that is really down still says so, and the check still skips. The
@@ -500,12 +403,10 @@ cohort size.
   file records is 0.9732 ± 0.0022 — which the table *above* it in the
   same document quotes correctly. The delta was computed from the seed,
   so it read +0.3989 where the mean gives +0.3976.
-
   The table now quotes the mean, the delta follows from it, and the
   section names the companion repository and the commit it reads
   (`eb1529e`). The document named the companion elsewhere, but not in
   the section that quotes it.
-
   Two checks hold this. A section that states a companion figure has to
   name the companion; and where the companion's figures are a snapshot,
   the section has to state the snapshot's figures *together* — a
@@ -521,17 +422,14 @@ cohort size.
   from each other, and nothing held either: the depth is a property of
   the *training* cohort, not of the cohort being measured, so it is not
   one of the cohorts' own figures and no guard covered it.
-
   A check holds it now: where a document gives the training cohort's
   depth in millions of fragments, the figure has to be the one the
   artifacts record. It reads sentence by sentence, because the SAUNA
   cohort's own depth (148-307 M fragments per sample) is stated in the
   same paragraph as a comparison with the training cohort's.
-
   The rest of the five cohort sections was swept while this was found:
   133 of their 134 numbers trace to a committed artifact, and the one
   that did not was this.
-
   The two manuscripts were swept the same way. Every number in them is
   in a committed artifact, a rounded form of one, or recomputable from
   one -- including the paired t = 54.50 in the preprint's abstract,
@@ -549,7 +447,6 @@ cohort size.
   who looked for 0.843 or 0.9921 here would not find them. Both
   documents now say where the numbers came from, in the section that
   states them.
-
   A check holds it: the section that states one of the companion's
   figures has to name the companion repository. The documents and the
   figures are named in the check rather than found by value, because
@@ -570,7 +467,6 @@ cohort size.
   rather than a run. The same run of the same branch was measured once
   at 809 passed / 33 skipped and once at 810 / 32: the check was
   present or absent according to the share's mood.
-
   The check now runs in a child process with a deadline, the same
   reasoning `paper/REPRODUCE.sh` uses for its directory check: a path
   that does not answer within five seconds is not there, as far as a
@@ -587,7 +483,6 @@ cohort size.
   rows now state the cohort their figure was measured on and name the
   companion repository the numbers come from, and the page's
   traceability sentence names them among the exceptions.
-
   The figures were not lost: the runs are in the **public** companion
   repository, where the scripts and the artifacts are committed on its
   `main`, so they cannot be recomputed *here* but can be recomputed
@@ -598,7 +493,6 @@ cohort size.
   classes wrongly (colorectal was dropped at 27 samples, and one of the
   five is healthy), and its tissue-of-origin entry did not say how many
   samples the within-Cristiano ablation ran on.
-
   Two checks now hold the page. A row's sample count and its figure
   have to come from **one** artifact — each number on its own can be
   true of something, which is how two wrong cohorts passed — and the
@@ -619,7 +513,6 @@ cohort size.
   while the share is mounted, and re-running the download recipe would
   write real files over the symlinks -- and the script's usage example
   takes placeholders.
-
   The path check now covers this: the published-file scan reads the
   committed tree and rejects a `/Volumes/` path in any markdown, script or
   shell file. The home-relative `~/.hermes/.local/finaleme/` is
@@ -642,7 +535,6 @@ cohort size.
   -- the methods manuscript cites four of the six figures it indexes, and
   `Fig 1` and `Fig 3` are indexed but never cited, which PLOS's rule does
   not allow.
-
   The row's claims about the manuscripts are measurable, so the existing
   venue-map check now holds them to the measurements: the reference count
   and its DOI count, the cited-figure list, the indexed files' first and
@@ -714,7 +606,6 @@ cohort size.
   plan -- its phases, exit criteria and timeline -- is kept as it was
   written; the status table and the closing sentence now say what the
   work found, and the header says which parts are the 2026-09-10 plan.
-
   The GNN's own test file now also checks that no document still
   describes it as architecture-only. The statements that are still true
   are left alone: the longitudinal CET tracker in `src/longitudinal/`
@@ -729,7 +620,6 @@ cohort size.
   with the preprint route still unmentioned. Both are now there, and the
   translation's row no longer labels v2.3.0 as "(HEAD)", which was
   already false.
-
   The translation guard now checks two more things: the Chinese README
   has to say the preprint route is arXiv when the English one does,
   and **no version row may claim to be HEAD** -- HEAD is a moving
@@ -748,7 +638,6 @@ cohort size.
   records the absence correctly. The three now say the file is gone and
   give the fetch command -- GEO's own supplementary file, under its own
   name, which the checked URL serves (12,012 bytes).
-
   **Nothing stopped a document claiming a file is already there.** A
   statement that something is present now has to name a path, and that
   path has to exist; a claim that names no path is flagged as
@@ -776,7 +665,6 @@ cohort size.
   fallen a generation behind", and it had started to do the same. The
   table now carries those five cohorts, each with the verdict its
   artifact holds, and the date says what it covers.
-
   The collaborator ask in §2.1 is the reason this matters: it tells a
   wet-lab group that a low-burden screening cohort "is not what this
   project needs", and the five cohorts are the evidence for that --
@@ -982,7 +870,6 @@ cohort size.
   wiki already does for the Jiang figures. The page's claim is now true,
   and a guard keeps the exception next to the figures: if the page states
   one of them without saying where it comes from, the check fails.
-
   The roadmap needed the same note for a wider reason: nine of the ten
   commit hashes in its "what we have shipped" section belong to archived
   branches and are not in this repository's history at all, so a reader
@@ -1010,7 +897,6 @@ cohort size.
   with a deadline attached: the paragraphs are decided *before* the
   upload, because a changed manuscript means a changed PDF and a changed
   source bundle.
-
   The ORCID account is on the same list, and the visibility document now
   says what the record actually holds: read from the public API on
   2026-11-27, it carries one open-ended University of Michigan
@@ -1037,7 +923,6 @@ cohort size.
   text -- the paper has not changed since the figures were recorded, so
   this was never a drift but a bad count. The per-section weights were
   hand-counted as well, and each was off by a few words.
-
   `scripts/count_joss_paper_words.py` now measures it by one rule (the
   front matter and the markdown markup excluded, everything a reader sees
   in a section counted) and prints the per-section numbers, because that
@@ -1061,7 +946,6 @@ cohort size.
     the document a reader lands on first -- was the one place a
     cohort's number could travel without its limits. Nothing on the
     public page was guarded by that rule at all.
-
   The page now carries all five cohorts with their limits, names the
   artifact behind every cohort row it quotes (and links the per-cohort
   write-ups), and the guard scans the HTML as well as the markdown. The
@@ -1114,6 +998,7 @@ cohort size.
   bioRxiv, that each of them names arXiv, and that the venue map's
   sequence and recommendation name it too — the same drift the character
   count had already been caught in, caught in the same place.
+
 - **Two claims about Zenodo and about arXiv's abstract limit were wrong.**
   The repository said the published v2.3.0 archive was immutable, so a
   changed declaration could only reach it as a new release with a new
@@ -1124,6 +1009,7 @@ cohort size.
   submission sheet said arXiv's 1,920-character limit would force the
   manuscript's own abstract to be abridged: the limit is on the metadata
   field, and the manuscript keeps its abstract unchanged.
+
 - **The venue table had JOSS's length rule wrong, and the JOSS paper is
   over it.** The table recorded "~2,500 words", which was neither
   JOSS's current guidance nor its older one: the current author
@@ -1138,6 +1024,7 @@ cohort size.
   340, Research impact statement 265, State of the field 236,
   References 235), because a request to shorten is a revision round on
   a 1–3 month review. Which 759 words go is the author's.
+
 - **The venue table did not record PLOS's abstract limit, and the methods
   manuscript's abstract is over it.** PLOS Computational Biology's own
   submission guidelines (checked 2026-11-26) say two different things
@@ -1153,6 +1040,7 @@ cohort size.
   as paragraphs with the figures uploaded separately), and the
   abridgement is queued with the PLOS variant rather than done
   silently: which words to cut is the author's.
+
 - **The methods manuscript still described a world in which only two
   kinds of cohort had ever been scored.** Its limitation (3) said "No
   real plasma in downstream validation", its limitation (5) said what
@@ -1171,6 +1059,7 @@ cohort size.
   stage, rho 0.0961, p 0.26). The claims are now the measured ones,
   and they point at `docs/PUBLIC_DATA_SOURCES.md` §6.1-§6.5 for the
   cohorts themselves.
+
 - **The methods manuscript's abstract quoted the suite's size from three
   releases ago.** It said 998 regression tests where the suite has 1040
   -- the number §2.5 states correctly, two paragraphs further on. The
@@ -1178,12 +1067,14 @@ cohort size.
   digit and the word "tests" next to each other, and "998 regression
   tests" has a word in between. The abstract now states the same number
   as the other thirteen documents.
+
 - **The DOI scanner did not read LaTeX.** A DOI inside a LaTeX
   `\href{https://doi.org/10.1038/nrc.2017.7}{10.1038/nrc.2017.7}` was read as one long
   identifier running through the "}{", and the identifier it reported
   resolved to nothing -- so a registered DOI reported as unregistered.
   The braces are now characters a DOI may not contain, which is the
   same reason the full-width brackets were excluded before them.
+
 - **A generated document is now protected by its source rather than by a
   second copy of its source's list.** The methods manuscript's LaTeX is
   generated from its markdown, and the generator's check compares the
@@ -1192,6 +1083,7 @@ cohort size.
   the copy and its source, and names the copy wherever the source is
   named -- one line, instead of a second protection list that would have
   to be edited together with the first for ever.
+
 - **A public cohort whose endpoint is a treatment response does not
   reproduce its own published claim on the deposited data, and the
   control says why.** Zenodo 10.5281/zenodo.15738112 is the only
@@ -1200,7 +1092,6 @@ cohort size.
   head-and-neck patients who received pembrolizumab, across six
   academic centres (Bandaru et al., medRxiv
   10.64898/2026.03.24.26348354; JCI 10.1172/JCI196284).
-
   **The labels are not in the deposit** -- the Zenodo record carries no
   description and no notes, and the archive holds fragment files only.
   They are in the study's own analysis repository
@@ -1209,7 +1100,6 @@ cohort size.
   `data/external_cohort/immunotherapy_sample_metadata.tsv`; the label
   is checked against the study's own response grade before anything is
   scored.
-
   What the numbers say: the study's own unsupervised statistic finds
   **0 of 5,527** bins differential between responders and non-responders
   at FDR < 0.1 -- before or after the study's own batch correction --
@@ -1222,7 +1112,6 @@ cohort size.
   (0.06 to 0.40), the centres' responder fractions run from 0.35 to
   0.79, and the depth does not do the separating either (depth alone
   0.4530; with the depth regressed out, 0.3356).
-
   So the cohort's structure is the collection centre, and the response
   is not separable inside one. That is a statement about the cohort and
   the deposit rather than about the biology -- and it is worth having
@@ -1253,6 +1142,7 @@ cohort size.
   but *which* organisation, and only if the one declared is true. The
   arXiv fallback, which asks for no institutional affiliation, is no
   longer a formality.
+
 - **The rejected submission was also the wrong manuscript.** Its title was
   the v2.0-era "DeepCatch: Performance-Weighted Multi-Modal Fusion with
   Cumulative Evidence Tracking for Pan-Cancer Detection from Cell-Free
@@ -1260,6 +1150,7 @@ cohort size.
   committed `paper/biorxiv_submission_v2.3.0.pdf` and use the current
   title in the form. `docs/JOURNAL_SUBMISSION.md` now says so next to
   the file it names.
+
 - **The arXiv fallback was documented as if arXiv had no rules of its
   own.** arXiv is the only venue that asks for no institutional
   affiliation, so after the bioRxiv rejection it is the route that does
@@ -1290,6 +1181,7 @@ cohort size.
   registry, needs no trusted-party grant, and if the ORCID iD is given
   at submission the publisher passes it on and the work arrives by
   itself.
+
 - **The JOSS paper was in the format JOSS stopped accepting.** JOSS
   changed its submission format in late 2025, and its own review bot now
   checks the paper file for a *State of the field*, a *Software design*, a
@@ -1308,6 +1200,7 @@ cohort size.
   confirm the human review, because JOSS treats an incomplete disclosure
   as a research-integrity matter rather than a formatting one. Both
   failure modes are negative-tested.
+
 - **The JOSS pre-review gates were never written down.** JOSS screens a
   submission against four gates before review -- public development
   history of more than six months, demonstrated research impact,
@@ -1326,6 +1219,7 @@ cohort size.
   rule that the paper must not focus on new research results is
   addressed by a sentence in the Summary that says what the measurements
   are and where the findings themselves are discussed.
+
 - **The bioRxiv upload was blocked on an account, not on the ORCID.** The
   ORCID authorization *did* succeed -- the callback returned to
   `submit.biorxiv.org/?orcidcode=0003&orcidid=0009-0008-9113-769X` -- and
@@ -1340,6 +1234,7 @@ cohort size.
   and `docs/SCHOLAR_VISIBILITY.md` section 3.1 now carry that sequence,
   so the next attempt starts from the email field instead of from the
   ORCID button.
+
 - **The affiliation decision was documented twice, and the two documents
   lettered the same two options in OPPOSITE order.**
   `docs/JOURNAL_SUBMISSION.md` called "(a)" the stale ORCID entry and
@@ -1355,6 +1250,7 @@ cohort size.
   against the ORCID public API on 2026-11-24 -- one open-ended
   University of Michigan employment, no start date, no end date, and zero
   works -- unchanged since 2026-11-17.
+
 - **Two of the surfaces that declare the affiliation were not guarded.**
   `test/test_author_affiliation_is_consistent.py` compared the manuscript,
   `CITATION.cff`, the generated abstract, the JOSS paper, the model card
@@ -1370,6 +1266,7 @@ cohort size.
   surface that declares the affiliation and every surface that describes
   the author's situation, marking the ones the guard compares, so the
   change is a checklist rather than a search.
+
 - **The GEO survey was too broad, and it had missed the category the
   goal asked about.** `docs/PUBLIC_DATA_SOURCES.md` §4 listed four
   accessions and concluded that GEO hosts "bigWig coverage tracks or
@@ -1389,6 +1286,7 @@ cohort size.
   cfDNA cancer cohort (the one recent fragment study deposits coverage
   tracks and uses serum), which is why the held-out cohort comes from
   FinaleDB, whose fragment files are served directly.
+
 - **The GEO survey's cohort size was wrong, and the matrices turned out to
   be complete.** The entry above gave the wrong number of control plasma
   samples for GSE124600. The series record says plasma from 147 CRC
@@ -1410,6 +1308,7 @@ cohort size.
   with `can't stat`, which looks exactly like a truncated transfer.
   `gzip -dc` reads the file, and its byte count matches the FTP
   `Content-Length` exactly.)*
+
 - **The submission sheet's form values and the Scholar document described
   an affiliation the paper does not carry.** The bioRxiv and arXiv sheets
   told the author to paste "Yu Ching Lam (Independent Researcher, Hong
@@ -1427,6 +1326,7 @@ cohort size.
   surface declares -- including the docs bylines' locality, which is
   contact information rather than a declared affiliation -- and the
   locality stays where it belongs.
+
 - **The count guard had a blind spot, and a stale count was sitting in
   it.** `RESULTS.md` states the standalone test directory's size twice:
   in the Section 8 status row, and in the paragraph under it ("`pytest
@@ -1436,6 +1336,7 @@ cohort size.
   count nine tests behind the one in the table above. The guard now
   checks both places, and the sentence says 799 with the date it was
   measured.
+
 - **The docs site stopped deploying because the Pages action looked for
   the artifact before the artifact list had caught up.** The deploy step
   finds the artifact by NAME through the artifact list API, and that
@@ -1446,6 +1347,7 @@ cohort size.
   workflow now waits for the artifact to become visible before it
   deploys it, and the deploys are serialised so that two pushes cannot
   deploy at once.
+
 - **Two manuscripts carried no ORCID, and the author identity was only
   checked in three of the six places it appears.** Google Scholar
   matches a paper to a profile by the NAME string, the affiliation and
@@ -1458,6 +1360,7 @@ cohort size.
   and the guard compares the name string and the ORCID across all six
   surfaces an index reads (the LaTeX manuscript, the JOSS paper, both
   markdown manuscripts, `CITATION.cff` and `AUTHORS`).
+
 - **`docs/SCHOLAR_VISIBILITY.md`: what the three indexes need, and
   what only the author can do.** It records the measured state of each
   source (the ORCID name matches every surface, its works list is
@@ -1466,6 +1369,7 @@ cohort size.
   two DOIs to the ORCID record with Search & Link against DataCite,
   and claim exactly one Scholar profile with the same affiliation the
   preprint carries.
+
 - **Three documents described the submission PDF with a figure count the
   PDF does not have.** The PDF embeds three figures -- the panel-LLR
   performance figure, the pooled ROC and the sensitivity-at-specificity
@@ -1478,6 +1382,7 @@ cohort size.
   page count from the committed PDF and the figure count from the
   manuscript's own `\includegraphics` calls, so a prose count that
   stops matching the artefact fails the build.
+
 - **The external AUCs were quoted without saying what stage the held-out
   cohort was at.** 0.9444, 0.708 and the pooled 0.7385 are the
   project's headline generalisation number, and nothing in the
@@ -1502,6 +1407,7 @@ cohort size.
   came from, the sentence it says and the date it was read, and
   `test/test_external_cohort_stage_is_stated_where_it_matters.py`
   keeps the documents and the artifact from drifting apart.
+
 - **The model card pointed at a commit 134 commits behind the release.**
   `MODEL.md` said "DeepCatch v2.3.0 (commit `7f9613b` on `main`)", and
   `7f9613b` is the 2026-11-16 paper commit -- the release is the tag
@@ -1513,6 +1419,7 @@ cohort size.
   current-facing document points at a version with a commit hash. The
   changelog and the dated audit reports are exempt: naming the old
   commit is the point of those files.
+
 - **The DOI check reported the release's own DOI as unregistered.**
   `scripts/check_dois.py` trims the trailing punctuation of a captured
   DOI but not markdown emphasis, so a DOI written in bold
@@ -1523,6 +1430,120 @@ cohort size.
   function of its own so that it can be tested, and seven forms are
   pinned: bare, bold, bold with a full stop, italic, a trailing full
   stop, a markdown link and a LaTeX `\url{}`.
+
+### Changed
+
+- **The changelog now separates a release's notes from the work that came
+  after it.** `## [2.3.0]` had grown entries that were written after the
+  tag -- the release's own archiving and its DOI among them -- so the
+  section described a release that contained work it never contained, and
+  the next release's notes would have had to be cut out of a section that
+  also described the previous one. The work since the tag now lives under
+  `## [Unreleased]`, and `## [2.3.0]` holds what the v2.3.0 tag holds:
+  the same entries, and nothing else. The heading reads `[Unreleased]`
+  rather than `[2.4.0]` because
+  `test/test_release_doi_is_consistent.py` reads the changelog's first
+  numeric heading and requires it to equal the version `CITATION.cff`
+  declares, and the version after 2.3.0 is not decided yet.
+
+---
+## [2.3.0] — 2026-11-23
+
+The release that turns the internal benchmark into an externally validated
+one, and replaces the neural fusion layer with an estimator that fits the
+cohort size.
+
+### Added
+- **The methylation GNN can run on real public data.**
+  `src/methylation_gnn/` was architecture-only: the graph builder filled
+  the node set with randomly generated regions when none were loaded, and
+  the data module filled the beta matrix with random values, so the
+  "methylation" the GNN consumed had no relationship to any real sample.
+  `src/methylation_gnn/real_data.py` reads the same FinaleMe decoded
+  output the channel was measured on and returns the structure the graph
+  builder expects, with the **real CpG coordinates** as the graph's nodes.
+  On the published cohort it loads the 31 real samples over the same
+  1,550 most widely covered loci the channel used, applying the same
+  selection rule and recording which rule it used. Region-level
+  annotations the FinaleMe output does not carry (GC content, CpG
+  density) are left absent rather than filled with random numbers, and a
+  run pointed at real loci can no longer fall back to synthetic regions.
+  `src/methylation_gnn/real_data.py`,
+  `test/test_methylation_gnn_real_data.py`.
+- **External validation on held-out public cohorts.** FinaleDB publications 1
+  (Snyder 2016), 7 (Sun 2019) and 9 (Adalsteinsson 2017) are fetched from the
+  public API + S3 — no IRB, no data-use agreement — and scored by a model
+  trained only on publications 6 + 8. External AUC **0.9444** [0.8731, 1.0]
+  on publication 7 (WGS, n=31); **0.708** [0.5148, 0.9012] on publication 1
+  (WGS, n=52); **0.7385** [0.6281, 0.8488] pooled over the publications
+  carrying both classes. `scripts/fetch_external_cohort.py`,
+  `scripts/external_validation_finaledb.py`.
+- **Leave-one-study-out transfer measurement.** Train on one publication, test
+  on the other: 0.6805 (Jiang → Cristiano) and 0.9361 (Cristiano → Jiang)
+  against in-domain 0.9789 / 0.969, with a within-study leave-one-cancer-type
+  control showing that an unseen cancer type transfers at 0.857–1.000.
+  `scripts/cross_study_loso.py`.
+- **Regularized late fusion and Bayesian model averaging** for the Stage-1
+  multi-modal layer: 0.9825 ± 0.0094 and 0.9650 ± 0.0089 on the honest
+  paired TCGA-LUAD protocol, against the neural encoder's 0.554 and an LR
+  baseline re-computed in-run at 0.9042.
+  `src/foundation/regularized_fusion.py`,
+  `scripts/fusion_regularized_smoke.py`.
+- **Self-contained FinaleDB feature extraction** — the 5-channel DELFI + FSD
+  profile, bit-identical to the sibling pipeline's extractor, accepting both
+  FinaleDB fragment schemas. `src/fragmentomics/finale_features.py`.
+- **The methylation path runs on real public data**: fragment file → BAM →
+  per-CpG matrix → WGBS prior → HMM decode → `src/methylation_gnn`.
+  `scripts/finaleme_bam_from_frag.py`, `scripts/finaleme_decoder_input.py`,
+  `scripts/methylation_real_smoke.py`, `docs/METHYLATION_PIPELINE.md`.
+- **A methylation-channel diagnosis that reports a null.** The channel was
+  measured on 31 real samples (FinaleDB publication 7; 18 colorectal cancer,
+  13 liver-transplant controls) and it separates the arms with leave-one-out
+  AUC **0.9444** — exactly the AUC of the covered-CpG count alone and of the
+  observations-per-CpG count alone. At the 103,863 loci where both arms have
+  coverage, each tested on the samples that cover it, the median
+  cancer-minus-control difference in decoded β is exactly **0.0** (permutation
+  p = 1.0), and only 0.035% of the
+  decoder's calls carry a value strictly between 0 and 1. The cause is in the
+  libraries: they are size-selected at ~300 bp (0.000% of fragments longer)
+  and deliver 1.09 observations per CpG, so the digestion signature FinaleMe
+  reads is absent. `scripts/methylation_channel_diagnosis.py`,
+  `scripts/methylation_library_check.py`,
+  `scripts/methylation_cohort_channel.py` (depth instrumentation),
+  `docs/METHYLATION_PIPELINE.md` §5.
+- **A reproduction driver that checks itself.** `paper/REPRODUCE.sh` now
+  regenerates *every* artifact the manuscript quotes — the two cross-study
+  sweeps, the shuffled-label null, the LOSO transfer, the external
+  validation, the fusion ablation, the methylation channel and the figures —
+  not just the two cross-study sweeps it covered before. It then compares
+  the regenerated numbers against the committed ones, number by number
+  (`scripts/reproduce_check.py`), so a run that succeeds but writes a
+  different number fails instead of passing quietly. `--quick` runs the
+  same pipeline with fewer seeds into a scratch directory and leaves the
+  repository untouched. The data paths are environment-overridable
+  (`DEEPCATCH_FEATURES_DIR`, `DEEPCATCH_LABELS`, `DEEPCATCH_EXTERNAL_DIR`,
+  `DEEPCATCH_METHYLATION_DIR`). `paper/REPRODUCE.sh`,
+  `scripts/reproduce_check.py`, `paper/REPRODUCE.md`.
+  The driver's pytest gate now runs on macOS's bash 3.2 as well (expanding
+  an empty array under `set -u` raised "unbound variable" there), and the
+  `--timeout` flag is only passed when the `pytest-timeout` plugin is
+  actually installed — it was never declared as a dependency, so on a
+  clean checkout pytest rejected the unknown argument and the gate
+  failed.
+### Added
+- **The files a software-engineering journal asks for.** The JOSS
+  checklist wants a contribution guide, an author list and a code of
+  conduct; none of the three was in the repository. `CONTRIBUTING.md`
+  leads with the rule that is unusual here — every number must be
+  traceable to a committed artifact, and the artifact must be the one
+  the code actually produced — and then gives the setup, the two CI
+  test commands, the dataset-intake procedure and the release policy.
+  `AUTHORS` records the lead author with the ORCID iD already public
+  in `CITATION.cff`; `CODE_OF_CONDUCT.md` is plain-language and scoped
+  to the contribution (be accurate, keep patient data out, do not
+  present a simulation result as a clinical one). None of the three
+  adds a personal contact detail to the repository.
+### Fixed
 - **The list of documents a quoted figure must appear in was a dict
   literal, and a repeated key silently dropped half of it.** The guard
   reads `EXTRA_DOCS` to learn which documents quote which figure, and
@@ -1772,7 +1793,6 @@ cohort size.
   5-seed run, and the committed artifact holds a single-seed AUC and its
   own bootstrap draw, so pinning them there would fail on numbers that
   are not wrong.
-
 - **Five modules documented their maths in docstrings Python mangled.**
   The LaTeX was written in ordinary strings, so `\frac` was read as a form
   feed followed by "rac", and `\mid`, `\sum` and `\epsilon` produced
@@ -1984,7 +2004,6 @@ cohort size.
   repository. Adding the two guards moved the suite from 926 to 930 tests,
   so the documents that quote the count were updated together and the
   submission PDF and the arXiv bundle were rebuilt.
-
 - **The arXiv source archive was stale, and nothing would have said so.**
   `dist/deepcatch_v2_3_0.tar.gz` is a build product, not a tracked file, so
   nothing kept it honest: the copy on this machine still carried a manuscript
@@ -1999,7 +2018,6 @@ cohort size.
   with a fresh build of the same kind. Adding it moved the suite from 924 to
   926 tests, so the documents that quote the count were updated together and
   both the submission PDF and the bundle were rebuilt.
-
 - **The user guide documented a command line that does not exist.**
   `docs/USER_GUIDE.md` told the reader to run `evaluate.py`,
   `agent2-multimodal-fusion/evaluate.py`,
@@ -2045,7 +2063,6 @@ cohort size.
   document that quotes the count was updated together (919 → 924, the CI
   split 733 + 186 → 738 + 186, the fast-path gate 734 → 739) and the
   submission PDF was rebuilt.
-
 - **Three documents cited artifacts that do not hold their figures.**
   A row-level audit — every table row that names an artifact, checked
   against that artifact's own numbers — found three groups of rows
@@ -2664,7 +2681,6 @@ cohort size.
   actually produces, and the suite-table guard checks the English one
   against a real collection.
   `README.md`, `README.zh-CN.md`.
-
 - **A stated limitation was not true.** The repository said twice that the
   cross-study benchmark's healthy arm was "FinaleDB TF=0 arms (modeled
   cancer-at-TF=0 read depth), not real healthy-donor plasma". Checked
@@ -2809,7 +2825,6 @@ cohort size.
     side and per publication on the held-out side, as documented, and the
     artifact records all three harmonisations under
     `harmonization_sensitivity` because the difference is not small.
-
   The corrected numbers: publication 7 (Sun 2019, whole-genome) **0.9444**
   [0.8731, 1.0000], publication 1 (Snyder 2016, whole-genome) **0.708**
   [0.5148, 0.9012], pooled over the publications carrying both classes
@@ -2823,7 +2838,6 @@ cohort size.
   CITATION.cff, the landing page and the readiness documents have been
   updated to the corrected numbers, and the drift guard now covers the
   per-publication and pooled external figures.
-
   The held-out cohort is also now demonstrably the **complete set**: of
   the eight studies FinaleDB publishes, the three that are not plasma
   cancer studies are excluded for properties of the data (publication 3 is
@@ -2946,7 +2960,6 @@ cohort size.
   readiness CI job had been red since October.
 - `src/foundation/__init__.py` eagerly imported torch, so a collection error
   in any test file aborted the whole "Core tests" job — zero tests ran.
-
 - **Neither manuscript had an acknowledgements section, and both target
   journals expect one.** PLOS Computational Biology and Bioinformatics
   Advances ask for it, so its absence was a submission blocker that the
@@ -2982,7 +2995,6 @@ cohort size.
   is not an entity — so the ORCID/affiliation inconsistency the
   checklist already flagged sits on the critical path of the upload,
   and is now documented with its primary sources.
-
 - **The author's email address was in the public tree.** The April 2026
   v1.0 draft (`paper/deepcatch_final.tex`, deprecated since and marked
   "do not use") carried it in the author block and the abstract's
@@ -3006,7 +3018,6 @@ cohort size.
   228. Every document that states a count now states the measured one.
   `docs/PORTFOLIO_ROADMAP.md` also claimed "4 CI workflows green";
   there are three workflow files and ten jobs.
-
 - **The methods manuscript offered two checkpoint files the repository does
   not contain.** Its Availability section listed
   `checkpoints/foundation_pretrained_finaledb_PRODUCTION.pt` and
@@ -3047,7 +3058,6 @@ cohort size.
   stated numbers that no check covered, so either could drift silently.
   Both are now compared against a real collection, and the CI job count
   in RESULTS.md against the workflow files.
-
 - **Twenty-seven scripts hardcoded one machine's home directory.** Every
   script that needs the FinaleDB feature cache, the multi-class labels, the
   pre-trained checkpoints or the FinaleMe installation pointed at
@@ -3093,7 +3103,6 @@ cohort size.
   `/home/node` is not one — it is part of the image), and that the
   missing-cache message names the remedy rather than only the environment
   variable.
-
 - **Twenty documents handed the reader another machine's path.** The
   copy-paste commands in the documentation invoked one machine's
   virtualenv by absolute path — `env -u PYTHONPATH
@@ -3109,7 +3118,6 @@ cohort size.
   machine they were produced on, which is the point of a record.
   `test/test_availability_claims.py` checks the documents as well as the
   scripts.
-
 - **The README's quick start could not work, because it never said where
   the data comes from.** It told the reader to run the cross-study
   benchmark — the headline number — and to validate the install with
@@ -3121,7 +3129,6 @@ cohort size.
   `run_cross_study.py`, create the virtualenv, and say which artifacts
   come from where. A fresh clone of the public repository was checked
   against this: every file the instructions name is present in it.
-
 - **The arXiv route had no source bundle, and a bundle made by hand would
   have compiled with three missing figures.** arXiv takes a LaTeX source
   archive, not a PDF, and the manuscript reaches outside the repository
@@ -3135,12 +3142,10 @@ cohort size.
   needs no institutional affiliation, which is the field bioRxiv's
   registration asks for. A guard now checks that every figure the
   manuscript includes is in the repository.
-
 - **The collaborator path did not work, and nothing had ever run it.**
   The quick-start's optional third step — merge with the open-data
   labels and run the cross-study benchmark — failed with "Found array
   with 0 sample(s)", and three separate defects sat behind that:
-
   * The adapter passed the *labels'* directory as the benchmark's
     features directory. The pipeline repository keeps its labels at the
     top level and its feature cache under `data/features/`, so the
@@ -3155,23 +3160,19 @@ cohort size.
     their **published** paths, so a collaborator's optional run replaced
     the manuscript's numbers with a single-publication result. Both
     outputs now go to the adapter's own directory.
-
   The step also had no test at all — the test module's docstring
   claimed it was "smoke-tested with `--quick` synthetic data" and
   nothing exercised it. There is now one, and it runs the whole step on
   a synthetic cohort and asserts that the repository's published files
   come out byte-identical.
-
   The merged run covers the open-data publications only: the benchmark
   selects publications from the FinaleDB registry, so a study with no
   FinaleDB publication id is dropped from it. The adapter says so in
   its report and the quick-start now says it too, instead of implying
   that the local cohort joins the benchmark.
-
   `results/local_cohort/` is now gitignored: the adapter's output
   symlinks into a collaborator's own data files and its manifest names
   their lab, contact and IRB number.
-
   A fourth defect surfaced in CI, where the sibling checkout is absent:
   the GC-corrected path of the cross-study benchmark imported the
   sibling's loader at module level, so the whole path died with a
@@ -3181,7 +3182,6 @@ cohort size.
   the same cohort. The per-study harmoniser still comes from the
   sibling, which is a documented prerequisite, and the adapter now says
   so plainly instead of letting it fail with a traceback.
-
 - **The JOSS manuscript quoted two figures that no guard pinned.**
   `paper.md` is the paper a JOSS reviewer reads, and it quotes 0.708 (the
   second held-out publication) and 0.8731 (the lower bound of the first
@@ -3190,7 +3190,6 @@ cohort size.
   was pinned nowhere at all, so a document could carry a stale interval
   and nothing would notice. Every document that quotes either figure is
   now named, `paper.md` included.
-
 - **The GC-corrected pooled row's standard deviation was unpinned.** The
   row quotes "0.9684 ± 0.0027" and only the AUC was pinned, so the std
   could drift. The two runs' stds render differently (0.0027 vs
@@ -3198,7 +3197,6 @@ cohort size.
   legacy pair, and a row that mixed the two runs fails. Verified by
   breaking it: a row with the GC AUC and the legacy std turns the
   guard red.
-
 - **Twenty-one documents quoted a pinned figure without being named for
   it.** The quotable-number list names the documents that must quote each
   figure, and the guard checks those documents — so a document that
@@ -3209,13 +3207,11 @@ cohort size.
   guide. All are named now: 26 numeric entries gained their missing
   documents and 32 label-addressed entries gained rows, so every copy of
   a benchmark figure is checked.
-
   One collision needed the mechanism that already exists for it:
   `docs/ALPHAMISSENSE_REAL_LLR.md` quotes 0.9785 as the CADD Top-K=200
   AUC while also quoting the with-motifs pooled AUC, so it is allowed to
   carry that scoped value, exactly as `results/README.md` is allowed to
   carry 0.9915.
-
 - **The installation instructions had three small mismatches.** The
   Dockerfile's version label still read `1.0.0` while the repository is
   at 2.3.0; the Dockerfile's header told the reader to build an image
@@ -3229,7 +3225,6 @@ cohort size.
   clean virtual environment: the wheel carries `src/` and `validation`,
   `import src.fragmentomics` works, and all three console scripts are
   present.
-
 - **The API advertised a version the repository had left behind.** The
   OpenAPI metadata and the service's root response both carried a
   hardcoded `2.1.0` while the repository was at 2.3.0, and the clinical
@@ -3239,7 +3234,6 @@ cohort size.
   now read from the installed distribution's metadata, or from
   `pyproject.toml` in a source checkout (`src/fragmentomics/version.py`),
   and a guard fails the build if it is hardcoded again.
-
 ### Changed
 
 - **The benchmark artifacts were regenerated from the seeded pipeline**, and every
