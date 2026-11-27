@@ -3,9 +3,14 @@
 Zenodo gives every GitHub release a permanent DOI for citation. This
 file explains the setup so a reviewer (or future me) can finish it.
 
-**Current release to tag: `v2.3.0`** (the tag commands below are
-version-specific — an older copy of this file pointed at `v2.2.0`,
-which would have put the DOI on the wrong version).
+**Current release: `v2.3.0` -- already tagged, released and archived.**
+It was published on 2026-11-23 as
+**10.5281/zenodo.24453044** (<https://zenodo.org/records/24453044>).
+The commands in section 2 below are the recipe that produced it; for
+the *next* release, bump the version in them rather than re-running
+them as they stand, because `v2.3.0` is taken and `git tag -a v2.3.0`
+on it fails. Section 1 also carries the one case that needs doing by
+hand: a release published while the integration was off.
 
 ## What's already in place
 
@@ -18,7 +23,11 @@ which would have put the DOI on the wrong version).
 - The release artefact is `paper/biorxiv_submission_v2.3.0.pdf`
   (compiled from the current `paper/paper.tex`).
 
-## What needs to happen (one-time, ~5 minutes)
+## The steps, and which of them are done
+
+Step 1 was a one-time setup and **is done** (verified 2026-11-23). Steps
+2 to 5 are **per release**: they are repeated, with the version bumped,
+each time a release is published.
 
 ### 1. Link your GitHub account to Zenodo
 
@@ -63,16 +72,29 @@ query above again and expect `1`.
 
 ### 2. Make a release tag
 
-For `rollroyces/deepcatch` (**v2.3.0** is the current version — tag
-the tip of `main`, not an older commit):
+**`v2.3.0` is already tagged and released** (2026-11-23), so the commands
+below are the recipe for the *next* release: change the version, and
+change it in every place it appears. Tag the tip of `main`, not an older
+commit.
 
 ```bash
-# From the local repo
-cd /path/to/deepcatch
+# From the local repo (the checkout's own path, not a placeholder)
+cd deepcatch
 git checkout main && git pull
-git tag -a v2.3.0 -m "DeepCatch v2.3.0: held-out external validation (0.9444), leave-one-study-out transfer, regularized late fusion (0.9825), methylation channel measured as a null, reproducible benchmark"
-git push origin v2.3.0
+git tag -a v2.4.0 -m "DeepCatch v2.4.0: <what changed in this release>"
+git push origin v2.4.0
 ```
+
+The tag message carries the release's headline numbers, so it is the
+number the release is described by. The v2.3.0 tag says:
+
+```bash
+git tag -a v2.3.0 -m "DeepCatch v2.3.0: held-out external validation (0.9444), leave-one-study-out transfer, regularized late fusion (0.9825), methylation channel measured as a null, reproducible benchmark"
+```
+
+Then publish the GitHub release from that tag with the artefact
+`paper/biorxiv_submission_v2.4.0.pdf` attached, and confirm the DOI
+appeared by re-running the query in section 1.
 
 For `rollroyces/cfdna-fragmentomics-pipeline` (check the tip before
 tagging — that repository has its own release history):
@@ -147,9 +169,10 @@ git push origin v0.2.0
 ### 3. Create the GitHub Release
 
 - Go to https://github.com/rollroyces/deepcatch/releases/new
-- Choose the tag `v2.3.0`, title `DeepCatch v2.3.0`, description with
-  the headline numbers (paste from MODEL.md), attach
-  `paper/biorxiv_submission_v2.3.0.pdf` as the release artifact
+- Choose the tag you just pushed (`v2.3.0` for the current release, or
+  the bumped version for the next one), title it `DeepCatch <version>`,
+  description with the headline numbers (paste from MODEL.md), attach
+  `paper/biorxiv_submission_<version>.pdf` as the release artifact
 - Click "Publish release"
 
 Repeat for the pipeline repo.

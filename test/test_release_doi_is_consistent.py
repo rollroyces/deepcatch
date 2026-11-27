@@ -106,6 +106,49 @@ def _methods_dois() -> list[str]:
     return _DOI.findall(section)
 
 
+def _citation_version() -> str | None:
+    """The version the citation metadata declares."""
+    text = _CITATION.read_text(encoding="utf-8")
+    match = re.search(r'^version:\s*"?([\d.]+)"?\s*$', text, re.M)
+    return match.group(1) if match else None
+
+
+def _changelog_version() -> str | None:
+    """The version the changelog's newest heading names."""
+    text = (_REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    match = re.search(r"^## \[([\d.]+)\]", text, re.M)
+    return match.group(1) if match else None
+
+
+def _zenodo_setup_version() -> str | None:
+    """The version the release guide calls the current one."""
+    text = (_REPO_ROOT / "ZENODO_SETUP.md").read_text(encoding="utf-8")
+    match = re.search(r"\*\*Current release:\s*`v?([\d.]+)`", text)
+    return match.group(1) if match else None
+
+
+def _readme_version() -> str | None:
+    """The version the README's BibTeX citation block names."""
+    text = (_REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    match = re.search(r"version\s*=\s*\{([\d.]+)\}", text)
+    return match.group(1) if match else None
+
+
+def _site_version() -> str | None:
+    """The version the landing page's badge names.
+
+    The badge element is matched rather than the first ``vX.Y.Z`` on the
+    page: the page also mentions older versions in prose, and the first
+    one on the page is not necessarily the current one.
+    """
+    path = _REPO_ROOT / "docs" / "site" / "index.html"
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r'<span class="badge">v(\d+\.\d+\.\d+)', text)
+    return match.group(1) if match else None
+
+
 def test_the_release_doi_reaches_every_place_that_cites_it():
     """A declared DOI must appear in the model card and both manuscripts."""
     declared = _citation_doi()
@@ -124,6 +167,42 @@ def test_the_release_doi_reaches_every_place_that_cites_it():
             f"({declared}). A release that cites a DOI in one place and not "
             "in another sends readers to two different answers."
         )
+
+    # The version travels with the DOI, and it travels to more places
+    # than the DOI does: the citation metadata, the changelog's newest
+    # heading, the release guide, the README's badge and history table,
+    # the landing page's badge, and the name of the release artefact
+    # itself. Nothing checked that they agreed, so a release cut could
+    # leave the changelog naming one version, the README another, and
+    # the uploaded PDF a third -- with each file internally consistent
+    # and no check anywhere.
+    #
+    # The tag is not consulted: CI's checkout fetches a single commit
+    # without the tags, so a check that ran `git tag` would pass there
+    # for the wrong reason or fail for no reason at all. The version
+    # the documents agree on is the one that has to be right.
+    version = _citation_version()
+    assert version, "CITATION.cff declares no version"
+    for name, found in (
+        ("CHANGELOG.md's newest heading", _changelog_version()),
+        ("ZENODO_SETUP.md's current release", _zenodo_setup_version()),
+        ("README.md's citation block", _readme_version()),
+        ("docs/site/index.html's badge", _site_version()),
+    ):
+        assert found == version, (
+            f"{name} says {found or '(none)'}; CITATION.cff says {version}. "
+            "A release has to be one version across every surface: a reader "
+            "who reads the changelog and a reader who reads the landing "
+            "page must be reading about the same release."
+        )
+
+    artefact = _REPO_ROOT / "paper" / f"biorxiv_submission_v{version}.pdf"
+    assert artefact.exists(), (
+        f"the release artefact {artefact.name} does not exist, but the "
+        f"version {version} is the one every surface declares. The "
+        "artefact is what the GitHub release attaches and what the "
+        "Zenodo archive is built from."
+    )
 
 
 def test_no_placeholder_doi_survives_in_the_citation_metadata():

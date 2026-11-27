@@ -436,6 +436,30 @@ cohort size.
 
 ### Fixed
 
+- **The release guide read as though the release had not happened yet.**
+  `ZENODO_SETUP.md` opened with "Current release to tag: `v2.3.0`" and
+  gave the tagging commands under a heading called "What needs to happen
+  (one-time, ~5 minutes)" -- but v2.3.0 was tagged, released and archived
+  on 2026-11-23, as 10.5281/zenodo.24453044. Following the file as it
+  stood would have failed on "tag already exists", and the "one-time"
+  heading hid that steps 2 to 5 are repeated with the version bumped at
+  every release. The guide now says which release it is, marks step 1
+  as done, marks the rest as per-release, and shows the recipe with the
+  version to change rather than a version to type.
+
+- **Nothing checked that a release is one version across every surface.**
+  The version travels further than the DOI does -- the citation
+  metadata, the changelog's newest heading, the release guide, the
+  README's citation block, the landing page's badge, and the name of
+  the release artefact itself -- and a release cut could leave the
+  changelog naming one version, the README another and the uploaded PDF
+  a third, with each file internally consistent and no check anywhere.
+  The release guard now requires all of them to say the same version and
+  requires the artefact named after that version to exist. The tag is
+  deliberately not consulted: CI's checkout fetches a single commit
+  without the tags, so a check that ran `git tag` would pass there for
+  the wrong reason.
+
 - **The methods manuscript's length was hand-counted, and the hand count
   was wrong in both of its forms.** `paper/METHODS_PAPER_STATUS.md` gave
   the whole file as 9,780 words and the prose as ~7,800; the file
