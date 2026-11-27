@@ -436,6 +436,38 @@ cohort size.
 
 ### Fixed
 
+- **A benchmark row on the landing page carried the wrong cohort size.**
+  The row for the cross-channel fusion said 545 samples -- the
+  Cristiano-only cohort -- against a figure of 0.9921 that was measured
+  on 627. The sibling repository's own documents are unambiguous about
+  it ("Cohort: 627 samples", "Pooled AUC: frag-only = 0.9780,
+  frag+fusion = 0.9921"), and the artifact behind the figure records
+  `n_total: 627` in the commit the roadmap cites. The row now says 627,
+  and it says where the figure comes from: it is the companion
+  `cfdna-fragmentomics-pipeline` repository's, not an artifact in this
+  one.
+
+- **The landing page's traceability claim was false for a second
+  figure.** It said "Every number on this page is in a committed JSON
+  artifact", and named the five cohort artifacts. The tissue-of-origin
+  figures were already declared as an archived run next to themselves;
+  the cross-channel fusion figure was not, and it is in the companion
+  repository. The claim now names both exceptions.
+
+- **Nothing checked the landing page's figures against the artifacts.**
+  Every figure on the page is now compared with the values the committed
+  artifacts hold, at the precision the page wrote it, and a figure with
+  no artifact has to be declared next to itself -- as an archived run or
+  as coming from the companion repository. The sample count in every
+  benchmark row is checked too, against the cohort sizes the artifacts
+  record: only the keys that count samples are read, because 545 is also
+  the tumour depth of a CADD match, and a check that counted every
+  integer in every artifact would have accepted it. The figure check
+  compares values and not meanings, so it cannot tell two different
+  measurements that round to the same figure -- it is a net for figures
+  that have no artifact at all, and the sample counts it can check
+  exactly.
+
 - **The methods manuscript cited an artifact that was not in the
   repository.** It gave `results/external_cohort_stage_annotation.json`
   as the source of the held-out cohort's stage annotation -- the

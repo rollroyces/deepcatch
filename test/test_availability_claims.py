@@ -39,6 +39,7 @@ says it is not distributed.
 """
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -93,6 +94,149 @@ def _is_tracked(rel_path: str) -> bool:
     if _TRACKED_JSON is None:
         _TRACKED_JSON = set(_tracked("results/*.json"))
     return rel_path in _TRACKED_JSON
+
+
+# The key pattern that decides whether a number in an artifact is a
+# measurement. Only the keys that carry a performance figure count:
+# the point estimate, its spread, its interval, a correlation, a
+# p-value. A number that happens to sit under some other key is not a
+# measurement of anything -- 545 is the tumour depth of a CADD match,
+# and 0.7547 is one sample's tumour VAF, and neither is the pooled
+# sensitivity at 99% specificity that the page quotes.
+_METRIC_KEY = re.compile(
+    r"auc|sens|spec|acc|rho|corr|fpr|tpr|precision|recall|ppv|npv|delta|"
+    r"difference|_mean|_std|_median|\bci|permutation|^mean$|^std$|^median$|"
+    r"^value$|^p$|_p$|^p_value$",
+    re.I,
+)
+
+
+_ARTIFACT_VALUES: set[float] | None = None
+
+
+def _artifact_values() -> set[float]:
+    """Every measurement the committed artifacts hold.
+
+    Only the values under a measurement key count, and a value recorded
+    as text counts as well as a numeric one. Harvesting every number
+    that appears anywhere in an artifact would be looser than the claim
+    deserves: 0.8425 is a bin boundary in one of them, and a check that
+    accepted it would accept 84.3% as a pooled sensitivity at 99%
+    specificity because a rounding coincidence sits in the file.
+    """
+    global _ARTIFACT_VALUES
+    if _ARTIFACT_VALUES is not None:
+        return _ARTIFACT_VALUES
+    values: set[float] = set()
+
+    def walk(obj, key=None):
+        if isinstance(obj, dict):
+            for name, value in obj.items():
+                walk(value, name)
+        elif isinstance(obj, list):
+            for value in obj:
+                walk(value, key)
+        elif key is not None and _METRIC_KEY.search(str(key)):
+            try:
+                values.add(round(float(obj), 8))
+            except (TypeError, ValueError):
+                pass
+
+    for name in _tracked("results/*.json"):
+        path = _REPO_ROOT / name
+        try:
+            walk(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+    _ARTIFACT_VALUES = values
+    return values
+
+
+def _site_figures(site: str) -> set[str]:
+    """The figures the landing page shows, as written.
+
+    A percentage is a figure too, and the page's claim covers them: a
+    sensitivity of 75.5% is quoted the same way an AUC is. The percent
+    sign is kept, so the written precision -- and the way the figure is
+    matched against the artifacts -- is the same for both.
+
+    The DOI prefixes are not figures: "10.5281/zenodo.21269430" is an
+    identifier, and its first number is a registry prefix.
+    """
+    visible = re.sub(r"<[^>]+>", " ", site)
+    visible = re.sub(r"\b\d+\.\d{4}/[^\s<]+", " ", visible)
+    figures = set(re.findall(r"\b\d+\.\d{3,}\b", visible))
+    figures |= set(re.findall(r"\b\d{1,3}\.\d{1,2}\s?%", visible))
+    return figures
+
+
+def _matches_at_written_precision(value: float, written: str) -> bool:
+    """Whether an artifact's value is the figure the page wrote.
+
+    The page writes some figures to three decimals and the artifacts
+    hold more, so the comparison is at the precision the page used: the
+    artifact's value has to round to it. This is the rule the number
+    guard already uses for the documents.
+
+    A percentage is compared as the fraction it stands for, at the
+    precision it was written to.
+    """
+    is_percent = written.rstrip().endswith("%")
+    if is_percent:
+        written = written.rstrip().rstrip("%").strip()
+    decimals = len(written.split(".")[1])
+    tolerance = 0.5 * (10.0 ** -decimals) + 1e-9
+    number = float(written)
+    if is_percent:
+        number /= 100.0
+        # The artifact holds the fraction at full precision, so the
+        # tolerance is scaled the same way.
+        tolerance /= 100.0
+    return abs(value - number) <= tolerance
+
+
+# The keys under which an artifact records a cohort's size.
+_COHORT_SIZE_KEYS = {
+    "n_total", "n_samples", "plasma_samples", "n_patients", "n_plasma",
+    "n_cancer", "n_healthy", "n", "n_subjects", "n_cases", "n_controls",
+    "n_cancer_samples", "total_samples", "sample_count", "n_samples_scored",
+    "samples", "cohort_size", "n_cancer_patients", "n_control_samples",
+}
+
+_COHORT_SIZES: set[int] | None = None
+
+
+def _cohort_sizes() -> set[int]:
+    """The cohort sizes the committed artifacts record.
+
+    Only the keys that count samples are read. A number that appears
+    under some other key is not a cohort size: 545 is the tumour depth
+    of a CADD match, and a check that counted every integer in every
+    artifact would accept a benchmark row claiming 545 samples.
+    """
+    global _COHORT_SIZES
+    if _COHORT_SIZES is not None:
+        return _COHORT_SIZES
+    sizes: set[int] = set()
+
+    def walk(obj):
+        if isinstance(obj, dict):
+            for key, value in obj.items():
+                if (key in _COHORT_SIZE_KEYS and isinstance(value, int)
+                        and not isinstance(value, bool)):
+                    sizes.add(value)
+                walk(value)
+        elif isinstance(obj, list):
+            for value in obj:
+                walk(value)
+
+    for name in _tracked("results/*.json"):
+        try:
+            walk(json.loads((_REPO_ROOT / name).read_text(encoding="utf-8")))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+    _COHORT_SIZES = sizes
+    return sizes
 
 
 def test_a_named_checkpoint_either_exists_or_is_declared_not_distributed():
@@ -280,6 +424,102 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
           "reader who opens the path and finds nothing has been told the "
           "figure has a source it does not have."
     )
+
+    # The landing page says "Every number on this page is in a committed
+    # JSON artifact". That claim is checkable, and it was false twice
+    # over: the tissue-of-origin figures are from an archived run (named
+    # next to them), and the cross-channel fusion figure comes from the
+    # companion repository -- and its row also carried the wrong sample
+    # count, 545 (the Cristiano-only cohort) against a 627-sample
+    # figure.
+    #
+    # So every figure on the page is checked against the values the
+    # committed artifacts hold, and a figure that has none has to be
+    # declared: either as an archived run, or as coming from the
+    # companion repository.
+    #
+    # **What this check cannot do.** It compares values, not meanings,
+    # so it cannot tell two different measurements that happen to round
+    # to the same figure: 84.3% on the page is the companion
+    # repository's pooled sensitivity at 99% specificity, and this
+    # repository holds two other sensitivities that round to 84.3%. A
+    # check that could tell them apart would need each figure tied to
+    # its own artifact, the way `scripts/benchmark_numbers.py` ties the
+    # documents' figures to theirs -- the landing page does not carry
+    # that mapping, and giving it one is a change to how the page reads,
+    # not a fix to a wrong number. So the check is a net for figures
+    # that have no artifact at all, and for the sample counts, which it
+    # can check exactly.
+    site_path = _REPO_ROOT / "docs" / "site" / "index.html"
+    if site_path.exists():
+        site = site_path.read_text(encoding="utf-8")
+        artifact_values = _artifact_values()
+        blocks = re.split(r"(?:\n\s*\n|</tr>|</p>)", site)
+        undeclared = []
+        for figure in sorted(_site_figures(site)):
+            if any(_matches_at_written_precision(value, figure)
+                   for value in artifact_values):
+                continue
+            for block in blocks:
+                if figure not in block:
+                    continue
+                if re.search(r"archived|companion|cfdna-fragmentomics-pipeline"
+                             r"|not recomputable|not in this repository",
+                             block, re.I):
+                    break
+            else:
+                undeclared.append(figure)
+        assert not undeclared, (
+            "the landing page states figures that no committed artifact "
+            f"holds, with nothing saying where they come from: "
+            f"{undeclared}. The page claims that every number on it is in "
+            "a committed JSON artifact; a figure that is not has to say "
+            "next to it that it comes from an archived run or from the "
+            "companion repository."
+        )
+
+        # The sample count in a benchmark row is as quotable as the
+        # figure beside it, and it has to be the count of the cohort
+        # that figure was measured on. One row said 545 -- the
+        # Cristiano-only cohort size -- against a 627-sample figure
+        # from the companion repository, so the row mixed two cohorts.
+        #
+        # A row is exempt when the whole row is an archived run (its
+        # cohort is not in this repository at all) or when it names a
+        # published study this repository did not produce (Galleri,
+        # CancerSEEK): those counts belong to someone else's cohort. A
+        # row that names the companion repository is NOT exempt -- that
+        # repository measured on the same 627-sample cohort, so the
+        # count is still checkable here.
+        cohort_sizes = _cohort_sizes()
+        published_studies = ("Galleri", "CancerSEEK")
+        mismatched = []
+        for row in re.findall(r"<tr>(.*?)</tr>", site, re.S):
+            cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip()
+                     for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row,
+                                         re.S)]
+            if len(cells) < 3:
+                continue
+            label, samples = cells[0], cells[1]
+            match = re.match(r"^([\d,]+)", samples)
+            if not match:
+                continue
+            count = int(match.group(1).replace(",", ""))
+            if count in cohort_sizes:
+                continue
+            if re.search(r"archived|not recomputable", row, re.I):
+                continue
+            if any(name in label for name in published_studies):
+                continue
+            mismatched.append(f"{count} ({label})")
+        assert not mismatched, (
+            "a benchmark row states a sample count that no committed "
+            f"artifact holds as a cohort size: {mismatched}. The count "
+            "beside a figure is as quotable as the figure, and it has to "
+            "be the count of the cohort that figure was measured on -- "
+            "a row that mixes two cohorts reads as a measurement of "
+            "neither."
+        )
 
 
 def test_the_reproduce_driver_says_how_to_build_the_missing_feature_cache():
