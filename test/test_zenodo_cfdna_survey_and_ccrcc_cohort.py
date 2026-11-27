@@ -628,6 +628,10 @@ def test_every_document_that_mentions_the_cohort_states_its_limits():
         text = path.read_text(encoding="utf-8")
         if Path(_PHTS_ARTIFACT).name not in text:
             problems.append(f"{rel} does not name {_PHTS_ARTIFACT}")
+        if str(EXPECTED_PHTS_AUC) not in text:
+            problems.append(
+                f"{rel} does not state the cohort's headline figure "
+                f"{EXPECTED_PHTS_AUC}")
         for limit in REQUIRED_PHTS_LIMITS:
             if limit not in text:
                 problems.append(
@@ -655,6 +659,10 @@ def test_every_document_that_mentions_the_cohort_states_its_limits():
         text = path.read_text(encoding="utf-8")
         if Path(_IMMUNOTHERAPY_ARTIFACT).name not in text:
             problems.append(f"{rel} does not name {_IMMUNOTHERAPY_ARTIFACT}")
+        if str(EXPECTED_IMMUNOTHERAPY_AUC) not in text:
+            problems.append(
+                f"{rel} does not state the cohort's headline figure "
+                f"{EXPECTED_IMMUNOTHERAPY_AUC}")
         for limit in REQUIRED_IMMUNOTHERAPY_LIMITS:
             if limit not in text:
                 problems.append(
@@ -937,6 +945,10 @@ def test_the_cohort_artifact_names_its_sources():
         text = path.read_text(encoding="utf-8")
         if Path(_ENDMOTIF_ARTIFACT).name not in text:
             problems.append(f"{rel} does not name {_ENDMOTIF_ARTIFACT}")
+        if str(EXPECTED_ENDMOTIF_CLAIM_AUC) not in text:
+            problems.append(
+                f"{rel} does not state the cohort's headline figure "
+                f"{EXPECTED_ENDMOTIF_CLAIM_AUC}")
         for limit in REQUIRED_ENDMOTIF_LIMITS:
             if limit not in text:
                 problems.append(
@@ -954,6 +966,10 @@ def test_the_cohort_artifact_names_its_sources():
         text = path.read_text(encoding="utf-8")
         if Path(_SAUNA_ARTIFACT).name not in text:
             problems.append(f"{rel} does not name {_SAUNA_ARTIFACT}")
+        if str(EXPECTED_SAUNA_RHO_CRC) not in text:
+            problems.append(
+                f"{rel} does not state the cohort's headline figure "
+                f"{EXPECTED_SAUNA_RHO_CRC}")
         for limit in REQUIRED_SAUNA_LIMITS:
             if limit not in text:
                 problems.append(

@@ -436,6 +436,23 @@ cohort size.
 
 ### Fixed
 
+- **The cohort write-ups were not held to their cohorts' headline
+  figures.** The five public plasma cohorts' artifacts were pinned by
+  the cohort check's expected constants — but only on the artifact side.
+  A document could state a cohort's figure wrongly and the artifact
+  would still match its expectation, because nothing connected the two.
+
+  The two READMEs did it: they name the PHTS cohort and quote its
+  in-cohort figure and its short/long ratio, but not the cross-cohort
+  AUC — so the headline number, the one a reader checks first, was the
+  one the front page did not carry. Both READMEs now carry it
+  (0.4506, CI95 [0.3343, 0.5669]).
+
+  Every document that mentions a cohort now has to state that cohort's
+  headline figure — the same obligation the cohort's limits already
+  had, and the one that makes a wrong number in a write-up fail
+  instead of passing unnoticed.
+
 - **The dead-link check stopped running whenever the network blinked.**
   `scripts/check_dois.py` asked the registry once per identifier, and a
   single timeout or DNS failure reported the whole registry as
