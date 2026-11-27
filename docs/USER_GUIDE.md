@@ -197,7 +197,7 @@ step-by-step walkthrough is in
 python scripts/_synthetic_collaborator_cohort.py
 ```
 
-This writes a 30-sample synthetic cohort (20 cancer + 10 healthy, plus one
+This writes a 31-sample synthetic cohort (20 cancer + 10 healthy, plus one
 cell-line sample the filter is expected to drop) to
 `data/synthetic_collaborator_cohort/`, in exactly the layout a collaborator is
 asked to provide.

@@ -4,6 +4,26 @@
 
 ---
 
+## Before step 1 — build the reference example
+
+The three steps below are all you need to contribute a cohort of your
+own. But the layout they ask for is worth copying from a working
+example, and that example is **generated, not shipped**: `data/` is
+git-ignored, so a fresh clone has no `data/synthetic_collaborator_cohort/`.
+Make it first — it takes a few seconds:
+
+```bash
+python scripts/_synthetic_collaborator_cohort.py
+```
+
+That writes 31 synthetic samples (20 cancer, 10 healthy, and one
+cell-line sample the adapter is expected to drop) to
+`data/synthetic_collaborator_cohort/`, in exactly the layout below, so
+you can read a real `labels.tsv` and a real `manifest.json` before you
+write your own.
+
+---
+
 ## Step 1 — make the directory
 
 ```bash

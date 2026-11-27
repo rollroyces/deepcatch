@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -523,6 +524,31 @@ def test_full_pipeline_cli_synth_creates_normalized_cohort(tmp_path):
     fsd = np.load(target / "features" / "SYN_C001.fsd_histogram.npy")
     assert fsd.shape == (adapter.CHANNEL_DIMS["fsd_histogram"],)
     assert np.isclose(fsd.sum(), 1.0, atol=1e-3), "FSD should be normalized"
+
+    # Step 4: the three documents that describe this cohort have to
+    # state how many samples it has. Two of them said "30" for a cohort
+    # of 31 -- 20 cancer + 10 healthy plus the cell-line sample the
+    # adapter is meant to drop -- and a collaborator who counts the
+    # files finds one more than the document promised.
+    labels_rows = (root / "labels.tsv").read_text(encoding="utf-8").splitlines()
+    n_samples = len([row for row in labels_rows[1:] if row.strip()])
+    for name in ("docs/USER_GUIDE.md",
+                 "docs/COLLABORATOR_QUICKSTART.md",
+                 "docs/COLLABORATOR_DATA_INTERFACE.md"):
+        path = ROOT / name
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        stated = re.search(
+            rf"\b{n_samples}\b[^.\n]{{0,40}}sample|sample[^.\n]{{0,40}}\b{n_samples}\b",
+            text, re.I)
+        assert stated, (
+            f"{name} does not state that the synthetic reference cohort "
+            f"has {n_samples} samples. The generator writes that many, and "
+            "the document is what a collaborator reads before making their "
+            "own -- a count that is off by one is a small thing that makes "
+            "the rest of the document look unreliable."
+        )
 
 # ──────────────────────────────────────────────────────────────────────
 # The header row must never become a data row

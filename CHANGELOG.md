@@ -436,6 +436,28 @@ cohort size.
 
 ### Fixed
 
+- **The collaborator quickstart pointed at a directory that is not in the
+  repository.** Its "Need help" section offered
+  `data/synthetic_collaborator_cohort/` as "the exact layout you can
+  copy" -- and `data/` is git-ignored, so a collaborator who clones the
+  repository finds nothing there. The full spec said the reference
+  cohort "ships" at that path, which is the same false claim in a
+  different sentence. The quickstart now opens with the step that
+  generates it (`python scripts/_synthetic_collaborator_cohort.py`,
+  which writes 31 samples in exactly the layout it asks for), and the
+  spec says the cohort is generated rather than shipped.
+
+- **Two of those documents understated the reference cohort's size.** It
+  has 31 samples -- 20 cancer, 10 healthy, and the one cell-line sample
+  the adapter is meant to drop -- and the user guide and the quickstart
+  both said 30. The adapter test now counts what the generator writes
+  and requires the documents to state that number.
+
+- **Nothing stopped a document from claiming a git-ignored artefact
+  ships with the repository.** The check reads each tracked document for
+  a "ships" claim about a path the ignore rules exclude, and fails the
+  build when it finds one -- the wording a reader acts on.
+
 - **A benchmark row on the landing page carried the wrong cohort size.**
   The row for the cross-channel fusion said 545 samples -- the
   Cristiano-only cohort -- against a figure of 0.9921 that was measured
