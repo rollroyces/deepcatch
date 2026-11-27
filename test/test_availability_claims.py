@@ -607,6 +607,49 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
           "part of the repository, or say where to fetch it from."
     )
 
+    # A figure the repository knows carries feature-selection leakage must
+    # not be presented as a supported headline without saying so. The
+    # project's wiki headlined the Jiang 4-mer AUC of 0.985 as its key
+    # result and noted only that the *nested-CV* figures were not
+    # committed -- which reads as "the committed one is the rigorous
+    # one". The committed run is in fact the leaky one: it selects its
+    # top-50 motifs on all 72 samples before the CV split, and the
+    # protocol that does not leak is the uncommitted 0.986.
+    leaky = []
+    for name in _tracked("*.md"):
+        path = _REPO_ROOT / name
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        # The Jiang cohort is identified by its own name, not by "HCC":
+        # the cross-study per-cancer table has an HCC row whose AUC
+        # rounds to 0.985 too, and that is a different measurement.
+        jiang_page = bool(re.search(r"jiang|4.?mer", name, re.I))
+        # The unit is the block -- a paragraph, or a table with its
+        # heading -- because that is what a reader reads at once, and a
+        # table row's disclosure can be a hundred characters away from
+        # the figure it qualifies.
+        for block in re.split(r"\n\s*\n", text):
+            if "0.985" not in block:
+                continue
+            if not (jiang_page or re.search(r"jiang|4.?mer", block, re.I)):
+                # Not the Jiang figure: the same decimal appears in
+                # unrelated tables.
+                continue
+            if re.search(r"leak", block, re.I):
+                continue
+            leaky.append(f"{name}: {block.strip()[:200]}")
+    assert not leaky, (
+        "a document headlines the Jiang 0.985 without saying it carries "
+        "feature-selection leakage:\n  "
+        + "\n  ".join(leaky)
+        + "\nThe committed run selects its top-50 motifs on all 72 samples "
+          "before the CV split. The protocol that does not leak is the "
+          "nested CV, and that run is not committed -- so a reader who is "
+          "not told this reads the leaky figure as the rigorous one."
+    )
+
 
 def test_the_reproduce_driver_says_how_to_build_the_missing_feature_cache():
     """The missing-cache message must name the remedy, not just the knob.

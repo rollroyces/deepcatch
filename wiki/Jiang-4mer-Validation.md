@@ -38,12 +38,23 @@ This page documents the first validation of DeepCatch using real patient plasma 
 
 The primary analysis compares 34 HCC patients against 38 healthy controls using the full DeepCatch CET pipeline (rank + ratio features, logistic regression fusion, nested cross‑validation).
 
+> **Which of these numbers this repository can support.** The committed
+> run is the *leaky* one: it selects the top-50 motifs by Mann-Whitney U
+> over all 72 samples **before** the cross-validation split, so its 0.985
+> is optimistic. The protocol that does not leak — nested CV, with the
+> motif selection inside each outer fold — gives the 0.986 below, and
+> **that run's input and output are not in this repository**. So the
+> tree holds the figure with the leakage and not the figure without it,
+> and the honest nested-CV number for this cohort is unmeasured here.
+> `NEXT_STEPS.md` §1 specifies the re-run; it needs Prof. Jiang's Table
+> S1 file, which was removed from the repository for privacy.
+
 ### Core Metrics
 
 | Metric | Value | Method |
 |--------|-------|--------|
-| **CV AUC (k=50)** | **0.985** | Standard 5‑fold CV, top‑50 motifs — the committed run (`results/prof_jiang_4mer_analysis/part2_cet_results.txt`) |
-| **Nested CV AUC** | 0.986 | 5 outer × 3 inner folds, feature selection within each outer fold — **not committed here**: the run's input and output are not in this repository |
+| **CV AUC (k=50)** | **0.985** | Standard 5‑fold CV, top‑50 motifs — the committed run (`results/prof_jiang_4mer_analysis/part2_cet_results.txt`). **The motif selection (Mann‑Whitney U per motif → top‑50) is done on all 72 samples before the CV split, so this figure carries feature-selection leakage** |
+| **Nested CV AUC** | 0.986 | 5 outer × 3 inner folds, feature selection within each outer fold — the protocol that does not leak, but **not committed here**: the run's input and output are not in this repository |
 | **CV AUC (optimal k=5)** | 0.996 | Standard 5‑fold CV, top‑5 motifs — same run, likewise not committed |
 | **Sensitivity @ 95% specificity** | **94.1%** | Threshold calibrated on training folds |
 | **Bonferroni‑significant motifs** | **108 / 256** (42.2%) | p < 0.05/256 |
@@ -54,13 +65,13 @@ The primary analysis compares 34 HCC patients against 38 healthy controls using 
 
 | Comparison | AUC | Sensitivity @ 95% Spec | n (case + ctrl) | Reliability |
 |------------|-----|------------------------|-----------------|-------------|
-| **HCC vs Control** | **0.985** | **94.1%** | 72 | ✅ Adequately powered |
+| **HCC vs Control** | **0.985** | **94.1%** | 72 | ✅ Adequately powered — but the **motif selection was done on all 72 samples before the CV split**, so this AUC carries feature-selection leakage (see above) |
 | LC vs Control | 0.979 | 70.0% | 48 | ⚠️ n=10 cases |
 | HNSCC vs Control | 0.937 | 30.0% | 48 | ⚠️ n=10 cases |
 | CRC vs Control | 0.911 | 40.0% | 48 | ⚠️ n=10 cases |
 | NPC vs Control | 0.868 | 30.0% | 48 | ⚠️ n=10 cases |
 | **HBV vs HCC** | **0.905** | 38.2% | 51 | ⚠️ Clinically relevant but under‑powered |
-| All Cancer vs Control | 0.910 | 58.2% | 129 | ⚠️ Pan‑cancer RF classifier |
+| All Cancer vs Control | 0.910 | 58.2% | 129 | ⚠️ Pan‑cancer RF classifier — same caveat: the motif selection precedes the split |
 
 ---
 
@@ -150,7 +161,7 @@ This command reproduces the headline HCC vs Control result exactly. The `--seed 
 
 ### Verification
 
-After running, check `results/jiang_reanalysis/summary_report.md` — the nested CV AUC should match **0.986** (within floating‑point tolerance). **This run cannot be reproduced from a clone**: neither its input (`results/prof_jiang_4mer_analysis/deepcatch_data.xlsx`) nor its output (`results/jiang_reanalysis/`) is committed in this repository. The figure the tree does support is the committed 5‑fold stratified result in `results/prof_jiang_4mer_analysis/part2_cet_results.txt` — **0.985** at 94.1% sensitivity on the same 34 vs 38 samples.
+After running, check `results/jiang_reanalysis/summary_report.md` — the nested CV AUC should match **0.986** (within floating‑point tolerance). **This run cannot be reproduced from a clone**: neither its input (`results/prof_jiang_4mer_analysis/deepcatch_data.xlsx`) nor its output (`results/jiang_reanalysis/`) is committed in this repository. The figure the tree does hold is the committed 5‑fold stratified result in `results/prof_jiang_4mer_analysis/part2_cet_results.txt` — **0.985** at 94.1% sensitivity on the same 34 vs 38 samples — **and it is the one with the feature-selection leakage**: its top‑50 motifs are chosen on all 72 samples before the split, whereas the 0.986 above chooses them inside each outer fold. So the re-run above is the one that would produce the number this repository can stand behind.
 
 ### Run All Pairwise Comparisons
 
