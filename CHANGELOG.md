@@ -374,6 +374,37 @@ below describe what that release contains.
   against the version the citation metadata declares, and the workflow
   and the two guards are checked against it.
 
+- **The reproduction proof skipped three numbers and reported it as a
+  note.** The comparison in `scripts/reproduce_check.py` named
+  `sens_at_spec_ablation_n20.json` for the foundation encoder's loss
+  ablation -- an artifact the pipeline no longer produces, because the
+  loss ablation was folded into the CE run that carries the null control
+  the manuscripts quote. The three numbers were therefore never
+  compared, and the run said so in a line that began with "note:" and
+  carried on: a proof that quietly stops proving three numbers is
+  indistinguishable from a proof that passes. The comparison now names
+  the artifact the pipeline writes, and a number the run produced that
+  the committed artifact does not carry **fails** the run rather than
+  annotating it -- which is the same failure in the other direction
+  (a stale committed artifact) and was equally silent.
+
+- **The committed artifacts were not what the code writes.** The full
+  driver (`bash paper/REPRODUCE.sh`, ~40 minutes on the development
+  machine) was run end to end against the committed tree: every step
+  ran, **all 72 compared numbers reproduced**, the four figures came out
+  **byte-identical** to the committed ones, and the pytest gate was
+  green. Two things came out of it that no guard had caught. The
+  committed methylation artifact carried three-decimal values where the
+  script writes four (0.906 against 0.9061), so the artifacts in the
+  repository were not what the code produces; they are regenerated and
+  committed now, and the documents' generation stamps are current. And
+  `results/REPRODUCE_REPORT.md` -- the output of the superseded
+  `scripts/reproduce_all.sh`, from a 2026-09-28 run in which every step
+  skipped -- was still in the repository, describing a run that
+  reproduced nothing next to a claim that every number is reproduced.
+  It is removed: the driver the manuscript names is
+  `paper/REPRODUCE.sh`, and this is its result.
+
 - **The Zenodo record's creator affiliation was flagged but not
   written out.** `ZENODO_SETUP.md` said the published v2.3.0 record's
   creator affiliation was stale -- it still reads as it stood at that

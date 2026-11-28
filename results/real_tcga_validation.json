@@ -2,7 +2,7 @@
   "research_use_only": true,
   "metadata": {
     "runner": "real_tcga_validation.py",
-    "date": "2026-11-17 10:08:15",
+    "date": "2026-11-28 08:14:11",
     "data_source": "gdc_maf",
     "cancer_types": [
       "LUAD"
@@ -1393,5 +1393,5 @@
       1024
     ]
   },
-  "elapsed_seconds": 323.76741576194763
+  "elapsed_seconds": 316.5811710357666
 }

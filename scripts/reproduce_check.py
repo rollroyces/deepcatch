@@ -105,11 +105,15 @@ EXTRA_NUMBERS = [
     ("sens_at_spec_ce_n20.json", ("shuffled_naive_avg_auc_mean",)),
     ("sens_at_spec_ce_n20.json", ("foundation_auc_minus_null",)),
     ("sens_at_spec_ce_n20.json", ("delta_auc_normalized",)),
-    # The loss ablation built from the two n=20 runs.
-    ("sens_at_spec_ablation_n20.json", ("foundation_auc_mean_ce",)),
-    ("sens_at_spec_ablation_n20.json",
-     ("foundation_auc_mean_sens_at_spec",)),
-    ("sens_at_spec_ablation_n20.json", ("foundation_auc_paired_t", "p_value")),
+    # The paired loss ablation (CE against sens@spec) used to be compared
+    # here, from `sens_at_spec_ablation_n20.json`. The pipeline no longer
+    # produces that artefact -- the loss ablation was folded into the CE
+    # run above, which carries the null control the manuscripts quote --
+    # so the comparison named a file the run never wrote, and the three
+    # numbers were silently NOT compared: the run reported them as "present
+    # only in the current run" and carried on. They are still quoted, in
+    # `docs/SENS_AT_SPEC_ABLATION.md`, from the committed artifact, which
+    # is a dated record of that comparison rather than a current result.
     # The readiness verdict, which ~20 documents quote. It is derived
     # from the artifacts above, so it has to be compared too -- it used
     # to be regenerated after the proof step and never checked.
@@ -240,7 +244,7 @@ def main() -> int:
         print(f"[REPRODUCE-CHECK] !! {len(missing)} number(s) absent from the "
               f"current run: {', '.join(missing)}")
     if extra:
-        print(f"[REPRODUCE-CHECK] note: {len(extra)} number(s) present only in "
+        print(f"[REPRODUCE-CHECK] !! {len(extra)} number(s) present only in "
               f"the current run: {', '.join(extra)}")
     if drift:
         print(f"[REPRODUCE-CHECK] !! {len(drift)} number(s) drifted: "
@@ -251,6 +255,20 @@ def main() -> int:
         # reproduction, not a successful one.
         print("[REPRODUCE-CHECK] !! the reproduction is incomplete: some "
               "quoted artifacts were not regenerated.")
+        return 1
+    if extra:
+        # A number the run produced that the COMMITTED artifact does not
+        # carry is the same failure in the other direction: the published
+        # artifact is stale, or the comparison names a file the run never
+        # wrote -- and then the number was never compared at all, which
+        # used to be reported as a note and let the run pass. Three
+        # numbers were silently skipped that way: the comparison named
+        # `sens_at_spec_ablation_n20.json`, an artifact the pipeline
+        # stopped producing, and the proof step said nothing about it.
+        print("[REPRODUCE-CHECK] !! the reproduction is incomplete: some "
+              "quoted numbers are not in the committed artifacts, so they "
+              "were not compared. Either the committed artifact is stale "
+              "or the comparison names a file the run does not write.")
         return 1
 
     exact = len({a for _, a, _, _, _, _ in rows} & EXACT_NUMBERS)
