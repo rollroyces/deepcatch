@@ -44,6 +44,17 @@ markdown manuscripts, `CITATION.cff` and `AUTHORS`.
 | Zenodo `10.5281/zenodo.24453044` | published, v2.3.0, MIT, creator "Lam, Yu Ching" **with the ORCID**, related identifier pointing at the `v2.3.0` tag. This is the citable software identifier. Its one stale detail is the creator's affiliation, which still reads as it stood at that tag — editable in place, DOI unchanged (`docs/JOURNAL_SUBMISSION.md` §4) |
 | The preprint | **not posted yet** — no arXiv DOI exists, so the paper itself is not in any index. Everything below depends on this. |
 | The repository | the name, the affiliation, the ORCID, the title and the DOI are consistent across the surfaces an index reads, and a guard keeps them that way. |
+| The repository's **description** | ⚠️ **it still describes the v2.1 architecture, and it is the first line a reader sees.** Read from the public API on 2026-11-28, it says: *"DeepCatch: performance-weighted multi-modal fusion for ultra-early cfDNA cancer detection. Fragmentomics, methylation, sequence."* Two things are wrong with it. "Performance-weighted multi-modal fusion" is the architecture this repository replaced: the fusion is a **regularized** late fusion now, because the neural encoder it used to weight scored 0.554. And the description carries **none** of the "research use only, not clinically validated" framing the README leads with -- on a repository whose headline numbers come from public cohorts and whose published methylation result is a measured null. A repository description is a setting rather than a file, so no guard can watch it; it is recorded here instead. The replacement, which says what the project now is:
+
+  ```
+  DeepCatch: an open-data benchmark for multi-cancer early detection from cfDNA — mutation panels plus a tumor-naive fragmentomics channel, scored on five public plasma cohorts. Research use only; not clinically validated.
+  ```
+
+  ```bash
+  gh repo edit rollroyces/deepcatch --description "DeepCatch: an open-data benchmark for multi-cancer early detection from cfDNA — mutation panels plus a tumor-naive fragmentomics channel, scored on five public plasma cohorts. Research use only; not clinically validated."
+  ```
+
+  It is the author's sentence to change: a description is a public statement about the work, like the profile line in §4. |
 
 ## 3. The three steps that need the author's accounts
 

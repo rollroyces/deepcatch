@@ -374,6 +374,22 @@ below describe what that release contains.
   against the version the citation metadata declares, and the workflow
   and the two guards are checked against it.
 
+- **The repository's own description still described the architecture this
+  repository replaced.** It reads *"DeepCatch: performance-weighted
+  multi-modal fusion for ultra-early cfDNA cancer detection.
+  Fragmentomics, methylation, sequence."* -- and "performance-weighted
+  multi-modal fusion" is the fusion this repository replaced with a
+  regularized late fusion, because the neural encoder it used to weight
+  scored 0.554. It also carries none of the "research use only, not
+  clinically validated" framing the README leads with, on a repository
+  whose headline numbers come from public cohorts and whose published
+  methylation result is a measured null. A description is a setting
+  rather than a file, so no guard can watch it -- it is a public
+  statement of the work, and it is the first line a reader or a
+  reviewer sees. `docs/SCHOLAR_VISIBILITY.md` now carries it, what it
+  says, what is wrong with it, and the exact command that replaces it;
+  which sentence to use is the author's.
+
 - **The reproduction proof skipped three numbers and reported it as a
   note.** The comparison in `scripts/reproduce_check.py` named
   `sens_at_spec_ablation_n20.json` for the foundation encoder's loss
