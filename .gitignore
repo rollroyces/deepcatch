@@ -104,8 +104,12 @@ paper/*.fdb_latexmk
 paper/*.fls
 paper/*.synctex.gz
 paper/*.pdf
-# Exception: the bioRxiv submission PDF is intentionally tracked
+# Exception: the submission PDF is intentionally tracked -- it is the
+# release artefact the GitHub release attaches and the Zenodo archive
+# is built from, and the release guard checks that it exists.
 !paper/biorxiv_submission_v2.2.0.pdf
+!paper/biorxiv_submission_v2.3.0.pdf
+!paper/biorxiv_submission_v2.4.0.pdf
 !paper/BIORXIV_SUBMISSION.md
 
 # ── Docker ──────────────────────────────────────────────────────────────────
