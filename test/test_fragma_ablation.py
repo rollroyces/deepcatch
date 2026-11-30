@@ -1153,3 +1153,100 @@ def test_the_saliency_figure_marks_positions_zero_and_minus_one(tmp_path):
         cleavage, attribution, str(tmp_path / pr.SALIGNY))
     assert os.path.getsize(out) > 0
     assert pr.HIGHLIGHTED == (0, -1)
+
+
+# --------------------------------------------------------------------------
+# 9. The chromosome names, and the real-cohort driver
+# --------------------------------------------------------------------------
+
+def test_a_bare_chromosome_name_is_matched_onto_the_reference(tmp_path):
+    """FinaleDB's hg19 files write "22"; the reference writes "chr22".
+
+    Both conventions are in the wild -- the hg38 fragment files say
+    "chr1" and the hg19 ones say "1" -- and a file read with the wrong
+    convention is not obviously wrong: every fragment lands on an
+    unknown contig and the profiles come out empty.
+    """
+    seq = list("N" * 60)
+    seq[20] = "C"
+    seq[21] = "G"
+    ref = _write_reference(tmp_path / "mini.fa", {"chr1": "".join(seq)})
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        # a + strand fragment whose 5' end is the cytosine, and a - strand
+        # one whose 5' end is the cytosine of the same dyad read from
+        # the other strand
+        [("1", 20, 40, 60, "+"), ("1", 20, 22, 60, "-")],
+    )
+    profiles = ce.extract_profiles(frag, ref, build="hg19")
+    assert profiles["position"].size == 2
+    assert set(profiles["position"].tolist()) == {20, 21}
+
+
+def test_the_repository_s_own_reader_also_maps_both_conventions(tmp_path):
+    """The fragmentomics extractor must not read an hg19 file as empty.
+
+    It reads the chromosome column against a fixed list of "chr"-prefixed
+    names, so a bare-named file put every fragment on an unknown contig
+    and the features came out empty rather than wrong.
+    """
+    sys.path.insert(0, str(_ROOT / "src"))
+    from fragmentomics import finale_features
+
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("1", 100, 200, 60, "+"), ("2", 100, 200, 60, "+")],
+    )
+    codes, start, end, mapq = next(
+        finale_features.iter_fragments(frag))
+    assert (codes >= 0).all()
+    assert set(codes.tolist()) == {0, 1}
+    assert start.tolist() == [100, 100]
+
+
+def test_the_beta_summary_statistics_are_the_repositories_set():
+    """The channel's summary is the repository's own set of statistics."""
+    from src.fragma_ablation import real_cohort as rc
+
+    betas = np.array([1.0, 1.0, 1.0, 0.7, 0.0, 0.0])
+    stats = rc.summarise_betas(betas)
+    assert stats.shape == (len(rc.BETA_STATISTICS),)
+    assert stats[0] == pytest.approx(0.6167, abs=1e-3)   # the mean
+    assert stats[1] == pytest.approx(0.85)                # the median
+    assert stats[3] == pytest.approx(4 / 6)               # fraction > 0.5
+    assert stats[4] == pytest.approx(3 / 6)               # fraction fully
+
+
+def test_the_cohort_loader_joins_the_two_signals(tmp_path):
+    """A sample is kept when a cleavage profile and a decoded beta meet.
+
+    The join is on the CpG's cytosine, which is the position both
+    files record: the decoded file's position is the + strand's
+    cytosine, and so is the extractor's + strand row.
+    """
+    from src.fragma_ablation import real_cohort as rc
+
+    cohort = tmp_path / "cohort"
+    (cohort / "final_work").mkdir(parents=True)
+    (cohort / "cohort_labels.tsv").write_text(
+        "sample\tlabel\tdisease\nS1\t1\tColorectal cancer\n", encoding="utf-8")
+    with gzip.open(cohort / "final_work" / "S1.decoded.txt.gz", "wt") as fh:
+        fh.write("#chr\tstart\tend\tmethy_perc_predict\tmethy_count_predict\t"
+                 "total_count_predict\tmethy_perc_obs\tmethy_count_obs\t"
+                 "total_count_obs\n")
+        fh.write("chr22\t100\t101\t100.0\t1\t1\t100.0\t1\t2\n")
+        fh.write("chr22\t200\t201\t0.0\t0\t1\t0.0\t0\t1\n")
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    np.savez(profiles / "S1.chr22.npz",
+             chromosome_index=np.array([0, 0, 0]),
+             position=np.array([100, 200, 300]),
+             strand=np.array([1, 1, 1]),
+             counts=np.ones((3, 11)))
+    samples = rc.load_cohort(str(cohort), str(profiles), min_cpgs=2)
+    assert len(samples) == 1
+    sample = samples[0]
+    assert sample.label == 1
+    assert sample.positions.tolist() == [100, 200]
+    assert sample.beta.tolist() == [1.0, 0.0]
+    assert sample.n_observations.tolist() == [2, 1]

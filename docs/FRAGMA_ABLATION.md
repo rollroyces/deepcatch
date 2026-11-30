@@ -141,6 +141,76 @@ scaling them. Scaling is undone by the standardisation, so the depth
 axis comes out flat; thinning is what dropping a fraction of the
 fragments does to a count.
 
+## 5b. The real ablation on the 31-sample cohort
+
+**Status: run. All three modes score AUROC 0.9444, and the number is a
+library-preparation confound, not a tumour signal. Section 5c says what
+that means.**
+
+The cohort is the repository's own 31-sample FinaleMe bisulfite cohort:
+18 colorectal cancer and 13 liver-transplant controls, sequenced on the
+deep MspI chr22 library. Each sample's cleavage profile (hg19, chr22)
+is joined to its decoded bisulfite methylation **on the same CpGs**, and
+the encoder is trained on the CpGs to predict the methylation.
+
+The protocol is leave-one-sample-out over the 31 samples, and inside
+every fold the cleavage-inferred channel is cross-fitted: an encoder
+that never saw the sample it scores, and never saw the held-out sample
+either. Every mode is scored on the same out-of-fold samples.
+
+| Mode | AUROC (CNN) | AUROC (attention) |
+|---|---:|---:|
+| Full multi-modal (explicit bisulfite methylation) | 0.9444 | 0.9444 |
+| Bisulfite-free (cleavage-inferred methylation) | 0.9444 | 0.9444 |
+| No-methylation baseline (fragmentomics alone) | 0.9444 | 0.9444 |
+
+The channel-level measurements, by the repository's own protocol (a
+leave-one-out logistic model on the per-sample summary statistics, the
+same estimator `scripts/methylation_cohort_channel.py` uses):
+
+| Channel | AUROC |
+|---|---:|
+| Explicit methylation (the 5 summary statistics) | 0.9444 |
+| Cleavage-inferred methylation (CNN) | 0.9444 |
+| Cleavage-inferred methylation (attention) | 0.8889 |
+| Fragmentomics (the tumour-naive score) | 0.9444 |
+| The covered-CpG count alone | 0.0427 |
+| The observation depth alone | 0.9701 |
+
+Two things to read carefully.
+
+**The substitution works.** The cleavage-inferred channel reproduces
+the explicit channel's own score exactly with the CNN encoder. That is
+the question the ablation was built to answer, and on this cohort the
+answer is yes.
+
+**And the thing it reproduces is a confound.** The covered-CpG count
+*on its own* separates the two arms almost perfectly, in reverse
+(AUROC 0.0427): the controls' matched CpGs run 2,417-3,396 and the
+cancers' 416-1,101. The explicit methylation channel's apparent signal
+is the same thing wearing a different hat -- which is the repository's
+own earlier finding that this cohort's methylation channel is a
+measured null whose score equals the coverage baseline.
+
+The decisive detail is **T99**. It is a colorectal cancer sample whose
+library looks like the controls': 3,239 matched CpGs against the
+controls' 2,417-3,396, a mean methylation of 0.9355 against their
+0.9299-0.9511, an observation depth of 1.02 against the cases' 1.4-2.4,
+and a fragment-size ratio inside the control band. It is the exception
+in *every* channel at once -- the coverage, the explicit methylation,
+the observation depth and the fragmentomics channel. A tumour signal
+would not spare exactly the sample whose library preparation is
+different.
+
+So the honest reading of this cohort is: **the FRAGMA channel is a
+coverage detector here, and it matches the explicit channel because the
+explicit channel is one too.** The equivalence is real; the measurement
+it is made on cannot separate the tumour from the library.
+
+The plan's third arm is **absent**: these samples carry no somatic
+mutations, so the panel channel cannot be computed for them. The result
+artefact is `results/fragma_cohort_ablation.json`.
+
 ## 6. What is measured, and what is not
 
 **Measured, on real files:**

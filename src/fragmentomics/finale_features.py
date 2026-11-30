@@ -89,6 +89,15 @@ def _mapq_index(n_fields: int) -> int:
 # sibling repo's extract_delfi.py, so features are directly comparable).
 _CHROMS = list(CHROM_SIZES)
 _CHROM_CODE = {c: i for i, c in enumerate(_CHROMS)}
+# FinaleDB writes the chromosome names in two conventions: its hg38
+# fragment files say "chr1" and its hg19 files say "1". Both spellings
+# are mapped onto the reference's names here, so a file is read by the
+# names it uses rather than by the convention one repository happens to
+# use. Without this, an hg19 file is read as if every fragment were on
+# an unknown contig, and the features come out empty rather than wrong
+# -- which is the dangerous kind of wrong, because nothing fails.
+_CHROM_ALIAS = {c: c for c in _CHROMS}
+_CHROM_ALIAS.update({c[3:]: c for c in _CHROMS if c.startswith("chr")})
 _N_BINS_100KB = np.array([len(_bin_map(c, BIN_100KB)) for c in _CHROMS])
 _N_BINS_5MB = np.array([len(_bin_map(c, BIN_5MB)) for c in _CHROMS])
 _OFFSET_100KB = np.concatenate([[0], np.cumsum(_N_BINS_100KB)[:-1]])
@@ -136,9 +145,11 @@ def iter_fragments(path: str, mapq_threshold: int = 0,
     for chunk in pd.read_csv(path, sep="\t", header=None, usecols=usecols,
                              compression="gzip", engine="c", skiprows=skiprows,
                              names=["chrom", "start", "end", "mapq"],
+                             dtype={"chrom": str},
                              chunksize=chunk_rows):
         chrom = chunk["chrom"].astype(str)
-        codes = pd.Categorical(chrom, categories=list(_CHROMS)).codes.astype(
+        canonical = chrom.map(_CHROM_ALIAS)
+        codes = pd.Categorical(canonical, categories=list(_CHROMS)).codes.astype(
             np.int64)
         start = chunk["start"].to_numpy(dtype=np.int64)
         end = chunk["end"].to_numpy(dtype=np.int64)

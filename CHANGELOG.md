@@ -16,6 +16,49 @@ the archive is what the release cites.
 
 ### Added
 
+- **The bisulfite-free ablation has been run on the real 31-sample
+  cohort.** `src/fragma_ablation/real_cohort.py` joins each sample's
+  cleavage profile to its decoded bisulfite methylation, trains the
+  encoder on the CpGs, and scores the three fusion modes
+  leave-one-sample-out with the FRAGMA channel cross-fitted inside
+  every fold.
+
+  **All three modes score AUROC 0.9444** -- the full multi-modal, the
+  bisulfite-free and the no-methylation baseline alike -- and the
+  cleavage-inferred channel reproduces the explicit channel's own
+  0.9444 exactly with the CNN encoder (0.8889 with the attention
+  one). The substitution preserves the channel's behaviour on this
+  cohort.
+
+  **And the behaviour it preserves is a confound, which the numbers
+  above make visible.** The covered-CpG count on its own separates the
+  two arms (AUROC 0.0427 -- perfectly, in reverse), and the one
+  colorectal-cancer sample whose library looks like the controls'
+  (T99: 3,239 matched CpGs against the controls' 2,417-3,396, and a
+  mean methylation of 0.9355 against their 0.9299-0.9511) is the
+  exception in *every* channel -- the coverage, the explicit
+  methylation, the observation depth and the fragmentomics channel
+  alike. A tumour signal would not spare exactly the sample whose
+  library preparation is different. This cohort therefore measures
+  library preparation, not tumour biology, and the honest reading is
+  that the FRAGMA channel is a coverage detector on it: it matches the
+  explicit channel because the explicit channel is one too.
+
+  The panel arm of the plan's three-way table is **absent**, and the
+  reason is recorded: these samples carry no somatic mutations, so the
+  panel channel cannot be computed for them. The result artefact is
+  `results/fragma_cohort_ablation.json`.
+
+- **FinaleDB writes the chromosome names in two conventions, and the
+  repository read only one of them.** The hg38 fragment files say
+  "chr1" and the hg19 ones say "1", while the UCSC reference says
+  "chr1" for both. Both the FRAGMA extractor and the repository's own
+  fragmentomics extractor now map the names onto the reference's, so
+  an hg19 file is read by the names it uses. Without it, every
+  fragment in an hg19 file landed on an unknown contig and the
+  features came out **empty** rather than wrong -- the dangerous kind
+  of wrong, because nothing fails.
+
 - **The fetch script can fetch a named cohort, on a chosen build, and
   keep the fragment files.** `scripts/fetch_external_cohort.py` grew
   three options: `--seqruns-file` (a list of seqrun ids, so a named
@@ -142,11 +185,11 @@ the archive is what the release cites.
   actually achieved, so a depth request on that cohort lands where the
   data puts it and the number says so.
 
-- **The suite is 1100 tests, and every document that says so now says
-  1100.** The 59 new tests are `test/test_fragma_ablation.py`. The count
-  was measured, not typed: 1100 collected across `pytest src test`, 872
-  in `test/`, 915 in the fast-path gate (883 passed + 19 skipped + 13
-  deselected), 914 core and 186 deep-learning in CI. The documents were
+- **The suite is 1118 tests, and every document that says so now says
+  1118.** The 63 new tests are `test/test_fragma_ablation.py`. The count
+  was measured, not typed: 1118 collected across `pytest src test`, 890
+  in `test/`, 933 in the fast-path gate (901 passed + 19 skipped + 13
+  deselected), 932 core and 186 deep-learning in CI. The documents were
   updated one explicit replacement at a time, the methods manuscript's
   LaTeX was regenerated from its markdown, and the submission PDF was
   rebuilt (it states the count on its availability page).

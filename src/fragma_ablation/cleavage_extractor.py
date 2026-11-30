@@ -79,8 +79,8 @@ import resource
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
-from typing import Iterator, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Iterator, Sequence
 
 import numpy as np
 
@@ -190,6 +190,16 @@ class CpGIndex:
     chromosomes: tuple[str, ...]
     plus: dict[str, np.ndarray]
     minus: dict[str, np.ndarray]
+    #: Maps a chromosome name as the *fragment file* writes it onto the
+    #: name the *reference* uses. The two conventions are both in the
+    #: wild: FinaleDB's hg38 files write ``chr1`` and its hg19 files
+    #: write ``1``, while the UCSC reference FASTA writes ``chr1`` for
+    #: both.
+    aliases: dict[str, str] = field(default_factory=dict)
+
+    def resolve(self, chrom: str) -> str | None:
+        """The reference's name for a chromosome, or None if it has none."""
+        return self.aliases.get(chrom)
 
     def n_cpg_sites(self, chrom: str) -> int:
         """How many CpG sites the index holds for one chromosome.
@@ -305,6 +315,12 @@ def build_cpg_index(
 
     plus: dict[str, np.ndarray] = {}
     minus: dict[str, np.ndarray] = {}
+    aliases: dict[str, str] = {}
+    for chrom in wanted:
+        aliases[chrom] = chrom
+        bare = chrom[3:] if chrom.startswith("chr") else chrom
+        aliases.setdefault(bare, chrom)
+        aliases.setdefault("chr" + bare, chrom)
     if threads > 1 and len(wanted) > 1:
         with ThreadPoolExecutor(max_workers=threads) as pool:
             futures = {
@@ -328,6 +344,7 @@ def build_cpg_index(
         chromosomes=tuple(wanted),
         plus=plus,
         minus=minus,
+        aliases=aliases,
     )
 
 
@@ -368,7 +385,9 @@ def iter_fragment_chunks(
     # on a whole-genome file the string column is one of the largest
     # allocations in the pass, and the categories are the same two
     # symbols for every chunk.
-    dtype = {"strand": "category"} if "strand" in spec.names else None
+    dtype: dict[str, Any] = {"chrom": str}
+    if "strand" in spec.names:
+        dtype["strand"] = "category"
     for chunk in pd.read_csv(spec.path, sep="\t", header=None,
                              usecols=list(spec.usecols),
                              compression=spec.compression, engine="c",
@@ -521,8 +540,17 @@ def clearance_profiles(
         uniques = chunk["uniques"]
         codes = chunk["codes"]
         for code, chrom in enumerate(uniques):
-            if wanted is not None and chrom not in wanted:
+            # The fragment file and the reference do not always use the
+            # same chromosome names (FinaleDB's hg19 files write "22"
+            # and its hg38 files write "chr22", while the reference
+            # writes "chr22" for both), so the name is resolved before
+            # anything is looked up.
+            resolved = index.resolve(chrom)
+            if resolved is None:
                 continue
+            if wanted is not None and resolved not in wanted:
+                continue
+            chrom = resolved
             if chrom not in index.plus and chrom not in index.minus:
                 continue
             sel = codes == code
