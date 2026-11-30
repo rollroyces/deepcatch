@@ -88,6 +88,7 @@ packages = [
     "src.foundation",
     "src.ensemble",
     "src.clinical",
+    "src.fragma_ablation",
     "src.longitudinal",
     "src.methylation_gnn",
     "src.multimodal_fusion",

@@ -12,6 +12,60 @@ below describe what that release contains.
 
 ### Added
 
+- **The FRAGMA cleavage pipeline exists and runs on the real cohorts.**
+  `src/fragma_ablation/` is the engineering backbone of the bisulfite-free
+  ablation, in three modules that are importable without PyTorch so that
+  the extraction and the depth arithmetic can be tested on a machine with
+  no GPU. `cleavage_extractor.py` turns a fragment file into the number
+  of 5' ends in an 11-nt window (-5..+5) around every CpG's cytosine,
+  with the two conventions that would silently shift every number by one
+  base stated in the module docstring and pinned by the tests: the
+  intervals are **0-based half-open**, and window position 0 is **the
+  cytosine** with position -1 the base immediately upstream of it *in
+  that CpG's own orientation* -- so a - strand CpG's window runs right to
+  left and each CpG counts only the cuts on its own strand. `downsample.py`
+  is a seeded, fragment-level subsampler to 1.0x / 0.5x / 0.2x / 0.1x
+  whose depths are **nested** (at one seed the 0.1x selection is a subset
+  of the 0.5x one, so the depth-decay curve measures depth and not the
+  noise of four independent draws) and whose **achieved** coverage is
+  recorded rather than implied. `splits.py` is the patient-disjoint split
+  helper the audit's R1 needs: it derives the patient from the sample id
+  under both conventions the repositories use, and it checks the split
+  for leaks.
+
+- **The extraction is measured on real data, and the chunk size is now
+  the default the measurement chose.** On the SAUNA deposit's 192 M
+  fragment file (hg38, chr21): **191,846,237 fragments in 41.0 s, at
+  4.68 M fragments/s, with an 815 MiB peak RSS** -- and the same file
+  with 20 M-row chunks took 46.4 s at 2,462 MiB. The smaller chunk was
+  both faster and three times smaller, so 2 M rows is the default now,
+  and the counts are identical either way. The PHTS screening cohort
+  (hg19) runs at 1.05 M fragments/s on chr21. The wall-clock, the
+  throughput and the peak RSS are written into the output file, so the
+  numbers above can be checked rather than taken on trust.
+
+- **The suite is 1084 tests, and every document that says so now says
+  1084.** The 43 new tests are `test/test_fragma_ablation.py`. The count
+  was measured, not typed: 1084 collected across `pytest src test`, 856
+  in `test/`, 899 in the fast-path gate (867 passed + 19 skipped + 13
+  deselected), 898 core and 186 deep-learning in CI. The documents were
+  updated one explicit replacement at a time, the methods manuscript's
+  LaTeX was regenerated from its markdown, and the submission PDF was
+  rebuilt (it states the count on its availability page).
+
+- **Three ways this pipeline can be wrong without ever raising an error,
+  each of which now has a test.** The reference reader kept the FASTA's
+  line terminators, so a chromosome's CpGs were indexed at the right
+  dinucleotides and the wrong positions -- every base shifted by the
+  number of lines. The chunk reader encoded the strand as a boolean
+  while the accumulator compared against -1, so every minus-strand
+  fragment was dropped and the minus-strand CpGs came out empty. And
+  the coordinate convention could be assumed rather than stated, which
+  moves every cut by one base and complains about nothing. The tests
+  pin all three, plus the window's indexing on both strands and at both
+  edges (-5 and +5), and the split check carries a **negative control**
+  -- a deliberately broken split -- so it cannot pass by construction.
+
 - **The training loops the FRAGMA encoder has to fit into are now
   recorded.** The three that exist set the conventions it should follow
   rather than invent: the pretrainer's standardisation is **fitted on

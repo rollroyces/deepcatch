@@ -1,0 +1,814 @@
+"""Tests for the FRAGMA bisulfite-free fragmentomics backbone.
+
+WHAT THIS FILE GUARDS AGAINST
+-----------------------------
+Three ways this pipeline can be wrong without ever raising an error,
+each of which would shift every number in the ablation by one base or
+drop half the signal:
+
+**The reference is read with its line terminators.** A `.fai` records a
+chromosome's length in *bases*, but the FASTA stores those bases one
+per line. Reading the chromosome's bytes without dropping the newlines
+shifts every base by the number of lines, so the CpG index is right
+about the dinucleotides and wrong about where they are. `test_the_cpg_
+index_uses_base_coordinates_not_file_offsets` pins the positions.
+
+**The two strands are encoded differently from the way they are read.**
+The chunk reader hands the accumulator a strand array, and if the two
+disagree -- a boolean against a `+1 / -1` convention -- every
+minus-strand fragment is silently dropped and the minus-strand CpGs
+come out empty. `test_the_minus_strand_is_not_dropped` pins that a
+minus-strand fragment is counted.
+
+**The coordinate convention is assumed.** The fragment files are
+0-based half-open; read as 1-based closed, every cut moves by one base
+and nothing complains. `test_the_one_based_closed_conversion_...` and
+its negative control pin the conversion and pin that the two readings
+really do differ.
+
+On top of those, the file checks what the plan asks for: the 11-nt
+window's indexing on both strands and at both edges, the downsampler's
+reproducibility, the patient-disjoint split (with a negative control,
+so the check cannot pass by construction), and the rule that the
+pipeline writes nothing under `results/`.
+
+Run: python -m pytest test/test_fragma_ablation.py -v
+"""
+from __future__ import annotations
+
+import gzip
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_ROOT))
+
+from src.fragma_ablation import cleavage_extractor as ce  # noqa: E402
+from src.fragma_ablation import downsample as ds  # noqa: E402
+from src.fragma_ablation import splits as sp  # noqa: E402
+
+#: The window's positions, in the order they are stored: -5 .. +5.
+WINDOW_POSITIONS = list(range(-ce.WINDOW_RADIUS, ce.WINDOW_RADIUS + 1))
+
+
+# --------------------------------------------------------------------------
+# Fixtures
+# --------------------------------------------------------------------------
+
+def _write_reference(
+    path: Path,
+    sequences: dict[str, str],
+    line_width: int = 10,
+) -> str:
+    """Write a FASTA and a matching `.fai`, and return the FASTA's path.
+
+    The `.fai` is written here rather than with samtools so that the
+    test controls the line width: a FASTA with one base per line is the
+    case that breaks a reader that forgets to drop the terminators.
+    """
+    entries = []
+    offset = 0
+    with open(path, "w", encoding="utf-8") as handle:
+        for name, seq in sequences.items():
+            header = f">{name}\n"
+            handle.write(header)
+            offset += len(header)
+            entries.append(
+                (name, len(seq), offset, line_width, line_width + 1))
+            for i in range(0, len(seq), line_width):
+                handle.write(seq[i:i + line_width] + "\n")
+            offset += len(seq) + -(-len(seq) // line_width)
+    with open(str(path) + ".fai", "w", encoding="utf-8") as handle:
+        for name, length, start, lb, lw in entries:
+            handle.write(f"{name}\t{length}\t{start}\t{lb}\t{lw}\n")
+    return str(path)
+
+
+def _write_fragments(
+    path: Path,
+    rows: list[tuple],
+    *,
+    header: list[str] | None = None,
+    gzipped: bool = True,
+) -> str:
+    """Write a fragment file and return its path.
+
+    The five-column layout is ``chrom start end mapq strand``; the six
+    column layout is ``chrom start end name mapq strand``, which is what
+    ``bedtools bamtobed -bedpe`` writes and what the immunotherapy
+    deposit carries.
+    """
+    opener = gzip.open if gzipped else open
+    with opener(path, "wt", encoding="utf-8") as handle:
+        if header is not None:
+            handle.write("\t".join(header) + "\n")
+        for row in rows:
+            handle.write("\t".join(str(field) for field in row) + "\n")
+    return str(path)
+
+
+def _profile_at(
+    profiles: dict,
+    position: int,
+    strand: int,
+) -> np.ndarray:
+    """The 11-nt count row of one CpG, or zeros when it is absent."""
+    positions = profiles["position"]
+    strands = profiles["strand"]
+    for i in range(positions.size):
+        if positions[i] == position and strands[i] == strand:
+            return profiles["counts"][i]
+    return np.zeros(ce.N_WINDOW_POSITIONS, dtype=np.int64)
+
+
+def _window_positions(row: np.ndarray) -> dict[int, int]:
+    """The window positions a count row has hits at.
+
+    The counts are stored in the order -5 .. +5, so the index of a
+    column is the window position plus the radius.
+    """
+    return {position: int(row[index])
+            for index, position in enumerate(WINDOW_POSITIONS)
+            if row[index]}
+
+
+@pytest.fixture
+def reference(tmp_path: Path) -> str:
+    """A 220-base chromosome with a + strand CpG at 100 and a - one at 150.
+
+    The reference is written with a ten-base line width, so a reader
+    that keeps the newlines would place both CpGs twenty bases late.
+    """
+    seq = list("N" * 220)
+    seq[100] = "C"
+    seq[101] = "G"     # a + strand CpG: cytosine at 100
+    seq[150] = "G"
+    seq[151] = "C"     # a - strand CpG: cytosine at 151
+    return _write_reference(tmp_path / "mini.fa", {"chr1": "".join(seq)})
+
+
+# --------------------------------------------------------------------------
+# 1. The CpG index
+# --------------------------------------------------------------------------
+
+def test_the_cpg_index_uses_base_coordinates_not_file_offsets(reference):
+    """The CpGs are at the base coordinates, not shifted by the lines.
+
+    This is the regression guard for the reader that kept the FASTA's
+    line terminators: the two CpGs would be at 120 and 171 instead.
+    """
+    index = ce.build_cpg_index(reference, build="hg19")
+    assert index.plus["chr1"].tolist() == [100]
+    assert index.minus["chr1"].tolist() == [151]
+
+
+def test_the_cpg_index_finds_both_orientations(reference):
+    """A `CG` is a + strand CpG; a `GC` is it from the other side."""
+    index = ce.build_cpg_index(reference, build="hg19")
+    assert index.n_cpgs("chr1") == 2
+    assert index.chromosomes == ("chr1",)
+
+
+def test_the_cpg_index_refuses_a_chromosome_the_reference_does_not_have(
+        reference):
+    """A typo in ``--chrom`` is an error, not an empty result."""
+    with pytest.raises(KeyError):
+        ce.build_cpg_index(reference, build="hg19", chromosomes=["chrZ"])
+
+
+# --------------------------------------------------------------------------
+# 2. The window's indexing
+# --------------------------------------------------------------------------
+
+def test_the_window_is_centred_on_the_cytosine_on_the_plus_strand(
+        reference, tmp_path):
+    """A + strand fragment whose 5' end is the cytosine lands at position 0."""
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 100, 160, 60, "+")],
+    )
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    row = _profile_at(profiles, 100, 1)
+    assert _window_positions(row) == {0: 1}
+
+
+def test_the_window_is_centred_on_the_cytosine_on_the_minus_strand(
+        reference, tmp_path):
+    """A - strand fragment's 5' end is its last base, and lands at position 0.
+
+    The fragment ends at 152, so its 5' end is base 151 -- the cytosine
+    of the - strand CpG.
+    """
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 120, 152, 60, "-")],
+    )
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    row = _profile_at(profiles, 151, -1)
+    assert _window_positions(row) == {0: 1}
+
+
+def test_the_mirrored_case_puts_the_upstream_base_at_minus_one(
+        reference, tmp_path):
+    """On the - strand, the base upstream of the cytosine is to the right.
+
+    The - strand runs right to left, so the base immediately upstream of
+    the cytosine at 151 is the base at 152. A cut there is at window
+    position -1, and a cut at 150 is at position +1.
+    """
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 152, 153, 60, "-"),    # 5' end at 152 -> position -1
+         ("chr1", 150, 151, 60, "-")],   # 5' end at 150 -> position +1
+    )
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    row = _profile_at(profiles, 151, -1)
+    assert _window_positions(row) == {-1: 1, 1: 1}
+
+
+def test_the_window_edges_are_not_off_by_one(reference, tmp_path):
+    """A cut exactly five bases away counts; six bases away does not."""
+    rows = [
+        ("chr1", 95, 160, 60, "+"),     # 5' end at 95  -> position -5
+        ("chr1", 105, 160, 60, "+"),    # 5' end at 105 -> position +5
+        ("chr1", 94, 160, 60, "+"),     # 5' end at 94  -> outside
+        ("chr1", 106, 160, 60, "+"),    # 5' end at 106 -> outside
+    ]
+    frag = _write_fragments(tmp_path / "s.frag.bed.gz", rows)
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    row = _profile_at(profiles, 100, 1)
+    assert _window_positions(row) == {-5: 1, 5: 1}
+
+
+def test_the_minus_strand_edges_are_not_off_by_one(reference, tmp_path):
+    """The - strand's window runs the other way, and its edges with it."""
+    rows = [
+        ("chr1", 146, 152, 60, "-"),    # 5' end at 151 -> position 0
+        ("chr1", 146, 147, 60, "-"),    # 5' end at 146 -> position +5
+        ("chr1", 146, 157, 60, "-"),    # 5' end at 156 -> position -5
+        ("chr1", 146, 158, 60, "-"),    # 5' end at 157 -> outside
+    ]
+    frag = _write_fragments(tmp_path / "s.frag.bed.gz", rows)
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    row = _profile_at(profiles, 151, -1)
+    assert _window_positions(row) == {0: 1, -5: 1, 5: 1}
+
+
+def test_the_minus_strand_is_not_dropped(reference, tmp_path):
+    """A - strand fragment is counted.
+
+    The regression guard for the reader that encoded the strand as a
+    boolean while the accumulator compared against -1: every - strand
+    fragment was dropped, and the - strand CpGs came out empty.
+    """
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 140, 151, 60, "-")],
+    )
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    assert profiles["strand"].tolist() == [-1]
+    assert int(profiles["counts"].sum()) == 1
+
+
+def test_each_cpg_counts_the_cuts_on_its_own_strand(reference, tmp_path):
+    """A + strand fragment does not contribute to the - strand CpG."""
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        # 5' end at 151: the - strand cytosine
+        [("chr1", 151, 160, 60, "+")],
+    )
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    assert int(_profile_at(profiles, 151, -1).sum()) == 0
+    assert int(_profile_at(profiles, 100, 1).sum()) == 0
+
+
+# --------------------------------------------------------------------------
+# 3. The coordinate convention
+# --------------------------------------------------------------------------
+
+def test_the_one_based_closed_conversion_reproduces_the_half_open_profiles(
+        reference, tmp_path):
+    """The same fragments, written 1-based closed, give the same profiles."""
+    rows = [
+        ("chr1", 100, 160, 60, "+"),
+        ("chr1", 120, 152, 60, "-"),
+        ("chr1", 140, 165, 60, "+"),
+    ]
+    half_open = _write_fragments(tmp_path / "half.bed.gz", rows)
+    closed = _write_fragments(
+        tmp_path / "closed.bed.gz",
+        [(chrom, start + 1, end, mapq, strand)
+         for chrom, start, end, mapq, strand in rows],
+    )
+    from_half = ce.extract_profiles(half_open, reference, build="hg19")
+    from_closed = ce.extract_profiles(
+        closed, reference, build="hg19",
+        coordinate_system=ce.ONE_BASED_CLOSED,
+    )
+    assert from_half["position"].tolist() == from_closed["position"].tolist()
+    assert from_half["strand"].tolist() == from_closed["strand"].tolist()
+    assert from_half["counts"].tolist() == from_closed["counts"].tolist()
+
+
+def test_the_coordinate_convention_is_not_interchangeable(reference, tmp_path):
+    """Reading a 1-based closed file as 0-based half-open moves every cut.
+
+    This is the negative control for the test above: it shows that the
+    conversion is doing real work, so the agreement above is not the
+    agreement of two readings that happen to coincide.
+    """
+    rows = [("chr1", 100, 160, 60, "+")]
+    half_open = _write_fragments(tmp_path / "half.bed.gz", rows)
+    closed = _write_fragments(
+        tmp_path / "closed.bed.gz",
+        [(chrom, start + 1, end, mapq, strand)
+         for chrom, start, end, mapq, strand in rows],
+    )
+    from_half = ce.extract_profiles(half_open, reference, build="hg19")
+    misread = ce.extract_profiles(closed, reference, build="hg19")
+    assert _window_positions(_profile_at(from_half, 100, 1)) == {0: 1}
+    assert _window_positions(_profile_at(misread, 100, 1)) == {1: 1}
+
+
+def test_the_coordinate_conversion_is_explicit_about_unknown_systems():
+    """An unknown convention raises rather than shifting everything by one."""
+    with pytest.raises(ce.CoordinateSystemError):
+        ce.normalise_coordinates(
+            np.array([1]), np.array([2]), "zero-based-closed-ish",
+        )
+
+
+def test_a_fragment_starting_at_the_cytosine_and_one_ending_at_it_agree(
+        reference, tmp_path):
+    """The plan's own case, stated as this file states it.
+
+    Under the 0-based half-open rule, a fragment that *starts* at a
+    CpG's cytosine and a fragment whose *last base* is that cytosine
+    both have the cytosine as their 5' end: one at the start of the
+    interval, the other at the end of it. Each is counted at window
+    position 0 of the CpG it belongs to, and the two intervals have the
+    same length.
+
+    The same file read as 1-based closed moves the + strand's cut one
+    base to the left and leaves the - strand's cut where it is -- which
+    is exactly why the convention has to be stated rather than assumed.
+    """
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 100, 160, 60, "+"),    # starts at the + CpG's cytosine
+         ("chr1", 91, 152, 60, "-")],    # ends at the - CpG's cytosine
+    )
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    assert _window_positions(_profile_at(profiles, 100, 1)) == {0: 1}
+    assert _window_positions(_profile_at(profiles, 151, -1)) == {0: 1}
+
+    # Read as 1-based closed: the + strand's start moves one base left,
+    # the - strand's end does not move at all.
+    misread = ce.extract_profiles(
+        frag, reference, build="hg19", coordinate_system=ce.ONE_BASED_CLOSED,
+    )
+    assert _window_positions(_profile_at(misread, 100, 1)) == {-1: 1}
+    assert _window_positions(_profile_at(misread, 151, -1)) == {0: 1}
+
+
+# --------------------------------------------------------------------------
+# 4. The reader's layouts
+# --------------------------------------------------------------------------
+
+def test_the_reader_accepts_the_five_column_layout(tmp_path):
+    """The FinaleDB and SAUNA layout: five columns, no header."""
+    spec = ce._detect_reader(
+        _write_fragments(
+            tmp_path / "s.frag.bed.gz",
+            [("chr1", 100, 160, 60, "+")],
+        )
+    )
+    assert spec.skiprows == 0
+    assert spec.names == ("chrom", "start", "end", "mapq", "strand")
+
+
+def test_the_reader_accepts_the_six_column_bed_layout(tmp_path):
+    """The immunotherapy layout: six columns with a '#' header."""
+    spec = ce._detect_reader(
+        _write_fragments(
+            tmp_path / "s.frag.bed.gz",
+            [("chr1", 100, 160, ".", 60, "+")],
+            header=["#chrom", "start", "end", "name", "mapq", "strand"],
+        )
+    )
+    assert spec.skiprows == 1
+    assert spec.names == ("chrom", "start", "end", "mapq", "strand")
+
+
+def test_the_reader_skips_the_header_row(tmp_path):
+    """The header is not read as a fragment."""
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 100, 160, ".", 60, "+")],
+        header=["#chrom", "start", "end", "name", "mapq", "strand"],
+    )
+    chunks = list(ce.iter_fragment_chunks(frag))
+    assert sum(chunk["codes"].size for chunk in chunks) == 1
+
+
+def test_the_reader_accepts_a_bgzip_named_file(tmp_path):
+    """The SAUNA deposit's ``.bgz`` extension is gzip, whatever it is
+    called."""
+    frag = _write_fragments(
+        tmp_path / "s.frag.tsv.bgz",
+        [("chr1", 100, 160, 40, "+")],
+    )
+    assert ce._is_gzip(frag)
+    chunks = list(ce.iter_fragment_chunks(frag))
+    assert sum(chunk["codes"].size for chunk in chunks) == 1
+
+
+def test_the_reader_drops_fragments_below_the_mapq_threshold(tmp_path):
+    """The mapq filter is applied, and it is applied to the right column."""
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 100, 160, 60, "+"),
+         ("chr1", 200, 260, 5, "+")],
+    )
+    chunks = list(ce.iter_fragment_chunks(frag, mapq_threshold=30))
+    assert sum(chunk["codes"].size for chunk in chunks) == 1
+
+
+def test_the_reader_rejects_a_file_without_a_strand_column(tmp_path):
+    """A file with no strand column is an error, not a silent zero."""
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 100, 160, 60)],
+    )
+    with pytest.raises(ValueError):
+        ce._detect_reader(frag)
+
+
+def _write_parquet(path: Path, rows: list[tuple]) -> str:
+    """Write a Parquet fragment table and return its path."""
+    pa = pytest.importorskip("pyarrow")
+    import pyarrow.parquet as pq
+
+    table = pa.table({
+        "chrom": [row[0] for row in rows],
+        "start": [row[1] for row in rows],
+        "end": [row[2] for row in rows],
+        "mapq": [row[3] for row in rows],
+        "strand": [row[4] for row in rows],
+    })
+    pq.write_table(table, path)
+    return str(path)
+
+
+def test_the_reader_accepts_a_parquet_fragment_table(reference, tmp_path):
+    """A Parquet fragment table gives the same profile as the text one.
+
+    The audit's R6 records that there is no Parquet on disk today and no
+    Parquet reader in the repository. The reader exists here so that a
+    fragment table in that format needs no new code path -- and it has
+    to agree with the text path exactly, or the format would be a
+    silent source of a different answer.
+    """
+    rows = [("chr1", 100, 160, 60, "+"), ("chr1", 91, 152, 60, "-")]
+    parquet = _write_parquet(tmp_path / "s.frag.parquet", rows)
+    text = _write_fragments(tmp_path / "s.frag.bed.gz", rows)
+    from_parquet = ce.extract_profiles(parquet, reference, build="hg19")
+    from_text = ce.extract_profiles(text, reference, build="hg19")
+    assert from_parquet["position"].tolist() == from_text["position"].tolist()
+    assert from_parquet["strand"].tolist() == from_text["strand"].tolist()
+    assert from_parquet["counts"].tolist() == from_text["counts"].tolist()
+
+
+def test_the_parquet_downsampler_keeps_whole_rows(tmp_path):
+    """A Parquet file is downsampled into a Parquet file, row for row."""
+    pytest.importorskip("pyarrow")
+    import pyarrow.parquet as pq
+
+    rows = [("chr1", 1000 * i, 1000 * i + 166, 60, "+")
+            for i in range(2_000)]
+    source = _write_parquet(tmp_path / "s.frag.parquet", rows)
+    destination = tmp_path / "small.parquet"
+    result = ds.downsample_fragment_file(
+        source, str(destination), coverage=0.00005, seed=4, build="hg38",
+    )
+    kept = pq.read_table(destination).to_pandas()
+    assert len(kept) == result.n_fragments_kept
+    # every kept row is one of the original rows, untruncated
+    originals = {(start, end) for _c, start, end, _m, _s in rows}
+    assert all((start, end) in originals
+               for start, end in zip(kept["start"].to_numpy(),
+                                    kept["end"].to_numpy()))
+
+
+# --------------------------------------------------------------------------
+# 5. The downsampler
+# --------------------------------------------------------------------------
+
+def _synthetic_fragments(n: int = 200_000, length: int = 166):
+    """A block of fragment intervals, spread over one chromosome."""
+    start = np.arange(n, dtype=np.int64) * 1000
+    return start, start + length
+
+
+def test_the_coverage_arithmetic_converts_a_target_into_a_fragment_count():
+    """One times coverage is the genome's worth of base pairs."""
+    genome = ds.effective_genome_size("hg38")
+    assert ds.coverage_to_fragment_count(1.0, genome, 166.0) == 18_604_035
+    assert ds.coverage_to_fragment_count(0.1, genome, 166.0) == 1_860_404
+
+
+def test_the_coverage_arithmetic_rejects_a_nonsense_target():
+    """A coverage of zero or a length of zero is an error, not a division."""
+    with pytest.raises(ValueError):
+        ds.coverage_to_fragment_count(0.0, 1000, 166.0)
+    with pytest.raises(ValueError):
+        ds.coverage_to_fragment_count(1.0, 1000, 0.0)
+
+
+def test_the_same_seed_reproduces_the_same_fragments():
+    """The same seed returns the same set, exactly."""
+    n = 100_000
+    first = ds.subsample_indices(n, 0.25, seed=7)
+    second = ds.subsample_indices(n, 0.25, seed=7)
+    assert first.tolist() == second.tolist()
+    assert first.size == pytest.approx(25_000, rel=0.02)
+
+
+def test_a_different_seed_gives_a_different_subset():
+    """A different seed is a different draw, not the same one relabelled."""
+    n = 100_000
+    first = ds.subsample_indices(n, 0.25, seed=7)
+    second = ds.subsample_indices(n, 0.25, seed=8)
+    assert first.tolist() != second.tolist()
+    overlap = np.intersect1d(first, second).size
+    assert overlap < first.size * 0.8
+
+
+def test_the_depths_are_nested():
+    """The 0.1x selection is inside the 0.5x one, at the same seed.
+
+    The depth-decay curve compares nested samples, so it measures the
+    effect of depth rather than the noise of four different draws.
+    """
+    n = 100_000
+    shallow = ds.subsample_indices(n, 0.1, seed=3)
+    deep = ds.subsample_indices(n, 0.5, seed=3)
+    assert set(shallow.tolist()) <= set(deep.tolist())
+
+
+def test_the_subsample_does_not_depend_on_the_block_size():
+    """The block size is a memory choice, not part of the result."""
+    n = 50_000
+    one_block = ds.subsample_indices(n, 0.3, seed=11, block_size=n)
+    many = ds.subsample_indices(n, 0.3, seed=11, block_size=997)
+    assert one_block.tolist() == many.tolist()
+
+
+def test_the_achieved_coverage_is_reported_and_close_to_the_target():
+    """A requested coverage is reached, and what was reached is recorded."""
+    start, end = _synthetic_fragments()
+    genome = ds.effective_genome_size("hg38")
+    observed = float((end - start).sum()) / genome
+    target = observed * 0.5
+    indices, result = ds.downsample_arrays(
+        start, end, coverage=target, seed=5, build="hg38", sample="S1",
+    )
+    assert result.coverage_target == pytest.approx(target)
+    assert result.coverage_achieved == pytest.approx(target, rel=0.03)
+    assert result.n_fragments_kept == indices.size
+    assert result.n_fragments_total == start.size
+
+
+def test_a_coverage_above_the_file_s_own_is_reported_as_not_reached():
+    """A target the file cannot supply is reported as not reached.
+
+    The achieved coverage is what the file actually has, and the report
+    says so: a reader never has to infer it.
+    """
+    start, end = _synthetic_fragments(n=1_000)
+    genome = ds.effective_genome_size("hg38")
+    observed = float((end - start).sum()) / genome
+    indices, result = ds.downsample_arrays(
+        start, end, coverage=observed * 10, seed=5, build="hg38",
+    )
+    assert result.n_fragments_kept == start.size
+    assert result.coverage_achieved == pytest.approx(observed)
+    assert result.coverage_achieved < result.coverage_target
+
+
+def test_the_downsample_is_fragment_level(tmp_path):
+    """Whole fragments are kept or dropped; none is truncated."""
+    rows = [("chr1", 1000 * i, 1000 * i + 166, 60, "+") for i in range(2_000)]
+    source = _write_fragments(tmp_path / "s.frag.bed.gz", rows)
+    destination = tmp_path / "small.bed.gz"
+    result = ds.downsample_fragment_file(
+        source, str(destination), coverage=0.00005, seed=4, build="hg38",
+    )
+    assert destination.exists()
+    with gzip.open(destination, "rt", encoding="utf-8") as handle:
+        kept = [line.rstrip("\n") for line in handle]
+    original = {f"{chrom}\t{start}\t{end}\t60\t+"
+               for chrom, start, end, _, _ in rows}
+    assert set(kept) <= original
+    assert len(kept) == len(set(kept)) == result.n_fragments_kept
+    assert result.coverage_achieved > 0
+
+
+def test_the_downsampled_file_is_reproducible(tmp_path):
+    """The same seed writes the same file, byte for byte."""
+    rows = [("chr1", 1000 * i, 1000 * i + 166, 60, "+") for i in range(2_000)]
+    source = _write_fragments(tmp_path / "s.frag.bed.gz", rows)
+    first = tmp_path / "a.bed.gz"
+    second = tmp_path / "b.bed.gz"
+    ds.downsample_fragment_file(source, str(first), coverage=0.00005, seed=9,
+                                build="hg38")
+    ds.downsample_fragment_file(source, str(second), coverage=0.00005, seed=9,
+                                build="hg38")
+    # The gzip container itself carries the file name and the
+    # modification time, so the comparison is on the content.
+    with gzip.open(first, "rb") as handle:
+        first_content = handle.read()
+    with gzip.open(second, "rb") as handle:
+        second_content = handle.read()
+    assert first_content == second_content
+
+
+def test_an_unknown_build_is_an_error():
+    """A build with no effective genome size is refused, not guessed."""
+    with pytest.raises(ds.UnknownGenomeBuildError):
+        ds.effective_genome_size("hg17")
+
+
+# --------------------------------------------------------------------------
+# 6. The splits
+# --------------------------------------------------------------------------
+
+def test_the_patient_id_is_derived_from_the_draw_suffix():
+    """The two id conventions in the repositories, and the third."""
+    assert sp.patient_id("CGPLLU13_D28") == "CGPLLU13"
+    assert sp.patient_id("CGPLLU13_D5") == "CGPLLU13"
+    assert sp.patient_id("CGPLLU13_D91") == "CGPLLU13"
+    assert sp.patient_id("CGPLLU13_D-2") == "CGPLLU13"
+    assert sp.patient_id("CCF03230-01-001") == "CCF03230"
+    assert sp.patient_id("CCF03230-02-001") == "CCF03230"
+    # A Jiang id carries no draw suffix: one sample, one patient.
+    assert sp.patient_id("JiangSample001") == "JiangSample001"
+
+
+def test_the_draws_of_one_patient_land_together():
+    """Every draw of a patient maps to the same patient id."""
+    patients = sp.patient_ids(
+        ["CGPLLU13_D28", "CGPLLU13_D5", "CGPLLU13_D91", "CGPLLU13_D-2",
+         "CCF03230-01-001", "CCF03230-02-001"],
+    )
+    assert patients["CGPLLU13_D28"] == patients["CGPLLU13_D5"]
+    assert patients["CGPLLU13_D28"] == patients["CGPLLU13_D-2"]
+    assert patients["CCF03230-01-001"] == patients["CCF03230-02-001"]
+    assert patients["CGPLLU13_D28"] != patients["CCF03230-01-001"]
+
+
+def test_the_patient_disjoint_split_holds_no_sample_twice():
+    """Every sample is in exactly one partition."""
+    samples = [f"CGPLLU{i:02d}_D{d}" for i in range(20) for d in (5, 28)]
+    patients = sp.patient_ids(samples)
+    splits = sp.patient_disjoint_split(samples, patients, seed=1)
+    every = [sid for name in sp.SPLIT_NAMES for sid in splits[name]]
+    assert sorted(every) == sorted(samples)
+    assert len(every) == len(set(every))
+
+
+def test_the_patient_disjoint_split_holds_no_patient_twice():
+    """No patient is split across the partitions.
+
+    This is the check the audit's R1 is about: a patient whose second
+    draw sits in the training set while the first sits in the test set
+    makes the held-out number optimistic.
+    """
+    samples = [f"CGPLLU{i:02d}_D{d}" for i in range(20) for d in (5, 28)]
+    patients = sp.patient_ids(samples)
+    splits = sp.patient_disjoint_split(samples, patients, seed=1)
+    report = sp.check_split_integrity(splits, patients)
+    assert report.ok, report.failures()
+    assert not report.patient_overlaps
+    assert not report.sample_overlaps
+
+
+def test_a_patient_on_both_sides_fails_the_check():
+    """The negative control: the check can fail.
+
+    A guard that cannot fail is not a guard, so the split is
+    deliberately broken here and the check has to notice.
+    """
+    samples = [f"CGPLLU{i:02d}_D{d}" for i in range(20) for d in (5, 28)]
+    patients = sp.patient_ids(samples)
+    splits = sp.patient_disjoint_split(samples, patients, seed=1)
+    # Move one draw of a patient into the test split.
+    victim = splits["train"][0]
+    assert patients[victim] in {patients[s] for s in splits["train"]}
+    splits["test"] = sorted(splits["test"] + [victim])
+    report = sp.check_split_integrity(splits, patients)
+    assert not report.ok
+    assert report.patient_overlaps
+    with pytest.raises(sp.SplitIntegrityError):
+        sp.assert_split_integrity(splits, patients)
+
+
+def test_a_sample_in_two_splits_fails_the_check():
+    """The bookkeeping leak is caught too, not only the patient leak."""
+    splits = {"train": ["a", "b"], "val": ["c"], "test": ["a"]}
+    report = sp.check_split_integrity(
+        splits, {"a": "p1", "b": "p2", "c": "p3"})
+    assert not report.ok
+    assert report.sample_overlaps
+
+
+def test_the_split_reports_how_the_cohorts_are_distributed():
+    """The cohorts are counted per split, so a missing cohort is visible."""
+    samples = [f"CGPLLU{i:02d}_D5" for i in range(10)]
+    samples += [f"CCF{i:05d}-01-001" for i in range(10)]
+    patients = sp.patient_ids(samples)
+    cohorts = {sid: ("cristiano" if sid.startswith("CGPLLU") else "phts")
+               for sid in samples}
+    splits = sp.patient_disjoint_split(samples, patients, seed=2)
+    report = sp.check_split_integrity(splits, patients, cohorts=cohorts)
+    assert report.ok
+    for name in sp.SPLIT_NAMES:
+        assert set(report.cohort_counts[name]) == {"cristiano", "phts"}
+
+
+def test_the_split_is_reproducible():
+    """The same seed gives the same split."""
+    samples = [f"CGPLLU{i:02d}_D{d}" for i in range(20) for d in (5, 28)]
+    patients = sp.patient_ids(samples)
+    first = sp.patient_disjoint_split(samples, patients, seed=3)
+    second = sp.patient_disjoint_split(samples, patients, seed=3)
+    assert first == second
+
+
+# --------------------------------------------------------------------------
+# 7. The pipeline writes nothing under results/
+# --------------------------------------------------------------------------
+
+def test_the_pipeline_writes_nothing_under_results(tmp_path, reference):
+    """Running the pipeline leaves the repository's results directory alone.
+
+    The rule the repository follows is that a synthetic or scratch run
+    never lands in `results/`, where the real artefacts live. The
+    Phase 3 smoke test extends this to its own fixtures; the guard
+    starts here, with the Phase 2 pipeline.
+    """
+    results = _ROOT / "results"
+    before = _snapshot(results)
+
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 1000 * i, 1000 * i + 166, 60, "+") for i in range(500)],
+    )
+    out_npz = tmp_path / "profiles.npz"
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    ce.write_profiles(str(out_npz), profiles)
+    ds.downsample_fragment_file(frag, str(tmp_path / "small.bed.gz"),
+                                coverage=0.00005, seed=1, build="hg38")
+
+    assert _snapshot(results) == before
+
+
+def _snapshot(directory: Path) -> list[tuple[str, int, float]]:
+    """A directory's files, with their sizes and modification times."""
+    if not directory.exists():
+        return []
+    return sorted(
+        (str(path.relative_to(directory)), path.stat().st_size,
+         path.stat().st_mtime)
+        for path in directory.rglob("*") if path.is_file()
+    )
+
+
+def test_the_smoke_marker_never_appears_under_results():
+    """No artefact under `results/` carries a smoke-test marker.
+
+    The Phase 3 smoke test writes synthetic numbers, and a synthetic
+    number that reaches a results file would be read as a real one. The
+    marker is the thing a reader would look for, so the rule is that it
+    never appears there.
+    """
+    results = _ROOT / "results"
+    if not results.exists():
+        pytest.skip("no results directory in this checkout")
+    offenders = []
+    for path in results.rglob("*"):
+        if not path.is_file() or path.suffix in (".png", ".pkl", ".npy",
+                                                  ".h5", ".npz", ".gz"):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if "smoke_test" in text or "SMOKE_TEST" in text:
+            offenders.append(str(path.relative_to(results)))
+    assert not offenders, (
+        f"a smoke-test artefact is under results/: {offenders}")

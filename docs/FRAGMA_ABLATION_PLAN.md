@@ -356,6 +356,7 @@ Two consequences for Phase 2 and Phase 3:
 | `src/fragma_ablation/__init__.py` | package marker, typed public API |
 | `src/fragma_ablation/cleavage_extractor.py` | the CpG cleavage extractor (§4.3) |
 | `src/fragma_ablation/downsample.py` | seeded fragment-level downsampling (§4.4) |
+| `src/fragma_ablation/splits.py` | the patient-disjoint split helper (§4.4a) |
 | `src/fragma_ablation/encoder.py` | `FRAGMACNN`, `FRAGMAAttention` (§4.5) |
 | `src/fragma_ablation/run_ablation.py` | the three-way fusion ablation + `--smoke-test` (§4.6) |
 | `src/fragma_ablation/plot_results.py` | the two publication figures (§4.7) |
@@ -405,9 +406,20 @@ stay where they are).
   precomputed CpG index per chromosome, then accumulate the −5…+5
   window counts with `np.add.at` into a dense per-CpG window array.
   No Python-level loop over rows.
-- **CLI**: `--frag-file` / `--frag-dir`, `--reference <fa>`, `--faidx`,
-  `--chrom chr21` (restrict to one chromosome ✓), `--out-npz`,
-  `--build hg19|hg38` (recorded in the output ✓), `--threads`.
+- **CLI**: `--frag-file`, `--reference <fa>` (its `.fai` must sit
+  beside it), `--chrom chr21` (restrict to one chromosome ✓),
+  `--out-npz`, `--build hg19|hg38` (recorded in the output ✓),
+  `--coordinate-system`, `--mapq`, `--chunk-rows`, `--threads`.
+  `--threads` parallelises the **reference scan** across
+  chromosomes, which is where the time goes; the fragment file itself
+  is read in one stream, because a gzip stream cannot be split into
+  independently readable ranges.
+- **File layouts.** The reader recognises the three layouts in the
+  repositories by their columns: five columns without a header (the
+  FinaleDB and SAUNA deposits), six columns with a header (the
+  immunotherapy deposit), and four columns with the strand last. The
+  compression is detected from the file's magic bytes rather than its
+  name, because the SAUNA deposit's files end in `.bgz`.
 - **Instrumentation**: wall-clock, fragments/s, peak RSS (via
   `resource.getrusage`), and the number of CpGs indexed — all written
   into the output file so the throughput claim is reproducible.
@@ -419,6 +431,47 @@ Seeded fragment-level subsampling per sample to an effective coverage of
 per sample and per depth so a seed reproduces a set exactly ✓, and the
 achieved coverage is recorded (so a requested 0.1x that lands at 0.098x
 is visible rather than implied).
+
+Two properties fall out of the implementation and are worth stating
+because the depth-decay curve depends on them:
+
+- **The depths are nested.** With one seed for a sample, the 0.1x
+  selection is a subset of the 0.5x selection. The random draws are
+  the same at every depth and only the threshold moves, so the curve
+  compares nested samples rather than four independent draws.
+- **The subsample does not depend on the chunking.** The draws come
+  from one generator consumed in blocks, so the result is a function of
+  `(n_fragments, keep_probability, seed)` alone and not of the block
+  size — which is what makes the nesting hold.
+
+The coverage arithmetic uses the effective genome size of the build
+(the non-N bases of the primary assembly: 3,095,677,412 for hg19 and
+3,088,269,833 for hg38), and the mean fragment length is measured from
+the file rather than assumed, because a cohort's library preparation
+moves it.
+
+### 4.4a `splits.py`
+
+The patient-disjoint split helper. This file is not in the original
+file list, and the audit's R1 is the reason it is needed: a per-sample
+split lets a patient's second blood draw sit in the training set
+while the first sits in the test set.
+
+- **Patient derivation.** The two id conventions in the repositories
+  are applied in order — the Cristiano `_D<draw>` suffix
+  (`CGPLLU13_D28`, `CGPLLU13_D-2`) and the PHTS `-NN-NNN` suffix
+  (`CCF03230-01-001`) — and a sample that matches neither keeps its
+  own id as its patient id. That fallback is the conservative reading:
+  it can under-group (one patient seen as several) but never
+  over-group (two people merged).
+- **The split.** Patients are assigned whole to train / val / test, in
+  a seeded random order, to the partition whose class-weighted fill is
+  furthest below its target fraction. No patient is ever divided.
+- **The check.** `check_split_integrity` reports sample overlaps,
+  patient overlaps, and the per-cohort counts;
+  `assert_split_integrity` raises. The test file includes a negative
+  control — a deliberately broken split — so the check cannot pass by
+  construction.
 
 ### 4.5 `encoder.py`
 
