@@ -91,6 +91,31 @@ cohort's own labels file carries the information the split needs.
 must be re-run under the same one, or the ablation is not interpretable.
 This needs a patient id in the labels file (see §5, request 1).
 
+### R1c — The screening cohort's within-cohort arm has the same leak, and the paper's conclusion survives it
+
+The PHTS cohort carries serial draws too: the sample ids are
+`CCF03230-01-001`, so the prefix before the draw index is the patient.
+Measured on `data/external_cohort/phts_sample_metadata.tsv`: 99 samples,
+**96 distinct patients**, **3 patients with more than one draw**
+(`CCF03230`, `CCF04689`, `CCF04706`), and **6 samples (6.1% of the
+cohort) belonging to a patient with another draw**.
+
+The cohort is scored once by a model trained on FinaleDB, so the
+headline 0.4506 is a transfer measurement and is not affected. But the
+cohort also has a **within-cohort cross-validated** arm (0.5465), and
+that arm has the same leak as R1: six of its 99 samples can have the
+same patient in the training folds.
+
+Here the leak runs in the paper's favour, so the published conclusion
+holds a fortiori: a leak can only make the within-cohort arm look
+*better* than it is, and the manuscript's claim is that **not even a
+model fitted and cross-validated inside that cohort separates it**
+(0.5465, CI [0.4319, 0.6612]). The honest number is at or below
+0.5465, so the claim is conservative. The FRAGMA arm must not inherit
+the leak, though: with serial draws in the cohort, an arm measured
+per-sample there would be measuring something the transfer number is
+not.
+
 ### R1b — One stale depth figure survives in a source docstring
 
 `src/fragmentomics/finale_features.py` says the FinaleDB files "hold

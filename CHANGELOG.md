@@ -12,6 +12,23 @@ below describe what that release contains.
 
 ### Added
 
+- **The screening cohort's within-cohort arm has the same leak, and the
+  paper's conclusion survives it.** The PHTS sample ids carry the
+  patient in their prefix (`CCF03230-01-001`), and measured on the
+  deposited metadata that is 99 samples over **96 distinct patients**,
+  with **3 patients contributing more than one draw** and **6 samples
+  (6.1%) belonging to a patient with another draw**. The cohort's
+  headline 0.4506 is a transfer measurement -- the cohort is scored
+  once by a model trained on FinaleDB -- and is not affected. Its
+  within-cohort cross-validated arm (0.5465) has the same leak as the
+  panel arms'. Here the leak runs in the manuscript's favour, so the
+  published claim holds a fortiori: a leak can only make the
+  within-cohort arm look better than it is, and the claim is that
+  **not even a model fitted and cross-validated inside that cohort
+  separates it**. The honest number is at or below 0.5465, so the
+  conclusion is conservative -- and the plan now says that the FRAGMA
+  arm must not inherit the leak.
+
 - **The patient leak in the panel arms is measurable, and it was
   measured.** The audit found that the panel and fusion arms are
   cross-validated per sample while the foundation arms are
