@@ -55,10 +55,27 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ..foundation.regularized_fusion import (
-    regularized_late_fusion,
-    regularized_late_fusion_3,
-)
+try:
+    from ..foundation.regularized_fusion import (
+        regularized_late_fusion,
+        regularized_late_fusion_3,
+    )
+except (ImportError, ValueError):  # pragma: no cover
+    # The package is reachable both as ``src.fragma_ablation`` and as
+    # a top-level ``fragma_ablation`` (the second is how the scripts
+    # in this repository are run), and the relative import only works
+    # for the first.
+    import os as _os
+    import sys as _sys
+
+    _root = _os.path.abspath(
+        _os.path.join(_os.path.dirname(__file__), "..", "..", ".."))
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+    from src.foundation.regularized_fusion import (
+        regularized_late_fusion,
+        regularized_late_fusion_3,
+    )
 
 __all__ = [
     "AblationInputs",

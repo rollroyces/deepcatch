@@ -146,7 +146,23 @@ try:  # pragma: no cover - depends on the installed extras
         select_device,
     )
 except ImportError:  # pragma: no cover
-    pass
+    # The encoders are not in the package's API without PyTorch, and
+    # they are not in ``__all__`` either -- an ``import *`` without
+    # the deep-learning extra has to work.
+    _ENCODER_NAMES = [
+        "FRAGMAAttention",
+        "FRAGMACNN",
+        "FRAGMAEncoder",
+        "FRAGMAEncoderConfig",
+        "FRAGMATrainer",
+        "Standardisation",
+        "TrainerConfig",
+        "available_device",
+        "build_encoder",
+        "select_device",
+    ]
+else:
+    _ENCODER_NAMES = []
 
 from .splits import (
     PATIENT_ID_RULES,
@@ -194,17 +210,6 @@ __all__ = [
     "downsample_fragment_file",
     "effective_genome_size",
     "subsample_indices",
-    # The encoders (only when PyTorch is installed)
-    "FRAGMAAttention",
-    "FRAGMACNN",
-    "FRAGMAEncoder",
-    "FRAGMAEncoderConfig",
-    "FRAGMATrainer",
-    "Standardisation",
-    "TrainerConfig",
-    "available_device",
-    "build_encoder",
-    "select_device",
     # The ablation runner
     "AblationInputs",
     "DEPTHS",
@@ -231,3 +236,7 @@ __all__ = [
     "patient_id",
     "patient_ids",
 ]
+
+# The encoders are only importable with PyTorch installed.
+__all__ = [name for name in __all__ if name not in _ENCODER_NAMES]
+__all__.extend(name for name in _ENCODER_NAMES if name in globals())

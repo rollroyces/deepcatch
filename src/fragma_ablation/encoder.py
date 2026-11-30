@@ -66,9 +66,14 @@ import numpy as np
 try:  # torch is an optional extra: the extraction and the depth
     import torch  # arithmetic can be run without it.
     from torch import nn
-except ImportError:  # pragma: no cover - the stub path is exercised
-    torch = None  # type: ignore[assignment]
-    nn = None  # type: ignore[assignment]
+except ImportError as exc:  # pragma: no cover
+    # The module's classes subclass ``nn.Module``, so a missing torch
+    # has to be an error here rather than a None that fails later with
+    # a confusing message. The package's ``__init__`` catches it and
+    # leaves the encoders out of its API.
+    raise ImportError(
+        "the FRAGMA encoders need PyTorch; install the [api] extra"
+    ) from exc
 
 __all__ = [
     "FRAGMAAttention",
