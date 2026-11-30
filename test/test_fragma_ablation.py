@@ -1298,3 +1298,26 @@ def test_the_depth_matched_cohort_caps_every_sample_at_the_same_count():
     assert capped[0].positions[-1] == samples[0].positions[-1]
     # And they are distinct, so the cap is really the cap.
     assert len(set(capped[0].positions.tolist())) == 4
+
+
+def test_a_constant_feature_is_no_information_not_a_degenerate_score():
+    """A feature with no variance must read 0.5, not the estimator's artefact.
+
+    The leave-one-out logistic on a constant feature learns only the
+    class prior, and each fold's intercept then makes the score rank
+    the samples by how many cases the training fold held. The result
+    is a number that looks like a measurement (0.0, or 1.0, depending
+    on the fold) and is not one at all. The depth-matched cohort
+    produces exactly this feature -- every sample has the same
+    matched-CpG count -- so the guard is what keeps the confound
+    table's "no information" row honest.
+    """
+    from src.fragma_ablation import real_cohort as rc
+
+    y = np.array([1] * 18 + [0] * 13)
+    constant = np.full((31, 1), 416.0)
+    assert rc.loo_logistic_auc(constant, y) == 0.5
+
+    # A feature that does vary is scored normally.
+    informative = np.arange(31, dtype=float).reshape(-1, 1)
+    assert rc.loo_logistic_auc(informative, y) > 0.9

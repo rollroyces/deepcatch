@@ -13,6 +13,10 @@
           "fragmentomics": 0.9444,
           "observations_only": 0.9872
         },
+        "channel_auc_loo_logistic": {
+          "coverage_only": 0.5,
+          "observations_only": 0.9444
+        },
         "encoder": "cnn",
         "epochs": 5,
         "label_permutation_control": {
@@ -168,6 +172,10 @@
           "fragmentomics": 0.9444,
           "observations_only": 0.9872
         },
+        "channel_auc_loo_logistic": {
+          "coverage_only": 0.5,
+          "observations_only": 0.9444
+        },
         "encoder": "attention",
         "epochs": 5,
         "label_permutation_control": {
@@ -315,7 +323,7 @@
       }
     ]
   },
-  "generated_at": "2026-11-30T18:51:44+0800",
+  "generated_at": "2026-11-30T20:38:00+0800",
   "panel_arm": "absent: these samples carry no somatic mutations, so the panel channel cannot be computed for them",
   "protocol": "leave-one-sample-out; the FRAGMA channel is cross-fitted inside each fold; every mode is scored on the same out-of-fold samples",
   "results": [
@@ -328,6 +336,10 @@
         "fragma_methylation": 0.9444,
         "fragmentomics": 0.9444,
         "observations_only": 0.9701
+      },
+      "channel_auc_loo_logistic": {
+        "coverage_only": 0.9444,
+        "observations_only": 0.9444
       },
       "encoder": "cnn",
       "epochs": 5,
@@ -484,6 +496,10 @@
         "fragmentomics": 0.9444,
         "observations_only": 0.9701
       },
+      "channel_auc_loo_logistic": {
+        "coverage_only": 0.9444,
+        "observations_only": 0.9444
+      },
       "encoder": "attention",
       "epochs": 5,
       "label_permutation_control": {
@@ -630,5 +646,5 @@
       ]
     }
   ],
-  "wall_seconds": 1255.7
+  "wall_seconds": 1164.7
 }

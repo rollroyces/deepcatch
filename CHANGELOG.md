@@ -84,6 +84,21 @@ the archive is what the release cites.
   misranks T99 and nothing else. The substitution preserves the
   channel's behaviour exactly; the behaviour is a library detector.
 
+  The artefact now carries **both estimators** for the two baselines
+  (`channel_auc` and `channel_auc_loo_logistic`), because they are not
+  interchangeable: the raw AUROC of the covered-CpG count reads
+  0.0427 -- it separates in reverse -- while the leave-one-out
+  logistic on the same feature reads 0.9444, the same as the channel.
+  The table quotes the second, so every row in it is measured the
+  same way. A feature with no variance across the samples is reported
+  as 0.5000 ("no information") rather than as the degenerate
+  estimator's artefact: on a constant feature the logistic learns
+  only the class prior, and each fold's intercept then makes the
+  score rank the samples by how many cases the training fold held.
+  The depth-matched cohort produces exactly that feature, so the
+  guard is what keeps the confound table's "no information" row
+  honest.
+
 - **The depth sweep, run on the same 31 samples, and its curve is
   flat.** Each fragment file was downsampled by the repository's own
   seeded downsampler -- whole fragments are kept, so a lower depth is a

@@ -91,6 +91,7 @@ __all__ = [
     "build_channels",
     "depth_match_samples",
     "load_cohort",
+    "loo_logistic_auc",
     "run_cohort_ablation",
     "summarise_betas",
 ]
@@ -328,6 +329,50 @@ def depth_match_samples(
     return out
 
 
+def loo_logistic_auc(stats: np.ndarray, y: np.ndarray) -> float:
+    """The repository's estimator: a leave-one-out logistic AUC.
+
+    A logistic model on the standardised features, scored
+    leave-one-out -- the estimator `scripts/methylation_cohort_channel.py`
+    uses, so the numbers are comparable with the repository's published
+    0.9444 and with its `cpgs_covered_only_auc_loo` baseline.
+
+    A feature with no variance across the samples carries no
+    information, and the model on it is degenerate: it learns only the
+    class prior, and the fold's intercept makes the score rank the
+    samples by how many cases the training fold held. That is an
+    artefact of the estimator, not a measurement, so a constant
+    feature is reported as 0.5 -- "no information".
+    """
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+    from sklearn.model_selection import LeaveOneOut
+
+    y = np.asarray(y, dtype=int)
+    if len(set(y.tolist())) < 2:
+        return 0.5
+    stats = np.atleast_2d(np.asarray(stats, dtype=float))
+    if stats.shape[0] != y.size:
+        raise ValueError(
+            f"the feature matrix has {stats.shape[0]} rows and the label "
+            f"vector {y.size}")
+    if float(np.max(np.std(stats, axis=0))) < 1e-12:
+        return 0.5
+    oof = np.zeros(y.size)
+    for tr, te in LeaveOneOut().split(stats):
+        if len(set(y[tr].tolist())) < 2:
+            continue
+        mu = stats[tr].mean(axis=0)
+        sd = stats[tr].std(axis=0)
+        sd[sd < 1e-12] = 1.0
+        clf = LogisticRegression(max_iter=1000).fit(
+            (stats[tr] - mu) / sd, y[tr])
+        oof[te] = clf.predict_proba((stats[te] - mu) / sd)[:, 1]
+    if not np.any(oof):
+        return 0.5
+    return float(roc_auc_score(y, oof))
+
+
 def build_channels(samples: Sequence[CohortSample]) -> Dict[str, np.ndarray]:
     """The per-sample channels, as (n_samples, n_features) matrices.
 
@@ -535,31 +580,8 @@ def run_cohort_ablation(
         return float(roc_auc_score(y, values)) if len(set(y.tolist())) > 1 else 0.5
 
     def channel_auc(stats: np.ndarray) -> float:
-        """The channel's own LOO AUC, by the repository's protocol.
-
-        A logistic model on the standardised summary statistics, scored
-        leave-one-out -- the same estimator
-        `scripts/methylation_cohort_channel.py` uses, so the numbers
-        are comparable with the repository's published 0.9444.
-        """
-        from sklearn.linear_model import LogisticRegression
-        from sklearn.model_selection import LeaveOneOut
-
-        if len(set(y.tolist())) < 2:
-            return 0.5
-        oof = np.zeros(len(y))
-        for tr, te in LeaveOneOut().split(stats):
-            if len(set(y[tr].tolist())) < 2:
-                continue
-            mu = stats[tr].mean(axis=0)
-            sd = stats[tr].std(axis=0)
-            sd[sd < 1e-12] = 1.0
-            clf = LogisticRegression(max_iter=1000).fit(
-                (stats[tr] - mu) / sd, y[tr])
-            oof[te] = clf.predict_proba((stats[te] - mu) / sd)[:, 1]
-        if not np.any(oof):
-            return 0.5
-        return float(roc_auc_score(y, oof))
+        """The channel's own LOO AUC, by the repository's protocol."""
+        return loo_logistic_auc(stats, y)
 
     def auc_permuted(labels: np.ndarray, values: np.ndarray) -> float:
         """The AUROC against a permuted label set."""
@@ -601,6 +623,20 @@ def run_cohort_ablation(
             "coverage_only": round(auc(channels["coverage"][:, 0]), 4),
             "observations_only": round(auc(channels["coverage"][:, 1]), 4),
             "fragmentomics": round(auc(fragmentomics), 4),
+        },
+        # The same baselines under the repository's own estimator -- a
+        # leave-one-out logistic on the single feature, the one
+        # `scripts/methylation_cohort_channel.py` reports as
+        # `cpgs_covered_only_auc_loo`. The two are not
+        # interchangeable: the raw AUROC of a feature that separates in
+        # reverse reads 0.0427, while the model that learns the sign
+        # reads 0.9444. Reporting both keeps the comparison against
+        # the channel's own number an apples-to-apples one.
+        "channel_auc_loo_logistic": {
+            "coverage_only": round(
+                channel_auc(channels["coverage"][:, :1]), 4),
+            "observations_only": round(
+                channel_auc(channels["coverage"][:, 1:2]), 4),
         },
         "label_permutation_control": control,
     }

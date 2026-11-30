@@ -144,8 +144,8 @@ fragments does to a count.
 ## 5b. The real ablation on the 31-sample cohort
 
 **Status: run. All three modes score AUROC 0.9444, and the number is a
-library-preparation confound, not a tumour signal. Section 5c says what
-that means.**
+library-preparation confound, not a tumour signal. The paragraph at the
+end of this section says what that means.**
 
 The cohort is the repository's own 31-sample FinaleMe bisulfite cohort:
 18 colorectal cancer and 13 liver-transplant controls, sequenced on the
@@ -158,15 +158,24 @@ every fold the cleavage-inferred channel is cross-fitted: an encoder
 that never saw the sample it scores, and never saw the held-out sample
 either. Every mode is scored on the same out-of-fold samples.
 
-| Mode | AUROC (CNN) | AUROC (attention) |
-|---|---:|---:|
-| Full multi-modal (explicit bisulfite methylation) | 0.9444 | 0.9444 |
-| Bisulfite-free (cleavage-inferred methylation) | 0.9444 | 0.9444 |
-| No-methylation baseline (fragmentomics alone) | 0.9444 | 0.9444 |
+| Mode | AUROC (CNN) | AUROC (attention) | AUROC (CNN, depth-matched) |
+|---|---:|---:|---:|
+| Full multi-modal (explicit bisulfite methylation) | 0.9444 | 0.9444 | 0.9444 |
+| Bisulfite-free (cleavage-inferred methylation) | 0.9444 | 0.9444 | 0.9444 |
+| No-methylation baseline (fragmentomics alone) | 0.9444 | 0.9444 | 0.9444 |
 
-The channel-level measurements, by the repository's own protocol (a
-leave-one-out logistic model on the per-sample summary statistics, the
-same estimator `scripts/methylation_cohort_channel.py` uses):
+The third column is the depth-matched pass (the plan's R7), and it is
+the one that decides the confound: the modes are unchanged by it,
+while one of the two library baselines is not.
+
+The channel-level measurements. Every row is a leave-one-out logistic
+AUC -- the repository's own estimator, the one
+`scripts/methylation_cohort_channel.py` reports as
+`cpgs_covered_only_auc_loo`, so the rows are comparable with each
+other and with the repository's published 0.9444. (The raw AUROC of
+the same feature is in the artefact's `channel_auc` block, and the two
+differ: a feature that separates in reverse reads 0.0427 raw and
+0.9444 through the model, which learns the sign.)
 
 | Channel | AUROC | AUROC, depth-matched |
 |---|---:|---:|
@@ -179,19 +188,19 @@ same estimator `scripts/methylation_cohort_channel.py` uses):
 
 **The right-hand column is the plan's R7, and it is what the confound
 is.** The left-hand column's "covered-CpG count alone" is the
-repository's own `cpgs_covered_only_auc_loo` baseline — the same
+repository's own `cpgs_covered_only_auc_loo` baseline -- the same
 estimator as the channel's number, so the two are comparable, and the
 count separates the arms exactly as well as the channel does. (The
 count separates them *in reverse*: the controls' matched CpGs run
 2,417-3,396 and the cancers' 416-1,101, so a model that reads the
 count learns the sign that separates the arms.) The repository's own
-published channel on these same 31 samples reports the same equality —
+published channel on these same 31 samples reports the same equality --
 `beta_summary_auc_loo` 0.9444 and `cpgs_covered_only_auc_loo` 0.9444
 in `results/methylation_cohort_channel.json`.
 
 Depth-matching is what makes the comparison decisive. The plan's R7
-requires it — the methylation channel is depth-matched, and a FRAGMA
-channel inherits the same obligation — and this run applies it: every
+requires it -- the methylation channel is depth-matched, and a FRAGMA
+channel inherits the same obligation -- and this run applies it: every
 sample is capped at the smallest matched-CpG count (416), so the
 covered-CpG count carries **no information at all** (0.5000, a
 constant). The explicit channel's 0.9444 does not move.
@@ -232,6 +241,16 @@ it is made on cannot separate the tumour from the library. The
 substitution preserves the channel's behaviour exactly — which is the
 question the ablation was built to answer, and on this cohort the
 answer is yes.
+
+**What the encoder looks at.** The saliency figure
+(`docs/figures/fragma_cleavage_saliency.png`) shows the encoder's
+per-position attribution over the 11-nt window next to the mean input
+profile. The cleavage profile peaks at **position 0**, the CpG's
+cytosine (a mean of 0.2192 against 0.0643 at position −1) — the cut
+is made there — and the attribution peaks there too (+0.001823),
+with every other position below +0.0002 and most of them negative.
+The model is looking at the cytosine the biology says carries the
+signal, which is the one thing this pipeline does on purpose.
 
 The plan's third arm is **absent**: these samples carry no somatic
 mutations, so the panel channel cannot be computed for them. The result
