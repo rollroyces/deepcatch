@@ -3,7 +3,7 @@
 Zenodo gives every GitHub release a permanent DOI for citation. This
 file explains the setup so a reviewer (or future me) can finish it.
 
-**Current release: `v2.3.0` -- already tagged, released and archived.**
+**Current release: `v2.4.0` -- already tagged, released and archived.**
 It was published on 2026-11-23 as
 **10.5281/zenodo.24453044** (<https://zenodo.org/records/24453044>).
 The commands in section 2 below are the recipe that produced it; for
@@ -20,7 +20,7 @@ hand: a release published while the integration was off.
 - **README** has citation blocks.
 - **MODEL.md** has a `@software` BibTeX entry ready for the DOI.
 - **paper.md** and `paper/PAPER.md` have `@misc` BibTeX entries.
-- The release artefact is `paper/biorxiv_submission_v2.3.0.pdf`
+- The release artefact is `paper/biorxiv_submission_v2.4.0.pdf`
   (compiled from the current `paper/paper.tex`).
 
 ## The steps, and which of them are done
@@ -72,7 +72,8 @@ query above again and expect `1`.
 
 ### 2. Make a release tag
 
-**`v2.3.0` is already tagged and released** (2026-11-23), so the commands
+**`v2.3.0` is already tagged and released** (2026-11-23) and `v2.4.0`
+is tagged with it, so the commands
 below are the recipe for the *next* release: change the version, and
 change it in every place it appears. Tag the tip of `main`, not an older
 commit.
@@ -169,7 +170,7 @@ git push origin v0.2.0
 ### 3. Create the GitHub Release
 
 - Go to https://github.com/rollroyces/deepcatch/releases/new
-- Choose the tag you just pushed (`v2.3.0` for the current release, or
+- Choose the tag you just pushed (`v2.4.0` for the current release, or
   the bumped version for the next one), title it `DeepCatch <version>`,
   description with the headline numbers (paste from MODEL.md), attach
   `paper/biorxiv_submission_<version>.pdf` as the release artifact

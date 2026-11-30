@@ -6,9 +6,13 @@ release is minted from the corresponding GitHub release.
 
 ## [Unreleased]
 
-Everything below is the work that has happened since v2.3.0. It is not
-in any release yet: the v2.3.0 tag predates it, and the release notes
-below describe what that release contains.
+The work that has not been released yet goes here.
+
+## [2.4.0]
+
+Everything below is the work that has happened since v2.3.0. It is
+released as v2.4.0: the tag points at this section's contents, and
+the archive is what the release cites.
 
 ### Added
 

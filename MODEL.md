@@ -24,14 +24,14 @@ It has not been validated on a held-out clinical cohort. See
 | | |
 |---|---|
 | **Model name** | DeepCatch v2.3.0 |
-| **Version** | 2.3.0 (release tag `v2.3.0`; archived at 10.5281/zenodo.24453044) |
+| **Version** | 2.4.0 (release tag `v2.4.0`; the previous release is archived at 10.5281/zenodo.24453044) |
 | **Date** | 2026-09-23 |
 | **Authors** | Yu Ching Lam (Independent Researcher, ORCID [0009-0008-9113-769X](https://orcid.org/0009-0008-9113-769X)) |
 | **License** | MIT |
 | **Repository** | https://github.com/rollroyces/deepcatch |
 | **Companion pipeline** | [cfdna-fragmentomics-pipeline](https://github.com/rollroyces/cfdna-fragmentomics-pipeline) (the source of the tumor-naive channel) |
 | **Companion data** | 627 cross-study FinaleDB samples (Jiang 2015 + Cristiano 2019) |
-| **Reference paper** | `paper/paper.tex` — the manuscript (compiled to `paper/biorxiv_submission_v2.3.0.pdf`); `paper/PAPER.md` — the earlier panel-only revision, kept for reference |
+| **Reference paper** | `paper/paper.tex` — the manuscript (compiled to `paper/biorxiv_submission_v2.4.0.pdf`); `paper/PAPER.md` — the earlier panel-only revision, kept for reference |
 
 ## Intended use
 
@@ -412,14 +412,14 @@ python scripts/adapter_auc_gate.py
 ## Citation
 
 ```bibtex
-@software{deepcatch_v2_3_0,
+@software{deepcatch_v2_4_0,
   author = {Yu Ching Lam},
   title  = {DeepCatch: Mutation-informed Ultra-Sensitive cfDNA Detection
             (research-use-only open-data methods benchmark)},
   year   = {2026},
-  doi    = {10.5281/zenodo.24453044},
   url    = {https://github.com/rollroyces/deepcatch},
-  version = {2.3.0},
+  doi    = {10.5281/zenodo.24453044},
+  version = {2.4.0},
   note   = {Research-use-only open-data benchmark. NOT clinically validated.
             NOT FDA-approved. NOT a medical device. For methods research only.}
 }

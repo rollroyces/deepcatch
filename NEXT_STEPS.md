@@ -21,7 +21,7 @@ asserts that the manuscript quotes the artifacts.
 
 ## 0. Publish the preprint
 
-The manuscript is compiled and current: **`paper/biorxiv_submission_v2.3.0.pdf`**
+The manuscript is compiled and current: **`paper/biorxiv_submission_v2.4.0.pdf`**
 (9 pages, 3 figures, all results current), and the file arXiv actually
 receives -- the TeX source archive -- is built and verified by
 `python3 scripts/make_arxiv_bundle.py --verify`. Every field of the
@@ -46,7 +46,7 @@ release DOI, so the release that is cited has to be the one that
   #    username rollroyces, organization "Independent", archives q-bio
 
   # 2. Download the source archive from the latest "Compile Paper PDF" run
-  #    (it holds deepcatch_v2_3_0.tar.gz) -- not a locally built copy
+  #    (it holds deepcatch_v2_4_0.tar.gz) -- not a locally built copy
   gh run list --workflow compile-paper.yml --limit 1
   gh run download <run-id> -n deepcatch-arxiv-source
 
@@ -268,7 +268,7 @@ methylation channel measured as a null on real public fragments.
 
 **The preprint is the paper, and it is compiled.** The unit this section
 described -- a spike-in benchmark plus real-plasma fragmentomics
-validation -- is `paper/biorxiv_submission_v2.3.0.pdf` (9 pages, 3
+validation -- is `paper/biorxiv_submission_v2.4.0.pdf` (9 pages, 3
 figures), with the arXiv source bundle built and verified. What remains
 is not writing but §0: the arXiv account, the licence choice, and the
 **Submit Article** click. The venue map, the order, and the reasoning

@@ -585,7 +585,7 @@ bug that was discovered and fixed).
 ## Section 9: How to cite
 
 ```bibtex
-@software{deepcatch_v2_3_0,
+@software{deepcatch_v2_4_0,
   author = {Yu Ching Lam},
   title  = {DeepCatch: Mutation-informed Ultra-Sensitive cfDNA Detection
             (research-use-only open-data methods benchmark)},

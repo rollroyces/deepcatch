@@ -12,18 +12,25 @@ year: 2026
 # the record is published, not a draft, and is registered with DataCite
 # (10.5281/zenodo.24453044, v2.3.0, MIT).
 #
-# The key was absent before that, deliberately: the repository had no
-# Zenodo record of its own, and a placeholder string under `doi:` would
-# render in GitHub's "Cite this repository" box as a link to a record
-# that does not exist. The same reason applies to `identifiers:` --
-# there is no preprint DOI yet, so that entry is not declared either.
+# A release cannot cite its own DOI before Zenodo has minted it, so
+# between the tag and the minting this key holds the *previous*
+# release's DOI, and the commit that follows the release replaces it
+# with the minted value here and in the model card's BibTeX entry, the
+# preprint's data-availability section, the methods manuscript's
+# availability section and the JOSS paper's two sections. A placeholder
+# string under `doi:` would render in GitHub's "Cite this repository"
+# box as a link to a record that does not exist, which is worse than no
+# link at all.
+#
+# The same reason applies to `identifiers:` -- there is no preprint DOI
+# yet, so that entry is not declared either.
 doi: "10.5281/zenodo.24453044"
 url: "https://github.com/rollroyces/deepcatch"
 repository-code: "https://github.com/rollroyces/deepcatch"
 repository-companion: "https://github.com/rollroyces/cfdna-fragmentomics-pipeline"
 license: MIT
-version: "2.3.0"
-date-released: 2026-11-23
+version: "2.4.0"
+date-released: 2026-11-30
 keywords:
   - "cfDNA"
   - "ctDNA"
@@ -35,7 +42,7 @@ keywords:
   - "open science"
   - "benchmark"
 abstract: >
-  DeepCatch v2.3.0 is an open-source cfDNA fragmentomics benchmark that is
+  DeepCatch v2.4.0 is an open-source cfDNA fragmentomics benchmark that is
   validated on public data the model has never been trained on. A 5-channel
   DELFI profile (5 Mb / 100 kb ratios and coverage, plus a 196-bin fragment-size
   distribution) is extracted from publicly served FinaleDB fragment files and

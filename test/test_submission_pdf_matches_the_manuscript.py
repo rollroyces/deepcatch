@@ -2,7 +2,7 @@
 
 Why this file exists
 --------------------
-`paper/biorxiv_submission_v2.3.0.pdf` is the file bioRxiv receives, and
+`paper/biorxiv_submission_v2.4.0.pdf` is the file bioRxiv receives, and
 it is a committed binary: nothing compared it with `paper/paper.tex`.
 A PDF that was not rebuilt after the manuscript changed would carry
 every figure the manuscript has since changed, and nobody would see it
@@ -35,7 +35,7 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.3.0.pdf"
+_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.4.0.pdf"
 _TEX = _REPO_ROOT / "paper" / "paper.tex"
 
 # A figure the manuscript states: a decimal with three or four places.
@@ -151,7 +151,7 @@ def test_the_submission_pdf_carries_every_figure_the_manuscript_states(
         f"the manuscript states: {', '.join(missing)}. The PDF is stale -- "
         f"rebuild it with:\n"
         f"    cd paper && tectonic -X compile paper.tex && "
-        f"cp paper.pdf biorxiv_submission_v2.3.0.pdf\n"
+        f"cp paper.pdf biorxiv_submission_v2.4.0.pdf\n"
         f"(or pdftex: pdflatex paper.tex && pdflatex paper.tex)")
 
 

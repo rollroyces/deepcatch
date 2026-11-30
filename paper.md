@@ -162,7 +162,8 @@ reference; `docs/` holds the per-experiment write-ups;
 # Code availability
 
 MIT-licensed, at <https://github.com/rollroyces/deepcatch>; the archived
-release is 10.5281/zenodo.24453044. Install with
+release of v2.3.0 is <https://doi.org/10.5281/zenodo.24453044> (MIT) and the release of
+this version (v2.4.0) is archived with its own DOI. Install with
 `pip install -e .` (Python ≥3.10; the CPU path needs only
 NumPy, SciPy, scikit-learn, pandas, matplotlib, seaborn, requests and
 tqdm). The test suite needs `pip install -e ".[dev]"`; the deep-learning
