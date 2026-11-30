@@ -366,9 +366,9 @@ below describe what that release contains.
   manuscript (9 pages, 3 figures) and the methods manuscript's LaTeX is
   regenerated from its markdown.
 
-  **This branch is local and unpushed.** Whether the CANCER-SEEK stack
-  belongs in a repository whose published methylation result is a
-  *measured null* on real public fragments is the author's call, not the
+  Whether the CANCER-SEEK stack belongs in a repository whose published
+  methylation result is a *measured null* on real public fragments is the
+  author's call, not the
   repository's: the architecture document states a 0.001% ctDNA design
   goal that nothing here has measured.
 
