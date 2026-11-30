@@ -249,6 +249,7 @@ EXTRA_DOCS_ENTRIES = [
         # repository table, and it is a state document: if the number
         # moves, the roadmap has to move with it.
         "docs/PORTFOLIO_ROADMAP.md",
+        "docs/FRAGMA_ABLATION_PLAN.md",
     ]),
     (("cross_study_finallydb_gc_corrected.json", ('per_publication', '6', 'auc_mean')), [
         "MODEL.md",
@@ -347,6 +348,7 @@ EXTRA_DOCS_ENTRIES = [
         "docs/CROSS_STUDY_BENCHMARK.md",
         "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md",
         "paper/REPRODUCE.md",
+        "docs/FRAGMA_ABLATION_PLAN.md",
     ]),
     (("fusion_regularized_smoke.json", ('summary', 'bayesian_model_average', 'auc_mean')), [
         "docs/CROSS_STUDY_BENCHMARK.md",
@@ -560,6 +562,8 @@ QUOTED_SPECIAL = [
      "RESULTS.md"),
     ("fusion_ablation_isotonic.json", "naive_average",
      "paper/paper.tex"),
+    ("fusion_ablation_isotonic.json", "naive_average",
+     "docs/FRAGMA_ABLATION_PLAN.md"),
 ]
 
 # Every document that quotes a transfer direction or an in-domain

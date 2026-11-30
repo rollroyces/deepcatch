@@ -1,0 +1,380 @@
+# FRAGMA-style bisulfite-free cfDNA fragmentomics: Phase 1 audit and plan
+
+**Status: Phase 1 only — an audit and a plan. No code has been written for
+the FRAGMA branch, and nothing in the existing pipeline has been changed.**
+
+The goal is a new, third methylation channel: infer methylation from
+cleavage at CpG sites (FRAGMA-style, bisulfite-free) and measure what it
+buys in a three-way fusion ablation, across simulated depths. This
+document says what the repository is today, what is wrong with it, and
+exactly what will be built and where — so that the build can start on
+approval.
+
+---
+
+## 1. What the repository does today
+
+The three "channels" are **not** aligned at the fragment or position
+level. They are aligned **at the sample level**: every channel
+contributes one feature vector per sample, and the fusion combines
+those per-sample scores. That is the seam the FRAGMA branch plugs into
+(see §4.2).
+
+| Channel | Produced by | Per-sample contribution |
+|---|---|---|
+| Tumor-informed mutation panel | `src/fragmentomics/` + the panel LLR | one panel score (the synthetic 0.902 calibration) |
+| Tumor-naive fragmentomics | `src/fragmentomics/finale_features.py` → `train_tumor_naive.py` | one LR-on-PCA score over the 5-channel DELFI+FSD features |
+| Explicit methylation (bisulfite) | `scripts/methylation_cohort_channel.py` → FinaleMe HMM → per-sample beta summary | one depth-matched summary score |
+
+The fusion lives in two places, and they differ:
+
+- `src/fragmentomics/fusion_ablation.py` — five arms
+  (`tumor_naive`, `mutation_only`, `naive_average`, `lr_fusion`,
+  `lr_fusion_isotonic`), each a per-sample score, compared by paired
+  DeLong tests on the same out-of-fold samples.
+- `src/foundation/regularized_fusion.py` — `regularized_late_fusion()`
+  and `bayesian_model_average()`, which take a panel score and a
+  fragmentomics score (`zp`, `zf`) and combine them under a
+  **per-patient `GroupKFold`**.
+
+---
+
+## 2. Audit: scientific and engineering red flags
+
+### R1 — The two fusion families are not measured under the same protocol (highest severity)
+
+`scripts/cross_study_finallydb.py` (the headline 0.9684 benchmark) and
+`src/fragmentomics/fusion_ablation.py` (the 0.9884 naive average) both
+use **`StratifiedKFold(5, shuffle=True)` — per-sample folds**. The
+foundation family uses **`GroupKFold`** — per-patient folds — after the
+audit-2 P0-A finding that a per-sample split lets the model memorise the
+patient (`scripts/foundation_real_smoke.py` says so in its own comments).
+
+The labels file has **no patient column**:
+
+```
+sample	disease_class	label	study
+H342	HCC_J	cancer	jiang
+```
+
+658 rows, 658 distinct sample ids, no patient id. So for the FinaleDB
+6+8 cohort a patient cannot be *identified*, only *assumed* to be
+one-sample-one-patient. The foundation arm was fixed; the panel and
+fusion arms were not — and their numbers are quoted side by side
+(0.9884 in the preprint's abstract, 0.9825 in
+`ULTRA_EARLY_READINESS.md` and the methods manuscript). Under equal
+protocols the "better" method would not be the lower number, and a
+reviewer will ask.
+
+**Consequence for this work:** a new FRAGMA arm must be fitted under a
+**patient-grouped** protocol, and the panel arms it is compared against
+must be re-run under the same one, or the ablation is not interpretable.
+This needs a patient id in the labels file (see §5, request 1).
+
+### R1b — One stale depth figure survives in a source docstring
+
+`src/fragmentomics/finale_features.py` says the FinaleDB files "hold
+about 37 M fragments each". The artefacts record **38,774,835**
+fragments per sample, and the repository's depth guard holds every
+document that states the depth to that number — this plan's first
+draft tripped it. The docstring is a source comment rather than a
+published document, so the guard does not see it; it is corrected when
+the FRAGMA branch touches that file, or on request.
+
+### R2 — The cohorts are on different genome builds, and a CpG-anchored window is build-sensitive
+
+| Cohort | Build | Where it is stated |
+|---|---|---|
+| FinaleDB 6+8 (training) | hg38 grid | `src/fragmentomics/finale_features.py` bin grid |
+| PHTS screening (99 samples) | **hg19** | `results/zenodo_phts_prep.json` → `genome_build.verdict` |
+| SAUNA, immunotherapy, ccRCC | **hg38** | the fragment filenames |
+
+The repository already measures the consequence: PHTS fragments are hg19
+while the extractor's bin grid is hg38, so **1,310,997 fragments
+(0.43%)** are dropped at the chromosome ends. That is a rounding
+problem for binned features. For FRAGMA it is a different problem: the
+**CpG coordinate itself** differs between builds, so a window computed
+against the wrong reference is not a slightly noisy profile, it is a
+profile anchored on the wrong positions.
+
+**Consequence:** the cleavage extractor takes a reference per cohort and
+records the build in its output, and the cross-cohort comparison states
+which reference produced which profile.
+
+### R3 — The channels align at the sample level (this is good news)
+
+No fragment-level or position-level tensor alignment exists between
+fragmentomics, methylation and sequence, so there is nothing to break.
+The methylation channel's contribution is one depth-matched summary per
+sample (`scripts/methylation_cohort_channel.py`, `summarise()` — the
+depth matching is what removes the coverage confound). A FRAGMA channel
+that produces one depth-matched summary per sample slots into the same
+interface.
+
+### R4 — Fragment parsing is already vectorised and chunked (also good news)
+
+`src/fragmentomics/finale_features.py::iter_fragments` reads with
+pandas' C engine in 20 M-row chunks, categorises the chromosome column
+into integer codes, and yields arrays. The docstring records why: the
+SAUNA deposit holds up to 290 M fragments per sample and reading one
+whole would exhaust memory.
+
+Measured on the PHTS file that is on disk now
+(the network share's `cohorts/phts/frag/CCF00016-01-001.hg19.frag.bed.gz`,
+26 MB gzipped, **2,833,699 fragments**): one gzip-decompress-and-parse
+pass takes **1.4 s**, i.e. ~2.0 M fragments/s before any CpG work. So
+the throughput risk is **not** the TSV read; it is the join against the
+reference genome and the per-CpG window accumulation. That is where the
+extractor must be vectorised.
+
+### R5 — The strand column exists everywhere but is currently discarded
+
+All three raw fragment formats carry a strand, and the current extractor
+does not read it (`usecols=[0,1,2,mapq]`):
+
+| Cohort | Format | Columns |
+|---|---|---|
+| PHTS (hg19) | `*.hg19.frag.bed.gz` (no header) | chrom, start, end, mapq, strand |
+| SAUNA (hg38) | `*.hg38.frag.tsv.bgz` (no header) | chrom, start, end, mapq, strand |
+| Immunotherapy (hg38) | `*.hg38.frag.bed.gz` (**BED header**) | #chrom, start, end, name, mapq, strand |
+
+The strand is what tells the 5' end from the 3' end of a fragment, which
+is what a cleavage profile counts. It is also how the reverse-strand CpG
+orientation is handled: a `+` fragment's 5' end is its left end, a `-`
+fragment's is its right end.
+
+### R6 — There is no Parquet reader, and no Parquet on disk
+
+The objective names "Parquet/BED/BAM" as fragment inputs. What exists on
+this machine is gzipped TSV/BED (§2 R5) — the NA's Parquet files belong
+to an unrelated trading project. The plan therefore supports the
+formats that exist (gzipped TSV/BED, with and without a BED header)
+**and** accepts Parquet as an optional input, since a future deposit may
+be Parquet.
+
+### R7 — The methylation channel is depth-matched, and the FRAGMA channel must be too
+
+The existing explicit-methylation channel removes the coverage confound
+by depth-matching each sample's summary to the same number of CpGs. A
+FRAGMA channel inherits the same obligation: a profile's magnitude scales
+with depth, so an un-matched FRAGMA score would be a depth detector.
+
+### R8 — One cohort's data is already a cleavage-adjacent table
+
+The end-motif cohort is deposited as **spreadsheets of 4-mer counts** --
+one sheet per group and assay, the 256 motifs as rows and the samples as
+columns (`scripts/prepare_zenodo_endmotif_cohort.py`) -- not as
+fragments. It carries no coordinates, so it cannot produce the 11-nt
+window; it is out of scope for the extractor and in scope for a later
+cross-check against a cleavage-derived signal.
+
+---
+
+## 3. What already exists that this work will use
+
+| Asset | Location | Note |
+|---|---|---|
+| hg19 reference + `.fai` + `.2bit` | `~/.hermes/.local/finaleme/hg19.fa` (the `FINALEME_HOME` directory the methylation pipeline already uses) | the FinaleMe home (`FINALEME_HOME`) |
+| hg38 reference + `.fai` | the network share's `inputs/hg38/hg38.fa` | NAS |
+| FinaleMe jar + methylome prior | `~/.hermes/.local/finaleme/` | the explicit-methylation channel's engine |
+| PHTS raw fragments (hg19) | the network share's `cohorts/phts/frag/` | 99 samples, the honest-null cohort |
+| SAUNA raw fragments (hg38) | the network share's `cohorts/sauna/` | `.frag.tsv.bgz` |
+| Immunotherapy raw fragments (hg38) | the network share's `cohorts/immunotherapy/Frag_Files/` | BED with a header |
+| ccRCC raw fragments (hg38) | the network share's `inputs/zenodo_ccrcc/frags/` | |
+| Methylation cohort matrices | `../methylation_cohort/` | the explicit channel's per-sample input |
+| Chunked fragment reader | `src/fragmentomics/finale_features.py` | the header/mapq-detection logic to reuse |
+| Depth-matched summary | `scripts/methylation_cohort_channel.py::summarise()` | the pattern the FRAGMA summary must follow |
+| Per-sample score arms | `src/fragmentomics/fusion_ablation.py` | where a FRAGMA arm is added |
+| Late-fusion functions | `src/foundation/regularized_fusion.py` | where a third channel is combined |
+
+**Not on this machine:** the raw fragments of the *training* cohort
+(FinaleDB 6+8, 627 samples, 38,774,835 fragments each). Only the extracted
+features are cached locally; the fragments are rebuilt from the public
+FinaleDB API (`run_cross_study.py --parallel 8 --max-mb 500` in the
+sibling pipeline). A FRAGMA benchmark on the training cohort therefore
+costs a re-download; the PHTS cohort on the NAS does not.
+
+---
+
+## 4. The plan
+
+### 4.1 Files to add
+
+| File | Contents |
+|---|---|
+| `src/fragma_ablation/__init__.py` | package marker, typed public API |
+| `src/fragma_ablation/cleavage_extractor.py` | the CpG cleavage extractor (§4.3) |
+| `src/fragma_ablation/downsample.py` | seeded fragment-level downsampling (§4.4) |
+| `src/fragma_ablation/encoder.py` | `FRAGMACNN`, `FRAGMAAttention` (§4.5) |
+| `src/fragma_ablation/run_ablation.py` | the three-way fusion ablation + `--smoke-test` (§4.6) |
+| `src/fragma_ablation/plot_results.py` | the two publication figures (§4.7) |
+| `test/test_fragma_ablation.py` | unit tests (§4.8) |
+| `docs/FRAGMA_ABLATION.md` | the method write-up (mirrors `docs/METHYLATION_PIPELINE.md`) |
+
+### 4.2 Files to modify (and what must not be touched)
+
+| File | Change | Constraint |
+|---|---|---|
+| `src/fragmentomics/fusion_ablation.py` | one new arm: `fragma_substituted` | the existing five arms and their artefacts stay byte-identical; no checkpoint is overwritten |
+| `src/foundation/regularized_fusion.py` | a three-channel variant (`zp`, `zf`, `zm`) | the two-channel functions keep their signature and their numbers |
+| `scripts/benchmark_numbers.py` | register the new artefact's figures | the registry stays the single source of truth for quoted numbers |
+| `test/test_test_count_consistency.py` + the 13 documents it names | the suite size changes | the count is measured, never remembered |
+| `pyproject.toml` | a `fragma` extra (torch, pyarrow, pysam) and, if needed, a `fragma` pytest marker | |
+| `README.md`, `docs/PUBLIC_DATA_SOURCES.md`, `docs/JOURNAL_SUBMISSION.md` | the new channel's method, scope and limitations | no synthetic number ever reaches them |
+
+**Not touched:** `results/*.json` for existing artefacts, `model/`,
+`paper/*.tex`, `paper.md`, the Zenodo/ORCID surfaces, and the five
+candidate branches from the previous phase (they are unrelated and
+stay where they are).
+
+### 4.3 `cleavage_extractor.py`
+
+- **Input**: fragment files in the three formats above (gzipped TSV/BED,
+  optional header, optional Parquet), plus a reference FASTA and its
+  `.fai`.
+- **Window**: 11 nt, positions **−5 … +5**, where **position 0 is the
+  cytosine** of the CpG and **−1 is the base immediately upstream of
+  it**.
+- **Coordinate convention, stated explicitly in the module docstring
+  and asserted in the tests**: the fragment files are **0-based
+  half-open** (BED convention: `start` inclusive, `end` exclusive). A
+  CpG at 0-based position `p` is a `C` at `p` and a `G` at `p+1` in the
+  reference. The cytosine's *cut site* is between `p` and `p+1`; a
+  cleavage event is counted at the fragment end whose 5' end falls in
+  the window.
+- **Reverse-strand CpGs**: a `CG` read on the + strand is a CpG whose
+  cytosine is on the + strand; the mirror case (`GC` on the + strand)
+  is a CpG whose cytosine is on the − strand, and its profile is
+  computed on the reverse-complemented window with the strand recorded,
+  so position 0 is always the cytosine and −1 always the upstream base
+  *in that CpG's own orientation*.
+- **Vectorisation**: read the fragments in chunks with the existing
+  chunked reader's conventions; per chunk, map the fragment ends to
+  CpG indices with a sorted-array search (`np.searchsorted`) against a
+  precomputed CpG index per chromosome, then accumulate the −5…+5
+  window counts with `np.add.at` into a dense per-CpG window array.
+  No Python-level loop over rows.
+- **CLI**: `--frag-file` / `--frag-dir`, `--reference <fa>`, `--faidx`,
+  `--chrom chr21` (restrict to one chromosome ✓), `--out-npz`,
+  `--build hg19|hg38` (recorded in the output ✓), `--threads`.
+- **Instrumentation**: wall-clock, fragments/s, peak RSS (via
+  `resource.getrusage`), and the number of CpGs indexed — all written
+  into the output file so the throughput claim is reproducible.
+
+### 4.4 `downsample.py`
+
+Seeded fragment-level subsampling per sample to an effective coverage of
+1.0x / 0.5x / 0.2x / 0.1x. Fragment-level (not read-level) ✓, seeded
+per sample and per depth so a seed reproduces a set exactly ✓, and the
+achieved coverage is recorded (so a requested 0.1x that lands at 0.098x
+is visible rather than implied).
+
+### 4.5 `encoder.py`
+
+Two PyTorch encoders, both mapping `(11-nt cleavage profile + local
+sequence context)` to a CpG methylation score / latent embedding:
+
+- `FRAGMACNN` — the 1-D CNN baseline of the original architecture
+  (Shen et al., *PNAS* 2022): convolutions over the 11 positions,
+  a per-position embedding, then a pooled latent.
+- `FRAGMAAttention` — the same input with a lightweight 1-D
+  self-attention block over the 11 positions.
+
+Both: mixed precision via `torch.amp`, configurable batch size and
+workers, a typed `nn.Module` API, and a checkpoint path that is
+**new** (`model/fragma_*.pt`) — the existing checkpoints under `model/`
+are never overwritten.
+
+### 4.6 `run_ablation.py`
+
+Three fusion modes at each of the four depths, each with both encoders:
+
+| Mode | Fragmentomics | Methylation | Sequence/panel |
+|---|---|---|---|
+| Full multi-modal | ✓ | explicit (bisulfite) | ✓ |
+| Bisulfite-free (FRAGMA-substituted) | ✓ | cleavage-inferred | ✓ |
+| No-methylation baseline | ✓ | — | ✓ |
+
+Scored under the **patient-grouped** protocol (R1), with the same
+out-of-fold samples for every mode, and reported with the paired DeLong
+test and the per-seed spread, exactly as `fusion_ablation.py` does.
+
+`--smoke-test` runs the whole thing on tiny synthetic fixtures for CI.
+Synthetic numbers are written to a scratch directory, **never** to
+`results/`, and a guard asserts that no artefact under `results/` carries
+the smoke-test marker (the repository's rule, in the same spirit as the
+existing "the bundle carries nothing arXiv would refuse" guard).
+
+### 4.7 `plot_results.py`
+
+- `depth_decay.png` — AUROC (and Pearson r) against depth for the three
+  modes × two encoders.
+- `cleavage_saliency.png` — the mean input cleavage profile next to the
+  gradient/attention attribution across positions −5…+5, with positions
+  **0** and **−1** marked.
+
+Both read only real benchmark outputs; if the real outputs are absent
+the script refuses to draw (no synthetic fallback).
+
+### 4.8 `test/test_fragma_ablation.py`
+
+Per the repository's layout (`pyproject.toml` sets `testpaths = ["test"]`,
+so the file is `test/…`, not `tests/…`):
+
+1. **Window indexing, both strands.** A hand-built reference with a
+   CpG on each strand and synthetic fragment ends at known offsets; the
+   extracted profile must place the cut at position 0 (or −1 for the
+   mirrored case) with no off-by-one at either edge (−5 and +5).
+2. **Coordinate convention.** A fragment that starts exactly at a CpG's
+   cytosine, and one that ends exactly at it, must produce the same
+   event under the half-open rule and differ under a closed rule — the
+   test states which one it asserts.
+3. **Downsample reproducibility.** The same seed gives the same
+   fragment ids; different seeds give different ones; a given
+   coverage is reached within tolerance.
+4. **Split integrity.** Train/val/test sample ids are disjoint, and
+   with patient metadata present the patient ids are disjoint too — and
+   the test asserts that a patient with samples on both sides of a split
+   **fails** the check (a negative control, so the guard cannot pass by
+   construction).
+5. **Smoke-test isolation.** The smoke test writes nothing under
+   `results/`.
+
+---
+
+## 5. What I need from you before running real-data benchmarks
+
+1. **A patient identifier for the FinaleDB 6+8 labels.** Without it the
+   patient-grouped protocol of R1 cannot be applied to the panel arms,
+   and the FRAGMA ablation would be compared against numbers measured
+   under a weaker split. The file is `labels_multiclass.tsv` in the
+   sibling pipeline (658 rows, `sample / disease_class / label /
+   study`). If the mapping does not exist, the fallback is to state the
+   assumption explicitly and label the comparison "per-sample, one
+   sample per patient assumed" in every table that carries it.
+2. **Confirmation of the FRAGMA reference per cohort** — hg19 for PHTS,
+   hg38 for SAUNA / immunotherapy / ccRCC — or a liftover policy if a
+   single reference is wanted for the cross-cohort comparison.
+3. **Whether the training cohort's raw fragments should be
+   re-downloaded** (38,774,835 fragments × 627 samples, ~100 GB) so that the
+   FRAGMA channel can be measured on the training cohort, or whether
+   the first real-data run should use the cohorts already on the NAS
+   (PHTS hg19 first, because it is the cohort where the explicit
+   methylation channel also exists and where the honest null lives).
+4. **Which channel the "sequence" arm means** in the three-way table:
+   the tumor-informed mutation panel (this repository's term) or the
+   competitor pipelines' own sequence features. The repository has the
+   panel; the competitor's sequence features are a different artefact
+   and would need a second provenance note.
+
+---
+
+## 6. What this plan deliberately does not do
+
+- It does not refactor the existing extractors, the fusion code or the
+  methylome pipeline; the FRAGMA branch is additive.
+- It does not overwrite any checkpoint, artefact or published number.
+- It does not put a synthetic number in a table, a plot or the README.
+- It does not change the published claims: the FRAGMA channel is a new
+  ablation, and the existing results stay exactly as they are until the
+  new numbers are measured under the protocol of §4.6.

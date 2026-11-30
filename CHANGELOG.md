@@ -12,6 +12,51 @@ below describe what that release contains.
 
 ### Added
 
+- **The suite is 1041 tests, and every document that says so now says
+  1041.** Registering the FRAGMA plan in the figure registry -- it quotes
+  three headline figures, so it has to be named for them, like every other
+  document that carries them -- added one parameterised case to the
+  figure-copy guard, and the count guard said so before the documents
+  did. The count was measured, not typed: 1041 collected across
+  `pytest src test`, 813 in `test/`, 856 in the fast-path gate, 855 core
+  and 186 deep-learning in CI. Seventeen documents were updated one
+  explicit replacement at a time -- a raw search-and-replace would have
+  rewritten the SVG path coordinates in
+  `docs/figures/fig5_encoder_architecture.html` and the commit hash
+  `8c812c0` that appears in four places. The methods manuscript's LaTeX
+  is regenerated from its markdown, the submission PDF is rebuilt (it
+  states the count on its availability page), and the arXiv bundle still
+  compiles standalone to the same nine pages.
+
+- **A FRAGMA-style bisulfite-free fragmentomics plan, written before any
+  code.** `docs/FRAGMA_ABLATION_PLAN.md` is the Phase 1 audit and
+  implementation plan for a third, cleavage-inferred methylation channel:
+  what the repository does today, eight audit findings with their
+  evidence, the exact files that will be added and modified, how the
+  channel plugs into the existing per-sample fusion interface, and the
+  local paths that exist against the ones that do not. Nothing has been
+  implemented and nothing in the pipeline has been changed -- the plan
+  is on disk so that it can be argued with before it is built.
+
+  The plan is registered in the figure registry for the three headline
+  figures it quotes, so it is protected from drift like every other
+  document that carries them; the repository's own depth guard caught a
+  stale figure in its first draft (the training cohort is 38,774,835
+  fragments per sample, not the 37 M an old source docstring still
+  says), and the plan now carries the measured number.
+
+  The audit's headline finding is a protocol asymmetry: the panel and
+  fusion arms are cross-validated **per sample**
+  (`StratifiedKFold`) while the foundation arms are cross-validated
+  **per patient** (`GroupKFold`, the audit-2 P0-A fix), and the labels
+  file carries no patient identifier, so the panel arms' patient
+  leakage cannot even be checked. Their numbers are quoted side by side
+  (0.9884 against 0.9825). A new arm measured under a different
+  protocol would not be interpretable, so the plan makes the
+  patient-grouped protocol a precondition and lists the missing
+  patient mapping as the first thing it needs.
+
+
 - **Both manuscripts now carry the AI-use disclosure.** bioRxiv expects
   it, arXiv asks for it, and PLOS's Ethical Publishing Practice requires
   it ("must be clearly reported in a dedicated section of the Methods,
