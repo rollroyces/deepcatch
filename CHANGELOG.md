@@ -357,8 +357,8 @@ below describe what that release contains.
   current `main`; the import chain needs only numpy, pandas and scipy,
   all of which the core CI job installs).
 
-  The port raises the suite from **1040 tests to 1054** (868 core + 186
-  deep-learning; the fast-path gate from 855 collected to 869), so every
+  The port raises the suite from **1100 tests to 1114** (928 core + 186
+  deep-learning; the fast-path gate from 915 collected to 929), so every
   document that states the count moves with it: the four manuscripts, the
   README badge and its suite table, the Chinese README, the reviewer
   note, the venue map, the portfolio roadmap, the docs site, `RESULTS.md`
