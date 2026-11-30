@@ -323,6 +323,73 @@ bash paper/REPRODUCE.sh --quick   # 3 seeds, scratch output, the repo is untouch
 
 ---
 
+## Bisulfite-free ablation (FRAGMA-inspired)
+
+A methylated CpG is protected from the nuclease that makes cfDNA
+fragments, so a CpG that was *not* methylated is cut and one that
+*was* is cut less. The fragment ends therefore carry a signal that
+methylation leaves behind — and that signal can be read in place of a
+bisulfite assay, which is the translational point: the bisulfite step is
+a chemical conversion of the whole sample, with its own cost and its
+own failure modes, and low-pass WGS is where that cost is felt first.
+
+`src/fragma_ablation/` turns that idea into a pipeline: it counts the
+fragment 5' ends in an 11-nt window around every CpG's cytosine,
+simulates lower sequencing depths by keeping whole fragments, and
+trains a small encoder to predict a CpG's methylation from the cleavage
+profile and its local sequence. The runner then scores three fusion
+modes against each other — **full multi-modal** (explicit bisulfite
+methylation), **bisulfite-free** (cleavage-inferred methylation), and a
+**no-methylation baseline** — at four simulated depths with both
+encoders, under **patient-grouped** folds, with every mode scored on
+the same out-of-fold samples so the comparison between them is paired.
+
+**Engineering benchmarks** (measured on this machine, on the
+repositories' own files; the wall-clock, the throughput and the peak RSS
+are written into the output file so the numbers can be checked):
+
+| cohort | file | build | chrom | fragments | wall clock | throughput | peak RSS |
+|---|---|---|---|---|---|---|---|
+| SAUNA | `SeCT-20_hg38.frag.tsv.bgz` | hg38 | chr21 | 191,846,237 | 41.9 s | 4.58 M frag/s | 845 MiB |
+| PHTS | `CCF00016-01-001.hg19.frag.bed.gz` | hg19 | chr21 | 2,833,699 | 2.5 s | 1.13 M frag/s | 690 MiB |
+
+```bash
+# the cleavage profiles for one chromosome
+python3 -m src.fragma_ablation.cleavage_extractor \
+  --frag-file <fragments>.bed.gz --reference <genome>.fa \
+  --build hg19 --chrom chr21 --out-npz <profiles>.npz
+
+# the depth simulation: whole fragments, seeded, nested across depths
+python3 -m src.fragma_ablation.downsample \
+  --frag-file <fragments>.bed.gz --out-dir <downsampled>/ \
+  --coverage 1.0 0.5 0.2 0.1 --seed 42 --build hg19
+
+# the pipeline's end-to-end check (synthetic; writes nothing to results/)
+python3 -m src.fragma_ablation.run_ablation --smoke-test
+```
+
+**Validation scope and limitations.** The ablation's own AUROC has
+**not** been measured on real data, and nothing above is a result: the
+encoder is supervised, and the only place here where a cleavage profile
+and an explicit methylation exist for the same samples is the 31-sample
+FinaleMe bisulfite cohort, of which 30 samples' raw fragments still
+have to be re-fetched. The cohorts that *are* available are public and
+heterogeneous — different library preparations, depths, cancer types
+and label assignments — and the cleavage signal is sensitive to exactly
+those things. The pipeline is therefore architected for **zero-leakage
+validation on uniformly processed clinical cfDNA datasets** — patient-
+grouped folds, the same out-of-fold samples for every mode, the depth
+matched between channels — and it has **not** been validated on such a
+dataset, because none is available here. What it measures is
+**transfer**, not accuracy: whether a cleavage-inferred methylation
+channel carries the same signal as an explicit one.
+
+Full write-up, including the two conventions that would silently shift
+every number by one base and how the reverse-strand CpG index is
+checked against the repository's own: [`docs/FRAGMA_ABLATION.md`](docs/FRAGMA_ABLATION.md).
+
+---
+
 ## Ultra-early readiness — what's ready today
 
 > **Bottom line:** the **fragmentomics cross-study pipeline is ready** to publish a Stage I vs late-stage honest number on the open-data cohort (n=627, pooled AUC 0.968 ± 0.003 with GC correction, permuted-label null 0.446, true-confound collapse to 0.484) — and it has now been validated externally on publications never used in training (AUC 0.9444 on the held-out WGS publication, 0.708 on a second, [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md)). The **panel-LLR ultra-low-VAF detector is ready** as an *in silico* benchmark at 0.1% ctDNA (AUC 0.921, sens@99% 0.49). The **neural foundation encoder is not** — 0.554 ± 0.005 vs LR baseline 0.910 — but the **fusion layer itself is**: a regularized late fusion reaches 0.9825 ± 0.0094 on the same folds, and the readiness check now reads that artifact rather than a hard-coded number.
@@ -376,6 +443,7 @@ Deep details live in each module's docstrings (e.g. `python -c "import src.fragm
 | `src/ensemble/` | MAML meta-learning | — |
 | `src/synthetic_data/` | MultiModalDataGenerator, TissueAtlas | — |
 | `src/variant_calling/` | Bayesian + contrastive DL (synthetic) | `docs/CADD_FLARE_VALIDATION.md` |
+| `src/fragma_ablation/` | CpG cleavage profiles -> methylation (FRAGMA-style) | `docs/FRAGMA_ABLATION.md` |
 | `src/preprocessing/` | CHIP filter | — |
 
 For the **mutation-informed channel** see `docs/CADD_WEIGHTED_LLR.md`, `docs/CADD_PER_SUBGROUP_LLR.md`, `docs/CADD_GDC_VALIDATION.md`, `docs/CADD_ALPHAMISSENSE_COMBINED.md`, `docs/ALPHAMISSENSE_REAL_LLR.md`. For **tumor-naive + fusion** see `docs/FUSION_ISOTONIC.md` and `docs/CROSS_STUDY_BENCHMARK.md`. For **architecture proposal** (methylation β-value + Apple MPS) see `docs/V3_DESIGN.md`.
@@ -460,6 +528,7 @@ deepcatch/
 │   ├── ensemble/                 # MAML meta-learning
 │   ├── synthetic_data/           # MultiModalDataGenerator, TissueAtlas
 │   ├── variant_calling/          # Bayesian + contrastive DL
+│   ├── fragma_ablation/         # CpG cleavage -> methylation (FRAGMA-style)
 │   └── preprocessing/            # CHIP filter
 ├── scripts/                      # CLI entry points (cross_study_finallydb.py, etc.)
 ├── validation/                   # Statistical validation suite

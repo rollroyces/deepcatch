@@ -1,0 +1,193 @@
+# The FRAGMA-style bisulfite-free ablation
+
+**Status: the extraction, the depth simulation, the encoders, the
+three-way runner and the figures are built, tested and measured on real
+fragment files. The ablation's own AUROC has *not* been measured on
+real data, and this document says so wherever it could be mistaken for
+a result. Section 6 states what is measured and what is not.**
+
+This is the write-up of what was executed, not a design document. Every
+number and file referenced here was produced by the commands shown.
+
+## 1. What runs
+
+```
+fragment file (.bed.gz / .tsv.bgz / .parquet)
+  -> src/fragma_ablation/cleavage_extractor.py   (11-nt cleavage window per CpG)
+  -> src/fragma_ablation/downsample.py            (seeded, fragment-level depth simulation)
+  -> src/fragma_ablation/encoder.py               (FRAGMACNN / FRAGMAAttention)
+  -> src/fragma_ablation/run_ablation.py          (the three fusion modes, four depths)
+  -> src/fragma_ablation/plot_results.py          (depth_decay.png, cleavage_saliency.png)
+```
+
+## 2. The biological motivation
+
+A methylated CpG is protected from the nuclease that makes cfDNA
+fragments. The fragment ends therefore carry a signal that methylation
+leaves behind: a CpG that was *not* methylated is cut, and a CpG that
+*was* methylated is cut less. That is the signal a bisulfite-free assay
+reads in place of a bisulfite assay, and the translational point is
+that the bisulfite step is expensive -- it is a chemical conversion of
+the whole sample, with its own failure modes and its own cost.
+
+The pipeline makes the signal explicit rather than implicit. For every
+CpG in a reference genome it counts the fragment 5' ends that fall in
+an 11-nt window centred on that CpG's cytosine, and it keeps the
+strand each cut came from, so that a model can learn what the
+cleavage profile says about the methylation.
+
+## 3. The two conventions that would silently shift every number
+
+Both are stated in the module docstrings and pinned by the tests.
+
+**The intervals are 0-based half-open.** `start` is inclusive, `end`
+is exclusive, and a fragment's last base is `end - 1`. A one-based
+closed file is accepted and converted on the way in
+(`--coordinate-system one-based-closed`); the conversion is
+`[start - 1, end)`. Read with the wrong convention, every cut moves by
+one base and nothing complains.
+
+**Window position 0 is the cytosine, and -1 is the base immediately
+upstream of it -- in that CpG's own orientation.** For a + strand CpG
+the window position is `cut - cytosine`; for a - strand CpG it is
+`cytosine - cut`, because the - strand runs right to left. A + strand
+fragment's 5' end is its `start`; a - strand fragment's is its
+`end - 1`. Each CpG counts only the cuts on its own strand.
+
+A CpG is a `CG` dinucleotide, and the reverse complement of `CG` is
+`CG`, so the same dyad is a CpG read on either strand: the + strand's
+cytosine is at `p` and the - strand's at `p + 1`. A plus-strand `GC`
+is **not** a CpG on either strand -- its reverse complement is `GC` as
+well -- and is not indexed. There are about four times as many `GC`
+dinucleotides in a human chromosome as there are CpGs, so an index built
+from them measures cleavage at a million non-CpG dinucleotides on chr21
+alone and misses every true minus-strand CpG.
+
+The index is checked against the repository's own hg19 CpG index
+(`~/.hermes/.local/finaleme/refs/hg19/CpG_index.hg19.bed.gz`, which
+stores the G of each `CG` dyad): **all 25 chromosomes and all 28,217,448
+entries match.**
+
+## 4. Engineering benchmarks
+
+Measured on this machine, on the repositories' own files.
+
+| cohort | file | build | chromosomes | fragments | wall clock | throughput | peak RSS |
+|---|---|---|---|---|---|---|---|
+| SAUNA | `SeCT-20_hg38.frag.tsv.bgz` | hg38 | chr21 | 191,846,237 | 41.9 s | 4.58 M frag/s | 845 MiB |
+| PHTS | `CCF00016-01-001.hg19.frag.bed.gz` | hg19 | chr21 | 2,833,699 | 2.5 s | 1.13 M frag/s | 690 MiB |
+
+The CpG index is not the expensive part: chr21's 380,444 CpG sites take
+0.86 s to scan, chr1's 2,284,470 take 4.32 s, and the whole genome's
+28,700,086 sites take 50 s in one threaded pass.
+
+**The chunk size is the default the measurement chose.** The chunk is
+the unit that has to fit in RAM, and the accumulator's temporaries
+scale with it. At 2 M rows per chunk the SAUNA file runs in 41.9 s with
+an 845 MiB peak; at 20 M rows it runs in 39.6 s with a **3,368 MiB**
+peak -- the same speed within the share's I/O variation, at four times
+the memory. The counts are identical either way.
+
+### The commands
+
+```bash
+# 1. the cleavage profiles for one chromosome
+python3 -m src.fragma_ablation.cleavage_extractor \
+  --frag-file  <fragments>.bed.gz \
+  --reference  <genome>.fa \
+  --build      hg19 \
+  --chrom      chr21 \
+  --out-npz    <profiles>.npz
+
+# 2. the depth simulation: whole fragments, seeded, nested across depths
+python3 -m src.fragma_ablation.downsample \
+  --frag-file  <fragments>.bed.gz \
+  --out-dir    <downsampled>/ \
+  --coverage   1.0 0.5 0.2 0.1 \
+  --seed       42 \
+  --build      hg19
+
+# 3. the pipeline's end-to-end check (synthetic; writes nothing to results/)
+python3 -m src.fragma_ablation.run_ablation --smoke-test
+```
+
+The extractor writes the wall-clock time, the throughput and the peak
+RSS into the output file, so a benchmark claim can be checked rather
+than taken on trust.
+
+## 5. The protocol
+
+The folds are **grouped by patient**. The audit's finding R1 is that a
+per-sample split lets a patient's second blood draw sit in the training
+set while the first sits in the test set; 59 of the 627 training
+samples have a sibling draw in the training folds, and 6 of the 99
+PHTS samples do. The split helper derives the patient from the sample
+id under both conventions the repositories use (the Cristiano `_D<draw>`
+suffix and the PHTS `-NN-NNN` suffix) and checks the split for leaks.
+
+Every fusion mode is scored on the **same** out-of-fold samples, so the
+comparison between them is paired, and it is reported with DeLong's
+test for correlated AUCs (`validation/delong_test.py`) and the per-seed
+spread.
+
+The cleavage-inferred channel's **training** scores are **cross-fitted**:
+the encoder is fitted on each inner part of the training fold and
+scores the held-out inner part. The stacker has to be trained on the
+training fold, and it cannot be trained on scores the encoder made on
+the samples it was fitted on.
+
+A depth is simulated by a **Poisson thinning** of the counts, not by
+scaling them. Scaling is undone by the standardisation, so the depth
+axis comes out flat; thinning is what dropping a fraction of the
+fragments does to a count.
+
+## 6. What is measured, and what is not
+
+**Measured, on real files:**
+
+- the extraction's throughput, wall clock and peak RSS (§4);
+- the CpG index's counts and its agreement with the repository's own
+  index (§3);
+- the downsampler's reproducibility, its nested depths and its coverage
+  arithmetic (unit tests);
+- the encoders' training, the mixed-precision fallback, the checkpoint
+  shape and the attribution (unit tests);
+- the runner's protocol -- the patient grouping, the cross-fitting, the
+  paired scoring -- and the smoke test's isolation from `results/`
+  (unit tests).
+
+**Not measured:**
+
+- **the ablation's AUROC on real data.** The encoder is supervised, and
+  the only place in this repository where a cleavage profile and an
+  explicit methylation exist for the same samples is the 31-sample
+  FinaleMe bisulfite cohort -- of which **30 samples' raw fragments
+  have to be re-fetched** (`scripts/fetch_external_cohort.py
+  --publications 9 7 1` is the scripted operation) before their
+  cleavage profiles can be extracted. Until that is done, the ablation
+  has no training signal and no number.
+- any number from the smoke test. Its numbers are synthetic, they
+  carry a `smoke_test` marker, and a guard asserts that no artefact
+  under `results/` carries it.
+
+**The scope, stated plainly.** The cohorts available here are public
+and heterogeneous: they differ in library preparation, in depth, in
+cancer type and in how their labels were assigned, and the cleavage
+signal is known to be sensitive to exactly those things (the PHTS
+deposit's own fragment-length distribution is a good example -- its
+mean fragment length is 4,703 bp against a median of 179, because of a
+small number of chimeric rows). The pipeline is therefore architected
+for **zero-leakage validation on uniformly processed clinical cfDNA
+datasets** -- patient-grouped folds, the same out-of-fold samples for
+every mode, and the depth matched between channels -- and it has not
+been validated on such a dataset, because none is available here.
+
+The ablation measures **transfer**, not accuracy: the question it is
+built to answer is whether a cleavage-inferred methylation channel
+carries the same signal as an explicit one, not whether the pipeline
+reaches a clinical AUC.
+
+## 7. The plan
+
+The design, the audit findings that motivated it and the file-by-file
+plan are in [`FRAGMA_ABLATION_PLAN.md`](FRAGMA_ABLATION_PLAN.md).

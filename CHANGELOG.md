@@ -12,6 +12,21 @@ below describe what that release contains.
 
 ### Added
 
+- **The README now states what the bisulfite-free ablation is, what it
+  measures and what it does not.** The new section gives the biological
+  motivation (a methylated CpG is protected from the nuclease that
+  makes cfDNA fragments, so the fragment ends carry the signal that
+  methylation leaves behind), the translational goal (the bisulfite step
+  is a chemical conversion of the whole sample, and low-pass WGS is
+  where that cost is felt first), the **measured** engineering
+  benchmarks with the commands that reproduce them, and the validation
+  scope: the cohorts available here are public and heterogeneous, the
+  pipeline is architected for zero-leakage validation on uniformly
+  processed clinical cfDNA datasets, and it has **not** been validated
+  on such a dataset because none is available here. What it measures is
+  transfer, not accuracy. The method write-up is
+  `docs/FRAGMA_ABLATION.md`.
+
 - **The cleavage-to-methylation encoders, the three-way fusion ablation
   and the two figures.** `src/fragma_ablation/encoder.py` holds the two
   encoders the plan calls for -- `FRAGMACNN`, the 1-D convolutional
