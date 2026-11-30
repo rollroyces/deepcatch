@@ -16,6 +16,31 @@ the archive is what the release cites.
 
 ### Added
 
+- **The bisulfite-free ablation is now in both manuscripts, so a DOI can
+  cover it.** `paper/METHODS_PAPER.md` grew §3.4.1 (the ablation as a
+  null/negative ablation, with the depth-matched pass and the depth
+  sweep), and `paper/paper.tex` -- the source of the arXiv bundle --
+  grew the matching subsection and an abstract sentence. The result
+  artefacts are tracked: `results/fragma_cohort_ablation.json` (the
+  cohort ablation and its depth-matched pass) and
+  `results/fragma_depth_ablation.json` (the depth sweep). The submission
+  PDF and the arXiv bundle are rebuilt for them (10 pages).
+
+  **What the manuscripts say.** The substitution is exactly equivalent on
+  the same 31 samples -- all three fusion modes score a leave-one-out AUC
+  of 0.9444, and the cleavage-inferred channel reproduces the explicit
+  channel's own 0.9444 with the CNN encoder (0.8889 with the attention
+  one). And the equivalence is between two library detectors: the
+  depth-matched pass neutralises the covered-CpG count (0.5000) with the
+  channel's score unchanged, the observation depth is what carries the
+  separation, and the one colorectal-cancer sample whose library looks
+  like the controls' is misranked by every mode in both encoders. A
+  depth sweep from 1.0x to 0.1x leaves every mode flat.
+
+  Reporting the substitution as an accuracy result would report a
+  confound as a finding, so both manuscripts state the equivalence and
+  the null separately.
+
 - **The bisulfite-free ablation has been run on the real 31-sample
   cohort.** `src/fragma_ablation/real_cohort.py` joins each sample's
   cleavage profile to its decoded bisulfite methylation, trains the
@@ -1619,7 +1644,7 @@ the archive is what the release cites.
   re-measured it.** Three documents -- this one, the venue map and the
   methods manuscript's status note -- said the abstract is **414 words**,
   and the number was wrong when it was written: the abstract measures
-  **436 words** (the gap to PLOS's 300-word cap is **136 words**, not 114),
+  **494 words** (the gap to PLOS's 300-word cap is **194 words**, not 114),
   and it has not changed since. The figure had been counted by hand, so
   nothing could notice it being wrong; the row it sits in is the one that
   says the manuscript "would come back for revision", which makes a wrong
@@ -1696,7 +1721,7 @@ the archive is what the release cites.
   figures, or amount of supporting information" — so the table's "no
   limit" for the manuscript was right — but "The Abstract should be
   succinct; **it must not exceed 300 words**". The methods manuscript's
-  abstract measures **436 words**, so on that ground alone it would come
+  abstract measures **494 words**, so on that ground alone it would come
   back for revision. The table now carries the abstract rule as its own
   row, the methods manuscript's status note records the gap with the
   other two PLOS requirements (their template, and the figure legends
@@ -3986,7 +4011,7 @@ cohort size.
   `docs/PREPRINT_ABSTRACT.md`.
 - **The abstract fitted bioRxiv's character limit again.** It grew with the
   v2.3.0 results to 3119 plain-text characters against bioRxiv's 3000
-  limit, so the upload would have been refused; it is now 2940 with every
+  limit, so the upload would have been refused; it is now 2944 with every
   number intact. A test fails the build if the abstract exceeds 3000
   characters, or creeps within 50 of the limit, and
   `scripts/check_biorxiv_form.py` fails if the upload form quotes a
