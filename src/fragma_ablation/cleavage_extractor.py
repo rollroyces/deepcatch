@@ -774,7 +774,14 @@ def extract_profiles(
 
 
 def write_profiles(path: str, profiles: dict[str, object]) -> None:
-    """Write the profiles and their metadata to one ``.npz``."""
+    """Write the profiles and their metadata to one ``.npz``.
+
+    The chromosome names and the metadata are stored as text arrays
+    rather than as object arrays. An object array is written as a
+    pickle, and ``numpy.load`` refuses to unpickle unless the caller
+    passes ``allow_pickle=True`` -- so a file written that way cannot be
+    read back by the default call, which is the call a consumer writes.
+    """
     metadata = json.dumps(profiles["metadata"], indent=2, sort_keys=True)
     np.savez_compressed(
         path,
@@ -782,8 +789,8 @@ def write_profiles(path: str, profiles: dict[str, object]) -> None:
         position=profiles["position"],
         strand=profiles["strand"],
         counts=profiles["counts"],
-        chromosomes=np.array(profiles["chromosomes"], dtype=object),
-        metadata=np.array(metadata),
+        chromosomes=np.asarray(profiles["chromosomes"], dtype=np.str_),
+        metadata=np.asarray(metadata, dtype=np.str_),
     )
 
 

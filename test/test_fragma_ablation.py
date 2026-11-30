@@ -37,6 +37,7 @@ Run: python -m pytest test/test_fragma_ablation.py -v
 from __future__ import annotations
 
 import gzip
+import json
 import os
 import sys
 from pathlib import Path
@@ -747,6 +748,30 @@ def test_the_split_is_reproducible():
     first = sp.patient_disjoint_split(samples, patients, seed=3)
     second = sp.patient_disjoint_split(samples, patients, seed=3)
     assert first == second
+
+
+def test_the_profiles_file_loads_without_pickling(reference, tmp_path):
+    """The ``.npz`` output loads with numpy's default call.
+
+    ``numpy.load`` refuses an object array unless the caller passes
+    ``allow_pickle=True``. A file that needs that flag cannot be read
+    by the default call, which is the call a consumer writes.
+    """
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 100, 160, 60, "+"), ("chr1", 91, 152, 60, "-")],
+    )
+    out_npz = tmp_path / "profiles.npz"
+    profiles = ce.extract_profiles(frag, reference, build="hg19")
+    ce.write_profiles(str(out_npz), profiles)
+    with np.load(out_npz) as loaded:
+        assert loaded["position"].tolist() == profiles["position"].tolist()
+        assert loaded["counts"].tolist() == profiles["counts"].tolist()
+        assert loaded["chromosomes"].tolist() == ["chr1"]
+        metadata = json.loads(str(loaded["metadata"]))
+    assert metadata["build"] == "hg19"
+    assert metadata["window_positions"] == ce.N_WINDOW_POSITIONS
+    assert metadata["n_fragments"] == 2
 
 
 # --------------------------------------------------------------------------

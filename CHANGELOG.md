@@ -44,11 +44,11 @@ below describe what that release contains.
   throughput and the peak RSS are written into the output file, so the
   numbers above can be checked rather than taken on trust.
 
-- **The suite is 1084 tests, and every document that says so now says
-  1084.** The 43 new tests are `test/test_fragma_ablation.py`. The count
-  was measured, not typed: 1084 collected across `pytest src test`, 856
-  in `test/`, 899 in the fast-path gate (867 passed + 19 skipped + 13
-  deselected), 898 core and 186 deep-learning in CI. The documents were
+- **The suite is 1085 tests, and every document that says so now says
+  1085.** The 44 new tests are `test/test_fragma_ablation.py`. The count
+  was measured, not typed: 1085 collected across `pytest src test`, 857
+  in `test/`, 900 in the fast-path gate (868 passed + 19 skipped + 13
+  deselected), 899 core and 186 deep-learning in CI. The documents were
   updated one explicit replacement at a time, the methods manuscript's
   LaTeX was regenerated from its markdown, and the submission PDF was
   rebuilt (it states the count on its availability page).
