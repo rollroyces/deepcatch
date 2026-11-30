@@ -1,0 +1,630 @@
+{
+  "as_run": [
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.0427,
+        "explicit_beta_mean_only": 0.9615,
+        "explicit_methylation": 0.9444,
+        "fragma_beta_mean_only": 0.0556,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9701
+      },
+      "depth": 1.0,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 3396,
+        "median": 1073,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9077
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9075
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.0427,
+        "explicit_beta_mean_only": 0.9615,
+        "explicit_methylation": 0.9444,
+        "fragma_beta_mean_only": 0.1496,
+        "fragma_methylation": 0.8889,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9701
+      },
+      "depth": 1.0,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 3396,
+        "median": 1073,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.8924
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9075
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9359
+      },
+      "channel_auc": {
+        "coverage_only": 0.0171,
+        "explicit_beta_mean_only": 0.9573,
+        "explicit_methylation": 0.9444,
+        "fragma_beta_mean_only": 0.047,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9359,
+        "observations_only": 0.9829
+      },
+      "depth": 0.5,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 1456,
+        "median": 579,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9101
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9109
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9359,
+            "pearson_r": 0.8773
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9359
+      },
+      "channel_auc": {
+        "coverage_only": 0.0171,
+        "explicit_beta_mean_only": 0.9573,
+        "explicit_methylation": 0.9444,
+        "fragma_beta_mean_only": 0.0385,
+        "fragma_methylation": 0.9402,
+        "fragmentomics": 0.9359,
+        "observations_only": 0.9829
+      },
+      "depth": 0.5,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 1456,
+        "median": 579,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.907
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9109
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9359,
+            "pearson_r": 0.8773
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.0214,
+        "explicit_beta_mean_only": 0.9786,
+        "explicit_methylation": 0.9658,
+        "fragma_beta_mean_only": 0.0427,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9872
+      },
+      "depth": 0.2,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 616,
+        "median": 297,
+        "min": 205
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9207
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9155
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9364
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.0214,
+        "explicit_beta_mean_only": 0.9786,
+        "explicit_methylation": 0.9658,
+        "fragma_beta_mean_only": 0.0513,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9872
+      },
+      "depth": 0.2,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 616,
+        "median": 297,
+        "min": 205
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.918
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9155
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9364
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.0299,
+        "explicit_beta_mean_only": 0.953,
+        "explicit_methylation": 0.9188,
+        "fragma_beta_mean_only": 0.9786,
+        "fragma_methylation": 0.8889,
+        "fragmentomics": 0.9444,
+        "observations_only": 1.0
+      },
+      "depth": 0.1,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 304,
+        "median": 164,
+        "min": 111
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.8984
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.8849
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9365
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.0299,
+        "explicit_beta_mean_only": 0.953,
+        "explicit_methylation": 0.9188,
+        "fragma_beta_mean_only": 0.0513,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 1.0
+      },
+      "depth": 0.1,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 304,
+        "median": 164,
+        "min": 111
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9208
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.8849
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9365
+          }
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.9487,
+        "explicit_methylation": 0.9444,
+        "fragma_beta_mean_only": 0.0556,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9872
+      },
+      "depth": 1.0,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 416,
+        "median": 416,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9057
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9025
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.9487,
+        "explicit_methylation": 0.9444,
+        "fragma_beta_mean_only": 0.0855,
+        "fragma_methylation": 0.8803,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9872
+      },
+      "depth": 1.0,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 416,
+        "median": 416,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.8324
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9025
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9359
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.9615,
+        "explicit_methylation": 0.9487,
+        "fragma_beta_mean_only": 0.0427,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9359,
+        "observations_only": 0.9915
+      },
+      "depth": 0.5,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 416,
+        "median": 416,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9117
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.906
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9359,
+            "pearson_r": 0.8773
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9359
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.9615,
+        "explicit_methylation": 0.9487,
+        "fragma_beta_mean_only": 0.3803,
+        "fragma_methylation": 0.9359,
+        "fragmentomics": 0.9359,
+        "observations_only": 0.9915
+      },
+      "depth": 0.5,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 416,
+        "median": 416,
+        "min": 416
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9107
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.906
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9359,
+            "pearson_r": 0.8773
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.985,
+        "explicit_methylation": 0.9615,
+        "fragma_beta_mean_only": 0.0513,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9701
+      },
+      "depth": 0.2,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 205,
+        "median": 205,
+        "min": 205
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9178
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9224
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9364
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.985,
+        "explicit_methylation": 0.9615,
+        "fragma_beta_mean_only": 0.0171,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 0.9701
+      },
+      "depth": 0.2,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 205,
+        "median": 205,
+        "min": 205
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9157
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9224
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9364
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.9252,
+        "explicit_methylation": 0.9145,
+        "fragma_beta_mean_only": 0.5812,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 1.0
+      },
+      "depth": 0.1,
+      "encoder": "cnn",
+      "n_matched_cpgs": {
+        "max": 111,
+        "median": 111,
+        "min": 111
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9135
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.8832
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9365
+          }
+        }
+      ]
+    },
+    {
+      "auc_mean": {
+        "bisulfite_free_fragma": 0.9444,
+        "full_multimodal": 0.9444,
+        "no_methylation_baseline": 0.9444
+      },
+      "channel_auc": {
+        "coverage_only": 0.5,
+        "explicit_beta_mean_only": 0.9252,
+        "explicit_methylation": 0.9145,
+        "fragma_beta_mean_only": 0.0342,
+        "fragma_methylation": 0.9444,
+        "fragmentomics": 0.9444,
+        "observations_only": 1.0
+      },
+      "depth": 0.1,
+      "encoder": "attention",
+      "n_matched_cpgs": {
+        "max": 111,
+        "median": 111,
+        "min": 111
+      },
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9196
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.8832
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.9365
+          }
+        }
+      ]
+    }
+  ]
+}
