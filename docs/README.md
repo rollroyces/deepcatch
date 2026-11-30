@@ -29,6 +29,25 @@ This directory holds the canonical docs for the DeepCatch project:
 - **[PORTFOLIO_ROADMAP.md](PORTFOLIO_ROADMAP.md)** — unified roadmap covering all 3 repos (supersedes the older NEXT_STEPS.md / PRODUCTION_ROADMAP.md)
 - **[PRODUCTION_ROADMAP.md](PRODUCTION_ROADMAP.md)** — productionization plan (historical — superseded by PORTFOLIO_ROADMAP.md §2 Phase D)
 
+## CANCER-SEEK (ported modules, not measured here)
+
+- **[CANCER_SEEK_ARCHITECTURE.md](CANCER_SEEK_ARCHITECTURE.md)** — the
+  architecture of the ultra-sensitive modules ported into `src/ultrasensitive/`
+  (ported from an archived sibling repository)
+- **[ROADMAP_CANCER_SEEK.md](ROADMAP_CANCER_SEEK.md)** — the integration
+  roadmap for those modules
+- **[ultrasensitive/PHASE0_PLAN.md](ultrasensitive/PHASE0_PLAN.md)** — the
+  ported phase-0 plan
+- **[legacy/DATA_SCIENCE_ML.md](legacy/DATA_SCIENCE_ML.md)** — historical
+  machine-learning notes, kept for reference
+
+**These modules are ported, not validated.** Nothing in this repository has
+measured them on real data: the published methylation result is a measured
+*null* on real public fragments (§3.2.4 of the methods manuscript), and the
+architecture document states a 0.001% ctDNA design goal that no measurement
+here supports. Read them as code and design notes, not as results.
+
+
 ## Long-form guides
 
 - **[USER_GUIDE.md](USER_GUIDE.md)** — full user-facing guide (50 KB)

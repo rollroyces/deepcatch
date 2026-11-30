@@ -51,6 +51,19 @@ api = [
 tumor-naive = [
     "cfdna-fragmentomics-pipeline>=0.2.0",
 ]
+# CANCER-SEEK ultra-sensitive modules (XGBoost + SHAP for cancer triage).
+# Activates: src.ultrasensitive.{xgboost_classifier, fusion_net, vae_anomaly,
+# methylation_encoder} plus the full screening_policy RL path.
+ultra = [
+    "xgboost>=2.0.0",
+    "shap>=0.42.0",
+]
+# Adaptive Screening Policy RL agent. Optional -- pulls stable-baselines3 if
+# the user wants to upgrade from the demo linear Q-function to a policy network.
+ultra-rl = [
+    "stable-baselines3>=2.2.0",
+    "gymnasium>=0.29.0",
+]
 # Development / testing
 dev = [
     "pytest>=7.0.0",
@@ -92,6 +105,9 @@ packages = [
     "src.longitudinal",
     "src.methylation_gnn",
     "src.multimodal_fusion",
+    "src.ultrasensitive",
+    "src.methylation",
+    "src.screening_policy",
     "src.priming",
     "src.synthetic_data",
     "src.tissue_deconv",
@@ -109,4 +125,5 @@ addopts = "-q --no-header"
 testpaths = ["test"]
 markers = [
     "slow: marks tests as slow (deselect with -m 'not slow')",
+    "ultra: marks tests for the optional CANCER-SEEK ultra-sensitive modules",
 ]
