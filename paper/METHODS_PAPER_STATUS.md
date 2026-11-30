@@ -48,8 +48,8 @@
 > **The word count above is the September snapshot's, and the manuscript has
 > grown since.** Measured on 2026-11-30 by
 > `python3 scripts/count_methods_paper_words.py`: the whole file reads
-> **9,896 words** (what `wc -w` reads, which counts every table cell and
-> code block) and the prose is **8,415 words** (the same count with the
+> **9,870 words** (what `wc -w` reads, which counts every table cell and
+> code block) and the prose is **8,389 words** (the same count with the
 > fenced code blocks and the table rows removed — what a reviewer reads).
 > The earlier figures here were written by hand and were wrong in both
 > forms: the whole-file count was given as 9,780 and the prose as ~7,800.
