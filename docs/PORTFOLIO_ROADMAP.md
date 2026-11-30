@@ -20,7 +20,7 @@ pretrained-model breakthrough.
 
 | Repo | Local path | Latest commit | Tests | CI | Headline result |
 |---|---|---|---|---|---|
-| **deepcatch** | `.` | `014cd95` | **1085** | ✅ green | Tumor-naive fragmentomics cross-study **0.9684 ± 0.0027** on 627 public plasma samples; held-out external validation **0.9444** on a publication it never trained on, plus a second (ccRCC) and a third (PHTS screening) external cohort; the panel LLR 0.921 @ 0.1% ctDNA (simulated plasma reads) |
+| **deepcatch** | `.` | `014cd95` | **1088** | ✅ green | Tumor-naive fragmentomics cross-study **0.9684 ± 0.0027** on 627 public plasma samples; held-out external validation **0.9444** on a publication it never trained on, plus a second (ccRCC) and a third (PHTS screening) external cohort; the panel LLR 0.921 @ 0.1% ctDNA (simulated plasma reads) |
 | **cfdna-fragmentomics-pipeline** | `../cfdna-fragmentomics-pipeline` | `eb1529e` | 126 | ✅ green | Cross-study AUC **0.978** (frag), **0.992** (fusion) on 627 samples; comprehensive Sens@Spec + PPV@Prev table |
 | **deepcatch-methylation** | `.-methylation` | `addfcab` | 15/15 | ⚠️ not in this workspace | FinaleMe pretrained HMM **breakthrough** (BH01 chr22, 489K CpGs); FinaleMe vs TCGA-LIHC HM450 zero-shot ρ=0.81 — row carried from 2026-09-17; the repository is not present here, so it is unverified |
 
@@ -235,7 +235,7 @@ Currently met: **8 of 12** (was 7 of 11; +1 new criterion, +1 newly met by `8b6c
 
 | # | Criterion | Status (2026-09-17) | Evidence |
 |---|---|---|---|
-| 1 | All 3 repos on main, CI green, tests passing | ✅ | deepcatch (current `main`: **1085 tests**, 3 CI workflows / 10 jobs green; the milestone commit was `760eb31`), pipeline `eb1529e` (126/126), methylation `addfcab` (15/15, not present in this workspace) |
+| 1 | All 3 repos on main, CI green, tests passing | ✅ | deepcatch (current `main`: **1088 tests**, 3 CI workflows / 10 jobs green; the milestone commit was `760eb31`), pipeline `eb1529e` (126/126), methylation `addfcab` (15/15, not present in this workspace) |
 | 2 | Preprint submitted to arXiv with its DOI | ☐ | Pending user action — the ORCID is registered (`0009-0008-9113-769X`), the source bundle is built and verified, and every form field is prepared in `paper/BIORXIV_SUBMISSION.md` §3a; what remains is the arXiv account (his captcha and email verification) and his own **Submit Article** click |
 | 3 | Zenodo DOI for all 3 repos | ☐ | Pending user action (Zenodo login) |
 | 4 | V3 model implemented + evaluated | ✅ | The V3 pipeline runs end-to-end on real public fragments and is **evaluated**: the channel is a null (0.9444 = the coverage baseline; matched-locus difference 0.0 over 103,863 CpGs, p=1.0) with its mechanism and a depth-ablation control. `results/methylation_cohort_channel.json` (the AUCs and the matched-locus test), `results/methylation_channel_diagnosis.json` (the mechanism) |

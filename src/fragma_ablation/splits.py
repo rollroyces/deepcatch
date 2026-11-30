@@ -254,20 +254,20 @@ def patient_disjoint_split(
               for c in classes}
     assigned = {name: {c: 0 for c in classes} for name in names}
     counts = {name: 0 for name in names}
-    capacity = {name: fractions[name] * len(samples) for name in names}
 
     result: dict[str, list[str]] = {name: [] for name in names}
     for patient in ordered:
         members = by_patient[patient]
         # How far below its target each partition is, worst class first.
-        def deficit(name: str) -> tuple[float, ...]:
-            return tuple(
+        deficits = {
+            name: tuple(
                 (totals[c] * fractions[name] - assigned[name][c])
                 / max(totals[c], 1)
                 for c in classes
             )
-
-        best = max(names, key=lambda name: (deficit(name), -counts[name]))
+            for name in names
+        }
+        best = max(names, key=lambda name: (deficits[name], -counts[name]))
         result[best].extend(members)
         counts[best] += len(members)
         if labels:

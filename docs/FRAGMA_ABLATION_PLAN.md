@@ -255,13 +255,15 @@ extractor's `--reference` flag has to accept:
 
 The CpG index is not the expensive part, and this was measured rather
 than assumed: with the `.fai`'s offsets, a byte-level scan of one
-chromosome finds its CG dinucleotides in **0.62 s for chr21** (48.1 Mb,
-180,504 CpGs) and 2.68 s for chr1 (249.3 Mb, 1,035,520 CpGs). A
-whole-genome index is one pass, about half a minute. The cost in this
-pipeline is therefore the **join** between 37-290 M fragment ends and
-that index -- which is why the plan vectorises the join
-(`np.searchsorted` against a sorted CpG array, `np.add.at` into the
-window counts) instead of looping over fragments.
+chromosome finds its CG dinucleotides in **0.86 s for chr21** (48.1 Mb,
+**380,444** CpG sites) and 4.32 s for chr1 (249.3 Mb, **2,284,470**
+sites). The whole genome is **28,700,086** CpG sites and one threaded
+pass takes 50 s. (These are the counts of `CG` *dyads*; each site has a
+cytosine on each strand, so the index holds two cytosines per site -- see
+§4.3.) The cost in this pipeline is therefore the **join** between
+37-290 M fragment ends and that index -- which is why the plan
+vectorises the join (`np.searchsorted` against a sorted CpG array,
+`np.add.at` into the window counts) instead of looping over fragments.
 
 **Not on this machine:** the raw fragments of the *training* cohort
 (FinaleDB 6+8, 627 samples, 38,774,835 fragments each). Only the extracted
@@ -357,6 +359,7 @@ Two consequences for Phase 2 and Phase 3:
 | `src/fragma_ablation/cleavage_extractor.py` | the CpG cleavage extractor (§4.3) |
 | `src/fragma_ablation/downsample.py` | seeded fragment-level downsampling (§4.4) |
 | `src/fragma_ablation/splits.py` | the patient-disjoint split helper (§4.4a) |
+| `src/fragma_ablation/formats.py` | the fragment-file layouts, shared by the extractor and the downsampler |
 | `src/fragma_ablation/encoder.py` | `FRAGMACNN`, `FRAGMAAttention` (§4.5) |
 | `src/fragma_ablation/run_ablation.py` | the three-way fusion ablation + `--smoke-test` (§4.6) |
 | `src/fragma_ablation/plot_results.py` | the two publication figures (§4.7) |
@@ -383,7 +386,12 @@ stay where they are).
 
 - **Input**: fragment files in the three formats above (gzipped TSV/BED,
   optional header, optional Parquet), plus a reference FASTA and its
-  `.fai`.
+  `.fai`. The layouts live in one module (`formats.py`) that the
+  extractor and the downsampler both read, so the file that is measured
+  and the file that is copied cannot be read two different ways.
+  **BAM is deliberately not an input**: the cohorts ship fragment
+  tables, and the repository's BAMs are the 23 FinaleMe ones whose
+  fragment ends are already decoded into those tables.
 - **Window**: 11 nt, positions **−5 … +5**, where **position 0 is the
   cytosine** of the CpG and **−1 is the base immediately upstream of
   it**.
@@ -394,12 +402,24 @@ stay where they are).
   reference. The cytosine's *cut site* is between `p` and `p+1`; a
   cleavage event is counted at the fragment end whose 5' end falls in
   the window.
-- **Reverse-strand CpGs**: a `CG` read on the + strand is a CpG whose
-  cytosine is on the + strand; the mirror case (`GC` on the + strand)
-  is a CpG whose cytosine is on the − strand, and its profile is
-  computed on the reverse-complemented window with the strand recorded,
-  so position 0 is always the cytosine and −1 always the upstream base
-  *in that CpG's own orientation*.
+- **Reverse-strand CpGs**: a CpG is a **`CG` dinucleotide**, and the
+  reverse complement of `CG` is `CG`, so **the same dyad is a CpG read
+  on either strand**. In + strand coordinates a `CG` at `(p, p + 1)`
+  therefore has *two* cytosines, one base apart: the **+ strand's** at
+  `p`, and the **− strand's** at `p + 1`. Each is counted from the
+  fragment ends on its own strand -- the + strand's CpG from the 5'
+  ends of the `+` fragments, the − strand's from the 5' ends of the
+  `−` fragments -- so each CpG counts the cuts on its own strand, and
+  the window is measured in that CpG's own orientation: position 0 is
+  always the cytosine and −1 always the upstream base.
+  A plus-strand **`GC` is not a CpG on either strand** -- its reverse
+  complement is `GC` as well, so it reads as a `GC` from both sides.
+  (There are about four times as many `GC` dinucleotides in a human
+  chromosome as there are CpGs, so an index built from them would
+  measure cleavage at a million non-CpG dinucleotides on chr21 alone
+  and miss every true minus-strand CpG. The `−` index is the `+` index
+  shifted by one base, and the repository's own hg19 CpG index agrees
+  with it on all 380,444 chr21 entries.)
 - **Vectorisation**: read the fragments in chunks with the existing
   chunked reader's conventions; per chunk, map the fragment ends to
   CpG indices with a sorted-array search (`np.searchsorted`) against a

@@ -54,11 +54,13 @@ import numpy as np
 from .cleavage_extractor import (
     ONE_BASED_CLOSED,
     ZERO_BASED_HALF_OPEN,
-    _ReaderSpec,
-    _detect_reader,
-    _is_gzip,
-    _is_parquet,
-    _parquet_columns,
+)
+from .formats import (
+    column_positions,
+    detect_reader,
+    is_parquet,
+    iter_text_rows,
+    parquet_columns,
 )
 
 __all__ = [
@@ -241,47 +243,6 @@ def downsample_arrays(
     return indices, result
 
 
-def _iter_text_lines(path: str) -> Iterator[str]:
-    """The lines of a (possibly compressed) text file, without the header."""
-    if _is_gzip(path):
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
-            for line in handle:
-                yield line
-    else:
-        with open(path, "rt", encoding="utf-8") as handle:
-            for line in handle:
-                yield line
-
-
-def _iter_rows(path: str, spec: _ReaderSpec) -> Iterator[list[str]]:
-    """The tab-separated fields of every data row of a fragment file."""
-    start_col, end_col, mapq_col = _column_positions(spec)
-    first = True
-    for line in _iter_text_lines(path):
-        if first:
-            first = False
-            if line.startswith("#"):
-                continue
-        fields = line.rstrip("\n").split("\t")
-        if len(fields) <= max(start_col, end_col, mapq_col):
-            continue
-        yield fields
-
-
-def _column_positions(spec: _ReaderSpec) -> tuple[int, int, int]:
-    """The (start, end, mapq) column positions of a detected layout.
-
-    A mapq column of -1 means the file has none, and the mapq filter
-    then has nothing to filter on.
-    """
-    names = list(spec.names)
-    start_col = spec.usecols[names.index("start")]
-    end_col = spec.usecols[names.index("end")]
-    mapq_col = (spec.usecols[names.index("mapq")]
-                if "mapq" in names else -1)
-    return start_col, end_col, mapq_col
-
-
 def _measure_fragments(
     path: str,
     spec: _ReaderSpec,
@@ -295,11 +256,11 @@ def _measure_fragments(
     the total, so the total has to be known before the decision can be
     made.
     """
-    start_col, end_col, mapq_col = _column_positions(spec)
+    start_col, end_col, mapq_col = column_positions(spec)
     offset = _length_offset(coordinate_system)
     n_total = 0
     total_length = 0
-    for fields in _iter_rows(path, spec):
+    for fields in iter_text_rows(path, spec):
         if mapq_col >= 0 and int(fields[mapq_col]) < mapq_threshold:
             continue
         n_total += 1
@@ -331,15 +292,15 @@ def downsample_fragment_file(
     A Parquet source produces a Parquet copy; a text source produces a
     text copy, gzipped when the destination ends in ``.gz`` or ``.bgz``.
     """
-    if _is_parquet(source):
+    if is_parquet(source):
         return _downsample_parquet_file(
             source, destination, coverage=coverage, seed=seed, build=build,
             sample=sample, mapq_threshold=mapq_threshold,
             coordinate_system=coordinate_system,
         )
     genome_size = effective_genome_size(build)
-    spec = _detect_reader(source)
-    start_col, end_col, mapq_col = _column_positions(spec)
+    spec = detect_reader(source)
+    start_col, end_col, mapq_col = column_positions(spec)
     offset = _length_offset(coordinate_system)
 
     n_total, mean_length = _measure_fragments(
@@ -359,7 +320,7 @@ def downsample_fragment_file(
     opener = (gzip.open(destination, "wt", encoding="utf-8") if compressed
               else open(destination, "wt", encoding="utf-8"))
     with opener as out:
-        for fields in _iter_rows(source, spec):
+        for fields in iter_text_rows(source, spec):
             if mapq_col >= 0 and int(fields[mapq_col]) < mapq_threshold:
                 continue
             rows.append(fields)
@@ -432,7 +393,7 @@ def _downsample_parquet_file(
     import pyarrow.parquet as pq
 
     genome_size = effective_genome_size(build)
-    chrom_col, start_col, end_col, strand_col, mapq_col = _parquet_columns(
+    chrom_col, start_col, end_col, strand_col, mapq_col = parquet_columns(
         source)
     offset = _length_offset(coordinate_system)
     parquet = pq.ParquetFile(source)
@@ -492,6 +453,26 @@ def _downsample_parquet_file(
     )
 
 
+def _strip_suffixes(name: str) -> str:
+    """The sample name inside a fragment file's name.
+
+    The repositories' names carry several suffixes -- a file is called
+    ``CCF00016-01-001.hg19.frag.bed.gz`` -- and stripping only the last
+    one leaves ``.hg19.frag.bed`` in the output's name. Every known
+    suffix is removed, repeatedly.
+    """
+    suffixes = (".gz", ".bgz", ".tsv", ".bed", ".frag", ".parquet")
+    changed = True
+    while changed:
+        changed = False
+        for suffix in suffixes:
+            if name.endswith(suffix) and len(name) > len(suffix):
+                name = name[: -len(suffix)]
+                changed = True
+                break
+    return name
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
@@ -522,11 +503,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     os.makedirs(args.out_dir, exist_ok=True)
-    stem = os.path.basename(args.frag_file)
-    for suffix in (".gz", ".bgz", ".tsv", ".bed"):
-        if stem.endswith(suffix):
-            stem = stem[: -len(suffix)]
-            break
+    stem = _strip_suffixes(os.path.basename(args.frag_file))
     results = []
     for coverage in args.coverage:
         destination = os.path.join(

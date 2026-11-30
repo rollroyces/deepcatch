@@ -49,6 +49,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT))
 
 from src.fragma_ablation import cleavage_extractor as ce  # noqa: E402
+from src.fragma_ablation import formats as fm  # noqa: E402
 from src.fragma_ablation import downsample as ds  # noqa: E402
 from src.fragma_ablation import splits as sp  # noqa: E402
 
@@ -139,16 +140,20 @@ def _window_positions(row: np.ndarray) -> dict[int, int]:
 
 @pytest.fixture
 def reference(tmp_path: Path) -> str:
-    """A 220-base chromosome with a + strand CpG at 100 and a - one at 150.
+    """A 220-base chromosome with two CpG sites, at 100 and at 150.
+
+    Each site is a `CG` dyad, and the reverse complement of `CG` is
+    `CG`, so each site has a cytosine on each strand: the + strand's
+    at 100 and 150, the - strand's at 101 and 151.
 
     The reference is written with a ten-base line width, so a reader
     that keeps the newlines would place both CpGs twenty bases late.
     """
     seq = list("N" * 220)
     seq[100] = "C"
-    seq[101] = "G"     # a + strand CpG: cytosine at 100
-    seq[150] = "G"
-    seq[151] = "C"     # a - strand CpG: cytosine at 151
+    seq[101] = "G"     # a CpG: + cytosine at 100, - cytosine at 101
+    seq[150] = "C"
+    seq[151] = "G"     # a CpG: + cytosine at 150, - cytosine at 151
     return _write_reference(tmp_path / "mini.fa", {"chr1": "".join(seq)})
 
 
@@ -163,15 +168,53 @@ def test_the_cpg_index_uses_base_coordinates_not_file_offsets(reference):
     line terminators: the two CpGs would be at 120 and 171 instead.
     """
     index = ce.build_cpg_index(reference, build="hg19")
-    assert index.plus["chr1"].tolist() == [100]
-    assert index.minus["chr1"].tolist() == [151]
+    assert index.plus["chr1"].tolist() == [100, 150]
+    assert index.minus["chr1"].tolist() == [101, 151]
 
 
 def test_the_cpg_index_finds_both_orientations(reference):
-    """A `CG` is a + strand CpG; a `GC` is it from the other side."""
+    """One CpG site has a cytosine on each strand."""
     index = ce.build_cpg_index(reference, build="hg19")
-    assert index.n_cpgs("chr1") == 2
+    assert index.n_cpg_sites("chr1") == 2
     assert index.chromosomes == ("chr1",)
+
+
+def test_the_two_strands_are_the_same_cpg_sites_seen_from_opposite_ends(
+        reference):
+    """The - strand index is the + strand index, shifted by one base.
+
+    A CpG is a `CG` dyad and its reverse complement is `CG` as well, so
+    the same site has a cytosine on each strand and the two cytosines
+    are one base apart. The index therefore holds twice as many
+    cytosines as there are sites, and the two arrays have the same
+    length.
+    """
+    index = ce.build_cpg_index(reference, build="hg19")
+    assert index.minus["chr1"].tolist() == (index.plus["chr1"] + 1).tolist()
+    assert len(index.plus["chr1"]) == len(index.minus["chr1"])
+
+
+def test_a_plus_strand_gc_is_not_a_cpg_on_either_strand(tmp_path):
+    """A `GC` dinucleotide is not a CpG, and is not indexed as one.
+
+    This is the regression guard for the index that took the C of a
+    plus-strand `GC` as a minus-strand CpG. The reverse complement of
+    `GC` is `GC` as well, so a plus-strand `GC` reads as a `GC` from
+    both sides and there is no CpG anywhere in it. There are about four
+    times as many `GC` dinucleotides in a human chromosome as there are
+    CpGs, so that index measured cleavage at more than a million
+    non-CpG dinucleotides on chr21 alone and missed every true
+    minus-strand CpG.
+    """
+    seq = list("N" * 60)
+    seq[20] = "G"
+    seq[21] = "C"     # a GC: not a CpG on either strand
+    seq[30] = "C"
+    seq[31] = "G"     # a CpG
+    ref = _write_reference(tmp_path / "gc.fa", {"chr1": "".join(seq)})
+    index = ce.build_cpg_index(ref, build="hg19")
+    assert index.plus["chr1"].tolist() == [30]
+    assert index.minus["chr1"].tolist() == [31]
 
 
 def test_the_cpg_index_refuses_a_chromosome_the_reference_does_not_have(
@@ -382,7 +425,7 @@ def test_a_fragment_starting_at_the_cytosine_and_one_ending_at_it_agree(
 
 def test_the_reader_accepts_the_five_column_layout(tmp_path):
     """The FinaleDB and SAUNA layout: five columns, no header."""
-    spec = ce._detect_reader(
+    spec = fm.detect_reader(
         _write_fragments(
             tmp_path / "s.frag.bed.gz",
             [("chr1", 100, 160, 60, "+")],
@@ -394,7 +437,7 @@ def test_the_reader_accepts_the_five_column_layout(tmp_path):
 
 def test_the_reader_accepts_the_six_column_bed_layout(tmp_path):
     """The immunotherapy layout: six columns with a '#' header."""
-    spec = ce._detect_reader(
+    spec = fm.detect_reader(
         _write_fragments(
             tmp_path / "s.frag.bed.gz",
             [("chr1", 100, 160, ".", 60, "+")],
@@ -416,6 +459,27 @@ def test_the_reader_skips_the_header_row(tmp_path):
     assert sum(chunk["codes"].size for chunk in chunks) == 1
 
 
+def test_a_header_without_a_hash_is_skipped(tmp_path):
+    """A header row is skipped whether or not it carries a '#'.
+
+    The header is recognised by its column names as well as by its
+    leading '#'. Read as data, a header dies with an opaque error
+    about a column called ``start`` -- and the module's docstring
+    promises that a header is recognised either way.
+    """
+    frag = _write_fragments(
+        tmp_path / "s.frag.bed.gz",
+        [("chr1", 100, 160, ".", 60, "+")],
+        header=["chrom", "start", "end", "name", "mapq", "strand"],
+    )
+    spec = fm.detect_reader(frag)
+    assert spec.skiprows == 1
+    assert spec.names == ("chrom", "start", "end", "mapq", "strand")
+    chunks = list(ce.iter_fragment_chunks(frag))
+    assert sum(chunk["codes"].size for chunk in chunks) == 1
+    assert int(chunks[0]["start"][0]) == 100
+
+
 def test_the_reader_accepts_a_bgzip_named_file(tmp_path):
     """The SAUNA deposit's ``.bgz`` extension is gzip, whatever it is
     called."""
@@ -423,7 +487,7 @@ def test_the_reader_accepts_a_bgzip_named_file(tmp_path):
         tmp_path / "s.frag.tsv.bgz",
         [("chr1", 100, 160, 40, "+")],
     )
-    assert ce._is_gzip(frag)
+    assert fm.is_gzip(frag)
     chunks = list(ce.iter_fragment_chunks(frag))
     assert sum(chunk["codes"].size for chunk in chunks) == 1
 
@@ -446,7 +510,7 @@ def test_the_reader_rejects_a_file_without_a_strand_column(tmp_path):
         [("chr1", 100, 160, 60)],
     )
     with pytest.raises(ValueError):
-        ce._detect_reader(frag)
+        fm.detect_reader(frag)
 
 
 def _write_parquet(path: Path, rows: list[tuple]) -> str:

@@ -31,10 +31,25 @@ own strand.
 
 The two CpG orientations
 -----------------------
-In + strand coordinates a `CG` dinucleotide at `(p, p+1)` is a CpG whose
-**cytosine is on the + strand**, at `p`. A `GC` dinucleotide at
-`(p, p+1)` is the same CpG seen from the other strand: its cytosine is
-on the **- strand**, at `p + 1`.
+A CpG is a `CG` dinucleotide, and the reverse complement of `CG` is
+`CG`, so **the same dyad is a CpG read on either strand**. In + strand
+coordinates a `CG` at `(p, p + 1)` therefore has two cytosines, one
+base apart:
+
+- the **+ strand's** cytosine is at `p`,
+- the **- strand's** cytosine is at `p + 1`.
+
+Each of the two is counted from the fragment ends on its own strand:
+the + strand's CpG from the 5' ends of the `+` fragments, the - strand's
+from the 5' ends of the `-` fragments -- so each CpG counts the cuts on
+its own strand.
+
+A plus-strand `GC` is **not** a CpG on either strand. Its reverse
+complement is `GC` as well, so it reads as a `GC` from both sides and
+there is no CpG anywhere in it. (There are about four times as many
+`GC` dinucleotides in a human chromosome as there are CpGs, so indexing
+them would have measured cleavage at a quarter of a million
+non-CpG dinucleotides instead of at CpGs.)
 
 For a + strand CpG at `c`, a cut at `x` sits at window position
 `k = x - c`. For a - strand CpG at `c`, the same cut sits at
@@ -58,7 +73,6 @@ re-allocated per chunk.
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
 import os
 import resource
@@ -69,6 +83,12 @@ from dataclasses import dataclass
 from typing import Iterator, Sequence
 
 import numpy as np
+
+from .formats import (
+    detect_reader,
+    is_parquet,
+    parquet_columns,
+)
 
 __all__ = [
     "CHUNK_ROWS",
@@ -97,10 +117,11 @@ N_WINDOW_POSITIONS = 2 * WINDOW_RADIUS + 1
 #: Rows per chunk when reading a fragment file. The chunk is the unit
 #: that has to fit in RAM, and it is also the unit the accumulator's
 #: temporaries scale with. Measured on the SAUNA deposit's 192 M
-#: fragment file (hg38, chr21): 2 M rows per chunk ran in 41.0 s with
-#: an 815 MiB peak, and 20 M rows per chunk ran in 46.4 s with a
-#: 2,462 MiB peak. The smaller chunk was both faster and three times
-#: smaller, so it is the default; the counts are identical either way.
+#: fragment file (hg38, chr21): 2 M rows per chunk ran in 41.9 s with
+#: an 845 MiB peak, and 20 M rows per chunk in 39.6 s with a 3,368 MiB
+#: peak -- the same speed within the share's I/O variation, at four
+#: times the memory. The smaller chunk is the default; the counts are
+#: identical either way.
 CHUNK_ROWS = 2_000_000
 
 ZERO_BASED_HALF_OPEN = "zero-based-half-open"
@@ -153,10 +174,15 @@ def peak_rss_bytes() -> int:
 class CpGIndex:
     """The CpG cytosines of a reference, per chromosome and per strand.
 
-    ``plus`` holds the 0-based positions of the cytosines of the + strand
-    CpGs; ``minus`` holds the 0-based positions of the cytosines of the
-    - strand CpGs (in + strand coordinates). Both arrays are sorted
-    ascending, which is what the vectorised join needs.
+    ``plus`` holds the 0-based positions of the + strand cytosines of
+    the CpG dyads; ``minus`` holds the 0-based positions of the - strand
+    cytosines of **the same dyads**, in + strand coordinates. The two
+    arrays have the same length and describe one set of CpG sites seen
+    from both sides: a CpG is a `CG` dyad, its reverse complement is
+    `CG` as well, and its two cytosines are one base apart.
+
+    Both arrays are sorted ascending, which is what the vectorised join
+    needs.
     """
 
     reference: str
@@ -165,10 +191,13 @@ class CpGIndex:
     plus: dict[str, np.ndarray]
     minus: dict[str, np.ndarray]
 
-    def n_cpgs(self, chrom: str) -> int:
-        """How many CpGs the index holds for one chromosome."""
-        return int(self.plus.get(chrom, np.empty(0)).size
-                   + self.minus.get(chrom, np.empty(0)).size)
+    def n_cpg_sites(self, chrom: str) -> int:
+        """How many CpG sites the index holds for one chromosome.
+
+        A site is one `CG` dyad. It has a cytosine on each strand, so
+        the index holds twice as many cytosines as there are sites.
+        """
+        return int(self.plus.get(chrom, np.empty(0)).size)
 
 
 def _read_fai(faidx: str) -> dict[str, tuple[int, int, int]]:
@@ -194,9 +223,7 @@ def _scan_chromosome(
     """The + and - strand CpG cytosines of one chromosome.
 
     The chromosome's bases are read from the FASTA through its `.fai`
-    index and scanned for the two dinucleotides: ``CG`` (a CpG whose
-    cytosine is on the + strand) and ``GC`` (the same CpG from the
-    other side, whose cytosine is on the - strand).
+    index and scanned for the CpG dinucleotide.
 
     The line terminators have to be removed before the scan. A `.fai`
     records the chromosome's length in *bases*, but the file stores those
@@ -205,7 +232,19 @@ def _scan_chromosome(
     reads that many bases *and* the newlines between them -- which
     shifts every position by the number of lines and puts the CpGs in
     the wrong places. Reading a little more than the base count and
-    dropping the terminators is what keeps a CpG at base 10 at base 10.
+    dropping the terminators is what keeps a CpG at base 100 at base
+    100.
+
+    **A CpG is a `CG` dyad, and nothing else.** The reverse complement
+    of `CG` is `CG`, so the same dyad is a CpG read on either strand,
+    and its two cytosines are one base apart: the + strand's at `p` and
+    the - strand's at `p + 1`. A plus-strand `GC` is *not* a CpG: its
+    reverse complement is `GC` as well, so it reads as a `GC` from both
+    sides and there is no CpG anywhere in it. The - strand index is
+    therefore the + strand index shifted by one, and the number of
+    `GC` dinucleotides in a chromosome has nothing to do with it --
+    there are about four times as many of those, and indexing them
+    would measure cleavage at nucleotides that are not CpGs at all.
     """
     with open(reference, "rb") as handle:
         handle.seek(offset)
@@ -216,10 +255,11 @@ def _scan_chromosome(
     bases = arr[~is_terminator][:length]
     is_c = (bases == 0x43) | (bases == 0x63)  # "C" / "c"
     is_g = (bases == 0x47) | (bases == 0x67)  # "G" / "g"
-    # A + strand CpG: "CG" at (i, i+1) -> cytosine at i.
+    # A CpG is a "CG" dyad at (p, p+1): the + strand's cytosine is at p.
     plus = np.flatnonzero(is_c[:-1] & is_g[1:]).astype(np.int64)
-    # A - strand CpG: "GC" at (i, i+1) -> cytosine at i+1.
-    minus = (np.flatnonzero(is_g[:-1] & is_c[1:]) + 1).astype(np.int64)
+    # The same dyad read on the - strand: the - strand's cytosine is at
+    # p + 1, the base to the right of the + strand's.
+    minus = plus + 1
     return plus, minus
 
 
@@ -291,176 +331,6 @@ def build_cpg_index(
     )
 
 
-@dataclass(frozen=True)
-class _ReaderSpec:
-    """How one fragment file is laid out on disk."""
-
-    path: str
-    compression: str | None
-    skiprows: int
-    usecols: tuple[int, ...]
-    names: tuple[str, ...]
-
-
-def _is_gzip(path: str) -> bool:
-    """Is the file gzip-compressed?
-
-    The magic bytes are checked rather than the file name, because the
-    repositories disagree about the extension: the FinaleDB deposits
-    use ``.bed.gz`` and the SAUNA deposit uses ``.bgz`` (bgzip, which is
-    gzip-compatible but does not end in ``.gz``).
-    """
-    with open(path, "rb") as handle:
-        return handle.read(2) == b"\x1f\x8b"
-
-
-def _is_parquet(path: str) -> bool:
-    """Is the file a Parquet file?
-
-    Parquet's magic bytes are ``PAR1`` at both ends of the file, so a
-    four-byte read is enough to tell one from a text file.
-    """
-    with open(path, "rb") as handle:
-        return handle.read(4) == b"PAR1"
-
-
-def _parquet_columns(path: str) -> tuple[str, str, str, str, str]:
-    """The (chrom, start, end, strand, mapq) column names of a Parquet file.
-
-    The column names are matched case-insensitively, and a Parquet file
-    that carries no mapq column gets an empty name for it -- the same
-    convention the text layouts use.
-    """
-    import pyarrow.parquet as pq
-
-    schema = pq.ParquetFile(path).schema_arrow
-    names = [name.lower() for name in schema.names]
-    resolved = []
-    for wanted in ("chrom", "start", "end", "strand"):
-        if wanted not in names:
-            raise ValueError(
-                f"{path}: the Parquet file has columns {schema.names!r}, "
-                f"which is missing a {wanted!r} column"
-            )
-        resolved.append(schema.names[names.index(wanted)])
-    mapq = (schema.names[names.index("mapq")] if "mapq" in names else "")
-    return resolved[0], resolved[1], resolved[2], resolved[3], mapq
-
-
-def _first_line(path: str, compression: str | None) -> str:
-    """The first line of a (possibly compressed) text file."""
-    if compression == "gzip":
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
-            return handle.readline()
-    with open(path, "rt", encoding="utf-8") as handle:
-        return handle.readline()
-
-
-def _looks_like_header(fields: Sequence[str]) -> bool:
-    """Does this row name the columns rather than hold a fragment?
-
-    A header row's second and third columns are ``start`` and ``end``,
-    which do not parse as integers; a data row's do. The test is on the
-    values rather than on the leading '#', because a file can be a
-    header without one.
-    """
-    try:
-        int(fields[1])
-        int(fields[2])
-    except (ValueError, IndexError):
-        return True
-    return False
-
-
-def _detect_reader(path: str) -> _ReaderSpec:
-    """Work out the file's compression, header and column layout.
-
-    Two layouts are in the repositories this reads, and they are told
-    apart by the number of columns:
-
-    - five columns, no header: ``chrom start end mapq strand``
-      (the FinaleDB and SAUNA deposits),
-    - six columns, with a header: ``#chrom start end name mapq strand``
-      (the immunotherapy deposit).
-
-    A header is recognised by its leading '#' *or* by its columns not
-    parsing as numbers, so a headerless file with an unusual name column
-    is still read as data rather than as a header.
-    """
-    compression = "gzip" if _is_gzip(path) else None
-    skiprows = 1 if _first_line(path, compression).startswith("#") else 0
-
-    import pandas as pd
-
-    head = pd.read_csv(path, sep="\t", header=None, nrows=1,
-                       compression=compression, engine="c", skiprows=skiprows)
-    if head.shape[0] == 0:
-        raise ValueError(f"{path}: the fragment file is empty")
-    fields = [str(value).strip() for value in head.iloc[0]]
-
-    if _looks_like_header(fields):
-        lowered = [f.lstrip("#").strip().lower() for f in fields]
-        try:
-            chrom_col = lowered.index("chrom")
-            start_col = lowered.index("start")
-            end_col = lowered.index("end")
-            strand_col = lowered.index("strand")
-        except ValueError as exc:
-            raise ValueError(
-                f"{path}: the header names {lowered!r}, which is missing a "
-                "chrom, start, end or strand column"
-            ) from exc
-        mapq_col = lowered.index("mapq") if "mapq" in lowered else -1
-        if mapq_col < 0:
-            raise ValueError(
-                f"{path}: the header names {lowered!r} but no mapq column; "
-                "the mapq filter needs one"
-            )
-    else:
-        n_fields = len(fields)
-        if n_fields == 4:
-            # chrom start end strand -- but only if the fourth column
-            # really holds a strand. A file whose fourth column is a
-            # mapq has no strand column at all, and reading the mapq as
-            # a strand would turn every fragment into an unusable one.
-            if fields[3] in ("+", "-"):
-                chrom_col, start_col, end_col = 0, 1, 2
-                mapq_col, strand_col = -1, 3
-            else:
-                raise ValueError(
-                    f"{path}: a fragment file needs a strand column; this "
-                    f"one has {n_fields} columns and its last column is "
-                    f"{fields[3]!r}, not '+' or '-'"
-                )
-        elif n_fields == 5:
-            chrom_col, start_col, end_col = 0, 1, 2
-            mapq_col, strand_col = 3, 4
-        elif n_fields >= 6:
-            # bedtools bamtobed -bedpe: chrom start end name mapq strand
-            chrom_col, start_col, end_col = 0, 1, 2
-            mapq_col, strand_col = 4, 5
-        else:
-            raise ValueError(
-                f"{path}: a fragment file needs at least chrom, start, end "
-                f"and strand; this one has {n_fields} columns"
-            )
-
-    usecols = [chrom_col, start_col, end_col]
-    names = ["chrom", "start", "end"]
-    if mapq_col >= 0:
-        usecols.append(mapq_col)
-        names.append("mapq")
-    usecols.append(strand_col)
-    names.append("strand")
-    return _ReaderSpec(
-        path=path,
-        compression=compression,
-        skiprows=skiprows,
-        usecols=tuple(usecols),
-        names=tuple(names),
-    )
-
-
 def iter_fragment_chunks(
     path: str,
     *,
@@ -484,7 +354,7 @@ def iter_fragment_chunks(
     """
     import pandas as pd
 
-    if _is_parquet(path):
+    if is_parquet(path):
         yield from _iter_parquet_chunks(
             path,
             coordinate_system=coordinate_system,
@@ -493,7 +363,7 @@ def iter_fragment_chunks(
         )
         return
 
-    spec = _detect_reader(path)
+    spec = detect_reader(path)
     # The strand column is read as a category rather than as strings:
     # on a whole-genome file the string column is one of the largest
     # allocations in the pass, and the categories are the same two
@@ -549,7 +419,7 @@ def _iter_parquet_chunks(
     import pandas as pd
     import pyarrow.parquet as pq
 
-    chrom_col, start_col, end_col, strand_col, mapq_col = _parquet_columns(
+    chrom_col, start_col, end_col, strand_col, mapq_col = parquet_columns(
         path)
     wanted = [chrom_col, start_col, end_col, strand_col]
     if mapq_col:
@@ -630,8 +500,8 @@ def clearance_profiles(
     """Turn a stream of fragment chunks into cleavage profiles.
 
     The result holds, per chromosome, the CpG positions that were
-    observed, their strand, and an ``(n_cpgs, 11)`` matrix of cleavage
-    counts. A CpG with no cleavage at all is absent rather than zero:
+    observed, their strand, and an ``(n_profiles, 11)`` matrix of
+    cleavage counts. A CpG with no cleavage at all is absent rather than zero:
     keeping every CpG of the genome would mean tens of millions of rows
     for a signal that is zero almost everywhere, and the density of
     observed CpGs is reported alongside so a reader can see how much of
@@ -767,8 +637,9 @@ def extract_profiles(
         "window_positions": N_WINDOW_POSITIONS,
         "chromosome": chromosome or "all",
         "n_fragments": n_fragments,
-        "n_cpgs_observed": int(profiles["position"].size),
-        "n_cpgs_in_reference": sum(index.n_cpgs(c) for c in index.chromosomes),
+        "n_profiles_observed": int(profiles["position"].size),
+        "n_cpg_sites_in_reference": sum(
+            index.n_cpg_sites(c) for c in index.chromosomes),
         "wall_seconds": round(elapsed, 3),
         "fragments_per_second": (round(n_fragments / elapsed, 1)
                                  if elapsed > 0 else None),
@@ -842,8 +713,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     meta = profiles["metadata"]
     print(
         f"[FRAGMA] {meta['n_fragments']:,} fragments -> "
-        f"{meta['n_cpgs_observed']:,} observed CpGs "
-        f"({meta['n_cpgs_in_reference']:,} in the reference) in "
+        f"{meta['n_profiles_observed']:,} observed strand profiles "
+        f"({meta['n_cpg_sites_in_reference']:,} CpG sites in the reference) "
+        f"in "
         f"{meta['wall_seconds']}s "
         f"({meta['fragments_per_second']:,} fragments/s, peak RSS "
         f"{meta['peak_rss_bytes'] / (1024 ** 2):.0f} MiB)",

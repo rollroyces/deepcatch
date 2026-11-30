@@ -53,6 +53,15 @@ is deliberately importable without PyTorch so that the extraction and
 the depth arithmetic can be run, and tested, on a machine with no GPU.
 """
 
+from .formats import (
+    ReaderSpec,
+    column_positions,
+    detect_reader,
+    is_gzip,
+    is_parquet,
+    iter_text_rows,
+    parquet_columns,
+)
 from .cleavage_extractor import (
     CHUNK_ROWS,
     COORDINATE_SYSTEMS,
@@ -93,6 +102,14 @@ from .splits import (
 )
 
 __all__ = [
+    # File formats
+    "ReaderSpec",
+    "column_positions",
+    "detect_reader",
+    "is_gzip",
+    "is_parquet",
+    "iter_text_rows",
+    "parquet_columns",
     # Cleavage extraction
     "CHUNK_ROWS",
     "COORDINATE_SYSTEMS",
