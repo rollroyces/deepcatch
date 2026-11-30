@@ -21,6 +21,8 @@ truth (the PNG is its export).
 | `fig4_sens_operating_points.png` | Grouped bar chart of per-cancer sensitivity at spec ∈ {0.95, 0.98, 0.99} for the top-5 cancers. | `results/per_cancer_sens_at_spec.json:per_cancer.{LUAD,BRCA,OV,PAAD,HCC_J}.sens_at_{95,98,99}` |
 | `fig5_encoder_architecture.html` / `.png` | **Schematic**: the multi-modal encoder — six modality slots → per-modality `LinearProjection` → `[CLS]` token + 4-layer transformer → the two pre-training phases → the PRODUCTION checkpoint → the 0.7 / 0.3 blend → the loss → the cancer score. Drawn from `src/foundation/config.py`, `src/foundation/model.py` and `scripts/pretrain_production_finaledb.py`. | — (drawn from the code) |
 | `fig6_validation_protocol.html` / `.png` | **Schematic**: the validation protocol — paired cohort → per-patient 5-seed × 5-fold GroupKFold → out-of-fold scores → reported metrics, with the three controls (true-confound, shuffled-label, bit-identical sanity) running alongside. Drawn from §2.4 of `paper/METHODS_PAPER.md`. | — (drawn from the paper) |
+| `fragma_depth_decay_cnn.png` / `fragma_depth_decay_attention.png` | The FRAGMA bisulfite-free ablation's depth decay on the real 31-sample FinaleMe cohort: AUROC and Pearson r against the simulated depth (1.0x, 0.5x, 0.2x, 0.1x) for the three fusion modes. The depths are real — the fragment files were downsampled by keeping whole fragments, and the cleavage profile and the fragmentomics features were both re-extracted from the downsampled files. Drawn from the depth-matched rows (the plan's R7). | `results/fragma_depth_ablation.json` (`results`) |
+| `fragma_cleavage_saliency.png` | The encoder's per-position attribution over the 11-nt cleavage window, next to the mean input profile, with positions 0 (the CpG's cytosine) and −1 marked. Drawn from an encoder trained on the real cohort's CpGs. | — (drawn from the trained encoder) |
 
 ## Reproducibility
 
@@ -81,10 +83,13 @@ each number back to its JSON file.
 
 | Figure | Size |
 |---|---:|
-| fig1_pooled_roc.png | ~68 KB |
+| fig1_pooled_roc.png | ~65 KB |
 | fig2_per_cancer_roc.png | ~72 KB |
-| fig3_calibration.png | ~79 KB |
+| fig3_calibration.png | ~82 KB |
 | fig4_sens_operating_points.png | ~54 KB |
-| **Total** | **~273 KB** |
+| fragma_depth_decay_cnn.png | ~111 KB |
+| fragma_depth_decay_attention.png | ~113 KB |
+| fragma_cleavage_saliency.png | ~68 KB |
+| **Total** | **~565 KB** |
 
 Each PNG stays well under the 500 KB cap from the brief.

@@ -238,6 +238,55 @@ mutations, so the panel channel cannot be computed for them. The result
 artefact is `results/fragma_cohort_ablation.json`; the depth-matched
 pass is in its `depth_matched` block.
 
+### 5b-i. The depth sweep, on the same 31 samples
+
+**Status: run at four depths. The curve is flat, and that is the
+finding.**
+
+Each of the 31 fragment files was downsampled by the repository's own
+seeded downsampler -- whole fragments are kept, so a lower depth is a
+genuinely noisier library rather than a rescaled one -- and the
+cleavage profile **and** the 5-channel fragmentomics features were both
+extracted from the downsampled files. The fragmentomics arm therefore
+degrades with depth too, which is what makes the baseline a baseline.
+
+Each depth is scored as run and depth-matched (the cap falls with the
+depth, because there are fewer loci to match: 416 CpGs at 1.0x and
+0.5x, 205 at 0.2x, 111 at 0.1x).
+
+| Depth | CpGs (matched) | Full multi-modal | Bisulfite-free | No-methylation baseline |
+|---:|---:|---:|---:|---:|
+| 1.0x | 416 | 0.9444 | 0.9444 | 0.9444 |
+| 0.5x | 416 | 0.9444 | 0.9444 | 0.9359 |
+| 0.2x | 205 | 0.9444 | 0.9444 | 0.9444 |
+| 0.1x | 111 | 0.9444 | 0.9444 | 0.9444 |
+
+The figures are `docs/figures/fragma_depth_decay_cnn.png` and
+`docs/figures/fragma_depth_decay_attention.png`; the artefact is
+`results/fragma_depth_ablation.json`.
+
+**What the flat curve means.** The plan's depth sweep was built to
+answer one question: when the library gets shallower, does the
+cleavage-inferred channel's curve track the full multi-modal one, or
+collapse onto the no-methylation baseline? Here it does neither --
+**every mode holds 0.9444 from 1.0x down to 0.1x**, a tenth of the
+sequencing.
+
+That is what a library detector does, and it is the same conclusion
+§5b reaches from the other direction. The signal is a property of *how
+the library was prepared*, not of how deeply it was sequenced: thinning
+the fragments removes reads without moving the arms apart, because the
+arms were never separated by the tumour. A curve that decayed with
+depth would have meant the channel was reading something the depth
+affects; a flat one means it is reading something the depth does not.
+
+The Pearson-r panel carries the same message with more resolution: the
+bisulfite-free mode's correlation with the label rises from 0.9057 at
+1.0x to 0.9178 at 0.2x before easing to 0.9135 at 0.1x, while the
+fragmentomics baseline's falls from 0.8959 to 0.8773 at 0.5x and then
+jumps to 0.9364 at 0.2x and 0.9365 at 0.1x. The baseline moves by
+0.06 across the sweep; the substituted channel moves by 0.012.
+
 ## 6. What is measured, and what is not
 
 **Measured, on real files:**

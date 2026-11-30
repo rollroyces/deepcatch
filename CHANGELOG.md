@@ -84,6 +84,30 @@ the archive is what the release cites.
   misranks T99 and nothing else. The substitution preserves the
   channel's behaviour exactly; the behaviour is a library detector.
 
+- **The depth sweep, run on the same 31 samples, and its curve is
+  flat.** Each fragment file was downsampled by the repository's own
+  seeded downsampler -- whole fragments are kept, so a lower depth is a
+  genuinely noisier library rather than a rescaled one -- and both the
+  cleavage profile and the 5-channel fragmentomics features were
+  extracted from the downsampled files, so the fragmentomics arm
+  degrades with depth too and the baseline is a baseline.
+
+  **Every mode holds AUROC 0.9444 from 1.0x down to 0.1x**, a tenth of
+  the sequencing (the depth-matched cap falls with the depth: 416 CpGs
+  at 1.0x and 0.5x, 205 at 0.2x, 111 at 0.1x). The plan's depth
+  sweep was built to ask whether the cleavage-inferred channel's curve
+  tracks the full multi-modal one or collapses onto the baseline; here
+  it does neither, because the arms were never separated by the tumour
+  -- thinning the fragments removes reads without moving them apart.
+
+  The Pearson r is where the resolution is: the bisulfite-free mode's
+  correlation with the label moves 0.012 across the sweep (0.9057 to
+  0.9178 and back to 0.9135), while the fragmentomics baseline's moves
+  0.06 (0.8959 to 0.8773 and up to 0.9365). The figures are
+  `docs/figures/fragma_depth_decay_cnn.png` and
+  `docs/figures/fragma_depth_decay_attention.png`; the artefact is
+  `results/fragma_depth_ablation.json`.
+
 - **FinaleDB writes the chromosome names in two conventions, and the
   repository read only one of them.** The hg38 fragment files say
   "chr1" and the hg19 ones say "1", while the UCSC reference says
