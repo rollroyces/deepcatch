@@ -12,6 +12,18 @@ below describe what that release contains.
 
 ### Added
 
+- **The fetch script can fetch a named cohort, on a chosen build, and
+  keep the fragment files.** `scripts/fetch_external_cohort.py` grew
+  three options: `--seqruns-file` (a list of seqrun ids, so a named
+  cohort can be fetched instead of a publication-selected one),
+  `--build` (the bucket serves both hg19 and hg38 -- the one has to
+  match the data the fragments are paired with, because a CpG-anchored
+  window is build sensitive), and `--fragments-only` (download the
+  fragment files and keep them without extracting features again).
+  The FRAGMA channel needs exactly that: the cleavage profile is read
+  from the fragment file, and the methylation cohort's features already
+  exist as decoded matrices.
+
 - **The README now states what the bisulfite-free ablation is, what it
   measures and what it does not.** The new section gives the biological
   motivation (a methylated CpG is protected from the nuclease that

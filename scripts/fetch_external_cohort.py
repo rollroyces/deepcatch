@@ -117,14 +117,23 @@ def fetch_seqruns(api: str = API, page_size: int = 100) -> list[dict]:
     return rows
 
 
-def frag_url(seqrun_id: int) -> str:
-    return f"{S3}/entries/EE{seqrun_id}/hg38/EE{seqrun_id}.hg38.frag.tsv.bgz"
+def frag_url(seqrun_id: int, build: str = "hg38") -> str:
+    """The fragment file's URL for a seqrun and a genome build.
+
+    The bucket serves both builds. Which one is right depends on the
+    other data the fragments are paired with: the FinaleMe methylation
+    matrices are hg19, so the fragments they are paired with have to be
+    hg19 too (the audit's R2 -- a CpG-anchored window is build
+    sensitive, so mixing the two silently moves every CpG).
+    """
+    return (f"{S3}/entries/EE{seqrun_id}/{build}/"
+            f"EE{seqrun_id}.{build}.frag.tsv.bgz")
 
 
-def frag_size_mb(seqrun_id: int) -> float | None:
+def frag_size_mb(seqrun_id: int, build: str = "hg38") -> float | None:
     """HEAD the object; returns size in MB, or None if not accessible."""
     try:
-        req = urllib.request.Request(frag_url(seqrun_id), method="HEAD")
+        req = urllib.request.Request(frag_url(seqrun_id, build), method="HEAD")
         with urllib.request.urlopen(req, timeout=45) as u:
             n = u.headers.get("Content-Length")
             return int(n) / 1e6 if n else None
@@ -197,6 +206,28 @@ def select_cohort(rows: list[dict], publications: set[int],
     return selected
 
 
+def read_seqruns_file(path: str) -> list[dict]:
+    """The jobs for a named list of seqrun ids.
+
+    The file holds one seqrun id per line, optionally followed by a tab
+    and the sample's name. The names matter: the cleavage profiles are
+    written per sample, and the methylation matrices are keyed by the
+    same names, so the two have to line up.
+    """
+    jobs: list[dict] = []
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            seqrun_id = int(parts[0].split()[0])
+            name = parts[1].strip() if len(parts) > 1 else f"EE{seqrun_id}"
+            jobs.append({"seqrun_id": seqrun_id, "sample": name,
+                         "publication": None, "disease": None, "label": None})
+    return jobs
+
+
 def existing_stats(features_dir: str, sample: str) -> dict | None:
     """The extraction stats for a sample already on disk, or None.
 
@@ -228,18 +259,30 @@ def existing_stats(features_dir: str, sample: str) -> dict | None:
 
 def download_and_extract(job: dict, out_dir: str, raw_dir: str,
                          max_mb: float, keep_raw: bool,
-                         skip_existing: bool = False) -> dict:
-    """Download one sample's fragment file, extract its features, clean up."""
+                         skip_existing: bool = False,
+                         build: str = "hg38",
+                         fragments_only: bool = False) -> dict:
+    """Download one sample's fragment file, extract its features, clean up.
+
+    ``fragments_only`` keeps the fragment file and skips the feature
+    extraction: the FRAGMA channel reads the fragment file itself, and
+    a cohort whose features already exist (the methylation cohort's
+    matrices are decoded from other data) does not need them extracted
+    again.
+    """
     sid = job["seqrun_id"]
     sample = job["sample"]
-    raw = os.path.join(raw_dir, f"{sample}.frag.tsv.bgz")
+    raw = os.path.join(raw_dir, f"{sample}.{build}.frag.tsv.bgz")
     t0 = time.time()
     try:
-        size = frag_size_mb(sid)
+        size = frag_size_mb(sid, build)
         if size is None:
             return {**job, "status": "s3-unavailable"}
         if size > max_mb:
             return {**job, "status": "too-large", "size_mb": round(size, 1)}
+        if fragments_only and os.path.exists(raw):
+            return {**job, "status": "ok", "size_mb": round(size, 1),
+                    "seconds": 0.0, "reused_existing_fragments": True}
         if skip_existing:
             stats = existing_stats(os.path.join(out_dir, "features"), sample)
             if stats is not None:
@@ -248,7 +291,11 @@ def download_and_extract(job: dict, out_dir: str, raw_dir: str,
                 return {**job, **stats, "status": "ok",
                         "size_mb": round(size, 1), "seconds": 0.0,
                         "reused_existing_features": True}
-        urllib.request.urlretrieve(frag_url(sid), raw)
+        urllib.request.urlretrieve(frag_url(sid, build), raw)
+        if fragments_only:
+            return {**job, "status": "ok", "size_mb": round(size, 1),
+                    "build": build,
+                    "seconds": round(time.time() - t0, 1)}
         stats = extract_sample(raw, os.path.join(out_dir, "features"), sample)
         if not keep_raw:
             os.remove(raw)
@@ -289,6 +336,26 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--keep-raw", action="store_true")
     ap.add_argument(
+        "--build", default="hg38", choices=["hg19", "hg38"],
+        help=("the genome build of the fragment files. The bucket serves "
+              "both; pick the one the other data they are paired with "
+              "uses, because a CpG-anchored window is build sensitive "
+              "(the audit's R2)."))
+    ap.add_argument(
+        "--fragments-only", action="store_true",
+        help=("download the fragment files and keep them, without "
+              "extracting features. This is what the FRAGMA channel "
+              "needs: it reads the fragment file itself, and a cohort "
+              "whose features already exist does not need them "
+              "extracted again."))
+    ap.add_argument(
+        "--seqruns-file", default=None,
+        help=("a file of seqrun ids to fetch, one per line, optionally "
+              "'<seqrun_id>\t<sample_name>'. Use this to fetch a named "
+              "cohort -- the 31-sample methylation cohort, whose "
+              "fragments the FRAGMA channel needs -- instead of a "
+              "publication-selected one."))
+    ap.add_argument(
         "--skip-existing",
         action="store_true",
         help=("reuse the features of samples already extracted into "
@@ -307,27 +374,40 @@ def main() -> int:
     os.makedirs(raw_dir, exist_ok=True)
     os.makedirs(os.path.join(out_dir, "features"), exist_ok=True)
 
-    print(f"[1/4] querying FinaleDB seqruns ...", flush=True)
-    rows = fetch_seqruns()
-    print(f"      {len(rows)} seqruns")
+    if args.seqruns_file:
+        # A named cohort: the seqruns are given, so the API is not
+        # needed and the selection is not a publication quota.
+        cohort = read_seqruns_file(args.seqruns_file)
+        print(f"[1/4] named cohort: {len(cohort)} seqruns from "
+              f"{args.seqruns_file}", flush=True)
+        rows = []
+    else:
+        print(f"[1/4] querying FinaleDB seqruns ...", flush=True)
+        rows = fetch_seqruns()
+        print(f"      {len(rows)} seqruns")
 
-    print(f"[2/4] selecting held-out plasma cohort from publications "
-          f"{sorted(args.publications)} ...", flush=True)
-    quotas: dict[int, int] = {}
-    for part in args.quota.split(","):
-        part = part.strip()
-        if not part:
-            continue
-        pub, _, n = part.partition("=")
-        quotas[int(pub)] = int(n)
-    for pub in args.publications:
-        quotas.setdefault(pub, args.max_per_publication)
-    print(f"      per-publication quota: {quotas}")
-    cohort = select_cohort(rows, set(args.publications), quotas, args.max_mb)
-    counts = Counter((c["publication"], c["disease"], c["label"]) for c in cohort)
-    for (pub, dis, lab), n in sorted(counts.items()):
-        print(f"      pub {pub:<3} {dis:<34} label={lab} n={n}")
-    print(f"      total selected: {len(cohort)}")
+    if args.seqruns_file:
+        print(f"[2/4] the named cohort is used as it is "
+              f"({len(cohort)} samples, {args.build})", flush=True)
+    else:
+        print(f"[2/4] selecting held-out plasma cohort from publications "
+              f"{sorted(args.publications)} ...", flush=True)
+        quotas: dict[int, int] = {}
+        for part in args.quota.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            pub, _, n = part.partition("=")
+            quotas[int(pub)] = int(n)
+        for pub in args.publications:
+            quotas.setdefault(pub, args.max_per_publication)
+        print(f"      per-publication quota: {quotas}")
+        cohort = select_cohort(rows, set(args.publications), quotas, args.max_mb)
+        counts = Counter((c["publication"], c["disease"], c["label"])
+                         for c in cohort)
+        for (pub, dis, lab), n in sorted(counts.items()):
+            print(f"      pub {pub:<3} {dis:<34} label={lab} n={n}")
+        print(f"      total selected: {len(cohort)}")
     if not cohort:
         print("nothing selected")
         return 1
@@ -338,7 +418,9 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
         results = list(ex.map(
             lambda j: download_and_extract(j, out_dir, raw_dir, args.max_mb,
-                                           args.keep_raw, args.skip_existing),
+                                           args.keep_raw, args.skip_existing,
+                                           build=args.build,
+                                           fragments_only=args.fragments_only),
             cohort))
     ok = [r for r in results if r["status"] == "ok"]
     print(f"      extracted {len(ok)}/{len(cohort)} in {time.time() - t0:.0f}s")
@@ -351,6 +433,8 @@ def main() -> int:
         "source": "FinaleDB (public API + public S3), no IRB required",
         "training_publications_excluded": sorted(TRAINING_PUBLICATIONS),
         "publications": sorted(args.publications),
+        "build": args.build,
+        "fragments_only": bool(args.fragments_only),
         "n_extracted": len(ok),
         "n_selected": len(cohort),
         "samples": ok,
