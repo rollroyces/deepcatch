@@ -187,6 +187,37 @@ cross-check against a cleavage-derived signal.
 | Per-sample score arms | `src/fragmentomics/fusion_ablation.py` | where a FRAGMA arm is added |
 | Late-fusion functions | `src/foundation/regularized_fusion.py` | where a third channel is combined |
 
+### 3b. What the Phase 2 build has to work with (measured)
+
+| Dependency | Present | Note |
+|---|---|---|
+| numpy 2.4.4, pandas 3.0.2 | yes | the chunked reader already uses them |
+| pyarrow 25.0.1 | yes | the Parquet input path needs no new install |
+| **polars** | **no** | not installed: the extractor is planned on numpy + pyarrow, and polars is not assumed |
+| pysam 0.24.1 | yes | BAM input, if a BAM cohort is added later |
+| torch 2.11.0 | yes | the two encoders |
+| matplotlib 3.10.8 | yes | the two figures |
+
+The references are reachable but in two different shapes, which the
+extractor's `--reference` flag has to accept:
+
+- **hg19** is a symlink into the network share
+  (`~/.hermes/.local/finaleme/hg19.fa` -> the share's
+  `inputs/finaleme/hg19.fa`), with a **local** `.fai` beside it and a
+  `.2bit` for the random access;
+- **hg38** is a 3.0 GB file on the share itself, with its `.fai` beside
+  it.
+
+The CpG index is not the expensive part, and this was measured rather
+than assumed: with the `.fai`'s offsets, a byte-level scan of one
+chromosome finds its CG dinucleotides in **0.62 s for chr21** (48.1 Mb,
+180,504 CpGs) and 2.68 s for chr1 (249.3 Mb, 1,035,520 CpGs). A
+whole-genome index is one pass, about half a minute. The cost in this
+pipeline is therefore the **join** between 37-290 M fragment ends and
+that index -- which is why the plan vectorises the join
+(`np.searchsorted` against a sorted CpG array, `np.add.at` into the
+window counts) instead of looping over fragments.
+
 **Not on this machine:** the raw fragments of the *training* cohort
 (FinaleDB 6+8, 627 samples, 38,774,835 fragments each). Only the extracted
 features are cached locally; the fragments are rebuilt from the public
