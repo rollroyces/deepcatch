@@ -168,48 +168,75 @@ The channel-level measurements, by the repository's own protocol (a
 leave-one-out logistic model on the per-sample summary statistics, the
 same estimator `scripts/methylation_cohort_channel.py` uses):
 
-| Channel | AUROC |
-|---|---:|
-| Explicit methylation (the 5 summary statistics) | 0.9444 |
-| Cleavage-inferred methylation (CNN) | 0.9444 |
-| Cleavage-inferred methylation (attention) | 0.8889 |
-| Fragmentomics (the tumour-naive score) | 0.9444 |
-| The covered-CpG count alone | 0.0427 |
-| The observation depth alone | 0.9701 |
+| Channel | AUROC | AUROC, depth-matched |
+|---|---:|---:|
+| Explicit methylation (the 5 summary statistics) | 0.9444 | 0.9444 |
+| Cleavage-inferred methylation (CNN) | 0.9444 | 0.9444 |
+| Cleavage-inferred methylation (attention) | 0.8889 | 0.8803 |
+| Fragmentomics (the tumour-naive score) | 0.9444 | 0.9444 |
+| The covered-CpG count alone | 0.9444 | 0.5000 |
+| The observation depth alone | 0.9444 | 0.9444 |
 
-Two things to read carefully.
+**The right-hand column is the plan's R7, and it is what the confound
+is.** The left-hand column's "covered-CpG count alone" is the
+repository's own `cpgs_covered_only_auc_loo` baseline — the same
+estimator as the channel's number, so the two are comparable, and the
+count separates the arms exactly as well as the channel does. (The
+count separates them *in reverse*: the controls' matched CpGs run
+2,417-3,396 and the cancers' 416-1,101, so a model that reads the
+count learns the sign that separates the arms.) The repository's own
+published channel on these same 31 samples reports the same equality —
+`beta_summary_auc_loo` 0.9444 and `cpgs_covered_only_auc_loo` 0.9444
+in `results/methylation_cohort_channel.json`.
 
-**The substitution works.** The cleavage-inferred channel reproduces
-the explicit channel's own score exactly with the CNN encoder. That is
-the question the ablation was built to answer, and on this cohort the
-answer is yes.
+Depth-matching is what makes the comparison decisive. The plan's R7
+requires it — the methylation channel is depth-matched, and a FRAGMA
+channel inherits the same obligation — and this run applies it: every
+sample is capped at the smallest matched-CpG count (416), so the
+covered-CpG count carries **no information at all** (0.5000, a
+constant). The explicit channel's 0.9444 does not move.
 
-**And the thing it reproduces is a confound.** The covered-CpG count
-*on its own* separates the two arms almost perfectly, in reverse
-(AUROC 0.0427): the controls' matched CpGs run 2,417-3,396 and the
-cancers' 416-1,101. The explicit methylation channel's apparent signal
-is the same thing wearing a different hat -- which is the repository's
-own earlier finding that this cohort's methylation channel is a
-measured null whose score equals the coverage baseline.
+So the covered-CpG count is *not* what the channel is reading. What
+survives the match is the **observation depth**: the mean number of
+reads per CpG, which is 1.00-1.03 for the controls and 1.43-2.35 for
+the cases, and which separates the arms on its own (0.9444 by the
+repository's estimator; 0.9872 as a raw AUROC). The beta summary is a
+restatement of it: after the match, the observation depth still
+explains 80% of the variance of every one of the five statistics.
+
+The mechanism is measurable. The decoder emits a hard 0/1 state per
+locus, so the summary over a locus set is the *fraction of that set
+called methylated*, and the call at a locus depends on how many reads
+back it: pooled over the cohort, the mean predicted beta is 0.9424 at
+one read, 0.9853 at two and 0.9926 at three or more. The two arms'
+libraries sit at different observation depths, so they carry different
+fractions, and the summary reads the library.
 
 The decisive detail is **T99**. It is a colorectal cancer sample whose
 library looks like the controls': 3,239 matched CpGs against the
 controls' 2,417-3,396, a mean methylation of 0.9355 against their
 0.9299-0.9511, an observation depth of 1.02 against the cases' 1.4-2.4,
-and a fragment-size ratio inside the control band. It is the exception
-in *every* channel at once -- the coverage, the explicit methylation,
-the observation depth and the fragmentomics channel. A tumour signal
-would not spare exactly the sample whose library preparation is
+and a fragment-size ratio inside the control band. Inside the band of
+the controls' observation depth (which holds 13 controls and exactly
+one case, T99), **every one of T99's five summary statistics falls
+inside the controls' range** — it is not separable from them at all.
+And it is the exception in *every* channel at once: every mode, in
+both arms and both encoders, misranks T99 and nothing else. A tumour
+signal would not spare exactly the sample whose library preparation is
 different.
 
 So the honest reading of this cohort is: **the FRAGMA channel is a
-coverage detector here, and it matches the explicit channel because the
+library detector here, and it matches the explicit channel because the
 explicit channel is one too.** The equivalence is real; the measurement
-it is made on cannot separate the tumour from the library.
+it is made on cannot separate the tumour from the library. The
+substitution preserves the channel's behaviour exactly — which is the
+question the ablation was built to answer, and on this cohort the
+answer is yes.
 
 The plan's third arm is **absent**: these samples carry no somatic
 mutations, so the panel channel cannot be computed for them. The result
-artefact is `results/fragma_cohort_ablation.json`.
+artefact is `results/fragma_cohort_ablation.json`; the depth-matched
+pass is in its `depth_matched` block.
 
 ## 6. What is measured, and what is not
 

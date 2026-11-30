@@ -1,6 +1,321 @@
 {
   "cohort": "finaleme 31-sample bisulfite cohort (hg19, chr22)",
-  "generated_at": "2026-11-30T17:14:46+0800",
+  "depth_matched": {
+    "cpgs_cap": 416,
+    "results": [
+      {
+        "channel_auc": {
+          "coverage_only": 0.5,
+          "explicit_beta_mean_only": 0.9487,
+          "explicit_methylation": 0.9444,
+          "fragma_beta_mean_only": 0.0556,
+          "fragma_methylation": 0.9444,
+          "fragmentomics": 0.9444,
+          "observations_only": 0.9872
+        },
+        "encoder": "cnn",
+        "epochs": 5,
+        "label_permutation_control": {
+          "coverage_only": 0.5,
+          "explicit_methylation": 0.5919,
+          "n_permutations": 200
+        },
+        "modes": {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9057,
+            "scores": [
+              0.10282,
+              0.150301,
+              0.148272,
+              0.15106,
+              0.150217,
+              0.151178,
+              0.152972,
+              0.155902,
+              0.158869,
+              0.156323,
+              0.297989,
+              0.406824,
+              0.143804,
+              0.150224,
+              0.634951,
+              0.920233,
+              0.921374,
+              0.919587,
+              0.921635,
+              0.921179,
+              0.919985,
+              0.921348,
+              0.92275,
+              0.924228,
+              0.923058,
+              0.919743,
+              0.921002,
+              0.924792,
+              0.923176,
+              0.9261,
+              0.925571
+            ]
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9025,
+            "scores": [
+              0.077822,
+              0.136271,
+              0.127855,
+              0.29823,
+              0.108671,
+              0.200206,
+              0.138265,
+              0.109739,
+              0.106498,
+              0.161962,
+              0.317981,
+              0.445477,
+              0.155569,
+              0.100813,
+              0.910517,
+              0.917688,
+              0.906863,
+              0.916918,
+              0.902866,
+              0.911179,
+              0.889933,
+              0.914587,
+              0.904128,
+              0.884925,
+              0.91398,
+              0.915898,
+              0.913644,
+              0.914274,
+              0.890999,
+              0.899136,
+              0.881979
+            ]
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959,
+            "scores": [
+              0.0,
+              6e-06,
+              0.002938,
+              9e-06,
+              9.9e-05,
+              0.001075,
+              0.003903,
+              0.000789,
+              4e-05,
+              1e-05,
+              0.396498,
+              0.608989,
+              0.000251,
+              0.001899,
+              1.0,
+              0.999903,
+              1.0,
+              1.0,
+              1.0,
+              0.999999,
+              0.999993,
+              1.0,
+              0.999999,
+              1.0,
+              1.0,
+              0.99999,
+              0.999335,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "n_cancer": 18,
+        "n_control": 13,
+        "n_matched_cpgs": {
+          "max": 416,
+          "median": 416,
+          "min": 416
+        },
+        "n_samples": 31,
+        "per_seed": [
+          {
+            "bisulfite_free_fragma": {
+              "auc": 0.9444,
+              "pearson_r": 0.9057
+            },
+            "full_multimodal": {
+              "auc": 0.9444,
+              "pearson_r": 0.9025
+            },
+            "no_methylation_baseline": {
+              "auc": 0.9444,
+              "pearson_r": 0.8959
+            }
+          }
+        ]
+      },
+      {
+        "channel_auc": {
+          "coverage_only": 0.5,
+          "explicit_beta_mean_only": 0.9487,
+          "explicit_methylation": 0.9444,
+          "fragma_beta_mean_only": 0.0855,
+          "fragma_methylation": 0.8803,
+          "fragmentomics": 0.9444,
+          "observations_only": 0.9872
+        },
+        "encoder": "attention",
+        "epochs": 5,
+        "label_permutation_control": {
+          "coverage_only": 0.5,
+          "explicit_methylation": 0.5919,
+          "n_permutations": 200
+        },
+        "modes": {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.8324,
+            "scores": [
+              0.129999,
+              0.162846,
+              0.580683,
+              0.156799,
+              0.214814,
+              0.158565,
+              0.174206,
+              0.211085,
+              0.179467,
+              0.179227,
+              0.250835,
+              0.452441,
+              0.15516,
+              0.115447,
+              0.586363,
+              0.753569,
+              0.667819,
+              0.668051,
+              0.669789,
+              0.667525,
+              0.928416,
+              0.932541,
+              0.932156,
+              0.929344,
+              0.931319,
+              0.925232,
+              0.928021,
+              0.932963,
+              0.932895,
+              0.931963,
+              0.553018
+            ]
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9025,
+            "scores": [
+              0.077822,
+              0.136271,
+              0.127855,
+              0.29823,
+              0.108671,
+              0.200206,
+              0.138265,
+              0.109739,
+              0.106498,
+              0.161962,
+              0.317981,
+              0.445477,
+              0.155569,
+              0.100813,
+              0.910517,
+              0.917688,
+              0.906863,
+              0.916918,
+              0.902866,
+              0.911179,
+              0.889933,
+              0.914587,
+              0.904128,
+              0.884925,
+              0.91398,
+              0.915898,
+              0.913644,
+              0.914274,
+              0.890999,
+              0.899136,
+              0.881979
+            ]
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959,
+            "scores": [
+              0.0,
+              6e-06,
+              0.002938,
+              9e-06,
+              9.9e-05,
+              0.001075,
+              0.003903,
+              0.000789,
+              4e-05,
+              1e-05,
+              0.396498,
+              0.608989,
+              0.000251,
+              0.001899,
+              1.0,
+              0.999903,
+              1.0,
+              1.0,
+              1.0,
+              0.999999,
+              0.999993,
+              1.0,
+              0.999999,
+              1.0,
+              1.0,
+              0.99999,
+              0.999335,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "n_cancer": 18,
+        "n_control": 13,
+        "n_matched_cpgs": {
+          "max": 416,
+          "median": 416,
+          "min": 416
+        },
+        "n_samples": 31,
+        "per_seed": [
+          {
+            "bisulfite_free_fragma": {
+              "auc": 0.9444,
+              "pearson_r": 0.8324
+            },
+            "full_multimodal": {
+              "auc": 0.9444,
+              "pearson_r": 0.9025
+            },
+            "no_methylation_baseline": {
+              "auc": 0.9444,
+              "pearson_r": 0.8959
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "generated_at": "2026-11-30T18:51:44+0800",
   "panel_arm": "absent: these samples carry no somatic mutations, so the panel channel cannot be computed for them",
   "protocol": "leave-one-sample-out; the FRAGMA channel is cross-fitted inside each fold; every mode is scored on the same out-of-fold samples",
   "results": [
@@ -24,6 +339,7 @@
       "modes": {
         "bisulfite_free_fragma": {
           "auc": 0.9444,
+          "pearson_r": 0.9077,
           "scores": [
             0.100751,
             0.151501,
@@ -60,6 +376,7 @@
         },
         "full_multimodal": {
           "auc": 0.9444,
+          "pearson_r": 0.9075,
           "scores": [
             0.086078,
             0.165931,
@@ -96,6 +413,7 @@
         },
         "no_methylation_baseline": {
           "auc": 0.9444,
+          "pearson_r": 0.8959,
           "scores": [
             0.0,
             6e-06,
@@ -138,7 +456,23 @@
         "median": 1073,
         "min": 416
       },
-      "n_samples": 31
+      "n_samples": 31,
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.9077
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9075
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959
+          }
+        }
+      ]
     },
     {
       "channel_auc": {
@@ -160,6 +494,7 @@
       "modes": {
         "bisulfite_free_fragma": {
           "auc": 0.9444,
+          "pearson_r": 0.8924,
           "scores": [
             0.114,
             0.160229,
@@ -196,6 +531,7 @@
         },
         "full_multimodal": {
           "auc": 0.9444,
+          "pearson_r": 0.9075,
           "scores": [
             0.086078,
             0.165931,
@@ -232,6 +568,7 @@
         },
         "no_methylation_baseline": {
           "auc": 0.9444,
+          "pearson_r": 0.8959,
           "scores": [
             0.0,
             6e-06,
@@ -274,8 +611,24 @@
         "median": 1073,
         "min": 416
       },
-      "n_samples": 31
+      "n_samples": 31,
+      "per_seed": [
+        {
+          "bisulfite_free_fragma": {
+            "auc": 0.9444,
+            "pearson_r": 0.8924
+          },
+          "full_multimodal": {
+            "auc": 0.9444,
+            "pearson_r": 0.9075
+          },
+          "no_methylation_baseline": {
+            "auc": 0.9444,
+            "pearson_r": 0.8959
+          }
+        }
+      ]
     }
   ],
-  "wall_seconds": 961.5
+  "wall_seconds": 1255.7
 }

@@ -31,23 +31,58 @@ the archive is what the release cites.
   cohort.
 
   **And the behaviour it preserves is a confound, which the numbers
-  above make visible.** The covered-CpG count on its own separates the
-  two arms (AUROC 0.0427 -- perfectly, in reverse), and the one
-  colorectal-cancer sample whose library looks like the controls'
-  (T99: 3,239 matched CpGs against the controls' 2,417-3,396, and a
-  mean methylation of 0.9355 against their 0.9299-0.9511) is the
-  exception in *every* channel -- the coverage, the explicit
-  methylation, the observation depth and the fragmentomics channel
-  alike. A tumour signal would not spare exactly the sample whose
-  library preparation is different. This cohort therefore measures
+  above make visible.** The one colorectal-cancer sample whose library
+  looks like the controls' (T99: 3,239 matched CpGs against the
+  controls' 2,417-3,396, and a mean methylation of 0.9355 against their
+  0.9299-0.9511) is the exception in *every* channel -- the coverage,
+  the explicit methylation, the observation depth and the fragmentomics
+  channel alike. A tumour signal would not spare exactly the sample
+  whose library preparation is different. This cohort therefore measures
   library preparation, not tumour biology, and the honest reading is
-  that the FRAGMA channel is a coverage detector on it: it matches the
+  that the FRAGMA channel is a library detector on it: it matches the
   explicit channel because the explicit channel is one too.
 
   The panel arm of the plan's three-way table is **absent**, and the
   reason is recorded: these samples carry no somatic mutations, so the
   panel channel cannot be computed for them. The result artefact is
   `results/fragma_cohort_ablation.json`.
+
+### Fixed
+
+- **The cohort ablation now applies the plan's R7, and the confound is
+  attributed to the right quantity.** R7 requires the FRAGMA channel to
+  be depth-matched like the explicit one; the real-cohort run did not do
+  it, and it quoted the covered-CpG count's **raw** AUROC (0.0427,
+  perfectly separating in reverse) beside channel numbers measured with
+  the repository's own leave-one-out logistic estimator -- two
+  different estimators in one table.
+
+  `real_cohort.py` grew `depth_match_samples()` and a `--depth-match`
+  pass: every sample is capped at the smallest matched-CpG count (416),
+  so the count carries no information at all. The result is in the
+  artefact's `depth_matched` block.
+
+  **The covered-CpG count is not what the channel reads.** As run, the
+  count separates the arms exactly as well as the channel does (0.9444
+  by the repository's estimator -- the same equality the repository's own
+  published channel reports in
+  `results/methylation_cohort_channel.json`). Depth-matched, the count
+  drops to 0.5000 and **the explicit channel's 0.9444 does not move**.
+  What survives is the **observation depth** (0.9444 by the same
+  estimator; 0.9872 as a raw AUROC), which explains 80% of the
+  variance of every one of the five beta statistics even after the
+  match. The mechanism is measured: the decoder emits a hard 0/1 state
+  per locus, so the summary is the fraction of a locus set called
+  methylated, and the call at a locus depends on how many reads back
+  it (mean predicted beta 0.9424 at one read, 0.9853 at two, 0.9926 at
+  three or more).
+
+  The corrected reading is therefore *stronger*, not weaker: inside the
+  band of the controls' observation depth -- 13 controls and exactly one
+  case, T99 -- **every one of T99's five statistics falls inside the
+  controls' range**, and every mode, in both arms and both encoders,
+  misranks T99 and nothing else. The substitution preserves the
+  channel's behaviour exactly; the behaviour is a library detector.
 
 - **FinaleDB writes the chromosome names in two conventions, and the
   repository read only one of them.** The hg38 fragment files say

@@ -1250,3 +1250,51 @@ def test_the_cohort_loader_joins_the_two_signals(tmp_path):
     assert sample.positions.tolist() == [100, 200]
     assert sample.beta.tolist() == [1.0, 0.0]
     assert sample.n_observations.tolist() == [2, 1]
+
+
+def test_the_depth_matched_cohort_caps_every_sample_at_the_same_count():
+    """Every sample keeps the same number of CpGs, and the same loci.
+
+    The plan's R7: the methylation channel is depth-matched, and a
+    FRAGMA channel inherits the same obligation -- a profile's
+    magnitude scales with depth, so an un-matched score is a depth
+    detector. Two things have to hold. Every sample must end with
+    *exactly* the cap (an integer stride leaves some samples a few
+    rows short, and the count is what the match removes), and the
+    channels must still describe the same loci, so the cleavage
+    profile, the beta and the observation counts are sliced together.
+    """
+    from src.fragma_ablation import real_cohort as rc
+
+    def sample(name, label, n):
+        return rc.CohortSample(
+            name=name, label=label, disease="Colorectal cancer",
+            positions=np.arange(n, dtype=np.int64) * 10,
+            profile=np.arange(n * 11, dtype=np.float64).reshape(n, 11),
+            beta=np.linspace(0.0, 1.0, n), sequence=np.zeros((n, 11)),
+            n_observations=np.arange(1, n + 1, dtype=np.float64),
+            features=np.empty(0))
+
+    samples = [sample("A", 1, 10), sample("B", 0, 4), sample("C", 1, 7)]
+    capped = rc.depth_match_samples(samples)
+    assert [int(s.beta.size) for s in capped] == [4, 4, 4]
+
+    # The slices stay aligned: every row of the profile, the beta and
+    # the observation count belongs to the same locus.
+    for original, capped_sample in zip(samples, capped):
+        for i in range(capped_sample.beta.size):
+            locus = int(capped_sample.positions[i])
+            j = int(np.where(original.positions == locus)[0][0])
+            assert capped_sample.beta[i] == original.beta[j]
+            assert capped_sample.n_observations[i] == original.n_observations[j]
+            assert np.array_equal(capped_sample.profile[i],
+                                  original.profile[j])
+        assert capped_sample.beta.size == capped_sample.profile.shape[0]
+        assert capped_sample.beta.size == capped_sample.n_observations.size
+
+    # The retained loci span the sample's range rather than clustering
+    # at one end: the first and the last are kept.
+    assert capped[0].positions[0] == samples[0].positions[0]
+    assert capped[0].positions[-1] == samples[0].positions[-1]
+    # And they are distinct, so the cap is really the cap.
+    assert len(set(capped[0].positions.tolist())) == 4

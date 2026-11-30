@@ -17,10 +17,18 @@ same way:
   cleavage profile and the local sequence context.
 
 Restricting both channels to the same CpGs is the point: the explicit
-channel's measured signal on this cohort is the **coverage** (the
+channel's measured signal on this cohort is a **library** property (the
 repository's own finding -- its beta-summary AUC equals the
 covered-CpG-count baseline), and a comparison over different CpG sets
 would be comparing two different quantities.
+
+The cohort is also scored **depth-matched** (the plan's R7): every
+sample is capped at the smallest matched-CpG count, so the covered-CpG
+count carries no information at all and the observation depth is what
+remains. Both passes are in the artefact, because the difference
+between them is the measurement: the count's separating power is a
+property of the library's size, and the channel's score does not move
+when the count is neutralised.
 
 The protocol
 ------------
@@ -50,12 +58,13 @@ fragmentomics + methylation, and the report says so.
 What this does NOT say
 ----------------------
 This cohort's explicit methylation channel is a **null**: its
-leave-one-out AUC equals the coverage baseline, because the publicly
-reachable libraries' size selection removes the digestion signature the
-methylation is read from. So a FRAGMA channel that matches the
-explicit channel's AUC is *matching a null*. What the comparison
-answers is whether the substitution preserves the channel's behaviour,
-not whether the channel carries a clinical signal.
+leave-one-out AUC equals the library baseline (the covered-CpG count
+as run, and the observation depth once the count is depth-matched),
+because the publicly reachable libraries' size selection removes the
+digestion signature the methylation is read from. So a FRAGMA channel
+that matches the explicit channel's AUC is *matching a null*. What the
+comparison answers is whether the substitution preserves the channel's
+behaviour, not whether the channel carries a clinical signal.
 """
 from __future__ import annotations
 
@@ -80,6 +89,7 @@ __all__ = [
     "CohortSample",
     "FRAGMA_MODES",
     "build_channels",
+    "depth_match_samples",
     "load_cohort",
     "run_cohort_ablation",
     "summarise_betas",
@@ -270,6 +280,52 @@ def summarise_betas(betas: np.ndarray) -> np.ndarray:
         float((betas > 0.5).mean()),
         float((betas >= 0.999).mean()),
     ], dtype=np.float64)
+
+
+def depth_match_samples(
+    samples: Sequence[CohortSample],
+    cap: Optional[int] = None,
+) -> List[CohortSample]:
+    """Cap every sample at the same number of CpGs.
+
+    The plan's R7: the explicit-methylation channel removes the
+    coverage confound by depth-matching each sample's summary to the
+    same number of CpGs, and a FRAGMA channel inherits the same
+    obligation -- a profile's magnitude scales with depth, so an
+    un-matched score is a depth detector.
+
+    The repository's own rule (`scripts/methylation_cohort_channel.py`'s
+    ``summarise(max_cpgs=cap)``) keeps every k-th CpG, so the retained
+    set still spans the genome. This keeps the same idea, but the
+    indices are spread evenly **and include both ends**, so every
+    sample keeps exactly ``cap`` CpGs: an integer stride leaves some
+    samples a few rows short, and the count is what the match is meant
+    to remove.
+
+    The CpGs are dropped, not the values: the cleavage profile, the
+    decoded methylation, the sequence and the observation counts are
+    all sliced on the same indices, so the two channels still describe
+    the same loci.
+    """
+    counts = [int(s.beta.size) for s in samples]
+    if cap is None:
+        cap = min(counts) if counts else 0
+    if cap <= 0:
+        return list(samples)
+    out: List[CohortSample] = []
+    for sample in samples:
+        n = sample.beta.size
+        if n <= cap:
+            out.append(sample)
+            continue
+        idx = np.linspace(0, n - 1, cap).astype(np.int64)
+        out.append(CohortSample(
+            name=sample.name, label=sample.label, disease=sample.disease,
+            positions=sample.positions[idx], profile=sample.profile[idx],
+            beta=sample.beta[idx], sequence=sample.sequence[idx],
+            n_observations=sample.n_observations[idx],
+            features=sample.features))
+    return out
 
 
 def build_channels(samples: Sequence[CohortSample]) -> Dict[str, np.ndarray]:
@@ -551,8 +607,18 @@ def run_cohort_ablation(
     for mode, values in scores.items():
         result["modes"][mode] = {
             "auc": round(auc(values), 4),
+            "pearson_r": round(
+                float(np.corrcoef(y, values)[0, 1]), 4) if len(y) > 1 else 0.0,
             "scores": [round(float(v), 6) for v in values],
         }
+    # The per-seed block, in the shape the depth figure's second panel
+    # reads: one entry per seed, each mapping every mode to its AUC and
+    # its Pearson r against the label.
+    result["per_seed"] = [{
+        mode: {"auc": result["modes"][mode]["auc"],
+               "pearson_r": result["modes"][mode]["pearson_r"]}
+        for mode in FRAGMA_MODES
+    }]
     if verbose:
         print(f"[FRAGMA] {encoder_name}: " + ", ".join(
             f"{mode}={result['modes'][mode]['auc']:.4f}"
@@ -579,6 +645,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--encoders", nargs="+", default=["cnn", "attention"])
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--depth-match", action="store_true",
+                        help="also score the depth-matched cohort (the "
+                             "plan's R7): every sample capped at the "
+                             "smallest matched-CpG count")
     parser.add_argument("--out", required=True, help="the JSON result")
     args = parser.parse_args(argv)
 
@@ -605,6 +675,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             "max": max(covered),
         }
         results.append(result)
+
+    depth_matched = None
+    if args.depth_match:
+        capped = depth_match_samples(samples)
+        cap = int(min(int(s.beta.size) for s in capped))
+        print(f"[FRAGMA] depth-matched: every sample capped at {cap} CpGs",
+              file=sys.stderr)
+        matched_results = []
+        for encoder_name in args.encoders:
+            matched = run_cohort_ablation(
+                capped, encoder_name=encoder_name, epochs=args.epochs,
+                seed=args.seed)
+            matched["n_matched_cpgs"] = {
+                "min": cap, "median": cap, "max": cap,
+            }
+            matched_results.append(matched)
+        depth_matched = {"cpgs_cap": cap, "results": matched_results}
     payload = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
@@ -616,6 +703,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                      "the panel channel cannot be computed for them",
         "results": results,
     }
+    if depth_matched is not None:
+        payload["depth_matched"] = depth_matched
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, sort_keys=True)
