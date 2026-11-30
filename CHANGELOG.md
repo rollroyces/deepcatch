@@ -12,6 +12,30 @@ below describe what that release contains.
 
 ### Added
 
+- **The FRAGMA encoder can only be trained where bisulfite methylation
+  exists, and that is a 31-sample cohort.** A cleavage-to-methylation
+  encoder is supervised: it needs, for the same samples, both the
+  cleavage profile and the explicit methylation it is supposed to
+  predict. The only place in this repository where both exist is the
+  31-sample FinaleMe cohort the methylation channel is decoded from.
+  Its matrices and labels are on disk (through a symlink to the share),
+  along with the 23 BAMs they were decoded from and one sample's raw
+  fragments; **the other 30 samples' fragments have to be re-fetched**,
+  which is a scripted operation rather than an expedition --
+  `scripts/fetch_external_cohort.py --publications 9 7 1` fetched them
+  in the first place, and those two publications are never trained on.
+  The 627-sample training cohort cannot substitute: it has no explicit
+  methylation, so there would be nothing to predict the methylation from.
+  Two consequences now state themselves in the plan: the encoder's
+  training set is at most 31 samples and must be split patient-disjoint
+  (the ablation's own no-overlap test applies to the encoder's split as
+  much as to the fusion's), and what the ablation can honestly measure
+  is **transfer, not absolute accuracy** -- whether the
+  cleavage-inferred channel still separates cancer from control at the
+  reduced depths on a cohort it never saw, rather than how close its
+  methylation estimate is to bisulfite. The README's limitations
+  section has to say exactly that.
+
 - **The screening cohort's within-cohort arm has the same leak, and the
   paper's conclusion survives it.** The PHTS sample ids carry the
   patient in their prefix (`CCF03230-01-001`), and measured on the

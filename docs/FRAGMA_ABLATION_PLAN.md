@@ -272,6 +272,53 @@ costs a re-download; the PHTS cohort on the NAS does not.
 
 ---
 
+### 3c. Where the FRAGMA encoder's training signal comes from, and how small it is
+
+A cleavage-to-methylation encoder is supervised: it needs, for the same
+samples, both the cleavage profile and the explicit methylation it is
+supposed to predict. **The only place in this repository where both
+exist for the same samples is the 31-sample FinaleMe cohort** — the
+cohort `scripts/methylation_cohort_channel.py` decodes with FinaleMe
+(18 colorectal cancer, 13 liver-transplant controls).
+
+What that cohort needs, and what is on disk:
+
+| Input | Where it is |
+|---|---|
+| the explicit methylation matrices and per-sample betas | `workspace/methylation_cohort` — a symlink to the share's `inputs/methylation_cohort` ✓ |
+| the cohort's labels (31 samples: `TBR917.rep2`, `TBR924`, `TBR1573`, …) | the same directory, `cohort_labels.tsv` ✓ |
+| the 23 per-sample BAMs the matrices were decoded from | the share's `inputs/finaleme/` ✓ |
+| one sample's raw fragments (`TBR921.hg19.frag.tsv.bgz`) | the same directory ✓ |
+| **the other 30 samples' raw fragments** | **not on disk** — they have to be re-fetched |
+
+The re-fetch is a scripted, known operation rather than an expedition:
+the cohort's samples come from the held-out publications, and
+`scripts/fetch_external_cohort.py --publications 9 7 1` is the script
+that fetched them in the first place (`TRAINING_PUBLICATIONS = {6, 8}`
+— the other two are never trained on).
+
+Two consequences the plan now states outright, because they shape
+Phase 2, Phase 3 and the README's limitations section:
+
+1. **The FRAGMA encoder's training set is at most 31 samples, and it
+   must be split patient-disjoint.** The ablation's own test (no
+   overlap between train, val and test sample ids) therefore applies to
+   the *encoder's* split as much as to the fusion's: the encoder is
+   trained on one patient-disjoint part of the 31 and scored on the
+   rest, or the ablation measures its own training data.
+2. **What the ablation can honestly measure is transfer, not absolute
+   accuracy.** With a training set of that size, the number that
+   matters is whether the cleavage-inferred channel still separates
+   cancer from control at the reduced depths on a cohort it was never
+   trained on — not how close its methylation estimate is to bisulfite.
+   The README's "Validation Scope & Limitations" has to say exactly that.
+
+The alternative — training the encoder on the 627-sample training
+cohort — is not available: that cohort has **no explicit methylation**
+for its samples, so there would be nothing to predict the methylation
+from. The FRAGMA encoder can only be supervised where bisulfite
+methylation exists, and that is a 31-sample cohort.
+
 ## 4. The plan
 
 ### 4.1 Files to add
