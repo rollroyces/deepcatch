@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import gzip
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -677,10 +676,36 @@ def test_the_downsample_is_fragment_level(tmp_path):
     with gzip.open(destination, "rt", encoding="utf-8") as handle:
         kept = [line.rstrip("\n") for line in handle]
     original = {f"{chrom}\t{start}\t{end}\t60\t+"
-               for chrom, start, end, _, _ in rows}
+                for chrom, start, end, _, _ in rows}
     assert set(kept) <= original
     assert len(kept) == len(set(kept)) == result.n_fragments_kept
     assert result.coverage_achieved > 0
+
+
+def test_the_downsampler_reads_a_header_the_extractor_reads(tmp_path):
+    """The two readers of one file agree, header or no header.
+
+    The extractor and the downsampler read the same file, and the
+    point of the shared format module is that they cannot read it two
+    different ways. A header written without its leading '#' is a
+    header: the extractor skips it, and so must the downsampler.
+    """
+    rows = [("chr1", 1000 * i, 1000 * i + 166, 60, "+") for i in range(200)]
+    for header in (None, ["chrom", "start", "end", "mapq", "strand"]):
+        source = _write_fragments(
+            tmp_path / "s.frag.bed.gz", rows, header=header)
+        # the extractor reads the rows
+        chunks = list(ce.iter_fragment_chunks(source))
+        assert sum(chunk["codes"].size for chunk in chunks) == len(rows)
+        # and so must the downsampler
+        destination = tmp_path / "small.bed.gz"
+        result = ds.downsample_fragment_file(
+            source, str(destination), coverage=0.00005, seed=4, build="hg38",
+        )
+        assert result.n_fragments_total == len(rows)
+        with gzip.open(destination, "rt", encoding="utf-8") as handle:
+            kept = [line for line in handle if not line.startswith("chrom")]
+        assert len(kept) == result.n_fragments_kept
 
 
 def test_the_downsampled_file_is_reproducible(tmp_path):

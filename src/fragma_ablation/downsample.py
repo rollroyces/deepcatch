@@ -47,7 +47,7 @@ import json
 import os
 import sys
 from dataclasses import asdict, dataclass
-from typing import Iterator, Sequence, TextIO
+from typing import Sequence, TextIO
 
 import numpy as np
 
@@ -56,6 +56,7 @@ from .cleavage_extractor import (
     ZERO_BASED_HALF_OPEN,
 )
 from .formats import (
+    ReaderSpec,
     column_positions,
     detect_reader,
     is_parquet,
@@ -245,7 +246,7 @@ def downsample_arrays(
 
 def _measure_fragments(
     path: str,
-    spec: _ReaderSpec,
+    spec: ReaderSpec,
     *,
     mapq_threshold: int,
     coordinate_system: str,

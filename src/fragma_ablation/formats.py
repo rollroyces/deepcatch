@@ -241,14 +241,21 @@ def iter_text_lines(path: str) -> Iterator[str]:
 
 
 def iter_text_rows(path: str, spec: ReaderSpec) -> Iterator[list[str]]:
-    """The tab-separated fields of every data row of a fragment file."""
+    """The tab-separated fields of every data row of a fragment file.
+
+    The header is skipped by *count*, not by looking for a '#': the
+    detected layout knows how many rows to drop, and a header written
+    without the hash has to be dropped too. Skipping by the '#' alone
+    would leave the extractor and the downsampler reading the same file
+    two different ways, which is the one thing this module exists to
+    prevent.
+    """
     start_col, end_col, mapq_col = column_positions(spec)
-    first = True
+    skipped = 0
     for line in iter_text_lines(path):
-        if first:
-            first = False
-            if line.startswith("#"):
-                continue
+        if skipped < spec.skiprows:
+            skipped += 1
+            continue
         fields = line.rstrip("\n").split("\t")
         if len(fields) <= max(start_col, end_col, mapq_col):
             continue

@@ -60,13 +60,19 @@ below describe what that release contains.
   1.13 M fragments/s on chr21. The whole-genome CpG index is 28,700,086
   sites in one 50 s threaded pass. The wall-clock, the throughput and
   the peak RSS are written into the output file, so the numbers above
-  can be checked rather than taken on trust.
+  can be checked rather than taken on trust. One caveat on the depth
+  arithmetic: the PHTS deposit contains chimeric rows -- 0.09% of the
+  rows, the longest 216 Mb -- which pull its mean fragment length up to
+  4,703 bp against a median of 179. The downsampler measures the mean
+  from the file rather than assuming it and records the coverage it
+  actually achieved, so a depth request on that cohort lands where the
+  data puts it and the number says so.
 
-- **The suite is 1088 tests, and every document that says so now says
-  1088.** The 47 new tests are `test/test_fragma_ablation.py`. The count
-  was measured, not typed: 1088 collected across `pytest src test`, 860
-  in `test/`, 903 in the fast-path gate (871 passed + 19 skipped + 13
-  deselected), 902 core and 186 deep-learning in CI. The documents were
+- **The suite is 1089 tests, and every document that says so now says
+  1089.** The 48 new tests are `test/test_fragma_ablation.py`. The count
+  was measured, not typed: 1089 collected across `pytest src test`, 861
+  in `test/`, 904 in the fast-path gate (872 passed + 19 skipped + 13
+  deselected), 903 core and 186 deep-learning in CI. The documents were
   updated one explicit replacement at a time, the methods manuscript's
   LaTeX was regenerated from its markdown, and the submission PDF was
   rebuilt (it states the count on its availability page).
@@ -83,9 +89,22 @@ below describe what that release contains.
   stated, which moves every cut by one base and complains about
   nothing. The tests pin all four, plus the window's indexing on both
   strands and at both edges (-5 and +5), plus a header row written
-  without its leading '#' (which is a header, and is skipped), and the
-  split check carries a **negative control** -- a deliberately broken
-  split -- so it cannot pass by construction.
+  without its leading '#' (which is a header, and is skipped by **both**
+  the reader and the downsampler, so the file that is measured and the
+  file that is copied are read the same way), and the split check
+  carries a **negative control** -- a deliberately broken split -- so it
+  cannot pass by construction. A fifth case is closed by the same
+  principle: a strand column holding neither '+' nor '-' is now dropped
+  rather than read as a minus strand.
+
+- **The cleavage profiles load with numpy's defaults.** The `.npz` the
+  extractor writes stored the chromosome names and the metadata as
+  object arrays, which are written as pickles -- and `numpy.load`
+  refuses to unpickle one unless the caller passes
+  `allow_pickle=True`. The file the extractor produced therefore could
+  not be read back by the default call, which is the call a consumer
+  writes. Both are text arrays now, and a test reads the file with
+  numpy's defaults and reads the metadata back out of it.
 
 - **The training loops the FRAGMA encoder has to fit into are now
   recorded.** The three that exist set the conventions it should follow

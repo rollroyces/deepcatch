@@ -48,8 +48,8 @@ A plus-strand `GC` is **not** a CpG on either strand. Its reverse
 complement is `GC` as well, so it reads as a `GC` from both sides and
 there is no CpG anywhere in it. (There are about four times as many
 `GC` dinucleotides in a human chromosome as there are CpGs, so indexing
-them would have measured cleavage at a quarter of a million
-non-CpG dinucleotides instead of at CpGs.)
+them would have measured cleavage at 1,496,587
+non-CpG dinucleotides on chr21 alone instead of at CpGs.)
 
 For a + strand CpG at `c`, a cut at `x` sits at window position
 `k = x - c`. For a - strand CpG at `c`, the same cut sits at
