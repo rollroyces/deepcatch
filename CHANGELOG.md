@@ -12,6 +12,20 @@ below describe what that release contains.
 
 ### Added
 
+- **The training loops the FRAGMA encoder has to fit into are now
+  recorded.** The three that exist set the conventions it should follow
+  rather than invent: the pretrainer's standardisation is **fitted on
+  the training split** and applied afterwards (so the cleavage
+  profile's depth-dependent scale cannot leak the test set into the
+  input), the downstream module's checkpoint shape is
+  `encoder_state_dict` / `classifier_state_dict` / `config` / ...
+  and the graph trainer's device convention is cuda -> mps -> cpu.
+  Mixed precision would be **the first in this repository** -- there is
+  no `autocast`, no `GradScaler` and no `bfloat16`/`float16` anywhere
+  in `src/` or `scripts/` today -- so the FRAGMA trainer has to fall
+  back cleanly on a CPU-only machine, because CI runs the suite without
+  a GPU.
+
 - **The FRAGMA encoder can only be trained where bisulfite methylation
   exists, and that is a 31-sample cohort.** A cleavage-to-methylation
   encoder is supervised: it needs, for the same samples, both the

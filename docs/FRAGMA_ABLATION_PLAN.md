@@ -272,6 +272,34 @@ costs a re-download; the PHTS cohort on the NAS does not.
 
 ---
 
+### 3d. The training loops the encoder has to fit into
+
+Three loops exist today, and they set the conventions the FRAGMA
+encoder should follow rather than invent:
+
+| Loop | What it does | Convention it fixes |
+|---|---|---|
+| `src/foundation/pretrain.py` (`FoundationPretrainer`) | masked-modality reconstruction | **the standardisation is fitted on the training split** (`_fit_modality_stats`) and applied afterwards (`_apply_modality_standardisation`) — a statistic computed over all samples would leak the test set into the input |
+| `src/foundation/downstream.py` (`FoundationDownstream`) | fine-tunes an encoder and adds a `ClassificationHead` | the checkpoint shape: `{"encoder_state_dict", "classifier_state_dict", "config", "n_classes", "fitted", "loss_history"}` (`save_checkpoint` / `load_checkpoint`), and the encoder is loaded by `checkpoint["encoder_state_dict"]` |
+| `src/methylation_gnn/gnn_trainer.py` (`GNNTrainer`) | a graph trainer with phases | the device convention (`cuda` → `mps` → `cpu`), `_to_device` per batch, and checkpoints written with both the model and the optimiser state |
+
+Two consequences for Phase 2 and Phase 3:
+
+- **The FRAGMA encoder's input normalisation follows the pretrainer's
+  discipline.** The cleavage profile and the local sequence context are
+  both per-CpG quantities whose scale depends on the sample's depth, so
+  their statistics have to be fitted on the encoder's training split
+  and applied to the rest -- the same rule the pretrainer already
+  follows, and the same rule the depth-matching requirement of R7
+  implies.
+- **Mixed precision would be the first in this repository.** There is
+  no `autocast`, no `GradScaler` and no `bfloat16`/`float16` anywhere
+  in `src/` or `scripts/` today. The objective asks for `torch.amp`
+  support, so the FRAGMA trainer has to be the first path that uses it
+  -- and it has to fall back cleanly on a CPU-only machine, because CI
+  runs the suite without a GPU. On CPU, `torch.amp.autocast("cpu")`
+  wants `bfloat16`, and the smoke test has to pass there.
+
 ### 3c. Where the FRAGMA encoder's training signal comes from, and how small it is
 
 A cleavage-to-methylation encoder is supervised: it needs, for the same
