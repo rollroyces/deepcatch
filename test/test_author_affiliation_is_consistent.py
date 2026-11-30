@@ -118,8 +118,8 @@ def _joss_manuscript() -> str:
     return (_REPO_ROOT / "paper.md").read_text(encoding="utf-8")
 
 
-def _joss_word_count() -> int:
-    """The JOSS paper's length, measured by the script that owns the rule.
+def _joss_word_counter():
+    """The script that owns the rule for the JOSS paper's length.
 
     `scripts/count_joss_paper_words.py` counts the prose of every section
     -- the front matter and the markdown markup excluded -- and reports the
@@ -133,7 +133,13 @@ def _joss_word_count() -> int:
         _REPO_ROOT / "scripts" / "count_joss_paper_words.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.section_words(
+    return module
+
+
+def _joss_word_count() -> int:
+    """The JOSS paper's prose length, as the script measures it."""
+    counter = _joss_word_counter()
+    return counter.section_words(
         (_REPO_ROOT / "paper.md").read_text(encoding="utf-8"))["(prose)"]
 
 
@@ -316,6 +322,18 @@ def test_the_manuscripts_declare_the_sections_and_the_assistance_their_venues_as
             f"paper/METHODS_PAPER_STATUS.md does not state the measured "
             f"{label} count ({written}); it is measured by "
             f"scripts/count_methods_paper_words.py")
+
+    # And the paper is inside the range JOSS asks for. The guidance is
+    # "The paper should be between 750-1750 words", and the reference
+    # list is not counted: JOSS's own format builds it automatically from
+    # the .bib file, below a "# References" heading that is a placeholder
+    # rather than prose.
+    limit = _joss_word_counter().MAX_WORDS
+    assert measured <= limit, (
+        f"the JOSS paper's prose is {measured} words; JOSS asks for at most "
+        f"{limit}. Cut the duplication before the substance: the Features "
+        f"intro, its validation-controls bullet and the Quality section's "
+        f"benchmark-numbers bullet each repeated another section.")
 
     # The AI usage disclosure is the one section whose CONTENT JOSS
     # checks, not just its presence: the policy asks for the tools used,

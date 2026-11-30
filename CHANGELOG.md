@@ -1389,6 +1389,19 @@ below describe what that release contains.
   audit reports exempt because they record what was said when. The check
   was verified by putting "Four" back on the page: it fails, and it
   names the file and the phrase.
+- **The JOSS paper, cut to the length JOSS asks for.** Its prose was
+  2,334 words against JOSS's 750-1,750 guidance -- a request rather than
+  a rejection, but one that costs a revision round on a review that
+  takes 1-3 months. The cut brings the prose to **1,742 words**, inside
+  the range, without removing substance: the Features intro and its
+  validation-controls bullet repeated what Software design and the
+  Quality section already said, the research-impact statement repeated
+  Code availability, and the rest was sentence tightening. Every section
+  JOSS requires, every number the registry pins to `paper.md`, and the AI
+  disclosure's content survived it unchanged. The venue map states the
+  figure the script measures, and the JOSS-format guard now checks both
+  that the row matches the paper and that the paper is within the limit,
+  so it cannot quietly grow back over the line.
 
 - **The JOSS paper's length was hand-counted, and the hand-count was
   wrong.** The venue map said the paper is **2,509 words** and **759
