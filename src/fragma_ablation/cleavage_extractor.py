@@ -566,7 +566,11 @@ def _iter_parquet_chunks(
             coordinate_system,
         )
         strand = chunk[strand_col].astype(str).str.strip().str.upper()
-        strand_sign = np.where(strand == "+", 1, -1).astype(np.int8)
+        # An unrecognised strand is dropped rather than guessed at: the
+        # text path maps anything that is neither "+" nor "-" to zero,
+        # and the two paths have to agree.
+        strand_sign = np.where(strand == "+", 1,
+                               np.where(strand == "-", -1, 0)).astype(np.int8)
         keep = strand_sign != 0
         if mapq_col:
             keep &= chunk[mapq_col].to_numpy(dtype=np.int64) >= mapq_threshold
