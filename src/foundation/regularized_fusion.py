@@ -53,6 +53,7 @@ from sklearn.model_selection import GroupKFold
 
 __all__ = [
     "regularized_late_fusion",
+    "regularized_late_fusion_3",
     "bayesian_model_average",
     "log_loss",
     "zscore",
@@ -181,6 +182,97 @@ def regularized_late_fusion(
     cal = LogisticRegression(C=1.0, max_iter=1000).fit(
         (0.5 * (zp + zf))[fit_idx].reshape(-1, 1), y[fit_idx])
     p_eq = cal.predict_proba((0.5 * (zp + zf))[score_idx].reshape(-1, 1))[:, 1]
+    score = best_shrink * p_lr + (1.0 - best_shrink) * p_eq
+    return {
+        "score": score,
+        "inner_auc": round(float(inner_auc), 4),
+        "selected_C": best_C,
+        "selected_shrink": float(best_shrink),
+        "n_inner_folds": len(splits),
+    }
+
+
+def _equal_weight_prob_3(zp: np.ndarray, zf: np.ndarray, zm: np.ndarray,
+                          y: np.ndarray, fit_idx: np.ndarray,
+                          score_idx: np.ndarray) -> np.ndarray:
+    """Equal-weight average of three standardized channel scores."""
+    avg = (zp + zf + zm) / 3.0
+    cal = LogisticRegression(C=1.0, max_iter=1000).fit(
+        avg[fit_idx].reshape(-1, 1), y[fit_idx])
+    return cal.predict_proba(avg[score_idx].reshape(-1, 1))[:, 1]
+
+
+def regularized_late_fusion_3(
+    panel: np.ndarray,
+    frag: np.ndarray,
+    meth: np.ndarray,
+    y: np.ndarray,
+    fit_idx: np.ndarray,
+    score_idx: np.ndarray,
+    groups: np.ndarray,
+    n_inner: int = 3,
+) -> Dict[str, object]:
+    """Late fusion over three channels: panel, fragmentomics, methylation.
+
+    The FRAGMA ablation needs a third channel -- the methylation, either
+    the explicit bisulfite one or the cleavage-inferred one -- and the
+    two-channel estimator has no room for it. This is the same
+    estimator with a third column: the stacker is a logistic
+    regression over the three standardized channel scores, its
+    regularization strength and its shrinkage toward the equal-weight
+    average are chosen by the same inner group-aware CV, and the
+    equal-weight average becomes a three-way average.
+
+    The two-channel function is untouched: its signature and its
+    numbers are exactly what they were, because the published
+    numbers were measured with it.
+    """
+    zp = zscore(panel, fit_idx)
+    zf = zscore(frag, fit_idx)
+    zm = zscore(meth, fit_idx)
+
+    splits = _inner_splits(len(y), groups, fit_idx, n_inner)
+    if not splits:
+        p = _equal_weight_prob_3(zp, zf, zm, y, fit_idx, score_idx)
+        return {"score": p, "inner_auc": None, "selected_C": None,
+                "selected_shrink": 1.0, "n_inner_folds": 0,
+                "fallback": "equal-weight average"}
+
+    y_fit = y[fit_idx]
+    inner_rows = np.arange(len(fit_idx))
+    best = (-1.0, None, None)
+    for C in C_GRID:
+        for shrink in SHRINK_GRID:
+            oof = np.zeros(len(fit_idx), dtype=float)
+            for tr_in, te_in in splits:
+                sub_fit = fit_idx[tr_in]
+                sub_score = fit_idx[te_in]
+                zps = zscore(panel, sub_fit)
+                zfs = zscore(frag, sub_fit)
+                zms = zscore(meth, sub_fit)
+                X = np.column_stack([zps, zfs, zms])
+                lr = LogisticRegression(C=C, max_iter=2000).fit(
+                    X[sub_fit], y[sub_fit])
+                p_lr = lr.predict_proba(X[sub_score])[:, 1]
+                cal = LogisticRegression(C=1.0, max_iter=1000).fit(
+                    ((zps + zfs + zms) / 3.0)[sub_fit].reshape(-1, 1),
+                    y[sub_fit])
+                p_eq = cal.predict_proba(
+                    ((zps + zfs + zms) / 3.0)[sub_score].reshape(-1, 1))[:, 1]
+                oof[te_in] = shrink * p_lr + (1.0 - shrink) * p_eq
+            a = _safe_auc(y_fit, oof)
+            if a > best[0]:
+                best = (a, C, shrink)
+
+    inner_auc, best_C, best_shrink = best
+    X = np.column_stack([zp, zf, zm])
+    lr = LogisticRegression(C=best_C, max_iter=2000).fit(
+        X[fit_idx], y[fit_idx])
+    p_lr = lr.predict_proba(X[score_idx])[:, 1]
+    cal = LogisticRegression(C=1.0, max_iter=1000).fit(
+        ((zp + zf + zm) / 3.0)[fit_idx].reshape(-1, 1), y[fit_idx])
+    p_eq = cal.predict_proba(
+        ((zp + zf + zm) / 3.0)[score_idx].reshape(-1, 1))[:, 1]
     score = best_shrink * p_lr + (1.0 - best_shrink) * p_eq
     return {
         "score": score,

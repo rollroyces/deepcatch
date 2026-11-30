@@ -12,6 +12,49 @@ below describe what that release contains.
 
 ### Added
 
+- **The cleavage-to-methylation encoders, the three-way fusion ablation
+  and the two figures.** `src/fragma_ablation/encoder.py` holds the two
+  encoders the plan calls for -- `FRAGMACNN`, the 1-D convolutional
+  baseline of the original architecture (Shen et al., *PNAS* 2022), and
+  `FRAGMAAttention`, the same input through a lightweight self-attention
+  block over the 11 window positions. `run_ablation.py` scores the three
+  fusion modes -- full multi-modal, bisulfite-free (FRAGMA-substituted),
+  and the no-methylation baseline -- at four simulated depths with both
+  encoders, under the **patient-grouped** protocol the audit's R1 needs,
+  with every mode scored on the same out-of-fold samples and reported
+  with the paired DeLong test and the per-seed spread.
+  `plot_results.py` draws `depth_decay.png` and `cleavage_saliency.png`,
+  the latter marking positions **0** and **-1** -- the cytosine and the
+  base immediately upstream of it.
+
+  Three details are worth stating, because each of them was a way to
+  get a plausible but wrong answer:
+
+  - The cleavage-inferred channel's **training** scores are
+    **cross-fitted**. The stacker has to be trained on the training
+    fold, so it needs a methylation score for the training samples --
+    and it cannot be one the encoder made on the samples it was
+    trained on, or the stacker learns a weight for a channel that looks
+    far more informative on the training rows than it is on the
+    held-out ones.
+  - A depth is simulated by a **Poisson thinning**, not by scaling the
+    counts. Multiplying the counts is undone by the standardisation, so
+    the depth axis comes out flat; thinning is what dropping a
+    fraction of the fragments does to a count.
+  - The three-channel fusion is a **new function**
+    (`regularized_late_fusion_3`) beside the two-channel one, which
+    keeps its signature and its numbers exactly -- the published
+    numbers were measured with it.
+
+  This is also the repository's **first use of `torch.amp`**, so the
+  mixed precision falls back cleanly: `float16` with a `GradScaler` on
+  CUDA, `bfloat16` without one on CPU, and off on MPS. CI runs the
+  suite without a GPU, so the fallback is the normal path. The
+  `--smoke-test` flag runs the whole thing on tiny synthetic fixtures;
+  its numbers carry a `smoke_test` marker, they are written to a
+  scratch directory and never to `results/`, and a guard asserts that
+  no artefact under `results/` carries the marker.
+
 - **The FRAGMA cleavage pipeline exists and runs on the real cohorts.**
   `src/fragma_ablation/` is the engineering backbone of the bisulfite-free
   ablation, in modules that are importable without PyTorch so that the
@@ -68,11 +111,11 @@ below describe what that release contains.
   actually achieved, so a depth request on that cohort lands where the
   data puts it and the number says so.
 
-- **The suite is 1089 tests, and every document that says so now says
-  1089.** The 48 new tests are `test/test_fragma_ablation.py`. The count
-  was measured, not typed: 1089 collected across `pytest src test`, 861
-  in `test/`, 904 in the fast-path gate (872 passed + 19 skipped + 13
-  deselected), 903 core and 186 deep-learning in CI. The documents were
+- **The suite is 1100 tests, and every document that says so now says
+  1100.** The 59 new tests are `test/test_fragma_ablation.py`. The count
+  was measured, not typed: 1100 collected across `pytest src test`, 872
+  in `test/`, 915 in the fast-path gate (883 passed + 19 skipped + 13
+  deselected), 914 core and 186 deep-learning in CI. The documents were
   updated one explicit replacement at a time, the methods manuscript's
   LaTeX was regenerated from its markdown, and the submission PDF was
   rebuilt (it states the count on its availability page).

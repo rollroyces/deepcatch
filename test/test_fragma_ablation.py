@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -926,3 +927,229 @@ def test_the_smoke_marker_never_appears_under_results():
             offenders.append(str(path.relative_to(results)))
     assert not offenders, (
         f"a smoke-test artefact is under results/: {offenders}")
+
+
+# --------------------------------------------------------------------------
+# 8. The encoders, the ablation runner and the figures
+# --------------------------------------------------------------------------
+
+def _torch():
+    """The real torch, or skip."""
+    torch = pytest.importorskip("torch")
+    if getattr(torch, "__deepcheck_stub__", False) or getattr(
+            torch, "__deepcatch_stub__", False):
+        pytest.skip("the deep-learning extra is not installed")
+    return torch
+
+
+@pytest.fixture
+def encoder_fixture():
+    """A small synthetic CpG set: the profile, the bases, the target."""
+    rng = np.random.default_rng(0)
+    n_rows, n_cpgs = 200, 30
+    cleavage = rng.poisson(4.0, size=(n_rows, n_cpgs, 11)).astype(float)
+    sequence = rng.integers(0, 4, size=(n_rows, n_cpgs, 11))
+    target = (0.5 + 0.1 * cleavage[:, :, 5]
+              + rng.normal(scale=0.02, size=(n_rows, n_cpgs)))
+    return cleavage, sequence, target
+
+
+def test_both_encoders_build_and_predict(encoder_fixture):
+    """Both encoders map the window to a score and a latent."""
+    torch = _torch()
+    from src.fragma_ablation import encoder as fe
+
+    cleavage, sequence, target = encoder_fixture
+    flat_cleavage = cleavage.reshape(-1, 11)
+    flat_sequence = sequence.reshape(-1, 11)
+    for name in ("cnn", "attention"):
+        model = fe.build_encoder(fe.FRAGMAEncoderConfig(encoder=name))
+        model.eval()
+        score, latent = model(
+            torch.tensor(flat_cleavage[:32], dtype=torch.float32),
+            torch.tensor(flat_sequence[:32], dtype=torch.float32))
+        assert score.shape == (32,)
+        assert latent.shape == (32, fe.FRAGMAEncoderConfig().latent_dim)
+
+
+def test_the_standardisation_is_fitted_on_the_training_split(encoder_fixture):
+    """The profile's statistics come from the training rows only.
+
+    A statistic computed over every sample would leak the test set
+    into the input, which is the discipline the repository's
+    pretrainer already follows.
+    """
+    _torch()
+    from src.fragma_ablation import encoder as fe
+
+    cleavage, sequence, target = encoder_fixture
+    flat_cleavage = cleavage.reshape(-1, 11)
+    flat_sequence = sequence.reshape(-1, 11)
+    flat_target = target.reshape(-1)
+    trainer = fe.FRAGMATrainer(fe.TrainerConfig(epochs=1, device="cpu"))
+    trainer.fit(flat_cleavage, flat_sequence, flat_target,
+                train_idx=np.arange(100))
+    expected = flat_cleavage[:100].mean(axis=0)
+    assert np.allclose(trainer.standardisation.mean, expected)
+    # and the held-out rows were not part of it
+    assert not np.allclose(trainer.standardisation.mean,
+                           flat_cleavage.mean(axis=0))
+
+
+def test_the_encoder_checkpoint_uses_the_repository_s_shape(tmp_path):
+    """The checkpoint carries the keys the repository's own loops read."""
+    torch = _torch()
+    from src.fragma_ablation import encoder as fe
+
+    rng = np.random.default_rng(1)
+    cleavage = rng.poisson(4.0, size=(80, 11)).astype(float)
+    sequence = rng.integers(0, 4, size=(80, 11))
+    target = rng.normal(size=80)
+    trainer = fe.FRAGMATrainer(fe.TrainerConfig(epochs=1, device="cpu"))
+    trainer.fit(cleavage, sequence, target)
+    path = str(tmp_path / "fragma_cnn.pt")
+    trainer.save_checkpoint(path)
+    checkpoint = torch.load(path, map_location="cpu")
+    for key in ("encoder_state_dict", "classifier_state_dict", "config"):
+        assert key in checkpoint
+    other = fe.FRAGMATrainer(fe.TrainerConfig(epochs=1, device="cpu"))
+    assert other.load_checkpoint(path)
+    assert np.allclose(other.predict(cleavage, sequence),
+                       trainer.predict(cleavage, sequence))
+
+
+def test_the_mixed_precision_falls_back_on_a_cpu_machine(encoder_fixture):
+    """The amp path runs on CPU, and it can be turned off."""
+    torch = _torch()
+    from src.fragma_ablation import encoder as fe
+
+    cleavage, sequence, target = encoder_fixture
+    flat_cleavage = cleavage.reshape(-1, 11)
+    flat_sequence = sequence.reshape(-1, 11)
+    flat_target = target.reshape(-1)
+    trainer = fe.FRAGMATrainer(
+        fe.TrainerConfig(epochs=1, device="cpu", amp=True))
+    assert trainer._amp_enabled()
+    assert trainer._amp_dtype() is torch.bfloat16
+    history = trainer.fit(flat_cleavage, flat_sequence, flat_target)
+    assert len(history["loss_history"]) == 1
+    off = fe.FRAGMATrainer(
+        fe.TrainerConfig(epochs=1, device="cpu", amp=False))
+    assert not off._amp_enabled()
+    off.fit(flat_cleavage, flat_sequence, flat_target)
+
+
+def test_the_folds_are_patient_grouped():
+    """No patient appears in two folds, and every patient is held out."""
+    from src.fragma_ablation import run_ablation as ra
+
+    patients = np.repeat(np.arange(10), 4)
+    folds = ra._group_folds(patients, 5, seed=0)
+    seen = set()
+    for train_idx, test_idx in folds:
+        held = set(patients[test_idx].tolist())
+        assert not (held & set(patients[train_idx].tolist()))
+        assert not (seen & held)
+        seen |= held
+    assert len(seen) == 10
+
+
+def test_the_three_modes_are_scored_on_the_same_samples():
+    """Every mode's out-of-fold vector covers every sample."""
+    from src.fragma_ablation import run_ablation as ra
+
+    inputs = ra.make_smoke_fixture(n_samples=20, n_cpgs=12, n_patients=10)
+    folds = ra._group_folds(inputs.patients, 5, seed=0)
+    fragma_channel = np.zeros(len(inputs.labels))
+    for train_idx, test_idx in folds:
+        fragma_channel[test_idx] = np.arange(len(test_idx), dtype=float)
+    scores = {mode: np.zeros(len(inputs.labels)) for mode in ra.FUSION_MODES}
+    for train_idx, test_idx in folds:
+        fold = ra._score_modes(inputs, train_idx, test_idx, fragma_channel)
+        for mode, values in fold.items():
+            scores[mode][test_idx] = values
+    for mode, values in scores.items():
+        assert values.shape == (len(inputs.labels),)
+        assert np.isfinite(values).all()
+
+
+def test_a_depth_thins_the_counts_rather_than_scaling_them():
+    """The depth simulation has to add the noise a lower depth brings.
+
+    A plain multiplication is undone by the standardisation, so the
+    depth axis of the ablation would come out flat. A Poisson thinning
+    is what dropping a fraction of the fragments does to a count.
+    """
+    from src.fragma_ablation import run_ablation as ra
+
+    inputs = ra.make_smoke_fixture(n_samples=8, n_cpgs=10, n_patients=4)
+    thinned = ra._scaled_inputs(inputs, 0.1, seed=0)
+    assert thinned.cleavage.mean() < inputs.cleavage.mean() * 0.5
+    # and the surviving counts are not a multiple of the original ones
+    assert not np.allclose(thinned.cleavage, inputs.cleavage * 0.1)
+
+
+def test_the_smoke_test_writes_nothing_under_results(tmp_path):
+    """The smoke test's artefact goes to a scratch directory."""
+    _torch()
+    from src.fragma_ablation import run_ablation as ra
+
+    results = _ROOT / "results"
+    before = _snapshot(results)
+    out_dir = tmp_path / "smoke"
+    code = ra.main(["--smoke-test", "--epochs", "1", "--seeds", "1",
+                    "--folds", "2", "--out", str(out_dir)])
+    assert code == 0
+    assert (out_dir / "fragma_ablation.json").exists()
+    assert _snapshot(results) == before
+    artefact = json.loads((out_dir / "fragma_ablation.json").read_text())
+    assert artefact["smoke_test"] is True
+
+
+def test_the_figures_refuse_a_smoke_artefact(tmp_path):
+    """A figure is never drawn from synthetic numbers."""
+    _torch()
+    from src.fragma_ablation import plot_results as pr
+
+    path = tmp_path / "ablation.json"
+    path.write_text(json.dumps({"smoke_test": True, "results": []}))
+    with pytest.raises(ValueError):
+        pr.load_ablation(str(path))
+
+
+def test_the_depth_decay_figure_is_written(tmp_path):
+    """The figure is drawn from a real-shaped artefact."""
+    _torch()
+    from src.fragma_ablation import plot_results as pr
+
+    rows = []
+    for depth in (1.0, 0.5, 0.2, 0.1):
+        rows.append({
+            "depth": depth,
+            "encoder": "cnn",
+            "auc_mean": {"full_multimodal": 0.9, "bisulfite_free_fragma": 0.85,
+                         "no_methylation_baseline": 0.7},
+            "per_seed": [{"full_multimodal": {"auc": 0.9, "pearson_r": 0.4},
+                          "bisulfite_free_fragma": {"auc": 0.85,
+                                                    "pearson_r": 0.3},
+                          "no_methylation_baseline": {"auc": 0.7,
+                                                     "pearson_r": 0.2}}],
+        })
+    path = tmp_path / "ablation.json"
+    path.write_text(json.dumps({"results": rows}))
+    out = pr.plot_depth_decay(str(path), str(tmp_path / pr.DEPTH_DECAY))
+    assert os.path.getsize(out) > 0
+
+
+def test_the_saliency_figure_marks_positions_zero_and_minus_one(tmp_path):
+    """The two marked positions are the cytosine and its upstream base."""
+    _torch()
+    from src.fragma_ablation import plot_results as pr
+
+    rng = np.random.default_rng(2)
+    cleavage = rng.poisson(4.0, size=(50, 11)).astype(float)
+    attribution = rng.normal(size=(50, 11))
+    out = pr.plot_cleavage_saliency(
+        cleavage, attribution, str(tmp_path / pr.SALIGNY))
+    assert os.path.getsize(out) > 0
+    assert pr.HIGHLIGHTED == (0, -1)

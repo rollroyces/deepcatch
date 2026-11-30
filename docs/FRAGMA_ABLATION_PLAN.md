@@ -509,6 +509,29 @@ workers, a typed `nn.Module` API, and a checkpoint path that is
 **new** (`model/fragma_*.pt`) — the existing checkpoints under `model/`
 are never overwritten.
 
+Three details the implementation pinned down, each of which the
+conventions of §3d imply:
+
+- **The standardisation covers the cleavage profile only.** The
+  profile's scale depends on the sequencing depth, so its statistics
+  are fitted on the encoder's **training** rows and applied afterwards
+  (the pretrainer's discipline). The sequence is a categorical code
+  (A=0, C=1, G=2, T=3), and standardising a category code would invent
+  an order that is not there.
+- **The checkpoint is the repository's shape**
+  (`{"encoder_state_dict", "classifier_state_dict", "config", ...}`),
+  and the encoder is read back through
+  `checkpoint["encoder_state_dict"]`.
+- **Mixed precision falls back on a CPU-only machine.** CUDA uses
+  `float16` with a `GradScaler`; CPU uses `bfloat16` with no scaler;
+  MPS has it off, because MPS has no autocast support for this
+  combination. CI runs the suite without a GPU, so the fallback is the
+  normal path rather than an edge case.
+
+The encoder also exposes the per-position attribution the saliency
+figure needs: the gradient of the score with respect to each position's
+cleavage count, times the count.
+
 ### 4.6 `run_ablation.py`
 
 Three fusion modes at each of the four depths, each with both encoders:
@@ -522,6 +545,24 @@ Three fusion modes at each of the four depths, each with both encoders:
 Scored under the **patient-grouped** protocol (R1), with the same
 out-of-fold samples for every mode, and reported with the paired DeLong
 test and the per-seed spread, exactly as `fusion_ablation.py` does.
+
+Three things the implementation had to get right:
+
+- **The stacker needs a training-fold score for the cleavage-inferred
+  channel, and it cannot be one the encoder made on the samples it was
+  trained on.** The training fold is therefore cross-fitted: the
+  encoder is fitted on each inner part and scores the held-out inner
+  part. The protocol is the one `fusion_ablation.py` already uses for
+  its tumour-naive channel.
+- **A depth is simulated by thinning, not by scaling.** Multiplying
+  the counts is undone by the standardisation, so the depth axis comes
+  out flat; a Poisson thinning is the count-level statement of what
+  dropping a fraction of the fragments does, and it leaves the noise a
+  lower depth brings.
+- **The three-channel fusion is a new function**
+  (`regularized_late_fusion_3`), added next to the two-channel one,
+  which keeps its signature and its numbers exactly — the published
+  numbers were measured with it.
 
 `--smoke-test` runs the whole thing on tiny synthetic fixtures for CI.
 Synthetic numbers are written to a scratch directory, **never** to
@@ -538,7 +579,9 @@ existing "the bundle carries nothing arXiv would refuse" guard).
   **0** and **−1** marked.
 
 Both read only real benchmark outputs; if the real outputs are absent
-the script refuses to draw (no synthetic fallback).
+the script refuses to draw (no synthetic fallback). A smoke-test
+artefact is refused by name: its numbers are synthetic, and a figure
+drawn from them would be indistinguishable from a real one.
 
 ### 4.8 `test/test_fragma_ablation.py`
 

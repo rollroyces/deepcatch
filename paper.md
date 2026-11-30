@@ -216,7 +216,7 @@ Reproducibility is enforced rather than asserted:
   manuscript directly from the committed JSON, so the prose and the
   artifacts cannot drift apart.
 
-The suite is 1089 tests (`pytest src test -q`), split across two CI jobs
+The suite is 1100 tests (`pytest src test -q`), split across two CI jobs
 so that the core fragmentomics path stays installable without a deep
 learning stack.
 

@@ -44,13 +44,34 @@ fragment intervals are **0-based half-open**, and window position 0 is
 **the cytosine of the CpG** with position -1 the base immediately
 upstream of it *in that CpG's own orientation*.
 
-.. rubric:: Not yet here
+**The encoders** (``fragma_ablation.encoder``)
+    - :class:`FRAGMACNN` -- the 1-D convolutional baseline
+    - :class:`FRAGMAAttention` -- the self-attention variant
+    - :class:`FRAGMATrainer` -- the training loop, with mixed precision
+      that falls back on a CPU-only machine
 
-The encoders (:mod:`fragma_ablation.encoder`), the three-way fusion
-ablation (:mod:`fragma_ablation.run_ablation`) and the figures
-(:mod:`fragma_ablation.plot_results`) are the next phase. This package
-is deliberately importable without PyTorch so that the extraction and
-the depth arithmetic can be run, and tested, on a machine with no GPU.
+**The ablation** (``fragma_ablation.run_ablation``)
+    - :func:`run_fusion_ablation` -- the three fusion modes at four
+      depths with both encoders, under the patient-grouped protocol
+    - :func:`assert_no_smoke_artefacts` -- the rule that a synthetic
+      number never reaches ``results/``
+
+**The figures** (``fragma_ablation.plot_results``)
+    - :func:`plot_depth_decay` -- AUROC and Pearson r against depth
+    - :func:`plot_cleavage_saliency` -- the profile and the
+      attribution, with positions 0 and -1 marked
+
+.. rubric:: Conventions
+
+The two conventions that would silently shift every number if they were
+wrong are stated in the module docstrings and pinned by the tests:
+fragment intervals are **0-based half-open**, and window position 0 is
+**the cytosine of the CpG** with position -1 the base immediately
+upstream of it *in that CpG's own orientation*.
+
+This package is importable without PyTorch: the extraction and the
+depth arithmetic can be run, and tested, on a machine with no GPU. The
+encoders are the only part that needs it.
 """
 
 from .formats import (
@@ -89,6 +110,44 @@ from .downsample import (
     effective_genome_size,
     subsample_indices,
 )
+from .run_ablation import (
+    DEPTHS,
+    FUSION_MODES,
+    SMOKE_TEST_MARKER,
+    AblationInputs,
+    assert_no_smoke_artefacts,
+    make_smoke_fixture,
+    run_fusion_ablation,
+    summarise_scores,
+)
+from .plot_results import (
+    DEPTH_DECAY,
+    SALIGNY,
+    load_ablation,
+    plot_cleavage_saliency,
+    plot_depth_decay,
+)
+
+# The encoders need PyTorch, which is an optional extra. The extraction
+# and the depth arithmetic must stay importable without it, so a
+# missing torch leaves the encoders out of the package's API rather
+# than breaking the import.
+try:  # pragma: no cover - depends on the installed extras
+    from .encoder import (
+        FRAGMAAttention,
+        FRAGMACNN,
+        FRAGMAEncoder,
+        FRAGMAEncoderConfig,
+        FRAGMATrainer,
+        Standardisation,
+        TrainerConfig,
+        available_device,
+        build_encoder,
+        select_device,
+    )
+except ImportError:  # pragma: no cover
+    pass
+
 from .splits import (
     PATIENT_ID_RULES,
     SPLIT_NAMES,
@@ -135,6 +194,32 @@ __all__ = [
     "downsample_fragment_file",
     "effective_genome_size",
     "subsample_indices",
+    # The encoders (only when PyTorch is installed)
+    "FRAGMAAttention",
+    "FRAGMACNN",
+    "FRAGMAEncoder",
+    "FRAGMAEncoderConfig",
+    "FRAGMATrainer",
+    "Standardisation",
+    "TrainerConfig",
+    "available_device",
+    "build_encoder",
+    "select_device",
+    # The ablation runner
+    "AblationInputs",
+    "DEPTHS",
+    "FUSION_MODES",
+    "SMOKE_TEST_MARKER",
+    "assert_no_smoke_artefacts",
+    "make_smoke_fixture",
+    "run_fusion_ablation",
+    "summarise_scores",
+    # The figures
+    "DEPTH_DECAY",
+    "SALIGNY",
+    "load_ablation",
+    "plot_cleavage_saliency",
+    "plot_depth_decay",
     # Splits
     "PATIENT_ID_RULES",
     "SPLIT_NAMES",
