@@ -12,6 +12,25 @@ below describe what that release contains.
 
 ### Added
 
+- **The patient leak in the panel arms is measurable, and it was
+  measured.** The audit found that the panel and fusion arms are
+  cross-validated per sample while the foundation arms are
+  cross-validated per patient, and that the labels file carries no
+  patient column -- so the leak could be neither checked nor ruled
+  out. It is in fact recoverable from the sample ids themselves: the
+  Cristiano ids carry a draw suffix (`CGPLLU13_D28`, `CGPLLU13_D5`,
+  `CGPLLU13_D91`, `CGPLLU13_D-2`), so the prefix before `_D` is the
+  patient. On the training cohort that gives 493 patients over 537
+  Cristiano samples, **15 patients contributing more than one draw,
+  and 59 samples (9.4% of the 627) belonging to such a patient**; the
+  121 Jiang ids carry no draw suffix and read as one sample per
+  patient. Under the per-sample split those 59 samples have another
+  draw of the same patient in the training folds -- the same mechanism
+  the audit-2 P0-A finding fixed for the foundation arm, never applied
+  to the panel arms. The plan now carries the measurement and the
+  cheap fix: the patient id is the id prefix, and no new data is
+  needed.
+
 - **The suite is 1041 tests, and every document that says so now says
   1041.** Registering the FRAGMA plan in the figure registry -- it quotes
   three headline figures, so it has to be named for them, like every other

@@ -58,13 +58,33 @@ H342	HCC_J	cancer	jiang
 ```
 
 658 rows, 658 distinct sample ids, no patient id. So for the FinaleDB
-6+8 cohort a patient cannot be *identified*, only *assumed* to be
-one-sample-one-patient. The foundation arm was fixed; the panel and
-fusion arms were not — and their numbers are quoted side by side
-(0.9884 in the preprint's abstract, 0.9825 in
+6+8 cohort a patient cannot be *read off* the labels file. The foundation
+arm was fixed; the panel and fusion arms were not — and their numbers are
+quoted side by side (0.9884 in the preprint's abstract, 0.9825 in
 `ULTRA_EARLY_READINESS.md` and the methods manuscript). Under equal
 protocols the "better" method would not be the lower number, and a
 reviewer will ask.
+
+**The leak is not only formal, and it is bounded.** The patient *is*
+recoverable from the sample ids themselves: the Cristiano ids carry a
+draw suffix (`CGPLLU13_D28`, `CGPLLU13_D5`, `CGPLLU13_D91`,
+`CGPLLU13_D-2`), so the prefix before `_D` is the patient. Measured on
+the labels file:
+
+| | |
+|---|---|
+| Cristiano samples (of the 627 training samples) | 537 |
+| distinct patients | 493 |
+| patients contributing more than one draw | 15 |
+| samples belonging to such a patient | **59 (11.0% of the cohort, 9.4% of the training set)** |
+| Jiang samples (121), ids carrying a draw suffix | 0 — one sample per patient |
+
+So under the per-sample split, 59 of the training samples have another
+draw of the same patient in the training folds. That is the same
+mechanism the audit-2 P0-A finding fixed for the foundation arm, and it
+was never applied to the panel and fusion arms. The fix is cheap: the
+patient id is the id prefix, no new data is needed, and the training
+cohort's own labels file carries the information the split needs.
 
 **Consequence for this work:** a new FRAGMA arm must be fitted under a
 **patient-grouped** protocol, and the panel arms it is compared against
@@ -375,14 +395,17 @@ so the file is `test/…`, not `tests/…`):
 
 ## 5. What I need from you before running real-data benchmarks
 
-1. **A patient identifier for the FinaleDB 6+8 labels.** Without it the
-   patient-grouped protocol of R1 cannot be applied to the panel arms,
-   and the FRAGMA ablation would be compared against numbers measured
-   under a weaker split. The file is `labels_multiclass.tsv` in the
-   sibling pipeline (658 rows, `sample / disease_class / label /
-   study`). If the mapping does not exist, the fallback is to state the
-   assumption explicitly and label the comparison "per-sample, one
-   sample per patient assumed" in every table that carries it.
+1. **Confirmation that the id prefix is the patient** for the Cristiano
+   half of the training cohort, so the patient-grouped protocol of R1 can
+   be applied to the panel arms. The audit reads `CGPLLU13_D28`,
+   `CGPLLU13_D5`, `CGPLLU13_D91` and `CGPLLU13_D-2` as four draws of
+   one patient (15 such patients, 59 samples), and the 121 Jiang ids
+   carry no draw suffix, so they read as one sample per patient. If the
+   prefix is *not* the patient, the fallback is to state the assumption
+   explicitly and label the comparison "per-sample, one sample per
+   patient assumed" in every table that carries it. The file is
+   `labels_multiclass.tsv` in the sibling pipeline (658 rows,
+   `sample / disease_class / label / study`).
 2. **Confirmation of the FRAGMA reference per cohort** — hg19 for PHTS,
    hg38 for SAUNA / immunotherapy / ccRCC — or a liftover policy if a
    single reference is wanted for the cross-cohort comparison.
