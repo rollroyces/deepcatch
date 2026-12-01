@@ -4,7 +4,7 @@ This directory holds the DeepCatch manuscripts and the artefacts needed to
 submit them. **Status as of v2.5.0 (2026-12-01): the preprint is compiled
 and current; it has NOT been submitted** — the remaining steps need the
 author's arXiv account and his own **Submit Article** click. The release
-carries the Zenodo DOI (10.5281/zenodo.24672950), so nothing else is
+carries the Zenodo DOI (10.5281/zenodo.24703803), so nothing else is
 waiting on it.
 
 ## Which manuscript is which
@@ -105,7 +105,7 @@ submission PDF's page count is checked against the PDF that *is* kept
       `test/test_author_affiliation_is_consistent.py` fails if any of the four
       manuscripts loses it
 - [ ] **Add the corresponding-author email** to the submission form (kept out of the repo on purpose)
-- [x] **Zenodo's GitHub integration enabled and `v2.4.0` tagged** — the release is archived as **10.5281/zenodo.24672950** (see `ZENODO_SETUP.md`)
+- [x] **Zenodo's GitHub integration enabled and `v2.5.0` tagged** — the release is archived as **10.5281/zenodo.24703803** (see `ZENODO_SETUP.md`)
 
 ## Figures
 

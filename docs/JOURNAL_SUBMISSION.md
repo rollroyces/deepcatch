@@ -48,7 +48,7 @@ as your organization"*.
 | Data/code required | TeX source bundle + code URL in the manuscript | **public repo, installable, versioned** | data availability statement | data availability | data + workflow |
 | Needs clinical cohort | no | no | no (but reviewers will ask) | no | likely |
 | Time to decision | 1–4 days of moderation, announced Sun–Thu | 1–3 months | 2–4 months | 1–3 months | 2–4 months |
-| DOI | yes (auto, DataCite: 10.48550/arXiv.NNNNNN) | **yes (Zenodo: 10.5281/zenodo.24672950)** | yes | yes | yes |
+| DOI | yes (auto, DataCite: 10.48550/arXiv.NNNNNN) | **yes (Zenodo: 10.5281/zenodo.24703803)** | yes | yes | yes |
 
 **bioRxiv was the first choice, and it is closed.** Its own submission
 guide requires an affiliation so that "there is an entity providing

@@ -24,7 +24,7 @@ It has not been validated on a held-out clinical cohort. See
 | | |
 |---|---|
 | **Model name** | DeepCatch v2.5.0 |
-| **Version** | 2.5.0 (release tag `v2.5.0`; the previous release is archived at 10.5281/zenodo.24672950) |
+| **Version** | 2.5.0 (release tag `v2.5.0`; archived at 10.5281/zenodo.24703803) |
 | **Date** | 2026-09-23 |
 | **Authors** | Yu Ching Lam (Independent Researcher, ORCID [0009-0008-9113-769X](https://orcid.org/0009-0008-9113-769X)) |
 | **License** | MIT |
@@ -418,7 +418,7 @@ python scripts/adapter_auc_gate.py
             (research-use-only open-data methods benchmark)},
   year   = {2026},
   url    = {https://github.com/rollroyces/deepcatch},
-  doi    = {10.5281/zenodo.24672950},
+  doi    = {10.5281/zenodo.24703803},
   version = {2.5.0},
   note   = {Research-use-only open-data benchmark. NOT clinically validated.
             NOT FDA-approved. NOT a medical device. For methods research only.}
@@ -427,8 +427,8 @@ python scripts/adapter_auc_gate.py
 
 ## Versioning
 
-This model card applies to **DeepCatch v2.5.0** (release tag `v2.5.0`;
-the previous release is archived at 10.5281/zenodo.24672950). The tag is named rather than a
+This model card applies to **DeepCatch v2.5.0** (release tag `v2.5.0`,
+archived at 10.5281/zenodo.24703803). The tag is named rather than a
 commit hash because a tag cannot drift: a commit named here would
 quietly stop being the commit this card describes. Subsequent versions
 may update the headline numbers; check the `results/` directory and

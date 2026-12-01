@@ -1,7 +1,7 @@
 # DeepCatch — Next Steps: From Research Simulation to Clinical Validation
 
-**Status (2026-12-01):** v2.5.0 is released (tag `v2.5.0`; the previous
-release is archived at 10.5281/zenodo.24672950) and the CI is green (1120 tests, core +
+**Status (2026-12-01):** v2.5.0 is released (tag `v2.5.0`, DOI
+10.5281/zenodo.24703803) and the CI is green (1120 tests, core +
 deep-learning + paper PDF + docs site). The P0 fixes
 below were merged in August; section 1 (the Jiang nested CV) is still
 open and still blocked on one file. What is left before anything else is

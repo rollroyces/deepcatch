@@ -3,11 +3,9 @@
 Zenodo gives every GitHub release a permanent DOI for citation. This
 file explains the setup so a reviewer (or future me) can finish it.
 
-**Current release: `v2.5.0` -- tagged and released on 2026-12-01.**
-Zenodo archives every release automatically, so this one's DOI is
-minted from the release itself; the previous release, `v2.4.0`, is
-archived as **10.5281/zenodo.24672950**
-(<https://zenodo.org/records/24672950>).
+**Current release: `v2.5.0` -- tagged, released and archived.**
+It was published on 2026-12-01 as
+**10.5281/zenodo.24703803** (<https://zenodo.org/records/24703803>).
 The commands in section 2 below are the recipe that produced it; for
 the *next* release, bump the version in them rather than re-running
 them as they stand, because `v2.4.0` is taken and `git tag -a v2.4.0`
