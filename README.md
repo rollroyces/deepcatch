@@ -550,6 +550,7 @@ deepcatch/
 
 | Commit | What changed |
 |---|---|
+| **v2.5.0** (2026-12-01) | **The bisulfite-free (FRAGMA-style) ablation measured on the real 31 samples** -- the cleavage profiles and the five-channel fragmentomics features extracted for all 31 FinaleMe hg19 samples, then a leave-one-out run with the FRAGMA channel cross-fitted inside every fold: all three fusion modes score an AUROC of **0.9444** * the confound re-attributed to the right quantity: depth-matched, the covered-CpG count is neutralised (**0.5000**) while the observation depth carries the separation (**0.9444**), and the cleavage-inferred channel reproduces the explicit channel's own score without moving * a depth sweep from 1.0x to 0.1x leaves every mode flat, with the features re-extracted per depth so the baseline degrades too * the ablation written into **both** manuscripts, so a DOI can cover it * two fragmentomics CLIs now read the labels file through the header-aware resolver, and one of them could not run at all before * |
 | **v2.4.0** (2026-11-30) | **The bisulfite-free (FRAGMA-style) ablation engineered end to end** -- the CpG cleavage extractor, the seeded depth downsampler and the patient-disjoint split helper, measured on the real cohorts (192 M fragments in 41.9 s at 4.58 M fragments/s, 845 MiB peak) * the CC BY 4.0 notice on the manuscript's first page * the JOSS length cut and a candidate PLOS abstract * the CANCER-SEEK modules ported, with their fourteen tests actually collected * the screening cohort's null, the sequencing-depth control and the graded tumour-fraction cohort in the manuscript * **Five further public plasma cohorts** scored with this repository's protocol and a confound control each (ccRCC, a graded tumour-fraction cohort, a screening cohort, an end-motif cohort, a treatment-response cohort) · the preprint route moved to arXiv after bioRxiv's affiliation rule * |
 | **v2.3.0** (2026-11-23) | **External validation on held-out public publications** (AUC 0.9444 on pub 7 WGS, 0.708 on pub 1, 0.7385 pooled) · leave-one-study-out (0.6805) · regularized late fusion + Bayesian model averaging replace the neural encoder (0.9825 / 0.9650 vs 0.554) · the methylation path runs end to end on real public fragments, and the channel is **measured to be a null** (0.9444 = the coverage baseline; matched-locus difference 0.0, p = 1.0) · CI repaired from 2 red jobs to 8 green |
 | **c782efc** | **GC correction + 4-mer motifs + shuffled null** cross-study (`scripts/cross_study_finallydb.py` extended, 3 new docs + 4 cached JSON results) |
@@ -562,7 +563,7 @@ deepcatch/
 | `0ad0033` | SensAtSpecLoss, BalancedCE, CalibrationLoss (`src/foundation/losses.py`) |
 | `ec16e0d` | REAL AlphaMissense fix (key construction bug, +0.057 AUC at K=200) |
 
-Full history: `git log --oneline`. What changed in v2.4.0: [`CHANGELOG.md`](CHANGELOG.md). Notes per commit: [`docs/`](docs/).
+Full history: `git log --oneline`. What changed in v2.5.0: [`CHANGELOG.md`](CHANGELOG.md). Notes per commit: [`docs/`](docs/).
 
 ---
 
@@ -572,7 +573,7 @@ Full history: `git log --oneline`. What changed in v2.4.0: [`CHANGELOG.md`](CHAN
 - **[USAGE.md](USAGE.md)** — 30-second TL;DR, install, common workflows, CLI reference, troubleshooting
 - **[TEAM.md](TEAM.md)** — who's involved, open roles, governance
 - **[RESULTS.md](RESULTS.md)** — consolidated research summary (DeepCatch + cfdna-fragmentomics-pipeline sister repo)
-- **[paper/paper.tex](paper/paper.tex)** — research paper (preprint source; the compiled PDF is [paper/biorxiv_submission_v2.4.0.pdf](paper/biorxiv_submission_v2.4.0.pdf))
+- **[paper/paper.tex](paper/paper.tex)** — research paper (preprint source; the compiled PDF is [paper/biorxiv_submission_v2.5.0.pdf](paper/biorxiv_submission_v2.5.0.pdf))
 - **[REVIEWERS.md](REVIEWERS.md)** — review notes for expert reviewers
 - **[docs/](docs/)** — 30+ deep-dive docs (CADD / CROSS_PLATFORM_BENCHMARK / CROSS_STUDY_BENCHMARK* / FUSION_ISOTONIC / V3_DESIGN / etc.)
 - **[ULTRA_EARLY_READINESS.md](ULTRA_EARLY_READINESS.md)** — single-source readiness doc for ultra-early cancer signaling (every claim ties to a `results/*.json` artifact)
@@ -588,7 +589,7 @@ Full history: `git log --oneline`. What changed in v2.4.0: [`CHANGELOG.md`](CHAN
                    for Early Cancer Detection from cfDNA},
   author       = {Yu Ching Lam and DeepCatch Contributors},
   year         = {2026},
-  version      = {2.4.0},
+  version      = {2.5.0},
   url          = {https://github.com/rollroyces/deepcatch},
 }
 ```

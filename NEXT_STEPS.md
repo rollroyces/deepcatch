@@ -1,7 +1,7 @@
 # DeepCatch — Next Steps: From Research Simulation to Clinical Validation
 
-**Status (2026-11-23):** v2.3.0 is released (tag `v2.3.0`, DOI
-10.5281/zenodo.24672950) and the CI is green (1120 tests, core +
+**Status (2026-12-01):** v2.5.0 is released (tag `v2.5.0`; the previous
+release is archived at 10.5281/zenodo.24672950) and the CI is green (1120 tests, core +
 deep-learning + paper PDF + docs site). The P0 fixes
 below were merged in August; section 1 (the Jiang nested CV) is still
 open and still blocked on one file. What is left before anything else is
@@ -21,7 +21,7 @@ asserts that the manuscript quotes the artifacts.
 
 ## 0. Publish the preprint
 
-The manuscript is compiled and current: **`paper/biorxiv_submission_v2.4.0.pdf`**
+The manuscript is compiled and current: **`paper/biorxiv_submission_v2.5.0.pdf`**
 (10 pages, 3 figures, all results current), and the file arXiv actually
 receives -- the TeX source archive -- is built and verified by
 `python3 scripts/make_arxiv_bundle.py --verify`. Every field of the
@@ -46,7 +46,7 @@ release DOI, so the release that is cited has to be the one that
   #    username rollroyces, organization "Independent", archives q-bio
 
   # 2. Download the source archive from the latest "Compile Paper PDF" run
-  #    (it holds deepcatch_v2_4_0.tar.gz) -- not a locally built copy
+  #    (it holds deepcatch_v2_5_0.tar.gz) -- not a locally built copy
   gh run list --workflow compile-paper.yml --limit 1
   gh run download <run-id> -n deepcatch-arxiv-source
 
@@ -65,8 +65,8 @@ release DOI, so the release that is cited has to be the one that
   # 4. Cut the release from the tree that carries the manuscript
   #    (ZENODO_SETUP.md §2-4; Zenodo archives a published release by
   #    itself, so this is a tag and a release, not a manual upload)
-  git tag -a v2.4.0 -m "DeepCatch v2.4.0: <what changed>"
-  git push origin v2.4.0
+  git tag -a v2.5.0 -m "DeepCatch v2.5.0: <what changed>"
+  git push origin v2.5.0
 
   # 5. Wire the minted DOI into CITATION.cff, the papers and the
   #    changelog -- test_release_doi_is_consistent.py names every
@@ -268,7 +268,7 @@ methylation channel measured as a null on real public fragments.
 
 **The preprint is the paper, and it is compiled.** The unit this section
 described -- a spike-in benchmark plus real-plasma fragmentomics
-validation -- is `paper/biorxiv_submission_v2.4.0.pdf` (10 pages, 3
+validation -- is `paper/biorxiv_submission_v2.5.0.pdf` (10 pages, 3
 figures), with the arXiv source bundle built and verified. What remains
 is not writing but §0: the arXiv account, the licence choice, and the
 **Submit Article** click. The venue map, the order, and the reasoning

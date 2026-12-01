@@ -1,10 +1,10 @@
-# DeepCatch v2.4.0 — Seeking Expert Review
+# DeepCatch v2.5.0 — Seeking Expert Review
 
 **Open-source cfDNA benchmark: panel-based MRD detection plus a
 tumor-naive fragmentomics channel with held-out external validation.
 All data open-access.**
 **Repo: github.com/rollroyces/deepcatch | Preprint PDF:
-`paper/biorxiv_submission_v2.4.0.pdf` | Venue map:
+`paper/biorxiv_submission_v2.5.0.pdf` | Venue map:
 `docs/JOURNAL_SUBMISSION.md`**
 
 ---

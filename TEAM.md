@@ -323,7 +323,7 @@ governance model**. Specifically:
   one round of community review.
 - **Headline changes** (changes to `RESULTS.md` TL;DR, `BENCHMARK.md`
   top section, the `paper/paper.tex` abstract, `docs/PREPRINT_ABSTRACT.md`,
-  `paper/biorxiv_submission_v2.4.0.pdf`):
+  `paper/biorxiv_submission_v2.5.0.pdf`):
   requires Yu Ching Lam approval + 2 weeks of public discussion.
 - **License changes**: requires Yu Ching Lam approval + 1 month of
   public discussion + 2 community-member agreement.
@@ -361,7 +361,7 @@ in the next 6 months:
 
 | Quarter | Goal | Required collaboration |
 |---|---|---|
-| **Q1 (now)** | arXiv preprint — `paper/biorxiv_submission_v2.4.0.pdf` is compiled and current, and the source bundle is built and verified; **the upload needs the author's arXiv account and his own Submit Article click**, and the licence choice is his (CC BY 4.0 recommended) | None — Yu Ching Lam |
+| **Q1 (now)** | arXiv preprint — `paper/biorxiv_submission_v2.5.0.pdf` is compiled and current, and the source bundle is built and verified; **the upload needs the author's arXiv account and his own Submit Article click**, and the licence choice is his (CC BY 4.0 recommended) | None — Yu Ching Lam |
 | **Q1 (measured)** | **Methylation channel**: FinaleMe runs end-to-end on real public fragments and the channel is a **null** (its AUC equals the library-depth baseline; matched-locus difference 0.0 over 103,863 CpGs, p=1.0). The blocker is a deep, size-unselected MspI cohort that is not publication 6 | §2.2 methylation expert, to review the mechanism and the null |
 | Q1 | **Zenodo deposit: done** — v2.3.0 is archived as 10.5281/zenodo.24453044. **ORCID: the record exists** (0009-0008-9113-769X) and needs three edits — end the Michigan employment, add the CUHK study under Educations, add the Zenodo DOI as a work — plus the GitHub link it has no record of | None — Yu Ching Lam |
 | Q2 | ~~Per-cancer-type AUC table~~ **done** — LUAD 0.9825, OV 0.9930, CRC 0.9754, BRCA 0.9738, HCC 0.7221 (`results/per_cancer_sens_at_spec.json`) | — |
@@ -420,7 +420,7 @@ Bioinformatics or PLOS Computational Biology.
 
 ---
 
-## 7. Current state (v2.4.0, 2026-11-30)
+## 7. Current state (v2.5.0, 2026-12-01)
 
 Every figure in this table is quoted from a committed artifact in
 `results/`, not from a memory of an earlier run. The audit summary this

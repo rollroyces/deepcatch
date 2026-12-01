@@ -29,8 +29,8 @@ url: "https://github.com/rollroyces/deepcatch"
 repository-code: "https://github.com/rollroyces/deepcatch"
 repository-companion: "https://github.com/rollroyces/cfdna-fragmentomics-pipeline"
 license: MIT
-version: "2.4.0"
-date-released: 2026-11-30
+version: "2.5.0"
+date-released: 2026-12-01
 keywords:
   - "cfDNA"
   - "ctDNA"
@@ -42,7 +42,7 @@ keywords:
   - "open science"
   - "benchmark"
 abstract: >
-  DeepCatch v2.4.0 is an open-source cfDNA fragmentomics benchmark that is
+  DeepCatch v2.5.0 is an open-source cfDNA fragmentomics benchmark that is
   validated on public data the model has never been trained on. A 5-channel
   DELFI profile (5 Mb / 100 kb ratios and coverage, plus a 196-bin fragment-size
   distribution) is extracted from publicly served FinaleDB fragment files and
@@ -59,4 +59,9 @@ abstract: >
   multi-modal stage is carried by a regularized late fusion (AUC 0.9825) and a
   Bayesian model average (0.9650) rather than the neural encoder (0.554) at
   this sample size. The methylation path runs end to end on real public
-  fragment data. Not clinically validated; research use only.
+  fragment data, and the bisulfite-free (FRAGMA-style) ablation is now
+  measured on the 31 real samples: all three fusion modes score a
+  leave-one-out AUC of 0.9444, and the cleavage-inferred channel
+  reproduces the explicit channel's own score -- an equivalence measured
+  as a null rather than reported as an accuracy result. Not clinically
+  validated; research use only.

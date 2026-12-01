@@ -54,7 +54,7 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_BUNDLE = _REPO_ROOT / "dist" / "deepcatch_v2_4_0.tar.gz"
+_BUNDLE = _REPO_ROOT / "dist" / "deepcatch_v2_5_0.tar.gz"
 
 # arXiv's limit: 10 MB for the output PDF or for any individual file in
 # the submission.

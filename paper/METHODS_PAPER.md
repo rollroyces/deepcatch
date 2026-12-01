@@ -405,8 +405,10 @@ DeepCatch provides a reproducible fragmentomics engineering substrate. It takes 
 ## 5. Availability
 
 - **Source code:** github.com/rollroyces/deepcatch
-- **Archived release (DOI):** 10.5281/zenodo.24672950 -- the archived
-  source of the v2.4.0 tag this manuscript describes (MIT)
+- **Archived release:** the v2.5.0 tag this manuscript describes
+  (MIT); the archived release of v2.4.0 carries the DOI
+  10.5281/zenodo.24672950, and this version's own DOI is minted when the release is
+  published and is wired into this file by the commit that follows it
 - **License:** MIT
 - **Data** (all public; re-fetched by the scripts in `scripts/`; no
   patient-identifiable data is redistributed):
@@ -445,7 +447,7 @@ DeepCatch provides a reproducible fragmentomics engineering substrate. It takes 
   - `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md` — cross-study AUC table (headline run); `docs/CROSS_STUDY_BENCHMARK.md` — the legacy no-GC counterpart
   - `MODEL.md` — model architecture reference
   - `docs/COLLABORATOR_DATA_INTERFACE.md` — schema for external collaborators to contribute a plasma cohort (no code required); see also `docs/COLLABORATOR_QUICKSTART.md` for a 1-page recipe.
-  - `paper/paper.tex` — the benchmark paper being submitted (LaTeX source; the compiled artefact is `paper/biorxiv_submission_v2.4.0.pdf`)
+  - `paper/paper.tex` — the benchmark paper being submitted (LaTeX source; the compiled artefact is `paper/biorxiv_submission_v2.5.0.pdf`)
   - `paper/PAPER.md` — the earlier panel-only revision of that paper, kept for reference
 
 ## 6. Acknowledgements

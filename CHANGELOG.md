@@ -8,39 +8,10 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
-### Fixed
+## [2.5.0]
 
-- **Two fragmentomics CLIs read the labels file the wrong way, and one of
-  them could not run at all.** On the canonical four-column
-  `labels_multiclass.tsv` (`sample / disease_class / label / study`),
-  `train_tumor_naive` read the study column *positionally*, so column 2 --
-  the label -- became the study: the CLI grouped the cohort by
-  `cancer`/`healthy` instead of by study, and a synthetic cohort with a
-  clear class signal scored **0.5** where the fixed code scores **1.0**.
-  And `python -m src.fragmentomics.fusion_ablation` imported
-  `load_labels_tsv` in its package-mode branch while calling
-  `load_labels_and_studies`, so it raised `NameError: name
-  'load_labels_and_studies' is not defined` before it could do anything.
-
-  Both now go through the header-aware resolver,
-  `tumor_naive_adapter.load_labels_and_studies` -- the one
-  `decision_curve_cli` already used -- so the study column is found by
-  name when the file has a header and by width when it does not. The
-  regression checks live in `test/test_decision_curve_labels.py`, inside
-  the two tests that already covered the decision curve, so the collected
-  test count does not move.
-
-  Measured on that test's own 40-sample cohort (two studies, ten cancer
-  and ten healthy each, written in the canonical layout):
-  `train_tumor_naive` reports the studies `['studyA', 'studyB']` and an
-  AUC of 1.0 (it reported `['cancer', 'healthy']` and 0.5 before), and
-  `fusion_ablation` runs to completion with a tumor-naive AUC of 1.0 (it
-  crashed with the `NameError` above before). PR #8.
-
-## [2.4.0]
-
-Everything below is the work that has happened since v2.3.0. It is
-released as v2.4.0: the tag points at this section's contents, and
+Everything below is the work that has happened since v2.4.0. It is
+released as v2.5.0: the tag points at this section's contents, and
 the archive is what the release cites.
 
 ### Added
@@ -100,6 +71,7 @@ the archive is what the release cites.
   reason is recorded: these samples carry no somatic mutations, so the
   panel channel cannot be computed for them. The result artefact is
   `results/fragma_cohort_ablation.json`.
+
 
 ### Fixed
 
@@ -186,6 +158,42 @@ the archive is what the release cites.
   fragment in an hg19 file landed on an unknown contig and the
   features came out **empty** rather than wrong -- the dangerous kind
   of wrong, because nothing fails.
+
+- **Two fragmentomics CLIs read the labels file the wrong way, and one of
+  them could not run at all.** On the canonical four-column
+  `labels_multiclass.tsv` (`sample / disease_class / label / study`),
+  `train_tumor_naive` read the study column *positionally*, so column 2 --
+  the label -- became the study: the CLI grouped the cohort by
+  `cancer`/`healthy` instead of by study, and a synthetic cohort with a
+  clear class signal scored **0.5** where the fixed code scores **1.0**.
+  And `python -m src.fragmentomics.fusion_ablation` imported
+  `load_labels_tsv` in its package-mode branch while calling
+  `load_labels_and_studies`, so it raised `NameError: name
+  'load_labels_and_studies' is not defined` before it could do anything.
+
+  Both now go through the header-aware resolver,
+  `tumor_naive_adapter.load_labels_and_studies` -- the one
+  `decision_curve_cli` already used -- so the study column is found by
+  name when the file has a header and by width when it does not. The
+  regression checks live in `test/test_decision_curve_labels.py`, inside
+  the two tests that already covered the decision curve, so the collected
+  test count does not move.
+
+  Measured on that test's own 40-sample cohort (two studies, ten cancer
+  and ten healthy each, written in the canonical layout):
+  `train_tumor_naive` reports the studies `['studyA', 'studyB']` and an
+  AUC of 1.0 (it reported `['cancer', 'healthy']` and 0.5 before), and
+  `fusion_ablation` runs to completion with a tumor-naive AUC of 1.0 (it
+  crashed with the `NameError` above before). PR #8.
+
+
+## [2.4.0]
+
+Everything below is the work that has happened since v2.3.0. It is
+released as v2.4.0: the tag points at this section's contents, and
+the archive is what the release cites.
+
+### Added
 
 - **The fetch script can fetch a named cohort, on a chosen build, and
   keep the fragment files.** `scripts/fetch_external_cohort.py` grew
