@@ -252,28 +252,31 @@ both.
   DOI.** arXiv is the only route left open: bioRxiv rejected the
   manuscript on 2026-11-25 under its affiliation rule, so there is no
   bioRxiv DOI to wait for.
-- **The Zenodo archive already exists** — `v2.3.0` is published as
-  10.5281/zenodo.24453044. Its one stale detail is the creator
-  affiliation, which still reads as it stood at that tag; Zenodo lets a
-  published record's metadata be edited without changing its DOI, so
-  that is a two-minute fix rather than a new version
-  (`docs/JOURNAL_SUBMISSION.md` §4). The record was read on 2026-11-28,
-  and the affiliation is exactly this:
+- **The Zenodo archive already exists** — the current release, `v2.5.0`, is
+  published as **10.5281/zenodo.24703803**, and every version of the
+  concept record carries the same creator affiliation. The one stale
+  detail the `v2.3.0` record used to carry — the creator affiliation,
+  which still read as it stood at that tag — was **corrected in place on
+  2026-12-01**:
 
   ```
   Independent Researcher (no institutional affiliation; verified email domain umich.edu)
   ```
 
-  The parenthetical is the stale part, and it is wrong twice over. It
-  names an institutional email domain in a record whose affiliation is
-  "Independent", and it calls that domain *verified* — the author has
+  The parenthetical was the stale part, and it was wrong twice over. It
+  named an institutional email domain in a record whose affiliation is
+  "Independent", and it called that domain *verified* — the author has
   since graduated, so the domain is no longer evidence of anything
-  current. Every other surface says "Independent Researcher" and
-  nothing more, so the replacement is:
+  current. Every other surface said "Independent Researcher" and
+  nothing more, so the replacement was:
 
   ```
   Independent Researcher
   ```
 
-  Editing the record does not change its DOI, and the next release's
-  record carries the same string, so the two cannot drift apart.
+  Editing the record did not change its DOI and did not create a
+  version: 10.5281/zenodo.24453044 still resolves to the v2.3.0
+  record, the concept still has three versions (v2.3.0, v2.4.0,
+  v2.5.0), and all three now read "Independent Researcher". The next
+  release's record carries the same string, so the two cannot drift
+  apart.

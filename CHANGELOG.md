@@ -8,6 +8,26 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+### Fixed
+
+- **The v2.3.0 Zenodo record's creator affiliation is corrected, and the
+  release guide now says which archive is the current one.** The v2.3.0
+  record (10.5281/zenodo.24453044) still carried the affiliation as it
+  stood at that tag -- `Independent Researcher (no institutional
+  affiliation; verified email domain umich.edu)` -- which names an
+  institutional email domain and calls that domain *verified*, in a
+  record whose affiliation is "Independent", for an author who has since
+  graduated. It was edited **in place on 2026-12-01**: Zenodo allows a
+  published record's metadata to change without a new DOI and without a
+  new version, so 10.5281/zenodo.24453044 still resolves to the v2.3.0
+  record, the concept still has three versions (v2.3.0, v2.4.0,
+  v2.5.0), and all three now read "Independent Researcher".
+
+  `ZENODO_SETUP.md` had drifted twice over while that was true: it
+  named the v2.3.0 archive as the current one (it is v2.5.0, published
+  as 10.5281/zenodo.24703803), and it described the affiliation as
+  still stale after it had been fixed.
+
 ## [2.5.0]
 
 Everything below is the work that has happened since v2.4.0. It is
