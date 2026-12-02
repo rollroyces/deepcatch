@@ -51,6 +51,15 @@ scaler; on MPS it is off, because MPS has no autocast support for
 this dtype combination. The smoke test has to pass on a machine with
 no GPU, so the fallback is the normal path rather than an edge case.
 
+**The run is reproducible.** The seed covers three things: the
+training order, the model's initial weights, and the workers' base
+seed. The second one was missing for a release, and it is the one that
+mattered: the encoder was built before anything seeded the global
+generator, so two runs of the same command on the same data started
+from different weights and gave different numbers. The weight seed is
+applied inside ``fork_rng``, so it reaches the default generator and
+nothing else, and the caller's global generator is put back.
+
 The checkpoints this module writes go to ``model/fragma_*.pt``. The
 existing checkpoints under ``model/`` are never touched.
 """
@@ -59,13 +68,14 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
 
 try:  # torch is an optional extra: the extraction and the depth
     import torch  # arithmetic can be run without it.
     from torch import nn
+    from torch.utils.data import DataLoader, Sampler, TensorDataset
 except ImportError as exc:  # pragma: no cover
     # The module's classes subclass ``nn.Module``, so a missing torch
     # has to be an error here rather than a None that fails later with
@@ -366,6 +376,30 @@ class TrainerConfig:
         return asdict(self)
 
 
+class _EpochPermutation(Sampler[int]):
+    """A sampler that yields one permutation, drawn once per epoch.
+
+    ``torch.utils.data.RandomSampler`` cannot be used here. In torch
+    2.11 its ``__iter__`` draws a *second* permutation for the remainder
+    when ``num_samples`` divides the dataset length, and then throws it
+    away -- and that extra draw comes out of the same generator, so the
+    next epoch's order would not be the one the committed artefacts were
+    produced with. This sampler draws exactly one permutation per epoch,
+    as the hand-written loop did, and the order is therefore the same
+    whatever the worker count is.
+    """
+
+    def __init__(self, n: int, generator: torch.Generator) -> None:
+        self._n = n
+        self._generator = generator
+
+    def __iter__(self) -> Iterator[int]:
+        return iter(torch.randperm(self._n, generator=self._generator).tolist())
+
+    def __len__(self) -> int:
+        return self._n
+
+
 class FRAGMATrainer:
     """Trains a cleavage-to-methylation encoder.
 
@@ -388,7 +422,21 @@ class FRAGMATrainer:
         self.config = config
         self.encoder_config = encoder_config or FRAGMAEncoderConfig()
         self.device = torch.device(select_device(config.device))
-        self.model = build_encoder(self.encoder_config).to(self.device)
+        # The encoder's initial weights have to come from the seed too.
+        # ``fit`` seeds the global generator for the training order, but
+        # the model existed before that, so without this every trainer
+        # started from different weights: two runs of the same command
+        # on the same data gave different numbers, and the ablation's
+        # result was not reproducible from one run to the next.
+        #
+        # The seed is applied inside ``fork_rng`` so that it reaches the
+        # default generator and nothing else: the global state is put
+        # back afterwards, so seeding a trainer does not disturb
+        # whatever else the caller is doing with the global generator.
+        with torch.random.fork_rng(devices=[]):
+            torch.default_generator.manual_seed(self.config.seed)
+            self.model = build_encoder(self.encoder_config)
+        self.model = self.model.to(self.device)
         self.standardisation = Standardisation(
             mean=np.zeros(self._n_features()),
             std=np.ones(self._n_features()))
@@ -457,16 +505,33 @@ class FRAGMATrainer:
         generator = torch.Generator().manual_seed(self.config.seed)
 
         self.model.train()
-        n = train_cleavage.shape[0]
+        # The batches are drawn by a DataLoader, so the worker count is
+        # configurable -- but the permutation is still drawn by the
+        # seeded generator, one per epoch, exactly as it was before. A
+        # DataLoader that shuffled would draw its own permutation and
+        # consume the generator's state differently, which would move
+        # every number the committed artefacts hold. The loader is given
+        # a generator of its own for the same reason: it draws a base
+        # seed for its workers, and that draw must not come out of the
+        # generator that decides the order.
+        dataset = TensorDataset(train_cleavage, train_sequence, train_target)
+        loader_generator = torch.Generator()
+        loader_generator.manual_seed(self.config.seed)
+        loader = DataLoader(
+            dataset,
+            batch_size=self.config.batch_size,
+            sampler=_EpochPermutation(dataset.tensors[0].shape[0], generator),
+            num_workers=self.config.n_workers,
+            generator=loader_generator,
+            persistent_workers=self.config.n_workers > 0,
+        )
         for epoch in range(self.config.epochs):
-            order = torch.randperm(n, generator=generator)
             epoch_loss = 0.0
             n_batches = 0
-            for start in range(0, n, self.config.batch_size):
-                idx = order[start:start + self.config.batch_size]
-                batch_cleavage = train_cleavage[idx].to(self.device)
-                batch_sequence = train_sequence[idx].to(self.device)
-                batch_target = train_target[idx].to(self.device)
+            for batch_cleavage, batch_sequence, batch_target in loader:
+                batch_cleavage = batch_cleavage.to(self.device)
+                batch_sequence = batch_sequence.to(self.device)
+                batch_target = batch_target.to(self.device)
                 optimiser.zero_grad()
                 with torch.amp.autocast(
                     self.device.type,

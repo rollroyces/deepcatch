@@ -1089,9 +1089,22 @@ def test_a_depth_thins_the_counts_rather_than_scaling_them():
     assert not np.allclose(thinned.cleavage, inputs.cleavage * 0.1)
 
 
-def test_the_smoke_test_writes_nothing_under_results(tmp_path):
-    """The smoke test's artefact goes to a scratch directory."""
+def test_the_smoke_test_is_reproducible_and_writes_nothing_under_results(
+        tmp_path, encoder_fixture):
+    """The smoke test's artefact goes to a scratch directory, and it is
+    the same every time.
+
+    The reproducibility is the point, and it is a regression guard for a
+    defect that was in the pipeline for a release: the encoder's
+    initial weights came out of the global generator, and nothing seeded
+    it, so two runs of the same command on the same data gave different
+    numbers -- the ablation's result was not reproducible from one run
+    to the next, and the worker count was a field nothing read. The seed
+    now covers the model as well as the training order, and the worker
+    count changes the speed and not the numbers.
+    """
     _torch()
+    from src.fragma_ablation import encoder as fe
     from src.fragma_ablation import run_ablation as ra
 
     results = _ROOT / "results"
@@ -1104,6 +1117,33 @@ def test_the_smoke_test_writes_nothing_under_results(tmp_path):
     assert _snapshot(results) == before
     artefact = json.loads((out_dir / "fragma_ablation.json").read_text())
     assert artefact["smoke_test"] is True
+
+    # The same command again, into another scratch directory: the same
+    # numbers.
+    again_dir = tmp_path / "smoke_again"
+    assert ra.main(["--smoke-test", "--epochs", "1", "--seeds", "1",
+                     "--folds", "2", "--out", str(again_dir)]) == 0
+    again = json.loads((again_dir / "fragma_ablation.json").read_text())
+    assert again == artefact, (
+        "two runs of the same smoke test gave different numbers: the "
+        "encoder's initial weights are not coming from the seed")
+
+    # And the worker count changes the speed, not the numbers.
+    cleavage, sequence, target = encoder_fixture
+    flat_cleavage = cleavage.reshape(-1, 11)
+    flat_sequence = sequence.reshape(-1, 11)
+    flat_target = target.reshape(-1)
+
+    def train(workers):
+        trainer = fe.FRAGMATrainer(
+            fe.TrainerConfig(epochs=1, device="cpu", seed=5,
+                             n_workers=workers))
+        trainer.fit(flat_cleavage, flat_sequence, flat_target)
+        return trainer.loss_history
+
+    assert train(0) == train(2), (
+        "the worker count changed the training result: the batch order "
+        "must not depend on how the batches are fetched")
 
 
 def test_the_figures_refuse_a_smoke_artefact(tmp_path):

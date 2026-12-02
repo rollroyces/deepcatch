@@ -147,6 +147,16 @@ fragments does to a count.
 library-preparation confound, not a tumour signal. The paragraph at the
 end of this section says what that means.**
 
+**The run is reproducible.** Re-running the command on the same inputs
+gives the same artefact — every AUROC, every Pearson r, every score and
+the depth-matched block, to the last bit; only the timestamp and the
+wall clock differ. That took a fix: the encoder's initial weights came
+out of the global generator, which nothing seeded, so the model was
+different every run even though the training order was the same. The
+same defect the repository's earlier audit found in the foundation
+module (`AUDIT_2_FINDINGS.md`, "P0-D. Reproducibility: torch seed was
+set too late").
+
 The cohort is the repository's own 31-sample FinaleMe bisulfite cohort:
 18 colorectal cancer and 13 liver-transplant controls, sequenced on the
 deep MspI chr22 library. Each sample's cleavage profile (hg19, chr22)
@@ -247,8 +257,9 @@ answer is yes.
 per-position attribution over the 11-nt window next to the mean input
 profile. The cleavage profile peaks at **position 0**, the CpG's
 cytosine (a mean of 0.2192 against 0.0643 at position −1) — the cut
-is made there — and the attribution peaks there too (+0.001823),
-with every other position below +0.0002 and most of them negative.
+is made there — and the attribution peaks there too (+0.003380),
+with every other position below +0.0005 and most of them negative
+(seven of the eleven).
 The model is looking at the cytosine the biology says carries the
 signal, which is the one thing this pipeline does on purpose.
 

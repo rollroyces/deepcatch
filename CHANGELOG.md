@@ -37,6 +37,61 @@ The work that has not been released yet goes here.
 
 ### Fixed
 
+- **The bisulfite-free ablation's numbers are reproducible now, and the
+  worker count is real.** The encoder's initial weights came out of the
+  global generator and nothing seeded it. `fit` seeds the generator for
+  the training order, but the model existed before that, so two runs of
+  the same command on the same data gave different numbers: the smoke
+  test moved by 0.007 of AUROC between two runs of the same code, and
+  the real cohort's 0.9444 was one run's number rather than the number
+  the pipeline produces. The seed now covers the model as well, inside a
+  `fork_rng`, so that seeding a trainer does not disturb the caller's
+  global generator.
+
+  This is the same defect the repository's own earlier audit found in
+  the foundation module — "P0-D. Reproducibility: torch seed was set too
+  late" in `AUDIT_2_FINDINGS.md`, where `nn.Linear` weights were
+  initialised at construction time and two runs with identical seeds
+  produced different JSONs. The FRAGMA module repeated the pattern, and
+  the fix is the same one: seed immediately before the model is built.
+
+  The trainer's `n_workers` was a field nothing read. The batches are
+  now drawn by a `DataLoader`, so the worker count is configurable — and
+  the order is unchanged. `torch.utils.data.RandomSampler` cannot be
+  used for it: in torch 2.11 its `__iter__` draws a *second* permutation
+  for the remainder when the length divides evenly, and throws it away,
+  and that extra draw comes out of the same generator, so the next
+  epoch's order would not be the one the committed artefacts were
+  produced with. A small sampler draws exactly one permutation per
+  epoch, as the hand-written loop did, and the loss history is
+  bit-for-bit the same with zero workers and with two.
+
+  The guard: the smoke test is run twice and the two artefacts compared,
+  and the trainer's loss history is compared with zero workers and with
+  two. Without the seeding fix the first comparison fails, and the
+  failure says what it is.
+
+  **The published numbers do not move.** The real cohort's artefact was
+  regenerated from the committed code with the fix in place, and it is
+  identical to `results/fragma_cohort_ablation.json` in every field but
+  its timestamp and its wall clock — every AUROC, every Pearson r, every
+  score and the depth-matched block, to the last bit. The depth sweep
+  was regenerated the same way, and `results/fragma_depth_ablation.json`
+  comes out identical, and both depth-decay figures come out
+  byte-identical (same SHA-256). The separation on this cohort does not
+  depend on the encoder's initialisation; what did not hold was that the
+  *code* could reproduce its own artefact.
+
+  One number did move: the saliency figure's attribution is a trained
+  model's output, and the model is trained on all 31 samples rather
+  than cross-fitted, so its attribution peak changed from +0.001823 to
+  **+0.003380** (the next largest position is +0.000427, so the
+  attribution still peaks only at the cytosine, and seven of the eleven
+  positions are still negative). `docs/figures/fragma_cleavage_saliency.png`
+  is redrawn, and `docs/FRAGMA_ABLATION.md` §5b quotes the new number.
+  The profile beside it is the data, not the model, and is unchanged
+  (0.2192 at position 0 against 0.0643 at position −1).
+
 - **Four documents stated the methods abstract's length, or the suite's
   size, as numbers that had moved.** The methods manuscript's abstract
   measures **494** words and the suite collects **1120** tests. The
