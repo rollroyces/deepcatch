@@ -368,21 +368,31 @@ python3 -m src.fragma_ablation.downsample \
 python3 -m src.fragma_ablation.run_ablation --smoke-test
 ```
 
-**Validation scope and limitations.** The ablation's own AUROC has
-**not** been measured on real data, and nothing above is a result: the
-encoder is supervised, and the only place here where a cleavage profile
-and an explicit methylation exist for the same samples is the 31-sample
-FinaleMe bisulfite cohort, of which 30 samples' raw fragments still
-have to be re-fetched. The cohorts that *are* available are public and
-heterogeneous — different library preparations, depths, cancer types
-and label assignments — and the cleavage signal is sensitive to exactly
-those things. The pipeline is therefore architected for **zero-leakage
-validation on uniformly processed clinical cfDNA datasets** — patient-
-grouped folds, the same out-of-fold samples for every mode, the depth
-matched between channels — and it has **not** been validated on such a
-dataset, because none is available here. What it measures is
-**transfer**, not accuracy: whether a cleavage-inferred methylation
-channel carries the same signal as an explicit one.
+**Validation scope and limitations.** The ablation *was* run, on this
+repository's own 31-sample FinaleMe bisulfite cohort (18 colorectal
+cancer, 13 liver-transplant controls), leave-one-out with the
+cleavage-inferred channel cross-fitted inside every fold. All three
+fusion modes score an AUROC of **0.9444** — and that number is a
+library-preparation confound, not a tumour signal. Depth-matched, the
+covered-CpG count is neutralised (**0.5000**) while the observation
+depth carries the separation (**0.9444**); a depth sweep from 1.0x to
+0.1x, with the features re-extracted at every depth, moves no mode by
+more than 0.0085; and the one sample whose library looks like the
+controls' is misranked by every mode in both encoders. So what the
+ablation measured is the **equivalence** of the cleavage-inferred
+channel and the explicit one — not an accuracy: the cleavage-inferred
+channel reproduces the explicit channel's own score because, on this
+cohort, both of them are library detectors.
+
+The cohorts that *are* available are public and heterogeneous —
+different library preparations, depths, cancer types and label
+assignments — and the cleavage signal is sensitive to exactly those
+things. The pipeline is therefore architected for **zero-leakage
+validation on uniformly processed clinical cfDNA datasets** —
+patient-grouped folds, the same out-of-fold samples for every mode, the
+depth matched between channels — and it has **not** been validated on
+such a dataset, because none is available here. Clinical validation on
+real plasma cfDNA remains the essential next step.
 
 Full write-up, including the two conventions that would silently shift
 every number by one base and how the reverse-strand CpG index is

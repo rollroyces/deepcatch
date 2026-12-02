@@ -10,6 +10,48 @@ The work that has not been released yet goes here.
 
 ### Fixed
 
+- **The two pages that describe the bisulfite-free ablation no longer say
+  it was never run.** `README.md`'s "Validation scope and limitations" and
+  `docs/FRAGMA_ABLATION.md` §6 still described the state *before* the
+  ablation was measured: the AUROC "has not been measured on real data",
+  and 30 of the 31 samples' fragments "have to be re-fetched" before the
+  pipeline has "no training signal and no number". Both sentences were
+  true when they were written -- the limitations paragraph was written
+  for v2.4.0, when the ablation was engineered but not yet run -- and
+  both stopped being true when the run finished on 2026-11-30
+  (`results/fragma_cohort_ablation.json`,
+  `results/fragma_depth_ablation.json`). The v2.5.0 row in this changelog
+  and in the README's own commit table already said the ablation was
+  measured on the real 31 samples, so the two pages contradicted the
+  release that carried them.
+
+  They now report the measurement, in the words the manuscripts already
+  use: all three fusion modes score a leave-one-out AUROC of **0.9444**,
+  and that number is a **library-preparation confound, not a tumour
+  signal** -- depth-matched, the covered-CpG count is neutralised
+  (0.5000) while the observation depth carries the separation (0.9444),
+  and the one sample whose library looks like the controls' (T99) is
+  misranked by every mode in both encoders. What the ablation measured
+  is the **equivalence** of the cleavage-inferred channel and the
+  explicit one; on this cohort both of them are library detectors. §6's
+  list of what is *not* measured no longer claims there is no number --
+  it says the number is not a tumour signal.
+
+  A second, smaller correction: `docs/FRAGMA_ABLATION.md` §5b-i said
+  "every mode holds 0.9444 from 1.0x down to 0.1x", which the table one
+  screen above it contradicts -- the no-methylation baseline dips to
+  0.9359 at 0.5x. The sentence now says what the table shows: no mode
+  moves by more than 0.0085 across the sweep.
+
+  The Chinese README had drifted a whole generation further behind: it
+  carried no FRAGMA section at all, so the ablation that v2.5.0 measured
+  existed only in English. `README.zh-CN.md` now has the section -- the
+  motivation, the engineering-benchmark table, the three commands and the
+  corrected limitations -- and its module table and repository tree
+  finally list `src/fragma_ablation/`. The parity guard caught the
+  omission: it compares the figures the two READMEs state, and the
+  0.0085 above is not one the Chinese file carried.
+
 - **The ORCID record no longer says one thing while the paper says another.** It carried one *employment* — University of Michigan, with no start and no end date, which ORCID therefore rendered as **current** — but that entry is a study, not a job. On 2026-12-02 it was deleted, and the record now carries the same thing where it belongs:
 
   - **Education:** University of Michigan, M.S. Applied Data Science, Applied Data Science, ended 2024-08

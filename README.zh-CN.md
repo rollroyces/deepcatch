@@ -316,6 +316,42 @@ bash paper/REPRODUCE.sh --quick   # 3 seeds, scratch output, the repo is untouch
 
 ---
 
+## 无亚硫酸氢盐的消融实验（FRAGMA 式）
+
+被甲基化的 CpG 会受到制造 cfDNA 片段的核酸酶保护，所以*未*甲基化的 CpG 会被切开，而*已*甲基化的 CpG 切得较少。片段末端因此携带了甲基化留下的信号——而这个信号可以代替亚硫酸氢盐实验来读取，这正是转化意义上的要点：亚硫酸氢盐步骤是对整个样本的化学转化，有它自己的成本与失败模式，而低深度 WGS 恰恰是成本最先被感受到的地方。
+
+`src/fragma_ablation/` 把这个想法变成一条流水线：它统计每个 CpG 胞嘧啶周围 11-nt 窗口内的片段 5' 端，通过保留完整片段来模拟更低的测序深度，并训练一个小型编码器，从断裂谱与局部序列预测 CpG 的甲基化。随后 runner 把三种融合模式互相比较——**全多模态**（显式亚硫酸氢盐甲基化）、**无亚硫酸氢盐**（由断裂推断甲基化）与**无甲基化基线**——在四个模拟深度上、用两种编码器、在**按患者分组**的折下完成，且每种模式都在同一批折外样本上评分，因此模式之间的比较是配对的。
+
+**工程基准**（在本机、用本仓库自己的文件实测；耗时、吞吐与峰值 RSS 都写进输出文件，数字可以被核对）：
+
+| 队列 | 文件 | build | 染色体 | 片段数 | 耗时 | 吞吐 | 峰值 RSS |
+|---|---|---|---|---|---|---|---|
+| SAUNA | `SeCT-20_hg38.frag.tsv.bgz` | hg38 | chr21 | 191,846,237 | 41.9 s | 4.58 M frag/s | 845 MiB |
+| PHTS | `CCF00016-01-001.hg19.frag.bed.gz` | hg19 | chr21 | 2,833,699 | 2.5 s | 1.13 M frag/s | 690 MiB |
+
+```bash
+# the cleavage profiles for one chromosome
+python3 -m src.fragma_ablation.cleavage_extractor \
+  --frag-file <fragments>.bed.gz --reference <genome>.fa \
+  --build hg19 --chrom chr21 --out-npz <profiles>.npz
+
+# the depth simulation: whole fragments, seeded, nested across depths
+python3 -m src.fragma_ablation.downsample \
+  --frag-file <fragments>.bed.gz --out-dir <downsampled>/ \
+  --coverage 1.0 0.5 0.2 0.1 --seed 42 --build hg19
+
+# the pipeline's end-to-end check (synthetic; writes nothing to results/)
+python3 -m src.fragma_ablation.run_ablation --smoke-test
+```
+
+**验证范围与局限。** 这个消融实验*确实跑了*，跑在本仓库自己的 31 样本 FinaleMe 亚硫酸氢盐队列上（18 例结直肠癌、13 例肝移植对照），采用留一法，并在每一折内部交叉拟合由断裂推断的通道。三种融合模式的 AUROC 全部是 **0.9444**——而这个数字是建库方式的混杂因素，不是肿瘤信号。做深度匹配后，被覆盖的 CpG 计数被中和（**0.5000**），真正承载分离度的是观测深度（**0.9444**）；从 1.0x 到 0.1x 的深度扫描在每个深度都重新提取特征，任何一种模式的变动都不超过 0.0085；而那个建库方式与对照相似的样本，在两种编码器下都被每一种模式排错。所以这个消融实验测的是由断裂推断的通道与显式通道的**等价性**，而不是精度：由断裂推断的通道复现了显式通道自己的分数，因为在这个队列上，两者都是建库检测器。
+
+现有队列是公开且异质的——建库方式、深度、癌种与标签判定各不相同——而断裂信号恰恰对这些因素敏感。因此这条流水线在设计上对准的是**在统一处理的临床 cfDNA 数据集上的零泄漏验证**——按患者分组、每种模式用同一批折外样本、通道之间做深度匹配——而它**尚未**在这样的数据集上被验证，因为这里没有。真实血浆 cfDNA 上的临床验证仍然是必需的下一步。
+
+完整写法，包括那两个会让每个数字偏移一个碱基的约定，以及反向链 CpG 索引如何与仓库自己的索引互相校验：[`docs/FRAGMA_ABLATION.md`](docs/FRAGMA_ABLATION.md)。
+
+---
+
 ## 超早期就绪状态——今天已经就绪的部分
 
 > **结论**：**片段组学跨研究流水线已经就绪**，可以在开放数据队列上发布一个 Stage I vs 晚期的诚实数字（n=627，GC 校正下合并 AUC 0.968 ± 0.003，置换标签零假设 0.446，真实混杂塌缩到 0.484）——而且它现在已经在从未用于训练的出版物上做过外部验证（留出的 WGS 出版物 AUC 0.9444，第二个 0.708，见 [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md)）。**panel-LLR 超低 VAF 检测器已经就绪**，作为 0.1% ctDNA 下的*体外*基准（AUC 0.921，sens@99% 0.49）。**神经基础编码器没有就绪**——0.554 ± 0.005 对 LR 基线 0.910——但**融合层本身就绪**：正则化晚期融合在同样的折上达到 0.9825 ± 0.0094，而就绪检查现在读取那个 artifact，而不是硬编码的数字。
@@ -369,6 +405,7 @@ v2.2.0 之后的生物医学评审关闭了 9 类问题；`test/test_biomedical_
 | `src/ensemble/` | MAML 元学习 | — |
 | `src/synthetic_data/` | MultiModalDataGenerator、TissueAtlas | — |
 | `src/variant_calling/` | 贝叶斯 + 对比深度学习（合成） | `docs/CADD_FLARE_VALIDATION.md` |
+| `src/fragma_ablation/` | CpG 断裂谱 → 甲基化（FRAGMA 式） | `docs/FRAGMA_ABLATION.md` |
 | `src/preprocessing/` | CHIP filter | — |
 
 **突变知情通道**见 `docs/CADD_WEIGHTED_LLR.md`、`docs/CADD_PER_SUBGROUP_LLR.md`、`docs/CADD_GDC_VALIDATION.md`、`docs/CADD_ALPHAMISSENSE_COMBINED.md`、`docs/ALPHAMISSENSE_REAL_LLR.md`。**肿瘤盲 + 融合**见 `docs/FUSION_ISOTONIC.md` 和 `docs/CROSS_STUDY_BENCHMARK.md`。**架构提案**（甲基化 β 值 + Apple MPS）见 `docs/V3_DESIGN.md`。
@@ -455,6 +492,7 @@ deepcatch/
 │   ├── ensemble/                 # MAML meta-learning
 │   ├── synthetic_data/           # MultiModalDataGenerator, TissueAtlas
 │   ├── variant_calling/          # Bayesian + contrastive DL
+│   ├── fragma_ablation/         # CpG cleavage -> methylation (FRAGMA-style)
 │   └── preprocessing/            # CHIP filter
 ├── scripts/                      # CLI entry points (cross_study_finallydb.py, etc.)
 ├── validation/                   # Statistical validation suite

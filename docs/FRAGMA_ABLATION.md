@@ -288,8 +288,10 @@ The figures are `docs/figures/fragma_depth_decay_cnn.png` and
 answer one question: when the library gets shallower, does the
 cleavage-inferred channel's curve track the full multi-modal one, or
 collapse onto the no-methylation baseline? Here it does neither --
-**every mode holds 0.9444 from 1.0x down to 0.1x**, a tenth of the
-sequencing.
+**no mode moves by more than 0.0085 across the sweep**, from 1.0x down
+to 0.1x, a tenth of the sequencing. The full multi-modal and the
+bisulfite-free mode hold 0.9444 at every depth; the baseline dips to
+0.9359 at 0.5x and returns to 0.9444 below it.
 
 That is what a library detector does, and it is the same conclusion
 §5b reaches from the other direction. The signal is a property of *how
@@ -319,18 +321,23 @@ jumps to 0.9364 at 0.2x and 0.9365 at 0.1x. The baseline moves by
   shape and the attribution (unit tests);
 - the runner's protocol -- the patient grouping, the cross-fitting, the
   paired scoring -- and the smoke test's isolation from `results/`
-  (unit tests).
+  (unit tests);
+- **the ablation's AUROC on the real cohort** (§5b): all three fusion
+  modes score 0.9444, the depth-matched pass attributes the separation
+  to the observation depth, and the depth sweep moves no mode by more
+  than 0.0085 (§5b-i). The artefact is
+  `results/fragma_cohort_ablation.json`.
 
 **Not measured:**
 
-- **the ablation's AUROC on real data.** The encoder is supervised, and
-  the only place in this repository where a cleavage profile and an
-  explicit methylation exist for the same samples is the 31-sample
-  FinaleMe bisulfite cohort -- of which **30 samples' raw fragments
-  have to be re-fetched** (`scripts/fetch_external_cohort.py
-  --publications 9 7 1` is the scripted operation) before their
-  cleavage profiles can be extracted. Until that is done, the ablation
-  has no training signal and no number.
+- **a tumour signal.** The 0.9444 the ablation reaches on the real
+  cohort is a library-preparation confound: depth-matched, the
+  covered-CpG count is neutralised (0.5000, a constant) while the
+  observation depth carries the separation (0.9444); the one sample
+  whose library looks like the controls' is misranked by every mode in
+  both encoders (§5b). What the ablation measured is the
+  **equivalence** of the cleavage-inferred channel and the explicit
+  one -- and on this cohort both of them are library detectors.
 - any number from the smoke test. Its numbers are synthetic, they
   carry a `smoke_test` marker, and a guard asserts that no artefact
   under `results/` carries it.
