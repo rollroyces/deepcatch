@@ -152,8 +152,14 @@ def test_the_documents_state_the_measured_length_and_the_live_route():
         # does not mention a server at all.
         if "arXiv" not in text and "bioRxiv" not in text:
             continue
-        for value in re.findall(r"\b(\d{1,3}(?:,\d{3})|\d{4})\s+characters\b",
-                                 text):
+        # The hyphen is in the pattern because a document can write the
+        # count as "1,915-character text" -- and that form used to slip
+        # through: the pattern wanted whitespace, so the very wording the
+        # submission guide used ("a committed 1,915-character text") was
+        # the one form the guard could not see. The singular is in it for
+        # the same reason.
+        for value in re.findall(
+                r"\b(\d{1,3}(?:,\d{3})|\d{4})\s*-?\s*characters?\b", text):
             if int(value.replace(",", "")) not in allowed:
                 offenders.append(
                     f"{path.relative_to(_REPO_ROOT)} states {value} characters")

@@ -1,11 +1,12 @@
 # DeepCatch Paper — Compilation and Submission Guide
 
 This directory holds the DeepCatch manuscripts and the artefacts needed to
-submit them. **Status as of v2.5.0 (2026-12-01): the preprint is compiled
-and current; it has NOT been submitted** — the remaining steps need the
-author's arXiv account and his own **Submit Article** click. The release
-carries the Zenodo DOI (10.5281/zenodo.24703803), so nothing else is
-waiting on it.
+submit them. **Status as of 2026-12-02: the preprint is compiled
+and current; it has NOT been submitted** — the arXiv account exists and the
+one step left is a **q-bio.GN endorsement** (arXiv's form says *"You are not
+endorsed for this archive"*), then the author's own **Submit Article** click.
+The release carries the Zenodo DOI (10.5281/zenodo.24703803), so nothing else
+is waiting on it.
 
 ## Which manuscript is which
 
@@ -15,7 +16,7 @@ waiting on it.
 | `biorxiv_submission_v2.5.0.pdf` | Compiled submission PDF (10 pages, 3 figures) | ✓ current — regenerated from `paper.tex` after the v2.5.0 results landed |
 | `METHODS_PAPER.md` | The long-form methods manuscript (the PLOS Computational Biology / Bioinformatics Advances article; JOSS gets the root `paper.md`). Same evidence, more detail, per-cancer tables and a reproducibility paragraph. | ✓ numbers regenerated from the seeded benchmark |
 | `METHODS_PAPER.tex` | The methods manuscript as LaTeX — **generated** from `METHODS_PAPER.md` by `scripts/markdown_to_latex_paper.py`, not transcribed. Do not hand-edit it: the next generation erases the edit. | ✓ compiles under pdfTeX and tectonic; CI compiles it and uploads the PDF. **Not yet a PLOS submission file**: it uses the `article` class, and PLOS Comp Bio requires its own template (see `docs/JOURNAL_SUBMISSION.md`) |
-| `METHODS_PAPER_PLOS_ABSTRACT.md` | A **candidate** abstract for the PLOS variant: the methods manuscript's own abstract compressed to 288 words, under PLOS's 300-word cap, with nothing added and no number it does not already state. | ✓ measured by `scripts/count_manuscript_abstract.py`; **not applied** — the manuscript still carries the 436-word abstract |
+| `METHODS_PAPER_PLOS_ABSTRACT.md` | A **candidate** abstract for the PLOS variant: the methods manuscript's own abstract compressed to 288 words, under PLOS's 300-word cap, with nothing added and no number it does not already state. | ✓ measured by `scripts/count_manuscript_abstract.py`; **not applied** — the manuscript still carries the 494-word abstract |
 | `BIORXIV_SUBMISSION.md` | Submission-form metadata: what the preprint claims, what it must not claim, and what still needs the author | ✓ (gitignored — it holds personal details) |
 | `METHODS_PAPER_STATUS.md` | Section-by-section status meta-doc for the methods manuscript | ✓ updated with the v2.5.0 numbers |
 | `PAPER.md` | The earlier panel-only manuscript, kept for reference | superseded by `paper.tex` |

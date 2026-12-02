@@ -8,7 +8,98 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+### Added
+
+- **Two guards for the way a document drifts away from the release it
+  describes.** The v2.5.0 release exposed the class: three documents kept
+  naming the v2.3.0 Zenodo DOI as the identifier to use after v2.5.0 had
+  been published, and the submission guide stated arXiv's metadata field's
+  length as **1,915** for a field the generator measures at **1,906** --
+  nine off, in the very sentence that tells the author the field is short.
+  Neither had a check, so nothing noticed.
+
+  - **A document that names one of this project's Zenodo DOIs and
+    designates it as the one to use has to name the current one.** A
+    superseded DOI is still allowed — the v2.3.0 record resolves, and its
+    own history is worth a sentence — but a line that calls a DOI the
+    citable one, the declared one, the archived release or the archive
+    DOI has to carry the current DOI as well. The changelog is exempt: it
+    is a record of what each release said.
+  - **The character-count guard now sees the form the submission guide
+    actually used.** It wanted whitespace between the number and the
+    word it qualifies, so a number, a hyphen and that word was the one
+    wording it could not read — and that is the wording the guide used.
+    The hyphen and the singular are in the pattern now.
+
+  Both were checked against the documents as they stood before this
+  change: the first catches the five stale lines across three files, the
+  second catches the submission guide's abstract-length row.
+
 ### Fixed
+
+- **Four documents stated the methods abstract's length, or the suite's
+  size, as numbers that had moved.** The methods manuscript's abstract
+  measures **494** words and the suite collects **1120** tests. The
+  candidate abstract's header said 436 words and 136 over PLOS's cap, the
+  compilation guide's table said 436 words, and the two abstracts said
+  "ships with 1055 regression tests" and "ships with 1040 regression
+  tests" respectively. All four were hand-copied numbers with nothing to
+  re-measure them.
+
+  The count script now covers the two documents it did not, and it checks
+  more than one number per document — the candidate's header states the
+  candidate's length, the length it compresses, and how far over the cap
+  that is. The test-count guard's pattern reads the word "regression"
+  now, which is what let two abstracts keep a count the guard could not
+  see, and the candidate abstract is checked against the rest of the
+  documents there rather than in the parameterised list: a document added
+  to that list would add a collected test, and the suite's size is a
+  number every document has to agree on, so it cannot move for a check.
+
+  `paper/METHODS_PAPER.tex` is regenerated from the corrected
+  `paper/METHODS_PAPER.md`. The abstract's word count is unchanged at
+  494, so the methods manuscript's own measurements do not move.
+
+- **Four documents still described the release as it was before v2.5.0.**
+  They were wrong in ways that would have cost a confused turn, and every
+  claim was checked against the Zenodo API rather than against memory.
+
+  - `docs/JOURNAL_SUBMISSION.md`'s **DOI** row said the DOI was
+    `10.5281/zenodo.24453044` (v2.3.0) and was "declared in
+    `CITATION.cff`, `MODEL.md`, both manuscripts and the JOSS paper" —
+    it is declared as `10.5281/zenodo.24703803` (v2.5.0) in all of
+    them, and the same row said a release still had to be cut to hold
+    the submitted paper. **v2.5.0 is that release**, published
+    2026-12-01; the archive a JOSS reviewer would check out now holds
+    the paper in JOSS's own format.
+  - The same file's **Zenodo** section offered two ways to close the
+    v2.3.0 record's stale affiliation and said both were still open.
+    **Both are done**: the record was edited in place on 2026-12-01
+    (DOI unchanged, no new version), and v2.4.0
+    (`10.5281/zenodo.24672950`) and v2.5.0 were archived afterwards.
+    Read back from the API on 2026-12-02: all three versions of the
+    concept carry "Independent Researcher" with the ORCID.
+  - `docs/SCHOLAR_VISIBILITY.md` called the v2.3.0 record "the citable
+    software identifier" and said its creator affiliation "still reads
+    as it stood at that tag". The citable identifier is v2.5.0's, and the
+    affiliation was corrected in place.
+  - `docs/PORTFOLIO_ROADMAP.md` said "what remains is the arXiv account
+    (the captcha and the email verification)". The account exists
+    (`roycelam`, ORCID linked, agreement accepted, CC BY 4.0, q-bio.GN);
+    what remains is the endorsement.
+  - `docs/JOURNAL_SUBMISSION.md` also stated arXiv's metadata field's
+    length as **1,915** for a field that measures **1,906**. The number
+    the same file's other two rows and `paper/README.md` already gave was
+    the right one.
+  - The same file's **§6** listed four candidates as "finished and **not
+    applied**… branches that are not pushed yet". Three of them are on
+    `main` and the branches are pushed: the three candidate paragraphs
+    are in `paper/paper.tex` (the PHTS null, the depth control and the
+    SAUNA gradient), the JOSS cut is in `paper.md` (1,745 words), and the
+    CANCER-SEEK modules were merged as PR #10. Only the PLOS abstract
+    candidate is still a candidate. The section now says so, because a
+    list of things "waiting for the author's word" that are already
+    merged makes the one that really is look optional.
 
 - **The two pages that describe the bisulfite-free ablation no longer say
   it was never run.** `README.md`'s "Validation scope and limitations" and

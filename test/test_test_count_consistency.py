@@ -61,6 +61,12 @@ COUNT_DOCS = [
 # -- which leaves the README looking as if it states no count at all.
 _COUNT_PATTERNS = (
     r"(\d{3,4})\s+tests\b",
+    # The methods abstract and the candidate that compresses it both say
+    # "ships with N regression tests", and the word "regression" between
+    # the number and "tests" is what let them keep a count the guard
+    # could not see: the manuscript said 1,055 and the candidate 1,040
+    # while the suite was 1,120.
+    r"(\d{3,4})\s+regression\s+tests\b",
     r"(\d{3,4})\s+collected\b",
     r"Tests-(\d{3,4})%20",
     r"\((\d{3,4})\s+tests\)",
@@ -125,7 +131,15 @@ def test_document_states_the_test_count(path):
 
 
 def test_all_documents_quote_the_same_test_count():
-    per_doc = {path: _stated_counts(path) for path in COUNT_DOCS}
+    # The PLOS candidate abstract is checked here and not in COUNT_DOCS:
+    # that list is the parameter of the test above, so adding a document
+    # to it adds a collected test -- and the suite's size is a number
+    # every document has to agree on, so it cannot move for a check.
+    # The candidate states the count in its own text, where it had
+    # drifted to 1,040 against the manuscript's 1,055, with neither of
+    # them the suite's 1,120.
+    documents = list(COUNT_DOCS) + ["paper/METHODS_PAPER_PLOS_ABSTRACT.md"]
+    per_doc = {path: _stated_counts(path) for path in documents}
     totals = set()
     for path, counts in per_doc.items():
         totals |= counts

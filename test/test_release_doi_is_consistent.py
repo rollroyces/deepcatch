@@ -72,6 +72,32 @@ _PUBLIC_ARCHIVES = frozenset({
     "10.5281/zenodo.6914806",    # CRAG/Jiang chr22 BAMs
 })
 
+# The documents that state the project's current state, and so have to
+# state the current identifier. The changelog is deliberately absent: it
+# is a record of what each release said, not a statement of what is true
+# now, and it names every DOI this project has ever had.
+_STATE_DOCS = (
+    "README.md",
+    "README.zh-CN.md",
+    "MODEL.md",
+    "ZENODO_SETUP.md",
+    "NEXT_STEPS.md",
+    "docs/JOURNAL_SUBMISSION.md",
+    "docs/SCHOLAR_VISIBILITY.md",
+    "docs/PORTFOLIO_ROADMAP.md",
+    "paper/README.md",
+)
+
+# The phrases that designate an identifier as the one to use, rather than
+# as the one a release once had.
+_CURRENT_MARKERS = (
+    "citable",
+    "declared in",
+    "DOI is done",
+    "Archived release",
+    "archive DOI",
+)
+
 
 def _section(text: str, start: str, end: str) -> str:
     """The text between two markers, inclusive of the start marker."""
@@ -219,6 +245,45 @@ def test_the_release_doi_reaches_every_place_that_cites_it():
             f"({declared}). A release that cites a DOI in one place and not "
             "in another sends readers to two different answers."
         )
+
+    # A document may name a superseded DOI for the sake of history -- the
+    # v2.3.0 record still resolves, and its own story is worth a
+    # sentence. What it may not do is name one as the identifier a reader
+    # should use, and after the v2.5.0 release three documents did
+    # exactly that: the submission guide said the DOI "is declared in
+    # `CITATION.cff`, `MODEL.md` and both manuscripts" while quoting the
+    # v2.3.0 record, the scholar-visibility guide called that same record
+    # "the citable software identifier", and the roadmap said "the Zenodo
+    # DOI is done: 10.5281/zenodo.24453044". Each sent the author to a
+    # superseded archive -- and the submission guide's row also said a
+    # release still had to be cut to hold the submitted paper, which had
+    # already been cut and published.
+    #
+    # So: a line that names one of this project's Zenodo DOIs *and*
+    # designates the identifier to use has to name the current one. The
+    # changelog is exempt, because it is a historical record.
+    zenodo_doi = re.compile(r"10\.\d{4,9}/zenodo\.\d+")
+    offenders: list[str] = []
+    for name in _STATE_DOCS:
+        path = _REPO_ROOT / name
+        if not path.exists():
+            continue
+        for number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), 1):
+            if "zenodo." not in line:
+                continue
+            if not any(marker in line for marker in _CURRENT_MARKERS):
+                continue
+            named = set(zenodo_doi.findall(line))
+            if named and declared not in named:
+                offenders.append(
+                    f"{name}:{number} names {sorted(named)[0]} as the "
+                    f"identifier to use; the current one is {declared}")
+    assert not offenders, (
+        "a document presents a superseded DOI as the current one:\n  "
+        + "\n  ".join(offenders)
+        + "\nName the older DOI only for its history, and name the current "
+        "one on the same line wherever a reader is told which to use.")
 
     # The version travels with the DOI, and it travels to more places
     # than the DOI does: the citation metadata, the changelog's newest
