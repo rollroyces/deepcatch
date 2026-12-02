@@ -29,6 +29,15 @@ submission form is written down in `paper/BIORXIV_SUBMISSION.md` §3a, and
 each one is now checked against this repository
 (`scripts/check_biorxiv_form.py`).
 
+**The arXiv account exists and the ORCID iD is linked to it**
+(2026-12-02: account `roycelam`, submission agreement accepted,
+licence CC BY 4.0, q-bio.GN selected). **The one thing still missing is
+an endorsement**: the form refuses to advance with "You are not endorsed
+for this archive", and the Start stage will not save without it, so the
+file upload and the metadata stage are both behind it. The request email
+went to `roycelam@umich.edu` with the code **`UC9QGI`**; who qualifies,
+and who does not, is in `docs/JOURNAL_SUBMISSION.md` §4.
+
 **One decision decides the order**, and it is the licence: the paper's
 data-availability statement and the form's Comments field both cite the
 release DOI, so the release that is cited has to be the one that

@@ -39,6 +39,14 @@ The work that has not been released yet goes here.
   as 10.5281/zenodo.24703803), and it described the affiliation as
   still stale after it had been fixed.
 
+### Changed
+
+- **The arXiv account is created, the ORCID iD is linked to it, and the one thing still standing between it and the upload is now named: an endorsement.** On 2026-12-02 the account (`roycelam`, organization "independent Researcher", country Hong Kong) was created, the submission agreement was accepted, the licence was set to CC BY 4.0, q-bio.GN was selected as the primary class, and the ORCID iD 0009-0008-9113-769X was associated with the account — arXiv's own words: *"Your ORCID iD has been successfully associated with your arXiv account."*
+
+  The form then refused to advance: *"You are not endorsed for this archive"*, and because the Start stage will not save, the file upload and the metadata stage sit behind it. arXiv changed the policy on 2026-01-21 — an institutional email is no longer a qualifier on its own, and the automatic path now needs **both** an institutional email **and** claimed authorship of an existing paper in the endorsement domain. There is no earlier arXiv paper to claim, so the only route left is a personal endorsement, and the request email went to `roycelam@umich.edu` with the code **UC9QGI**.
+
+  Who qualifies is arXiv's own list, and it is narrower than it looks: an endorser must have *claimed ownership* of at least two papers in a q-bio subject class submitted between three months and five years ago. Verified on 2026-12-02: Rémi Vaucher qualifies (arXiv:2506.09097, a ctDNA paper in q-bio.QM), and the three names this repository already lists do not — Victor Velculescu has one arXiv paper (2007), Peiyong Jiang and Y. M. Dennis Lo have none.
+
 ## [2.5.0]
 
 Everything below is the work that has happened since v2.4.0. It is
