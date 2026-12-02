@@ -10,6 +10,17 @@ The work that has not been released yet goes here.
 
 ### Fixed
 
+- **The ORCID record no longer says one thing while the paper says another.** It carried one *employment* — University of Michigan, with no start and no end date, which ORCID therefore rendered as **current** — but that entry is a study, not a job. On 2026-12-02 it was deleted, and the record now carries the same thing where it belongs:
+
+  - **Education:** University of Michigan, M.S. Applied Data Science, Applied Data Science, ended 2024-08
+  - **Education:** Chinese University of Hong Kong, MSc, Genomics and Bioinformatics, from 2026-09, no end date (still running)
+  - **Work:** the v2.5.0 release, `10.5281/ZENODO.24703803`, pulled in from DataCite through ORCID's "Add work with a DOI" — which needs no trusted-party grant, so nothing was delegated to a registry
+  - **Researcher-URL:** `https://github.com/rollroyces`, named "GitHub"
+
+  The record has **no employments** now, so the open-ended entry that rendered it as a current employer is gone, and the release's DOI is linked — so ORCID-based discovery (and Scholar's "publications from ORCID" panel) finds the software at all. Read back from the public API after the edit: employments 0, educations 2, works 1, researcher-URLs 1.
+
+  The documents that describe the record — `docs/SCHOLAR_VISIBILITY.md` §2, §3.2 and §4, `NEXT_STEPS.md`, `TEAM.md` and the submission sheet's §7 — said the record still had zero works, one open-ended employment and no researcher-URLs. All three are corrected here.
+
 - **The v2.3.0 Zenodo record's creator affiliation is corrected, and the
   release guide now says which archive is the current one.** The v2.3.0
   record (10.5281/zenodo.24453044) still carried the affiliation as it

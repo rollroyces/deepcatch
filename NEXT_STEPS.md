@@ -85,8 +85,10 @@ for. arXiv asks for none -- its own directions say *"If you are
 unaffiliated you may enter 'Independent' as your organization"*.
 
 **After the preprint**, in the same session and the same browser: the
-ORCID record -- end-date the Michigan employment, add the CUHK study,
-add the release's DOI as a work, add the GitHub researcher-URL
+ORCID record -- done on 2026-12-02: the open-ended Michigan employment
+deleted (the M.S. is an education, ended 2024-08), the CUHK MSc
+(Genomics and Bioinformatics, from 2026-09) added under Educations, the
+release's DOI added as a work and the GitHub researcher-URL added
 (`docs/SCHOLAR_VISIBILITY.md` §3.2), and the Zenodo record's creator
 affiliation, whose exact string and its replacement are written out in
 `ZENODO_SETUP.md` (a published record's metadata can be edited without

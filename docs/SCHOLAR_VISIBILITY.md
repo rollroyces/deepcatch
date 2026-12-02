@@ -40,7 +40,7 @@ markdown manuscripts, `CITATION.cff` and `AUTHORS`.
 
 | Source | State |
 |---|---|
-| ORCID `0009-0008-9113-769X` | name **Yu Ching Lam** (given "Yu Ching", family "Lam") — identical to every surface above. **The works list is empty**: the Zenodo DOI is not linked to the record, so ORCID-based discovery finds nothing. The record also still carries one public, open-ended employment (University of Michigan), which is the affiliation question in §4. |
+| ORCID `0009-0008-9113-769X` | name **Yu Ching Lam** (given "Yu Ching", family "Lam") — identical to every surface above. **One work, added 2026-12-02**: the v2.5.0 release, DOI `10.5281/ZENODO.24703803`, pulled in from DataCite. **No employments**: the record used to carry one open-ended employment (University of Michigan) that ORCID rendered as *current*, which was the affiliation question in §4; it was deleted on 2026-12-02. **Two educations**: the University of Michigan M.S. in Applied Data Science (ended 2024-08) and the Chinese University of Hong Kong MSc in Genomics and Bioinformatics (from 2026-09). **One researcher-URL**: `https://github.com/rollroyces`. |
 | Zenodo `10.5281/zenodo.24453044` | published, v2.3.0, MIT, creator "Lam, Yu Ching" **with the ORCID**, related identifier pointing at the `v2.3.0` tag. This is the citable software identifier. Its one stale detail is the creator's affiliation, which still reads as it stood at that tag — editable in place, DOI unchanged (`docs/JOURNAL_SUBMISSION.md` §4) |
 | The preprint | **not posted yet** — no arXiv DOI exists, so the paper itself is not in any index. Everything below depends on this. |
 | The repository | the name, the affiliation, the ORCID, the title and the DOI are consistent across the surfaces an index reads, and a guard keeps them that way. |
@@ -86,9 +86,13 @@ preprint must declare, so that field and §4 are the same decision.
 
 ### 3.2 Add the works to the ORCID record
 
-The record has **zero works** at the moment, so the Zenodo DOI is
+The record had **zero works** until 2026-12-02, so the Zenodo DOI was
 invisible to anything that discovers through ORCID — including Google
-Scholar's "publications from ORCID" panel.
+Scholar's "publications from ORCID" panel. The release is on the
+record now (`10.5281/ZENODO.24703803`, pulled in from DataCite through
+**Works → +Add → Add work with a DOI**, which needs no trusted-party
+grant); the preprint's DOI is added the same way once the server has
+minted it.
 
 ORCID's own method for this is **Works → +Add → Search & Link**, and
 the source differs per work, because the two DOIs come from different
@@ -102,14 +106,11 @@ registries:
 Search for the DOI, confirm the record, and grant the source
 permission. Two works, two clicks each.
 
-**One of the two works can be added today.** The Zenodo record does not
-wait for the preprint: v2.3.0 is archived and citable as
-`10.5281/zenodo.24453044`, the DOI resolves, and the ORCID record
-carries zero works — so the software is invisible to anything that
-discovers through ORCID, including Scholar's "publications from ORCID"
-panel. Adding it is the cheapest step on this page: one DOI, one "Add
-DOI", no trusted-party grant. The preprint's DOI is added the same way
-once the server has minted it.
+**One of the two works is on the record.** The Zenodo record does not
+wait for the preprint: v2.5.0 is archived and citable as
+`10.5281/zenodo.24703803`, the DOI resolves, and it was added on
+2026-12-02 with one "Add work with a DOI" — no trusted-party grant.
+The preprint's DOI is added the same way once the server has minted it.
 
 There is a second route, and for the preprint it may be the cheaper one.
 ORCID's **Add DOI** ("Works → Add work → Add DOI") accepts a DOI, a
@@ -192,25 +193,24 @@ to one surface only is the drift it exists to catch.
 
 bioRxiv's submission guide asks for an affiliation so that there is an entity to contact about research misconduct, and it does not consider a job title to be one. **`Independent Researcher` is therefore not an entity bioRxiv can accept**, so the preprint goes to arXiv, whose registration asks for the same thing and offers "Independent" by name: *"If you are unaffiliated you may enter 'Independent' as your organization."* The preprint's own declaration is `Independent Researcher` on every surface, so the form's organization and the uploaded PDF's author block agree — and arXiv's currency rule ("physical presence, funding, e-mail address") is why the account's email should be a personal address rather than an institutional one.
 
-The ORCID record is the one surface that still says something else: it shows one public employment (University of Michigan, no start or end date), which is the M.S. he has finished and which needs an end date, with the CUHK study belonging in the record's educations section. Read from the public API on 2026-11-27, the record also carries **no researcher-URLs**, so the GitHub link is not recorded there either — one more click in the account, and it is the one the ORCID record's own "researcher URLs" field is for. See §7 of `paper/BIORXIV_SUBMISSION.md` for what is left to do.
+The ORCID record was the one surface that said something else, and it no longer does. Read from the public API on 2026-12-02, it carries **no employments** (the open-ended University of Michigan entry was deleted, because it is a study and not a job), **two educations** — the University of Michigan M.S. in Applied Data Science, ended 2024-08, and the Chinese University of Hong Kong MSc in Genomics and Bioinformatics, from 2026-09 — **one work** (the release, `10.5281/ZENODO.24703803`) and **one researcher-URL** (`https://github.com/rollroyces`). See §7 of `paper/BIORXIV_SUBMISSION.md` for what is left to do.
 
-**Three public surfaces have to be reconciled, and a fourth is already
-fixed.** The ORCID record carries an open-dated University of Michigan
-employment; the public GitHub profile reads "M.S. ADS @ Michigan ·
-bioinformatics @ CUHK" in the present tense, where CUHK is the
-*collaborating* laboratory rather than an employer; and the papers
-declare no institution. Only the author can reconcile those three — no
-guard can infer it from a document, and a reviewer who compares the
-paper's title page with the ORCID record has to find them agreeing.
+**The surfaces now agree.** The ORCID record carries no employment, the
+public GitHub profile reads "M.S. ADS @ Michigan · bioinformatics @
+CUHK", and the papers declare no institution — the record's two
+educations say what the profile says, and a reviewer who compares the
+paper's title page with the ORCID record finds them agreeing.
 
-The fourth is already fixed, and it is the archive. The Zenodo v2.3.0
-record is public and immutable, and its creator field carries the
-affiliation string quoted above, so the DOI's landing page states the
-declaration as well as the paper's title page does. A change of
-affiliation after v2.3.0 therefore does not rewrite that page: it reaches
-the archive as a new release with a new DOI, and the old DOI keeps the
-old string as the historical record — the same rule the repository
-already applies to its changelog and its dated audit reports.
+The fourth is the archive, and it is fixed. The v2.3.0 record carried the
+affiliation as it stood at that tag, and a metadata edit corrected it
+**in place** on 2026-12-01: Zenodo allows a published record's metadata
+to change without a new DOI and without a new version, so
+`10.5281/zenodo.24453044` still resolves to the v2.3.0 record and all
+three versions of the concept now read "Independent Researcher". A
+change of affiliation after v2.3.0 therefore does not rewrite that page:
+it reaches the archive as a new release with a new DOI, and the old DOI
+keeps its own history — the same rule the repository already applies to
+its changelog and its dated audit reports.
 
 ## 5. What is *not* needed
 
