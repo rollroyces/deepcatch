@@ -75,7 +75,7 @@ import os
 import sys
 import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -129,7 +129,10 @@ class CohortSample:
 
 
 def _read_decoded(path: str) -> Dict[int, Tuple[float, int]]:
-    """One sample's decoded methylation: ``{position: (beta, observations)}``."""
+    """One sample's decoded methylation.
+
+    ``{position: (beta, observations)}``.
+    """
     out: Dict[int, Tuple[float, int]] = {}
     with gzip.open(path, "rt") as handle:
         for line in handle:
@@ -196,7 +199,7 @@ def load_cohort(
     profile_suffix: str = ".chr22.npz",
     min_cpgs: int = 100,
 ) -> List[CohortSample]:
-    """Load the cohort: the cleavage profiles, the decoded methylation, the labels.
+    """Load the cohort: the profiles, the decoded methylation, the labels.
 
     A sample is kept only if it has both a cleavage profile and a decoded
     methylation, and if the two overlap on at least a hundred CpGs --
@@ -204,7 +207,8 @@ def load_cohort(
     """
     samples: List[CohortSample] = []
     labels: Dict[str, Tuple[int, str]] = {}
-    with open(os.path.join(cohort_dir, "cohort_labels.tsv"), encoding="utf-8") as fh:
+    labels_path = os.path.join(cohort_dir, "cohort_labels.tsv")
+    with open(labels_path, encoding="utf-8") as fh:
         next(fh)
         for line in fh:
             parts = line.rstrip("\n").split("\t")
@@ -218,7 +222,8 @@ def load_cohort(
 
     for name in sorted(labels):
         profile_path = os.path.join(profiles_dir, name + profile_suffix)
-        decoded_path = os.path.join(cohort_dir, "final_work", name + ".decoded.txt.gz")
+        decoded_path = os.path.join(
+            cohort_dir, "final_work", name + ".decoded.txt.gz")
         if not (os.path.isfile(profile_path) and os.path.isfile(decoded_path)):
             continue
         with np.load(profile_path, allow_pickle=False) as data:
@@ -257,7 +262,7 @@ def _load_features(features_dir: str) -> Dict[str, np.ndarray]:
         if not name.endswith(".delfi_5mb_ratio.npy"):
             continue
         sample = name[: -len(".delfi_5mb_ratio.npy")]
-        parts = []
+        parts: List[np.ndarray] = []
         for suffix in (".delfi_5mb_ratio.npy", ".delfi_5mb_coverage.npy",
                        ".delfi_100kb_ratio.npy", ".delfi_100kb_counts.npy"):
             path = os.path.join(features_dir, sample + suffix)
@@ -431,7 +436,7 @@ def run_cohort_ablation(
     pca_n: int = 200,
     use_fragmentomics: bool = True,
     verbose: bool = True,
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """Score the three modes on the cohort, leave-one-sample-out.
 
     Every mode is scored on the same out-of-fold samples. Inside each
@@ -511,7 +516,10 @@ def run_cohort_ablation(
 
     def channel_score(stats: np.ndarray, y_fit: np.ndarray,
                       stats_test: np.ndarray) -> np.ndarray:
-        """A logistic model on the channel statistics, fitted on the fit rows."""
+        """A logistic model on the channel statistics.
+
+        The model is fitted on the fit rows.
+        """
         from sklearn.linear_model import LogisticRegression
 
         mu = stats.mean(axis=0)
@@ -577,7 +585,9 @@ def run_cohort_ablation(
         scores["no_methylation_baseline"][i] = fragmentomics_arm[i]
 
     def auc(values: np.ndarray) -> float:
-        return float(roc_auc_score(y, values)) if len(set(y.tolist())) > 1 else 0.5
+        if len(set(y.tolist())) <= 1:
+            return 0.5
+        return float(roc_auc_score(y, values))
 
     def channel_auc(stats: np.ndarray) -> float:
         """The channel's own LOO AUC, by the repository's protocol."""
@@ -608,7 +618,7 @@ def run_cohort_ablation(
         "n_permutations": 200,
     }
 
-    result: Dict[str, object] = {
+    result: Dict[str, Any] = {
         "n_samples": n,
         "n_cancer": int(y.sum()),
         "n_control": int(n - y.sum()),
@@ -616,9 +626,11 @@ def run_cohort_ablation(
         "epochs": epochs,
         "modes": {},
         "channel_auc": {
-            "explicit_methylation": round(channel_auc(channels["explicit"]), 4),
+            "explicit_methylation": round(
+                channel_auc(channels["explicit"]), 4),
             "fragma_methylation": round(channel_auc(fragma), 4),
-            "explicit_beta_mean_only": round(auc(channels["explicit"][:, 0]), 4),
+            "explicit_beta_mean_only": round(
+                auc(channels["explicit"][:, 0]), 4),
             "fragma_beta_mean_only": round(auc(fragma[:, 0]), 4),
             "coverage_only": round(auc(channels["coverage"][:, 0]), 4),
             "observations_only": round(auc(channels["coverage"][:, 1]), 4),

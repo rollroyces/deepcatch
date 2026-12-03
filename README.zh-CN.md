@@ -322,6 +322,8 @@ bash paper/REPRODUCE.sh --quick   # 3 seeds, scratch output, the repo is untouch
 
 `src/fragma_ablation/` 把这个想法变成一条流水线：它统计每个 CpG 胞嘧啶周围 11-nt 窗口内的片段 5' 端，通过保留完整片段来模拟更低的测序深度，并训练一个小型编码器，从断裂谱与局部序列预测 CpG 的甲基化。随后 runner 把三种融合模式互相比较——**全多模态**（显式亚硫酸氢盐甲基化）、**无亚硫酸氢盐**（由断裂推断甲基化）与**无甲基化基线**——在四个模拟深度上、用两种编码器、在**按患者分组**的折下完成，且每种模式都在同一批折外样本上评分，因此模式之间的比较是配对的。
 
+提取器可以读 gzipped BED/TSV 片段文件、Parquet 片段表，或装着片段 reads 的 BAM。BAM 会把每个片段的**两端**都算进去，而文字文件每个片段只列一行、只计算那一行记录的那一端——两者是不同的测量，两条读取路径之间有互相校验，而不是假定它们一致（[`docs/FRAGMA_ABLATION.md`](docs/FRAGMA_ABLATION.md) §3b）。
+
 **工程基准**（在本机、用本仓库自己的文件实测；耗时、吞吐与峰值 RSS 都写进输出文件，数字可以被核对）：
 
 | 队列 | 文件 | build | 染色体 | 片段数 | 耗时 | 吞吐 | 峰值 RSS |
@@ -330,7 +332,7 @@ bash paper/REPRODUCE.sh --quick   # 3 seeds, scratch output, the repo is untouch
 | PHTS | `CCF00016-01-001.hg19.frag.bed.gz` | hg19 | chr21 | 2,833,699 | 2.5 s | 1.13 M frag/s | 690 MiB |
 
 ```bash
-# the cleavage profiles for one chromosome
+# the cleavage profiles for one chromosome (.bed.gz, .parquet or .bam)
 python3 -m src.fragma_ablation.cleavage_extractor \
   --frag-file <fragments>.bed.gz --reference <genome>.fa \
   --build hg19 --chrom chr21 --out-npz <profiles>.npz

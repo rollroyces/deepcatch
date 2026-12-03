@@ -32,6 +32,15 @@ Parquet on disk today and no Parquet reader in the repository, so the
 reader exists here so that a fragment table in that format needs no new
 code path.
 
+A BAM is read as well. It is not a *layout* of columns but a container
+of alignment records, so the format detection only has to recognise it
+(the magic bytes ``BAM\\1``, which sit inside the BGZF compression) and
+the extractor asks pysam for the records. The repository already
+writes such a file -- ``scripts/finaleme_bam_from_frag.py`` turns a
+fragment file into a BAM in which every fragment is a read pair at the
+same coordinates, one mate forward and one reverse -- so a BAM is a
+format this repository both reads and produces.
+
 Compression is detected from the file's magic bytes rather than from
 its name, because the repositories disagree about the extension: the
 FinaleDB deposits use ``.bed.gz`` and the SAUNA deposit uses ``.bgz``
@@ -47,6 +56,7 @@ __all__ = [
     "ReaderSpec",
     "column_positions",
     "detect_reader",
+    "is_bam",
     "is_gzip",
     "is_parquet",
     "iter_text_rows",
@@ -90,6 +100,30 @@ def is_parquet(path: str) -> bool:
     """
     with open(path, "rb") as handle:
         return handle.read(4) == b"PAR1"
+
+
+def is_bam(path: str) -> bool:
+    """Is the file a BAM file?
+
+    A BAM file's magic bytes are ``BAM\\1``, but they sit *inside* the
+    compression: a BAM on disk is a BGZF stream (gzip with an extra
+    field), so the first bytes of the file are the gzip magic and the
+    ``BAM\\1`` appears in the first decompressed block. An uncompressed
+    BAM starts with the magic directly. Both are checked, because the
+    BAMs this repository writes (through samtools, and through pysam)
+    are BGZF while a hand-written one may not be.
+
+    A SAM file starts with the text ``@HD`` and a text fragment file
+    with a chromosome name, so neither is mistaken for a BAM.
+    """
+    with open(path, "rb") as handle:
+        head = handle.read(4)
+    if head == b"BAM\x01":
+        return True
+    if head[:2] != b"\x1f\x8b":
+        return False
+    with gzip.open(path, "rb") as handle:
+        return handle.read(4) == b"BAM\x01"
 
 
 def _looks_like_header(fields: Sequence[str]) -> bool:

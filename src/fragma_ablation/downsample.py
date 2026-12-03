@@ -47,7 +47,7 @@ import json
 import os
 import sys
 from dataclasses import asdict, dataclass
-from typing import Sequence, TextIO
+from typing import Any, Sequence, TextIO
 
 import numpy as np
 
@@ -178,7 +178,7 @@ class DownsampleResult:
     genome_size: int
     seed: int
 
-    def to_dict(self) -> dict[str, object]:
+    def to_dict(self) -> dict[str, Any]:
         """The result as a plain dict, for a JSON record."""
         return asdict(self)
 

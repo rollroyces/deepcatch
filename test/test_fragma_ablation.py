@@ -529,14 +529,60 @@ def _write_parquet(path: Path, rows: list[tuple]) -> str:
     return str(path)
 
 
-def test_the_reader_accepts_a_parquet_fragment_table(reference, tmp_path):
-    """A Parquet fragment table gives the same profile as the text one.
+def _write_bam(path: Path, rows: list[tuple], length: int = 220) -> str:
+    """Write a fragment BAM and return its path.
+
+    Every row becomes a read pair at the same coordinates, one mate
+    forward and one reverse -- the layout
+    ``scripts/finaleme_bam_from_frag.py`` writes for FinaleMe. The
+    pair therefore carries the fragment's two ends, one on each strand.
+    """
+    pysam = pytest.importorskip("pysam")
+
+    header = {
+        "HD": {"VN": "1.6", "SO": "coordinate"},
+        "SQ": [{"SN": "chr1", "LN": length}],
+    }
+    with pysam.AlignmentFile(path, "wb", header=header) as bam:
+        for index, row in enumerate(rows):
+            start, end, mapq = row[1], row[2], row[3]
+            span = end - start
+            for flag in (99, 147):
+                read = pysam.AlignedSegment()
+                read.query_name = f"frag{index}"
+                read.flag = flag
+                read.reference_id = 0
+                read.reference_start = start
+                read.mapping_quality = mapq
+                read.cigartuples = [(0, span)]
+                read.query_sequence = "A" * span
+                read.query_qualities = [40] * span
+                read.next_reference_id = 0
+                read.next_reference_start = start
+                read.template_length = span if flag == 99 else -span
+                bam.write(read)
+    return str(path)
+
+
+def test_the_reader_accepts_a_parquet_fragment_table_and_a_bam(
+    reference, tmp_path
+):
+    """A Parquet table and a BAM each give the profile they should.
 
     The audit's R6 records that there is no Parquet on disk today and no
     Parquet reader in the repository. The reader exists here so that a
     fragment table in that format needs no new code path -- and it has
     to agree with the text path exactly, or the format would be a
     silent source of a different answer.
+
+    A BAM is read differently, and the difference is the point of the
+    test: a BAM holds both mates of a fragment and each mate
+    contributes its own 5' end, so a BAM counts the fragment's *two*
+    ends, while a text file lists one row per fragment and counts the
+    one end that row records. The BAM is therefore compared against
+    the text file that lists the same fragment on both strands -- the
+    comparison that says the two readers agree, rather than the one
+    that hides the difference behind a row that was never there.
     """
     rows = [("chr1", 100, 160, 60, "+"), ("chr1", 91, 152, 60, "-")]
     parquet = _write_parquet(tmp_path / "s.frag.parquet", rows)
@@ -546,6 +592,34 @@ def test_the_reader_accepts_a_parquet_fragment_table(reference, tmp_path):
     assert from_parquet["position"].tolist() == from_text["position"].tolist()
     assert from_parquet["strand"].tolist() == from_text["strand"].tolist()
     assert from_parquet["counts"].tolist() == from_text["counts"].tolist()
+
+    # One fragment, written as a read pair.
+    bam = _write_bam(tmp_path / "s.frag.bam", [("chr1", 95, 105, 60, "+")])
+    from_bam = ce.extract_profiles(bam, reference, build="hg19")
+    both_strands = _write_fragments(
+        tmp_path / "both.bed.gz",
+        [("chr1", 95, 105, 60, "+"), ("chr1", 95, 105, 60, "-")],
+    )
+    from_both = ce.extract_profiles(both_strands, reference, build="hg19")
+    assert from_bam["position"].tolist() == from_both["position"].tolist()
+    assert from_bam["strand"].tolist() == from_both["strand"].tolist()
+    assert from_bam["counts"].tolist() == from_both["counts"].tolist()
+
+    # The two ends are the fragment's two ends: the forward mate cuts
+    # at the left base on the + strand, the reverse mate at the right
+    # base on the - strand. The CpGs sit at 100/101 and 150/151.
+    assert from_bam["n_fragments"] == 2
+    assert _window_positions(_profile_at(from_bam, 100, 1)) == {-5: 1}
+    assert _window_positions(_profile_at(from_bam, 101, -1)) == {-3: 1}
+
+    # A BAM is read in pysam's own 0-based half-open coordinates, so
+    # asking for the one-based closed convention on one is an error
+    # rather than a shift of every base by one.
+    with pytest.raises(ce.CoordinateSystemError):
+        ce.extract_profiles(
+            bam, reference, build="hg19",
+            coordinate_system=ce.ONE_BASED_CLOSED,
+        )
 
 
 def test_the_parquet_downsampler_keeps_whole_rows(tmp_path):
@@ -1326,7 +1400,8 @@ def test_the_depth_matched_cohort_caps_every_sample_at_the_same_count():
             locus = int(capped_sample.positions[i])
             j = int(np.where(original.positions == locus)[0][0])
             assert capped_sample.beta[i] == original.beta[j]
-            assert capped_sample.n_observations[i] == original.n_observations[j]
+            assert (capped_sample.n_observations[i]
+                    == original.n_observations[j])
             assert np.array_equal(capped_sample.profile[i],
                                   original.profile[j])
         assert capped_sample.beta.size == capped_sample.profile.shape[0]

@@ -51,7 +51,7 @@ import os
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -273,20 +273,25 @@ def _score_modes(
 def summarise_scores(
     y_true: np.ndarray,
     scores: Dict[str, np.ndarray],
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """AUROC, Pearson r and the paired DeLong tests for the three modes."""
     from sklearn.metrics import roc_auc_score
 
-    summary: Dict[str, object] = {}
+    summary: Dict[str, Any] = {}
     for mode, values in scores.items():
         values = np.asarray(values, dtype=float)
         auc = float(roc_auc_score(y_true, values))
-        r = float(np.corrcoef(y_true, values)[0, 1]) if len(y_true) > 1 else 0.0
+        r = 0.0
+        if len(y_true) > 1:
+            r = float(np.corrcoef(y_true, values)[0, 1])
         summary[mode] = {"auc": round(auc, 4), "pearson_r": round(r, 4)}
 
-    # The paired DeLong tests, on the same out-of-fold samples.
+    # The paired DeLong tests, on the same out-of-fold samples. The
+    # DeLong test lives in the repository's validation/ package, which is
+    # a sibling of src/ rather than inside it, so the repo root is put on
+    # the path and the import is absolute.
     try:
-        from ...validation.delong_test import delong_test
+        from validation.delong_test import delong_test
     except (ImportError, ValueError):
         root = os.path.abspath(
             os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -321,7 +326,7 @@ def run_fusion_ablation(
     epochs: int = 5,
     n_inner: int = 3,
     depth_scale: Optional[Dict[float, float]] = None,
-) -> Dict[str, object]:
+) -> Dict[str, Any]:
     """Run the three-way ablation across depths and encoders.
 
     ``depth_scale`` maps a depth to the factor the cleavage profile is
@@ -331,7 +336,7 @@ def run_fusion_ablation(
     ``None``: the depth is already in the data.
     """
     y = inputs.labels
-    results: Dict[str, object] = {
+    results: Dict[str, Any] = {
         "n_samples": int(len(y)),
         "n_patients": int(len(np.unique(inputs.patients))),
         "n_cpgs": int(inputs.cleavage.shape[1]),
@@ -347,7 +352,7 @@ def run_fusion_ablation(
     }
     for depth in depths:
         for encoder_name in encoders:
-            per_seed: List[Dict[str, object]] = []
+            per_seed: List[Dict[str, Any]] = []
             for seed in range(n_seeds):
                 folds = _group_folds(inputs.patients, n_folds, seed)
                 scores = {mode: np.zeros(len(y)) for mode in FUSION_MODES}

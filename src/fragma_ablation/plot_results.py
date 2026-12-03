@@ -26,7 +26,7 @@ import argparse
 import json
 import os
 import sys
-from typing import Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -56,7 +56,7 @@ MODE_COLOURS = {
 }
 
 
-def load_ablation(path: str) -> Dict[str, object]:
+def load_ablation(path: str) -> Dict[str, Any]:
     """Read an ablation artefact.
 
     A smoke-test artefact is refused: its numbers are synthetic, and a
@@ -72,7 +72,7 @@ def load_ablation(path: str) -> Dict[str, object]:
 
 
 def _auc_by_depth(
-    result: Dict[str, object],
+    result: Dict[str, Any],
 ) -> Dict[str, Dict[float, float]]:
     """{mode: {depth: mean AUROC}} from an ablation artefact."""
     out: Dict[str, Dict[float, float]] = {}
@@ -83,9 +83,9 @@ def _auc_by_depth(
     return out
 
 
-def _r_by_depth(result: Dict[str, object]) -> Dict[str, Dict[float, float]]:
+def _r_by_depth(result: Dict[str, Any]) -> Dict[str, Dict[float, float]]:
     """{mode: {depth: mean Pearson r}} from an ablation artefact."""
-    out: Dict[str, Dict[float, float]] = {}
+    out: Dict[str, Dict[float, List[float]]] = {}
     for row in result.get("results", []):
         depth = float(row["depth"])
         for seed in row.get("per_seed", []):
@@ -200,8 +200,9 @@ def plot_cleavage_saliency(
         axis.grid(alpha=0.3, axis="y")
     # The labels are placed in axes coordinates so they stay readable
     # whatever the data's range is.
-    axes[0].annotate("0: the cytosine", xy=(0.5, 0.96), xycoords="axes fraction",
-                     ha="center", va="top", fontsize=8)
+    axes[0].annotate("0: the cytosine", xy=(0.5, 0.96),
+                     xycoords="axes fraction", ha="center", va="top",
+                     fontsize=8)
     axes[1].annotate("-1: the base upstream of the cytosine",
                      xy=(0.5, 0.96), xycoords="axes fraction",
                      ha="center", va="top", fontsize=8)

@@ -12,7 +12,7 @@ number and file referenced here was produced by the commands shown.
 ## 1. What runs
 
 ```
-fragment file (.bed.gz / .tsv.bgz / .parquet)
+fragment file (.bed.gz / .tsv.bgz / .parquet / .bam)
   -> src/fragma_ablation/cleavage_extractor.py   (11-nt cleavage window per CpG)
   -> src/fragma_ablation/downsample.py            (seeded, fragment-level depth simulation)
   -> src/fragma_ablation/encoder.py               (FRAGMACNN / FRAGMAAttention)
@@ -68,6 +68,33 @@ The index is checked against the repository's own hg19 CpG index
 stores the G of each `CG` dyad): **all 25 chromosomes and all 28,217,448
 entries match.**
 
+## 3b. The BAM convention
+
+A BAM is read as well, and it is **not** the same measurement as the text
+layouts. A text fragment file lists one row per fragment, and the strand
+column says which end is counted, so a text file counts **one** end per
+fragment. A BAM holds both mates of every fragment, and each mate
+contributes its own 5' end: the forward mate's is its left base on the +
+strand, the reverse mate's is its right base on the - strand. A BAM
+therefore counts **both** ends of every fragment -- which is what a
+double-stranded cfDNA fragment physically is. The two are not
+interchangeable, and the reader says so rather than producing a quietly
+different number.
+
+The repository writes such BAMs itself:
+`scripts/finaleme_bam_from_frag.py` turns a fragment file into a BAM in
+which every fragment is a read pair at the same coordinates, one mate
+forward and one reverse. The reader was checked against one of them --
+`MBC_1330_1.finaleme.bam` (hg19) -- by comparing the BAM path with the
+equivalent text file, the same fragments listed once per strand. On chr21
+the two agree base for base: the same **5,138** observed CpG strand
+profiles and the same **5,269** counted cuts, out of 40,062 ends in
+20,031 fragments.
+
+A BAM is read in pysam's own 0-based half-open coordinates, so the
+coordinate system does not apply to it; asking for one-based closed on a
+BAM is an error rather than a shift of every base by one.
+
 ## 4. Engineering benchmarks
 
 Measured on this machine, on the repositories' own files.
@@ -94,6 +121,14 @@ the memory. The counts are identical either way.
 # 1. the cleavage profiles for one chromosome
 python3 -m src.fragma_ablation.cleavage_extractor \
   --frag-file  <fragments>.bed.gz \
+  --reference  <genome>.fa \
+  --build      hg19 \
+  --chrom      chr21 \
+  --out-npz    <profiles>.npz
+
+# 1b. the same, from a BAM of fragment reads (both ends of every fragment)
+python3 -m src.fragma_ablation.cleavage_extractor \
+  --frag-file  <fragments>.bam \
   --reference  <genome>.fa \
   --build      hg19 \
   --chrom      chr21 \

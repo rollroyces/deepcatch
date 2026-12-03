@@ -1,7 +1,12 @@
 # FRAGMA-style bisulfite-free cfDNA fragmentomics: Phase 1 audit and plan
 
-**Status: Phase 1 only — an audit and a plan. No code has been written for
-the FRAGMA branch, and nothing in the existing pipeline has been changed.**
+**Status: this is the Phase 1 snapshot — the audit and the plan as they
+were written before the build. The FRAGMA branch has since been built,
+measured on real data and written up in
+[`FRAGMA_ABLATION.md`](FRAGMA_ABLATION.md); this document is kept as the
+record of what the audit found and why the plan is shaped the way it is.
+Where the two disagree about the state of the code, `FRAGMA_ABLATION.md`
+is the current one.**
 
 The goal is a new, third methylation channel: infer methylation from
 cleavage at CpG sites (FRAGMA-style, bisulfite-free) and measure what it
@@ -196,6 +201,15 @@ to an unrelated trading project. The plan therefore supports the
 formats that exist (gzipped TSV/BED, with and without a BED header)
 **and** accepts Parquet as an optional input, since a future deposit may
 be Parquet.
+
+*As built, the reader takes a BAM as well.* The objective names BAM,
+and the repository writes BAMs of its own
+(`scripts/finaleme_bam_from_frag.py` turns a fragment file into a BAM
+in which every fragment is a read pair at the same coordinates), so the
+extractor reads one through pysam. A BAM counts **both** ends of every
+fragment, where a text file counts the one end it records; the
+difference and the check that the two readers agree are in
+[`FRAGMA_ABLATION.md`](FRAGMA_ABLATION.md) §3b.
 
 ### R7 — The methylation channel is depth-matched, and the FRAGMA channel must be too
 

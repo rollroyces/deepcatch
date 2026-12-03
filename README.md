@@ -344,6 +344,13 @@ methylation), **bisulfite-free** (cleavage-inferred methylation), and a
 encoders, under **patient-grouped** folds, with every mode scored on
 the same out-of-fold samples so the comparison between them is paired.
 
+The extractor reads a gzipped BED/TSV fragment file, a Parquet fragment
+table or a BAM of fragment reads. A BAM counts **both** ends of every
+fragment, where a text file lists one row per fragment and counts the
+one end that row records — the two are different measurements, and the
+readers are checked against each other rather than assumed to agree
+([`docs/FRAGMA_ABLATION.md`](docs/FRAGMA_ABLATION.md) §3b).
+
 **Engineering benchmarks** (measured on this machine, on the
 repositories' own files; the wall-clock, the throughput and the peak RSS
 are written into the output file so the numbers can be checked):
@@ -354,7 +361,7 @@ are written into the output file so the numbers can be checked):
 | PHTS | `CCF00016-01-001.hg19.frag.bed.gz` | hg19 | chr21 | 2,833,699 | 2.5 s | 1.13 M frag/s | 690 MiB |
 
 ```bash
-# the cleavage profiles for one chromosome
+# the cleavage profiles for one chromosome (.bed.gz, .parquet or .bam)
 python3 -m src.fragma_ablation.cleavage_extractor \
   --frag-file <fragments>.bed.gz --reference <genome>.fa \
   --build hg19 --chrom chr21 --out-npz <profiles>.npz

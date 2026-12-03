@@ -121,7 +121,8 @@ def select_device(preferred: str = "auto") -> str:
         return preferred
     if torch.cuda.is_available():
         return "cuda"
-    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+    mps = getattr(torch.backends, "mps", None)
+    if mps is not None and mps.is_available():
         return "mps"
     return "cpu"
 
@@ -197,6 +198,11 @@ class FRAGMAEncoder(nn.Module):  # type: ignore[misc]
     methylation head, and the per-position attribution the saliency
     figure needs.
     """
+
+    #: The head that maps the pooled latent to a methylation score. The
+    #: two encoders build their own, and the annotation is here so that
+    #: the base class's call to it is typed rather than inferred.
+    head: "torch.nn.Linear"
 
     def __init__(self, config: FRAGMAEncoderConfig) -> None:
         super().__init__()
@@ -394,7 +400,8 @@ class _EpochPermutation(Sampler[int]):
         self._generator = generator
 
     def __iter__(self) -> Iterator[int]:
-        return iter(torch.randperm(self._n, generator=self._generator).tolist())
+        order = torch.randperm(self._n, generator=self._generator)
+        return iter(order.tolist())
 
     def __len__(self) -> int:
         return self._n
@@ -456,7 +463,7 @@ class FRAGMATrainer:
         self,
         cleavage: np.ndarray,
         sequence: np.ndarray,
-    ) -> Tuple["torch.Tensor", "torch.Tensor"]:
+    ) -> Tuple[np.ndarray, np.ndarray]:
         """Stack the two inputs into one matrix for the standardisation."""
         return (np.asarray(cleavage, dtype=np.float64),
                 np.asarray(sequence, dtype=np.float64))

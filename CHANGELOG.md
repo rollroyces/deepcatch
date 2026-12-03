@@ -10,6 +10,51 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The cleavage extractor reads a BAM, and the package is typed and
+  PEP-8 clean.** The objective named "Parquet/BED/BAM" as the fragment
+  inputs; the audit's R6 recorded that only the gzipped TSV/BED layouts
+  and a Parquet reader existed. The extractor now also takes a BAM,
+  through pysam.
+
+  A BAM is **not** the same measurement as a text file, and the reader
+  says so rather than producing a quietly different number. A text
+  fragment file lists one row per fragment and its strand column says
+  which end is counted, so a text file counts one end per fragment. A
+  BAM holds both mates of every fragment and each mate contributes its
+  own 5' end -- the forward mate's is its left base on the + strand, the
+  reverse mate's is its right base on the - strand -- so a BAM counts
+  both ends of every fragment, which is what a double-stranded cfDNA
+  fragment physically is.
+
+  The convention was measured on the repositories' own files rather than
+  assumed. The FinaleDB fragment files list each fragment once (in the
+  first two million rows of `C309.frag.tsv.bgz`, 996,138 rows are `+`
+  against 1,003,862 that are `-`, and only 1,239 intervals appear
+  twice at all), and `scripts/finaleme_bam_from_frag.py` writes each
+  fragment as a read pair at the same coordinates, one mate forward and
+  one reverse. Checked on the repository's own BAM
+  (`MBC_1330_1.finaleme.bam`, hg19), the BAM path and the equivalent
+  text file -- the same fragments listed once per strand -- give the
+  same profile on chr21, base for base: the same **5,138** observed CpG
+  strand profiles and the same **5,269** counted cuts, out of 40,062
+  ends in 20,031 fragments.
+
+  One trap worth recording: a BAM's magic bytes sit *inside* the BGZF
+  compression, so the file starts with the gzip magic and `BAM\1`
+  appears in the first decompressed block. A reader that looks for the
+  magic in the file's first four bytes finds a gzip stream and hands it
+  to the text parser.
+
+  The package is now free of mypy errors under
+  `--disallow-untyped-defs`, and every line in it is within PEP-8's 79
+  columns: the result dicts are typed as `Any` rather than `object`,
+  which is what the heterogeneous values inside them need, and the
+  DeLong import now names the package it actually lives in instead of a
+  relative path that could never resolve. The Phase-1 plan document's
+  banner -- "No code has been written for the FRAGMA branch" -- now
+  points at the write-up that describes the built branch instead of
+  leaving a reader with a wrong status line.
+
 - **Two guards for the way a document drifts away from the release it
   describes.** The v2.5.0 release exposed the class: three documents kept
   naming the v2.3.0 Zenodo DOI as the identifier to use after v2.5.0 had

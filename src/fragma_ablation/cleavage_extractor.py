@@ -59,6 +59,24 @@ measured in the CpG's own orientation, so position `+5` is to the
 immediately upstream base in both cases, which is the property the
 tests pin down.
 
+Input formats
+-------------
+Three kinds of file are read, and they are told apart by their magic
+bytes rather than by their names:
+
+- a gzipped or plain BED/TSV with a strand column, in any of the
+  three column layouts this repository has met (the layouts are
+  detected in `formats.py`),
+- a Parquet fragment table, read through pyarrow's batch iterator,
+- a BAM of fragment reads, read through pysam.
+
+**A BAM is not the same measurement as a text file.** A text file
+lists one row per fragment, and its strand column says which end is
+counted; a BAM holds both mates of every fragment and each mate
+contributes its own 5' end, so a BAM counts both ends of every
+fragment. The two are not interchangeable, and `_iter_bam_chunks`
+spells the difference out where the code that depends on it lives.
+
 Memory
 ------
 The fragment file is read in chunks and the counts are accumulated per
@@ -86,6 +104,7 @@ import numpy as np
 
 from .formats import (
     detect_reader,
+    is_bam,
     is_parquet,
     parquet_columns,
 )
@@ -354,7 +373,7 @@ def iter_fragment_chunks(
     coordinate_system: str = ZERO_BASED_HALF_OPEN,
     chunk_rows: int = CHUNK_ROWS,
     mapq_threshold: int = 0,
-) -> Iterator[dict[str, np.ndarray]]:
+) -> Iterator[dict[str, Any]]:
     """Yield a fragment file in chunks.
 
     Each chunk is a dict with the chromosome codes, the 0-based half-open
@@ -368,8 +387,23 @@ def iter_fragment_chunks(
     audit's R6 records that there is no Parquet on disk today and no
     Parquet reader in the repository; the reader exists here so that a
     fragment table in that format needs no new code path.
+
+    A BAM is read through pysam, one record at a time. A BAM is not a
+    layout of columns but a container of alignment records, and it
+    counts **both** ends of every fragment rather than the one end a
+    text file records -- the difference is spelled out in
+    ``_iter_bam_chunks``.
     """
     import pandas as pd
+
+    if is_bam(path):
+        yield from _iter_bam_chunks(
+            path,
+            coordinate_system=coordinate_system,
+            chunk_rows=chunk_rows,
+            mapq_threshold=mapq_threshold,
+        )
+        return
 
     if is_parquet(path):
         yield from _iter_parquet_chunks(
@@ -433,7 +467,7 @@ def _iter_parquet_chunks(
     coordinate_system: str,
     chunk_rows: int,
     mapq_threshold: int,
-) -> Iterator[dict[str, np.ndarray]]:
+) -> Iterator[dict[str, Any]]:
     """Yield a Parquet fragment file in chunks."""
     import pandas as pd
     import pyarrow.parquet as pq
@@ -470,6 +504,105 @@ def _iter_parquet_chunks(
             "end": end[keep],
             "strand": strand_sign[keep],
         }
+
+
+def _bam_chunk(
+    bam: Any,
+    tids: list[int],
+    starts: list[int],
+    ends: list[int],
+    strands: list[int],
+) -> dict[str, Any]:
+    """One chunk of BAM records, in the extractor's chunk layout.
+
+    The chromosome is carried as the reference *id* rather than as its
+    name, and the names are looked up once per unique id. That keeps
+    the per-record work a list append instead of a string comparison,
+    which matters on a whole-genome BAM with tens of millions of
+    records.
+    """
+    unique_tids, codes = np.unique(
+        np.asarray(tids, dtype=np.int64), return_inverse=True)
+    uniques = [bam.get_reference_name(int(tid)) for tid in unique_tids]
+    return {
+        "codes": codes.astype(np.int64, copy=False),
+        "uniques": uniques,
+        "start": np.asarray(starts, dtype=np.int64),
+        "end": np.asarray(ends, dtype=np.int64),
+        "strand": np.asarray(strands, dtype=np.int8),
+    }
+
+
+def _iter_bam_chunks(
+    path: str,
+    *,
+    coordinate_system: str,
+    chunk_rows: int,
+    mapq_threshold: int,
+) -> Iterator[dict[str, Any]]:
+    """Yield a BAM of fragment reads in chunks.
+
+    **Every alignment record contributes one cleavage event: its own
+    5' end.** A forward record's 5' end is its left base
+    (``reference_start``) and a reverse record's is its right base
+    (``reference_end - 1``), so a read pair contributes the two ends of
+    its fragment, one on each strand -- which is what a double-stranded
+    cfDNA fragment physically is. The repository's own BAMs are written
+    that way: ``scripts/finaleme_bam_from_frag.py`` writes each
+    fragment as a pair of reads at the same coordinates, one forward
+    and one reverse.
+
+    **This is not the same measurement as the text layouts.** A text
+    fragment file lists one row per fragment, and its strand column
+    says which end is counted, so a text file counts one end per
+    fragment. A BAM holds both mates, so it counts both. The two are
+    not interchangeable, and the difference is stated here rather than
+    left to produce a quietly different number.
+
+    pysam reports ``reference_start`` 0-based and ``reference_end``
+    exclusive, so the coordinates are already 0-based half-open and the
+    caller's coordinate system does not apply to a BAM: asking for
+    one-based closed on a BAM is an error rather than a shift of every
+    base by one.
+
+    Unmapped, secondary and supplementary records are dropped. A
+    duplicate record is kept: PCR duplicates are a property of the
+    library, and a fragment file that has already been deduplicated
+    upstream should not be deduplicated again here.
+    """
+    import pysam
+
+    if coordinate_system == ONE_BASED_CLOSED:
+        raise CoordinateSystemError(
+            "a BAM is read in pysam's own 0-based half-open coordinates; "
+            "the one-based-closed convention does not apply to it"
+        )
+
+    tids: list[int] = []
+    starts: list[int] = []
+    ends: list[int] = []
+    strands: list[int] = []
+
+    with pysam.AlignmentFile(path, "rb") as bam:
+        for read in bam:
+            if (read.is_unmapped or read.is_secondary
+                    or read.is_supplementary):
+                continue
+            if read.mapping_quality < mapq_threshold:
+                continue
+            start = read.reference_start
+            end = read.reference_end
+            if start < 0 or end is None or end <= start:
+                continue
+            tids.append(read.reference_id)
+            starts.append(start)
+            ends.append(end)
+            strands.append(-1 if read.is_reverse else 1)
+            if len(tids) >= chunk_rows:
+                yield _bam_chunk(bam, tids, starts, ends, strands)
+                tids, starts, ends, strands = [], [], [], []
+        if tids:
+            yield _bam_chunk(bam, tids, starts, ends, strands)
 
 
 def _count_into(
@@ -511,11 +644,11 @@ def _count_into(
 
 
 def clearance_profiles(
-    fragments: Iterator[dict[str, np.ndarray]],
+    fragments: Iterator[dict[str, Any]],
     index: CpGIndex,
     *,
     chromosomes: Sequence[str] | None = None,
-) -> dict[str, object]:
+) -> dict[str, Any]:
     """Turn a stream of fragment chunks into cleavage profiles.
 
     The result holds, per chromosome, the CpG positions that were
@@ -561,7 +694,9 @@ def clearance_profiles(
             plus_5p = starts[strands == 1]
             minus_5p = ends[strands == -1] - 1
 
-            accumulator = accumulators.setdefault(chrom, {})
+            if chrom not in accumulators:
+                accumulators[chrom] = {}
+            accumulator = accumulators[chrom]
             for strand_value, positions, reverse in (
                 (1, plus_5p, False),
                 (-1, minus_5p, True),
@@ -582,12 +717,12 @@ def clearance_profiles(
     strand: list[np.ndarray] = []
     counts_out: list[np.ndarray] = []
     for chrom in index.chromosomes:
-        accumulator = accumulators.get(chrom)
-        if not accumulator:
+        per_strand = accumulators.get(chrom)
+        if not per_strand:
             continue
         chrom_id = index.chromosomes.index(chrom)
         for strand_value, key in ((1, "plus"), (-1, "minus")):
-            counts = accumulator.get(strand_value)
+            counts = per_strand.get(strand_value)
             if counts is None:
                 continue
             cpg_positions = index.plus[chrom] if strand_value == 1 \
@@ -617,6 +752,15 @@ def clearance_profiles(
     }
 
 
+def _input_format(path: str) -> str:
+    """The name of the fragment file's format, for the metadata."""
+    if is_bam(path):
+        return "bam"
+    if is_parquet(path):
+        return "parquet"
+    return "text"
+
+
 def extract_profiles(
     fragment_path: str,
     reference: str,
@@ -627,7 +771,7 @@ def extract_profiles(
     mapq_threshold: int = 0,
     chunk_rows: int = CHUNK_ROWS,
     threads: int = 1,
-) -> dict[str, object]:
+) -> dict[str, Any]:
     """Extract the cleavage profiles of one fragment file.
 
     The returned dict holds the arrays above plus the measurements the
@@ -635,6 +779,10 @@ def extract_profiles(
     fragments per second, the peak resident memory, and the counts that
     make the numbers checkable (fragments read, CpGs observed, CpGs in
     the reference).
+
+    ``n_fragments`` counts the cleavage events the file contributed. For
+    a text fragment file that is one per row; for a BAM it is one per
+    alignment record, so a read pair contributes two.
     """
     started = time.perf_counter()
     index = build_cpg_index(
@@ -658,6 +806,7 @@ def extract_profiles(
     n_fragments = int(profiles["n_fragments"])
     profiles["metadata"] = {
         "fragment_file": os.path.basename(str(fragment_path)),
+        "input_format": _input_format(str(fragment_path)),
         "reference": os.path.basename(str(reference)),
         "build": build,
         "coordinate_system": coordinate_system,
@@ -676,7 +825,7 @@ def extract_profiles(
     return profiles
 
 
-def write_profiles(path: str, profiles: dict[str, object]) -> None:
+def write_profiles(path: str, profiles: dict[str, Any]) -> None:
     """Write the profiles and their metadata to one ``.npz``.
 
     The chromosome names and the metadata are stored as text arrays
@@ -703,8 +852,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--frag-file", required=True,
-                        help="fragment file (gzipped BED/TSV with a strand "
-                             "column)")
+                        help="fragment file: a gzipped BED/TSV with a strand "
+                             "column, a Parquet fragment table, or a BAM of "
+                             "fragment reads (a BAM counts both ends of "
+                             "every fragment, a text file the one end it "
+                             "records)")
     parser.add_argument("--reference", required=True,
                         help="reference FASTA (its .fai must be beside it)")
     parser.add_argument("--build", default="unknown",
