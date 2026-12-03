@@ -3,11 +3,9 @@
 Zenodo gives every GitHub release a permanent DOI for citation. This
 file explains the setup so a reviewer (or future me) can finish it.
 
-**Current release: `v2.6.0` -- tagged and released on 2026-12-03.**
-Zenodo archives every release automatically, so this one's DOI is
-minted from the release itself; the previous release, `v2.5.0`, is
-archived as **10.5281/zenodo.24703803**
-(<https://zenodo.org/records/24703803>).
+**Current release: `v2.6.0` -- tagged, released and archived.**
+It was published on 2026-12-03 as
+**10.5281/zenodo.24774266** (<https://zenodo.org/records/24774266>).
 The commands in section 2 below are the recipe that produced it; for
 the *next* release, bump the version in them rather than re-running
 them as they stand, because `v2.5.0` is taken and `git tag -a v2.5.0`
@@ -256,8 +254,8 @@ both.
   DOI.** arXiv is the only route left open: bioRxiv rejected the
   manuscript on 2026-11-25 under its affiliation rule, so there is no
   bioRxiv DOI to wait for.
-- **The Zenodo archive already exists** — the current release, `v2.5.0`, is
-  published as **10.5281/zenodo.24703803**, and every version of the
+- **The Zenodo archive already exists** — the current release, `v2.6.0`, is
+  published as **10.5281/zenodo.24774266**, and every version of the
   concept record carries the same creator affiliation. The one stale
   detail the `v2.3.0` record used to carry — the creator affiliation,
   which still read as it stood at that tag — was **corrected in place on

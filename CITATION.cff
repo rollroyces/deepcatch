@@ -10,7 +10,7 @@ year: 2026
 # The DOI of the archived release. Zenodo's GitHub integration was
 # enabled on 2026-11-23 and archives every release automatically; the
 # record is published, not a draft, and is registered with DataCite
-# (10.5281/zenodo.24703803, v2.5.0, MIT).
+# (10.5281/zenodo.24774266, v2.6.0, MIT).
 #
 # A release cannot cite its own DOI before Zenodo has minted it, so
 # between the tag and the minting this key holds the *previous*
@@ -24,7 +24,7 @@ year: 2026
 #
 # The same reason applies to `identifiers:` -- there is no preprint DOI
 # yet, so that entry is not declared either.
-doi: "10.5281/zenodo.24703803"
+doi: "10.5281/zenodo.24774266"
 url: "https://github.com/rollroyces/deepcatch"
 repository-code: "https://github.com/rollroyces/deepcatch"
 repository-companion: "https://github.com/rollroyces/cfdna-fragmentomics-pipeline"

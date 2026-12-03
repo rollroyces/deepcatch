@@ -280,6 +280,27 @@ archive is what the release cites.
 
 ### Changed
 
+- **v2.6.0 is cut, released and archived.** The tag points at the commit
+  that carries this section, the GitHub release attaches
+  `paper/biorxiv_submission_v2.6.0.pdf`, and Zenodo archived it on
+  2026-12-03 as **10.5281/zenodo.24774266** (record 24774266, MIT,
+  creator "Lam, Yu Ching", affiliation "Independent Researcher", with
+  the ORCID) -- the fourth published version of the concept
+  `10.5281/zenodo.24453043`. The DOI is declared in `CITATION.cff`,
+  `MODEL.md`, both manuscripts, the JOSS paper, the release guide, the
+  next-steps board, the landing page, the scholar-visibility guide and
+  the portfolio roadmap, and
+  `test/test_release_doi_is_consistent.py` checks that they agree.
+
+  **This release exists because the previous archive said two things at
+  once.** The v2.5.0 archive carries the manuscript that reports the
+  bisulfite-free ablation's measurement *and* the README that says the
+  ablation was never measured -- the two were written before the
+  measurement and the measurement was added to the manuscript alone. A
+  reader who downloaded the archive and read its own README was told
+  the number did not exist. The archive a reviewer checks out now holds
+  a README that agrees with the paper beside it.
+
 - **The arXiv account is created, the ORCID iD is linked to it, and the one thing still standing between it and the upload is now named: an endorsement.** On 2026-12-02 the account (`roycelam`, organization "independent Researcher", country Hong Kong) was created, the submission agreement was accepted, the licence was set to CC BY 4.0, q-bio.GN was selected as the primary class, and the ORCID iD 0009-0008-9113-769X was associated with the account — arXiv's own words: *"Your ORCID iD has been successfully associated with your arXiv account."*
 
   The form then refused to advance: *"You are not endorsed for this archive"*, and because the Start stage will not save, the file upload and the metadata stage sit behind it. arXiv changed the policy on 2026-01-21 — an institutional email is no longer a qualifier on its own, and the automatic path now needs **both** an institutional email **and** claimed authorship of an existing paper in the endorsement domain. There is no earlier arXiv paper to claim, so the only route left is a personal endorsement, and the request email went to `roycelam@umich.edu` with the code **UC9QGI**.

@@ -5,7 +5,7 @@ submit them. **Status as of 2026-12-02: the preprint is compiled
 and current; it has NOT been submitted** — the arXiv account exists and the
 one step left is a **q-bio.GN endorsement** (arXiv's form says *"You are not
 endorsed for this archive"*), then the author's own **Submit Article** click.
-The release carries the Zenodo DOI (10.5281/zenodo.24703803), so nothing else
+The release carries the Zenodo DOI (10.5281/zenodo.24774266), so nothing else
 is waiting on it.
 
 ## Which manuscript is which
