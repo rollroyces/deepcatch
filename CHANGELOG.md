@@ -8,6 +8,29 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+### Changed
+
+- **The repository's front page now shows the manuscript's figures, and
+  its citation block names the release's DOI.** Two things a reader
+  arriving at `github.com/rollroyces/deepcatch` could not do: see what
+  the paper's figures look like, and copy a citation that resolves.
+
+  The README had no figure in it at all -- the four committed ones were
+  only reachable by following a path into `docs/figures/` -- and its
+  BibTeX block carried a `url` but no `doi`, so the one citation the
+  README hands out is a link to a moving branch rather than to the
+  archive that holds the paper. The README now carries both figures
+  that are in the manuscript, the panel AUC against tumour fraction and
+  the three-panel cross-study figure, each with the caption the paper
+  gives it and each with the command that redraws it from the committed
+  artifacts. The citation block names `10.5281/zenodo.24788275`, the
+  DOI `CITATION.cff` already declared, so the two now agree.
+
+  The Simplified-Chinese README carries the same section and the same
+  DOI. It is a translation of the English one and it has drifted before
+  -- a whole release behind once -- so the parity check now has something
+  new to hold.
+
 ## [2.6.2] — 2026-12-03
 
 Everything below is the work that has happened since v2.6.1. It is

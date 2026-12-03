@@ -130,6 +130,25 @@ All numbers from [`results/cross_study_finallydb*.json`](results/) and reproduci
 
 ---
 
+## The manuscript's figures
+
+Both figures are the manuscript's, drawn at the size they are printed — 8-pt type at 300 DPI — and read from the committed artifacts. No number in them is drawn by hand, and both can be redrawn without re-running the validation.
+
+**Figure 1 — the mutation panel against ctDNA tumour fraction.** Detection AUC against tumour fraction for 20 real TCGA-LUAD patients (5 seeds, mean ± s.d. over seeds). The panel LLR separates completely at TF ≥ 1% and keeps AUC 0.921 at 0.1%; the variant caller needs 10% to saturate, and the called-variant count on its own stays near chance (0.55–0.73).
+
+![Detection AUC against ctDNA tumour fraction](results/real_tcga_performance.png)
+
+**Figure 2 — the cross-study fragmentomics channel on the open-data cohort** (FinaleDB publications 6+8, n=627 with features, GC-corrected). (a) Pooled out-of-fold AUC per seed: the GC-corrected harmonised pipeline (0.9684) against the same pipeline without the GC correction (0.9567); points are individual seeds and the bar their mean. (b) Pooled sensitivity at three fixed specificity levels. (c) The same for the five largest cancers.
+
+![Cross-study fragmentomics performance on the open-data cohort](docs/figures/paper_crossstudy.png)
+
+```bash
+python3 real_tcga_validation.py --plot-only   # → results/real_tcga_performance.png
+python3 scripts/plot_figures.py               # → docs/figures/*.png
+```
+
+---
+
 ## Architecture (5-channel fragmentomics pipeline)
 
 ```mermaid
@@ -603,6 +622,8 @@ Full history: `git log --oneline`. What changed in v2.6.2: [`CHANGELOG.md`](CHAN
 
 **License:** MIT — see [LICENSE](LICENSE).
 
+**Cite this release:** [10.5281/zenodo.24788275](https://doi.org/10.5281/zenodo.24788275) — v2.6.2, MIT, archived 2026-12-03. GitHub's *Cite this repository* button reads [`CITATION.cff`](CITATION.cff); the preprint is the source in [`paper/`](paper/).
+
 ```bibtex
 @software{deepcatch2026,
   title        = {{DeepCatch}: Multi-Modal Longitudinal MCED Framework
@@ -610,6 +631,7 @@ Full history: `git log --oneline`. What changed in v2.6.2: [`CHANGELOG.md`](CHAN
   author       = {Yu Ching Lam and DeepCatch Contributors},
   year         = {2026},
   version      = {2.6.2},
+  doi          = {10.5281/zenodo.24788275},
   url          = {https://github.com/rollroyces/deepcatch},
 }
 ```

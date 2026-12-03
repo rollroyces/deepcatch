@@ -134,6 +134,25 @@
 
 ---
 
+## 论文里的图
+
+下面两张图就是论文里的那两张：按印刷尺寸绘制——8 号字、300 DPI——并且是从已提交的 artifact 读出来的。图里没有一个数字是手画的，两张图也都能在不重跑验证的情况下重绘。
+
+**图 1——突变 panel 对 ctDNA 肿瘤分数的响应。** 20 个真实 TCGA-LUAD 病人（5 个种子，种子间的均值 ± 标准差）上，检测 AUC 随肿瘤分数的变化。panel LLR 在 TF ≥ 1% 时完全分开，在 0.1% 时仍保持 AUC 0.921；变异检测者要到 10% 才饱和；而单看检出的变异数始终停在接近随机的位置（0.55–0.73）。
+
+![Detection AUC against ctDNA tumour fraction](results/real_tcga_performance.png)
+
+**图 2——开放数据队列上的跨研究片段组学通道**（FinaleDB 出版物 6+8，有特征的样本 n=627，已做 GC 校正）。(a) 合并的 out-of-fold AUC，逐种子画出：GC 校正后的 harmonise 流水线（0.9684）对照同一条流水线不做 GC 校正的结果（0.9567）；点是各个种子，柱子是其均值。(b) 三个固定特异度水平上的合并敏感度。(c) 同样三条曲线，按最大的五种癌症拆开。
+
+![Cross-study fragmentomics performance on the open-data cohort](docs/figures/paper_crossstudy.png)
+
+```bash
+python3 real_tcga_validation.py --plot-only   # → results/real_tcga_performance.png
+python3 scripts/plot_figures.py               # → docs/figures/*.png
+```
+
+---
+
 ## 架构（5 通道片段组学流水线）
 
 ```mermaid
@@ -550,6 +569,8 @@ deepcatch/
 
 **许可**：MIT——见 [LICENSE](LICENSE)。
 
+**引用本版本**：[10.5281/zenodo.24788275](https://doi.org/10.5281/zenodo.24788275)——v2.6.2，MIT，2026-12-03 封存。GitHub 的 *Cite this repository* 按钮读的是 [`CITATION.cff`](CITATION.cff)；预印本源文件在 [`paper/`](paper/)。
+
 ```bibtex
 @software{deepcatch2026,
   title        = {{DeepCatch}: Multi-Modal Longitudinal MCED Framework
@@ -557,6 +578,7 @@ deepcatch/
   author       = {Yu Ching Lam and DeepCatch Contributors},
   year         = {2026},
   version      = {2.6.2},
+  doi          = {10.5281/zenodo.24788275},
   url          = {https://github.com/rollroyces/deepcatch},
 }
 ```
