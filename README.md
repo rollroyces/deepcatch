@@ -567,6 +567,7 @@ deepcatch/
 
 | Commit | What changed |
 |---|---|
+| **v2.6.2** (2026-12-03) | **The manuscript's figures are drawn at the size they are printed** -- the main figure had an empty left-hand panel under a caption that described curves it had never drawn, and it now shows what the artifact holds: the panel LLR, the variant caller and the called-variant count on its own * every figure was authored at eleven inches and scaled down to three or four in the paper, so a 10-point label printed as a 3-point one; they are now drawn at their printed size with 8-point type at 300 DPI * the cross-study figure is one three-panel image across the text block instead of two side-by-side images, and the specificity levels are one hue in three shades rather than a green next to a red * no number moved: every figure is still read from the same committed artifacts, and the panel figure is redrawn by a new `real_tcga_validation.py --plot-only` mode * |
 | **v2.6.1** (2026-12-03) | **The CI caught a torch-free import that the reproducibility fix had broken** -- the repository's stub torch, which stands in for PyTorch on a machine without it, did not carry the `Sampler` that the FRAGMA trainer's sampler subclasses, so the encoder module raised ImportError there and the core-tests job -- the one that installs no PyTorch -- went red * the stub now answers `Sampler[int]` with itself, and the torch-free import test blocks the `torch` import outright, the way the CI's core job is, and asserts that the FRAGMA encoder module imports against that stub * the release this one replaces carried a red CI at its tag, so the archive the preprint cites is this one * |
 | **v2.6.0** (2026-12-03) | **The ablation's numbers are reproducible, and the extractor reads a BAM** -- the encoder's initial weights are now seeded, so two runs of the same command give the same numbers (the smoke test used to move by 0.007 of AUROC between two runs of the same code), and the runner draws one permutation per epoch, so its worker count is real rather than decorative * the cleavage extractor reads a gzipped BED/TSV, a Parquet fragment table or a BAM of fragment reads, and the two readers are checked against each other rather than assumed to agree * the documents that describe the release now describe it: the FRAGMA pages report the ablation's actual measurements instead of saying it was never measured, and the Chinese README carries the section it was missing * the package is free of mypy errors under `--disallow-untyped-defs`, and every line in it is within PEP-8's 79 columns * |
 | **v2.5.0** (2026-12-01) | **The bisulfite-free (FRAGMA-style) ablation measured on the real 31 samples** -- the cleavage profiles and the five-channel fragmentomics features extracted for all 31 FinaleMe hg19 samples, then a leave-one-out run with the FRAGMA channel cross-fitted inside every fold: all three fusion modes score an AUROC of **0.9444** * the confound re-attributed to the right quantity: depth-matched, the covered-CpG count is neutralised (**0.5000**) while the observation depth carries the separation (**0.9444**), and the cleavage-inferred channel reproduces the explicit channel's own score without moving * a depth sweep from 1.0x to 0.1x leaves every mode flat, with the features re-extracted per depth so the baseline degrades too * the ablation written into **both** manuscripts, so a DOI can cover it * two fragmentomics CLIs now read the labels file through the header-aware resolver, and one of them could not run at all before * |
@@ -582,7 +583,7 @@ deepcatch/
 | `0ad0033` | SensAtSpecLoss, BalancedCE, CalibrationLoss (`src/foundation/losses.py`) |
 | `ec16e0d` | REAL AlphaMissense fix (key construction bug, +0.057 AUC at K=200) |
 
-Full history: `git log --oneline`. What changed in v2.6.1: [`CHANGELOG.md`](CHANGELOG.md). Notes per commit: [`docs/`](docs/).
+Full history: `git log --oneline`. What changed in v2.6.2: [`CHANGELOG.md`](CHANGELOG.md). Notes per commit: [`docs/`](docs/).
 
 ---
 
@@ -592,7 +593,7 @@ Full history: `git log --oneline`. What changed in v2.6.1: [`CHANGELOG.md`](CHAN
 - **[USAGE.md](USAGE.md)** — 30-second TL;DR, install, common workflows, CLI reference, troubleshooting
 - **[TEAM.md](TEAM.md)** — who's involved, open roles, governance
 - **[RESULTS.md](RESULTS.md)** — consolidated research summary (DeepCatch + cfdna-fragmentomics-pipeline sister repo)
-- **[paper/paper.tex](paper/paper.tex)** — research paper (preprint source; the compiled PDF is [paper/biorxiv_submission_v2.6.1.pdf](paper/biorxiv_submission_v2.6.1.pdf))
+- **[paper/paper.tex](paper/paper.tex)** — research paper (preprint source; the compiled PDF is [paper/biorxiv_submission_v2.6.2.pdf](paper/biorxiv_submission_v2.6.2.pdf))
 - **[REVIEWERS.md](REVIEWERS.md)** — review notes for expert reviewers
 - **[docs/](docs/)** — 30+ deep-dive docs (CADD / CROSS_PLATFORM_BENCHMARK / CROSS_STUDY_BENCHMARK* / FUSION_ISOTONIC / V3_DESIGN / etc.)
 - **[ULTRA_EARLY_READINESS.md](ULTRA_EARLY_READINESS.md)** — single-source readiness doc for ultra-early cancer signaling (every claim ties to a `results/*.json` artifact)
@@ -608,7 +609,7 @@ Full history: `git log --oneline`. What changed in v2.6.1: [`CHANGELOG.md`](CHAN
                    for Early Cancer Detection from cfDNA},
   author       = {Yu Ching Lam and DeepCatch Contributors},
   year         = {2026},
-  version      = {2.6.1},
+  version      = {2.6.2},
   url          = {https://github.com/rollroyces/deepcatch},
 }
 ```

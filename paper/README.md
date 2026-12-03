@@ -12,8 +12,8 @@ is waiting on it.
 
 | File | What it is | State |
 |------|------------|-------|
-| `paper.tex` | **Primary manuscript** (preprint). Panel-based MRD detection, the tumor-naive fragmentomics channel, the held-out external validation, the leave-one-study-out transfer measurement and the methylation null. | ✓ compiles; `biorxiv_submission_v2.6.1.pdf` is the compiled reference copy — arXiv receives the TeX source bundle |
-| `biorxiv_submission_v2.6.1.pdf` | Compiled submission PDF (10 pages, 3 figures) | ✓ current — regenerated from `paper.tex` after the v2.6.1 release |
+| `paper.tex` | **Primary manuscript** (preprint). Panel-based MRD detection, the tumor-naive fragmentomics channel, the held-out external validation, the leave-one-study-out transfer measurement and the methylation null. | ✓ compiles; `biorxiv_submission_v2.6.2.pdf` is the compiled reference copy — arXiv receives the TeX source bundle |
+| `biorxiv_submission_v2.6.2.pdf` | Compiled submission PDF (11 pages, 2 figures) | ✓ current — regenerated from `paper.tex` after the v2.6.2 release |
 | `METHODS_PAPER.md` | The long-form methods manuscript (the PLOS Computational Biology / Bioinformatics Advances article; JOSS gets the root `paper.md`). Same evidence, more detail, per-cancer tables and a reproducibility paragraph. | ✓ numbers regenerated from the seeded benchmark |
 | `METHODS_PAPER.tex` | The methods manuscript as LaTeX — **generated** from `METHODS_PAPER.md` by `scripts/markdown_to_latex_paper.py`, not transcribed. Do not hand-edit it: the next generation erases the edit. | ✓ compiles under pdfTeX and tectonic; CI compiles it and uploads the PDF. **Not yet a PLOS submission file**: it uses the `article` class, and PLOS Comp Bio requires its own template (see `docs/JOURNAL_SUBMISSION.md`) |
 | `METHODS_PAPER_PLOS_ABSTRACT.md` | A **candidate** abstract for the PLOS variant: the methods manuscript's own abstract compressed to 288 words, under PLOS's 300-word cap, with nothing added and no number it does not already state. | ✓ measured by `scripts/count_manuscript_abstract.py`; **not applied** — the manuscript still carries the 494-word abstract |
@@ -94,26 +94,26 @@ submission PDF's page count is checked against the PDF that *is* kept
 ## Submission checklist (the preprint)
 
 - [x] PDF compiles cleanly under tectonic and pdfTeX
-- [x] All three figures embedded and rendered from the committed artifacts
+- [x] Both figures embedded and rendered from the committed artifacts
 - [x] All `\cite{}` keys in `paper.tex` resolve against the manuscript's own inline bibliography
 - [x] Abstract within both limits: 2,944 characters for bioRxiv's 3,000, and a 1,906-character abridged text for arXiv's 1,920-character metadata field (`docs/ARXIV_ABSTRACT.md`, generated from the manuscript)
 - [x] Submission metadata in `BIORXIV_SUBMISSION.md` §3a (the arXiv form)
 - [x] ORCID registered (`0009-0008-9113-769X`) and present in `CITATION.cff` — and in all four author blocks (`test/test_author_affiliation_is_consistent.py`)
-- [ ] **Upload the source archive to arXiv** — arXiv takes TeX source, not a PDF: the `deepcatch-arxiv-source` artifact of the latest "Compile Paper PDF" run (it holds `deepcatch_v2_6_1.tar.gz`, one `.tex` plus the three flattened figures, and it compiles standalone to the same 10 pages as the committed PDF). Everything is ready; the last steps are the account (username, password, captcha, then the email verification), the "Link my arXiv account with ORCID" click on arXiv's account page, and the "Submit Article" click — arXiv asks the author to submit, so those are only the author's to make
+- [ ] **Upload the source archive to arXiv** — arXiv takes TeX source, not a PDF: the `deepcatch-arxiv-source` artifact of the latest "Compile Paper PDF" run (it holds `deepcatch_v2_6_2.tar.gz`, one `.tex` plus the two flattened figures, and it compiles standalone to the same 11 pages as the committed PDF). Everything is ready; the last steps are the account (username, password, captcha, then the email verification), the "Link my arXiv account with ORCID" click on arXiv's account page, and the "Submit Article" click — arXiv asks the author to submit, so those are only the author's to make
 - [x] **AI-use disclosure inserted** into `paper.tex` § Acknowledgements and
       `METHODS_PAPER.md` §6 (Block B in `BIORXIV_SUBMISSION.md` §7) -- it names
       the providers and the author's confirmation of review, and
       `test/test_author_affiliation_is_consistent.py` fails if any of the four
       manuscripts loses it
 - [ ] **Add the corresponding-author email** to the submission form (kept out of the repo on purpose)
-- [x] **Zenodo's GitHub integration enabled and `v2.6.1` tagged** — the release is archived as **10.5281/zenodo.24775699** (see `ZENODO_SETUP.md`)
+- [x] **Zenodo's GitHub integration enabled and `v2.6.2` tagged** — its DOI is minted from the release itself; the previous release, v2.6.1, is archived as **10.5281/zenodo.24775699** (see `ZENODO_SETUP.md`)
 
 ## Figures
 
 | Figure | Source | Regenerated by |
 |---|---|---|
-| Figure 1 — panel ROC across ctDNA fractions | `results/real_tcga_performance.png` | `real_tcga_validation.py` |
-| Figure 2 — pooled cross-study ROC + sens@spec | `docs/figures/fig1_pooled_roc.png`, `docs/figures/fig4_sens_operating_points.png` | `scripts/plot_figures.py` |
+| Figure 1 — detection AUC across ctDNA fractions | `results/real_tcga_performance.png` | `real_tcga_validation.py --plot-only` |
+| Figure 2 — pooled cross-study AUC + sens@spec (3 panels, drawn at the size it is printed) | `docs/figures/paper_crossstudy.png` | `scripts/plot_figures.py` |
 
 ## Target journals
 

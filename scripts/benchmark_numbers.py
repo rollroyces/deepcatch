@@ -265,6 +265,10 @@ EXTRA_DOCS_ENTRIES = [
         # repository table, and it is a state document: if the number
         # moves, the roadmap has to move with it.
         "docs/PORTFOLIO_ROADMAP.md",
+        # The manuscript's cross-study figure caption states the pooled
+        # AUC and the uncorrected one, so that a regenerated artifact
+        # cannot move either number without the caption moving with it.
+        "paper/paper.tex",
         # The prepared PLOS-variant abstract quotes the GC-corrected
         # headline as its Results figure.
         "paper/METHODS_PAPER_PLOS_ABSTRACT.md",

@@ -29,7 +29,7 @@ url: "https://github.com/rollroyces/deepcatch"
 repository-code: "https://github.com/rollroyces/deepcatch"
 repository-companion: "https://github.com/rollroyces/cfdna-fragmentomics-pipeline"
 license: MIT
-version: "2.6.1"
+version: "2.6.2"
 date-released: 2026-12-03
 keywords:
   - "cfDNA"
@@ -42,7 +42,7 @@ keywords:
   - "open science"
   - "benchmark"
 abstract: >
-  DeepCatch v2.6.1 is an open-source cfDNA fragmentomics benchmark that is
+  DeepCatch v2.6.2 is an open-source cfDNA fragmentomics benchmark that is
   validated on public data the model has never been trained on. A 5-channel
   DELFI profile (5 Mb / 100 kb ratios and coverage, plus a 196-bin fragment-size
   distribution) is extracted from publicly served FinaleDB fragment files and

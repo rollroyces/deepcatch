@@ -18,7 +18,8 @@ truth (the PNG is its export).
 | `fig1_pooled_roc.png` | Pooled cross-study per-seed AUC strip plot + pooled sens@spec operating points (harmonized vs no_harmonize). No fabricated smooth ROC curve — the JSON stores per-seed AUC + sens@spec only, not the underlying `(y_true, y_score)` pair. | `results/cross_study_finallydb.json` (`pooled.harmonized`, `pooled.no_harmonize`, `cohort`) |
 | `fig2_per_cancer_roc.png` | Per-cancer per-seed AUC distribution for the top-5 cancers by sample count (LUAD, BRCA, OV, PAAD, HCC_J). Mean ± std annotated; per-seed points jittered. | `results/cross_study_finallydb.json:per_cancer.{LUAD,BRCA,OV,PAAD,HCC_J}` |
 | `fig3_calibration.png` | Operating-point curve (sens vs 1−spec) at the three stored spec points (0.95, 0.98, 0.99), with the chance diagonal for reference. **Not** a probability calibration curve — the LR scores are not calibrated probabilities; this is the same sens@spec grid as fig 1b plotted in ROC space. | `results/cross_study_finallydb.json:pooled.{harmonized,no_harmonize}.sens_at_spec_*` |
-| `fig4_sens_operating_points.png` | Grouped bar chart of per-cancer sensitivity at spec ∈ {0.95, 0.98, 0.99} for the top-5 cancers. | `results/per_cancer_sens_at_spec.json:per_cancer.{LUAD,BRCA,OV,PAAD,HCC_J}.sens_at_{95,98,99}` |
+| `fig4_sens_operating_points.png` | Grouped bar chart of per-cancer sensitivity at spec ∈ {0.95, 0.98, 0.99} for the top-5 cancers. The three specificity levels are one hue in three shades, because specificity is an ordered quantity — the old palette put a green next to a red, the one pair a deuteranope cannot separate. | `results/per_cancer_sens_at_spec.json:per_cancer.{LUAD,BRCA,OV,PAAD,HCC_J}.sens_at_{95,98,99}` |
+| `paper_crossstudy.png` | **The manuscript's cross-study figure, drawn at the size it is printed** (6.2 in wide, 300 DPI, 8-point type): (a) the pooled out-of-fold AUC per seed with and without the GC correction, (b) the pooled sensitivity at three fixed specificity levels, (c) the same for the five largest cancers. The web figures above carry the same numbers at screen size; this one is the one the paper prints. | `results/cross_study_finallydb_gc_corrected.json`, `results/per_cancer_sens_at_spec.json` |
 | `fig5_encoder_architecture.html` / `.png` | **Schematic**: the multi-modal encoder — six modality slots → per-modality `LinearProjection` → `[CLS]` token + 4-layer transformer → the two pre-training phases → the PRODUCTION checkpoint → the 0.7 / 0.3 blend → the loss → the cancer score. Drawn from `src/foundation/config.py`, `src/foundation/model.py` and `scripts/pretrain_production_finaledb.py`. | — (drawn from the code) |
 | `fig6_validation_protocol.html` / `.png` | **Schematic**: the validation protocol — paired cohort → per-patient 5-seed × 5-fold GroupKFold → out-of-fold scores → reported metrics, with the three controls (true-confound, shuffled-label, bit-identical sanity) running alongside. Drawn from §2.4 of `paper/METHODS_PAPER.md`. | — (drawn from the paper) |
 | `fragma_depth_decay_cnn.png` / `fragma_depth_decay_attention.png` | The FRAGMA bisulfite-free ablation's depth decay on the real 31-sample FinaleMe cohort: AUROC and Pearson r against the simulated depth (1.0x, 0.5x, 0.2x, 0.1x) for the three fusion modes. The depths are real — the fragment files were downsampled by keeping whole fragments, and the cleavage profile and the fragmentomics features were both re-extracted from the downsampled files. Drawn from the depth-matched rows (the plan's R7). | `results/fragma_depth_ablation.json` (`results`) |
@@ -86,7 +87,8 @@ each number back to its JSON file.
 | fig1_pooled_roc.png | ~65 KB |
 | fig2_per_cancer_roc.png | ~72 KB |
 | fig3_calibration.png | ~82 KB |
-| fig4_sens_operating_points.png | ~54 KB |
+| fig4_sens_operating_points.png | ~31 KB |
+| paper_crossstudy.png | ~95 KB |
 | fragma_depth_decay_cnn.png | ~111 KB |
 | fragma_depth_decay_attention.png | ~113 KB |
 | fragma_cleavage_saliency.png | ~68 KB |

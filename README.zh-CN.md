@@ -514,6 +514,7 @@ deepcatch/
 
 | 提交 | 变更内容 |
 |---|---|
+| **v2.6.2** (2026-12-03) | **论文里的图现在按印刷尺寸绘制**——主图左半边原本是空白面板，而它的小标却在描述从未画出的曲线；现在画的是 artifact 真正持有的东西：panel LLR、变异检测者、以及单看 call count 的表现——每张图原本按十一英寸绘制再缩到论文里的三、四英寸，10 点的标签印出来只剩 3 点；现在按印刷尺寸绘制、8 号字、300 DPI——跨研究图变成横跨整栏的一张三面板图（取代并排的两张），特异度层级用同一色相的三档深浅取代绿配红——没有一个数字变动：每张图仍从同一批已提交的 artifact 读出，主图由新增的 `real_tcga_validation.py --plot-only` 重绘 * |
 | **v2.6.1** (2026-12-03) | **CI 抓到了可复现性修正弄坏的一条无 PyTorch 导入路径**——在没有 PyTorch 的机器上代替 PyTorch 的 stub torch 没有提供 FRAGMA trainer 的 sampler 所继承的 `Sampler`，因此那里 encoder 模块会抛 ImportError，而不装 PyTorch 的 core-tests job 就变红了——现在 stub 会用自己回答 `Sampler[int]`，无 torch 导入测试直接屏蔽 `torch` 导入（正如 CI 的 core job 那样），并断言 FRAGMA encoder 模块能对着该 stub 导入——被这一版取代的版本，其 tag 上 CI 是红的，所以预印本引用的是这一份 archive * |
 | **v2.6.0** (2026-12-03) | **消融实验的数字现在可复现，提取器也能读 BAM**——编码器的初始权重现在会被 seed，因此同一条指令跑两次给出相同数字（smoke test 此前两次运行之间会差 0.007 的 AUROC），runner 每个 epoch 只抽一次排列，因此 worker 数量是真的而不是装饰——断裂提取器可以读 gzipped BED/TSV、Parquet 片段表或装着片段 reads 的 BAM，两条读取路径之间有互相校验而不是假定一致——描述这个版本的文件现在描述的就是它：FRAGMA 页面回报消融实验实际量到的数字，而不是说它从未被量过，中文 README 也补上了原本缺失的章节——这个套件在 `--disallow-untyped-defs` 下没有 mypy 错误，每一行都符合 PEP-8 的 79 字元 * |
 | **v2.5.0** (2026-12-01) | **无亚硫酸氢盐（FRAGMA 式）消融实验在真实的 31 个样本上量过**——31 个 FinaleMe hg19 样本的断裂谱与五通道 fragmentomics 特征全部提取，再做留一法交叉拟合：三种融合模式的 AUROC 都是 **0.9444** * 混杂因素归因修正：做深度匹配后，被覆盖的 CpG 计数被中和（**0.5000**），真正承载分离度的是观测深度（**0.9444**），而由断裂推断的通道与显式通道的分数完全一致 * 从 1.0x 到 0.1x 的深度扫描曲线是平的，每个深度都重新提取特征，因此基线也跟着退化 * 消融实验写进了**两份**手稿，DOI 因此可以涵盖它 * 两个 fragmentomics CLI 现在都通过表头感知的解析器读取标签文件，其中一个此前根本跑不起来 * |
@@ -529,7 +530,7 @@ deepcatch/
 | `0ad0033` | SensAtSpecLoss、BalancedCE、CalibrationLoss（`src/foundation/losses.py`） |
 | `ec16e0d` | REAL AlphaMissense 修复（键构造 bug，K=200 时 +0.057 AUC） |
 
-完整历史：`git log --oneline`。v2.6.1 的变更：[`CHANGELOG.md`](CHANGELOG.md)。按提交的说明：[`docs/`](docs/)。
+完整历史：`git log --oneline`。v2.6.2 的变更：[`CHANGELOG.md`](CHANGELOG.md)。按提交的说明：[`docs/`](docs/)。
 
 ---
 
@@ -539,7 +540,7 @@ deepcatch/
 - **[USAGE.md](USAGE.md)**——30 秒 TL;DR、安装、常用工作流、CLI 参考、故障排查
 - **[TEAM.md](TEAM.md)**——参与者、开放角色、治理
 - **[RESULTS.md](RESULTS.md)**——合并的研究摘要（DeepCatch + cfdna-fragmentomics-pipeline 姊妹仓库）
-- **[paper/paper.tex](paper/paper.tex)**——研究论文（预印本源文件；编译好的 PDF 是 [paper/biorxiv_submission_v2.6.1.pdf](paper/biorxiv_submission_v2.6.1.pdf)）
+- **[paper/paper.tex](paper/paper.tex)**——研究论文（预印本源文件；编译好的 PDF 是 [paper/biorxiv_submission_v2.6.2.pdf](paper/biorxiv_submission_v2.6.2.pdf)）
 - **[REVIEWERS.md](REVIEWERS.md)**——给专家评审者的评审说明
 - **[docs/](docs/)**——30+ 篇深入文档（CADD / CROSS_PLATFORM_BENCHMARK / CROSS_STUDY_BENCHMARK* / FUSION_ISOTONIC / V3_DESIGN 等）
 - **[ULTRA_EARLY_READINESS.md](ULTRA_EARLY_READINESS.md)**——超早期癌症信号的单一来源就绪文档（每一个论断都绑定到一个 `results/*.json` artifact）
@@ -555,7 +556,7 @@ deepcatch/
                    for Early Cancer Detection from cfDNA},
   author       = {Yu Ching Lam and DeepCatch Contributors},
   year         = {2026},
-  version      = {2.6.1},
+  version      = {2.6.2},
   url          = {https://github.com/rollroyces/deepcatch},
 }
 ```

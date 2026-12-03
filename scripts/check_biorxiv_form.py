@@ -199,7 +199,7 @@ def submission_pdf_pages() -> int | None:
         import pypdf
     except ImportError:
         return None
-    path = os.path.join(ROOT, "paper", "biorxiv_submission_v2.6.1.pdf")
+    path = os.path.join(ROOT, "paper", "biorxiv_submission_v2.6.2.pdf")
     if not os.path.isfile(path):
         return None
     return len(pypdf.PdfReader(path).pages)

@@ -1260,69 +1260,105 @@ def compute_bootstrap_ci(
 
 
 # ═══════════════════════════════════════════════════════════════════
-# STEP 7: Actual ROC Curves (REAL, not approximated!)
+# STEP 7: The manuscript's panel-detection figure
 # ═══════════════════════════════════════════════════════════════════
 
-def generate_real_roc_curves(results: Dict, output_dir: Path):
-    """Generate actual ROC curves from model predictions."""
+def _per_fraction(rows: List[Dict], metric: str) -> Dict[float, Dict[str, float]]:
+    """``{tumor_fraction: {'mean': ..., 'std': ...}}`` for one metric."""
+    out: Dict[float, Dict[str, float]] = {}
+    for row in rows:
+        if row.get("metric") != metric:
+            continue
+        out[float(row["tumor_fraction"])] = {
+            "mean": float(row["mean"]),
+            "std": float(row.get("std") or 0.0),
+        }
+    return out
+
+
+def generate_performance_figure(results: Dict, panel_detection: Dict,
+                                output_dir: Path) -> Path:
+    """Draw the manuscript's panel-detection figure.
+
+    One panel: AUC against tumour fraction for the panel LLR, the variant
+    caller, and the called-variant count on its own.
+
+    **There is no ROC curve here, and no empty panel either.** A ROC
+    curve needs the per-patient scores, which this runner does not
+    keep -- and the version of this figure before it drew an empty
+    left-hand axis for one, under a manuscript caption that described
+    curves which were never drawn. What the artifact does hold is the
+    AUC and the sensitivity at each fraction, and the sensitivity is
+    already in the manuscript's Table 1; what the figure adds is the
+    *shape* of the dose-response, and the two comparators the table
+    does not carry: the variant caller, and the called-variant count
+    on its own, which is close to chance.
+
+    The figure is drawn at the size the manuscript prints it (0.62 of a
+    6.5-inch text block) and saved at 300 DPI, because a figure
+    authored wide and scaled down loses three quarters of its type size
+    on the page.
+    """
     try:
         import matplotlib
         matplotlib.use('Agg')
         import matplotlib.pyplot as plt
     except ImportError:
         print("  ⚠ matplotlib unavailable, skipping plots")
-        return
-    
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    
-    # ROC curve for variant caller at different tumor fractions
-    ax1 = axes[0]
-    colors = plt.cm.viridis(np.linspace(0.2, 0.9, 5))
-    
-    for tf_item in results.get('variant_caller', [])[:5]:
-        pass  # Per-patient scores needed for ROC
-    
-    # Simplified: overall ROC from all data
-    # (In production, we'd collect per-patient predictions)
-    
-    # Sensitivity vs Tumor Fraction
-    ax2 = axes[1]
-    tfs = sorted(set(r['tumor_fraction'] for r in results.get('variant_caller', []) if r['metric'] == 'auc'))
-    
-    vc_aucs = []
-    ml_aucs = []
-    vc_auc_stds = []
-    ml_auc_stds = []
-    
-    for tf in tfs:
-        vc_items = [r for r in results['variant_caller'] if r['tumor_fraction'] == tf and r['metric'] == 'auc']
-        ml_items = [r for r in results['ml_classifier'] if r['tumor_fraction'] == tf and r['metric'] == 'auc']
-        
-        if vc_items:
-            vc_aucs.append(vc_items[0]['mean'])
-            vc_auc_stds.append(vc_items[0]['std'])
-        if ml_items:
-            ml_aucs.append(ml_items[0]['mean'])
-            ml_auc_stds.append(ml_items[0]['std'])
-    
-    tf_pct = [tf * 100 for tf in tfs]
-    ax2.errorbar(tf_pct, vc_aucs, yerr=vc_auc_stds, marker='o', label='Variant Caller', capsize=5)
-    if ml_aucs:
-        ax2.errorbar(tf_pct, ml_aucs, yerr=ml_auc_stds, marker='s', label='ML Classifier', capsize=5)
-    ax2.axhline(y=0.5, color='gray', linestyle='--', alpha=0.5, label='Random')
-    ax2.set_xlabel('Tumor Fraction in cfDNA (%)')
-    ax2.set_ylabel('AUC')
-    ax2.set_title('Detection Performance vs Tumor Fraction (Real TCGA-LUAD)')
-    ax2.legend()
-    ax2.set_xscale('log')
-    ax2.grid(True, alpha=0.3)
-    
-    plt.tight_layout()
+        return output_dir / 'real_tcga_performance.png'
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from figure_style import FONT, PALETTE, PAPER_DPI, style_axes
+
+    # The manuscript prints this figure at 0.62\textwidth, and the text
+    # block is 6.5 inches wide.
+    width_in = 0.62 * 6.5
+    fig, ax = plt.subplots(figsize=(width_in, 2.45))
+
+    panel_llr = _per_fraction(panel_detection.get('panel_llr', []), 'auc')
+    variant = _per_fraction(results.get('variant_caller', []), 'auc')
+    counted = _per_fraction(panel_detection.get('call_count', []), 'auc')
+
+    fractions = sorted(set(panel_llr) | set(variant) | set(counted))
+
+    series = [
+        ("Panel LLR", panel_llr, PALETTE['blue'], '-', 'o'),
+        ("Variant caller", variant, PALETTE['orange'], '-', 's'),
+        ("Called variants only", counted, PALETTE['light_grey'], '--', '^'),
+    ]
+    for name, data, color, style, marker in series:
+        if not data:
+            continue
+        xs = [tf for tf in fractions if tf in data]
+        ys = [data[tf]['mean'] for tf in xs]
+        errs = [data[tf]['std'] for tf in xs]
+        ax.errorbar(xs, ys, yerr=errs, color=color, linestyle=style,
+                    marker=marker, markersize=3.6, linewidth=1.3,
+                    capsize=2.2, elinewidth=0.9, label=name, zorder=3)
+
+    ax.set_xscale('log')
+    ax.set_xticks(fractions)
+    # The fractions are labelled without a percent sign: on a log axis
+    # the 0.5% and 1% ticks are close enough that "0.5%" and "1%" would
+    # touch, and the unit is on the axis label anyway.
+    ax.set_xticklabels([f"{tf * 100:g}" for tf in fractions])
+    ax.set_ylim(0.45, 1.02)
+    ax.axhline(0.5, color=PALETTE['light_grey'], linestyle=':', alpha=0.9,
+               linewidth=0.8)
+    ax.text(fractions[-1], 0.515, 'chance', fontsize=FONT['value'],
+            color=PALETTE['grey'], va='bottom', ha='right')
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=3,
+              fontsize=FONT['value'], framealpha=0.0, handlelength=1.8,
+              columnspacing=1.4)
+    style_axes(ax, ylabel='AUC',
+               xlabel='tumour fraction in cfDNA (%)')
+
+    fig.tight_layout()
     roc_path = output_dir / 'real_tcga_performance.png'
-    plt.savefig(roc_path, dpi=150, bbox_inches='tight')
-    plt.close()
+    fig.savefig(roc_path, dpi=PAPER_DPI, bbox_inches='tight')
+    plt.close(fig)
     print(f"  ✓ Plot saved to {roc_path}")
-    
+
     return roc_path
 
 
@@ -1337,6 +1373,16 @@ def main():
                         default=str(Path(__file__).resolve().parent / 'validation/tcga/tcga_cache'),
                         help='TCGA cache directory (MAF files or downloader cache)')
     parser.add_argument('--output', default='results/real_tcga_validation.json', help='Output path')
+    parser.add_argument(
+        '--plot-only',
+        action='store_true',
+        help=(
+            'Redraw the manuscript figure from the committed results JSON '
+            'and exit. The figure is a view of the artifact, so a change '
+            'to the plotting code does not need the five-minute '
+            'validation run to be re-run.'
+        ),
+    )
     parser.add_argument('--seeds', type=int, default=5, help='Number of random seeds')
     parser.add_argument('--cfdna-depth', type=int, default=5000, help='Simulated cfDNA depth')
     parser.add_argument('--cancer-types', default='LUAD',
@@ -1366,6 +1412,24 @@ def main():
                         help='Number of label permutations per seed for the '
                              'shuffled-label control (default 10)')
     args = parser.parse_args()
+
+    if args.plot_only:
+        # Redraw the figure from the committed artifact and stop. The
+        # figure is a view of the results, so a change to the plotting
+        # code does not need the validation run behind it -- and the
+        # artifact the figure is drawn from does not move.
+        source = Path(args.output)
+        if not source.exists():
+            print(f"  ✗ {source} does not exist; run the validation first.")
+            return 1
+        with source.open() as handle:
+            artifact = json.load(handle)
+        generate_performance_figure(
+            artifact.get("results", {}),
+            artifact.get("panel_detection", {}),
+            source.parent,
+        )
+        return 0
 
     cancer_types = [ct.strip() for ct in args.cancer_types.split(',') if ct.strip()]
     seeds = [42, 123, 456, 789, 1024][:args.seeds]
@@ -1434,7 +1498,7 @@ def main():
     print(f"\n[3] Generating real ROC plots...")
     output_dir = Path(args.output).parent
     output_dir.mkdir(parents=True, exist_ok=True)
-    generate_real_roc_curves(results, output_dir)
+    generate_performance_figure(results, panel_results, output_dir)
 
     # Save results
     output = {

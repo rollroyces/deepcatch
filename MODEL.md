@@ -23,15 +23,15 @@ It has not been validated on a held-out clinical cohort. See
 
 | | |
 |---|---|
-| **Model name** | DeepCatch v2.6.1 |
-| **Version** | 2.6.1 (release tag `v2.6.1`; archived at 10.5281/zenodo.24775699) |
+| **Model name** | DeepCatch v2.6.2 |
+| **Version** | 2.6.2 (release tag `v2.6.2`; the previous release is archived at 10.5281/zenodo.24775699) |
 | **Date** | 2026-09-23 |
 | **Authors** | Yu Ching Lam (Independent Researcher, ORCID [0009-0008-9113-769X](https://orcid.org/0009-0008-9113-769X)) |
 | **License** | MIT |
 | **Repository** | https://github.com/rollroyces/deepcatch |
 | **Companion pipeline** | [cfdna-fragmentomics-pipeline](https://github.com/rollroyces/cfdna-fragmentomics-pipeline) (the source of the tumor-naive channel) |
 | **Companion data** | 627 cross-study FinaleDB samples (Jiang 2015 + Cristiano 2019) |
-| **Reference paper** | `paper/paper.tex` — the manuscript (compiled to `paper/biorxiv_submission_v2.6.1.pdf`); `paper/PAPER.md` — the earlier panel-only revision, kept for reference |
+| **Reference paper** | `paper/paper.tex` — the manuscript (compiled to `paper/biorxiv_submission_v2.6.2.pdf`); `paper/PAPER.md` — the earlier panel-only revision, kept for reference |
 
 ## Intended use
 
@@ -412,14 +412,14 @@ python scripts/adapter_auc_gate.py
 ## Citation
 
 ```bibtex
-@software{deepcatch_v2_6_1,
+@software{deepcatch_v2_6_2,
   author = {Yu Ching Lam},
   title  = {DeepCatch: Mutation-informed Ultra-Sensitive cfDNA Detection
             (research-use-only open-data methods benchmark)},
   year   = {2026},
   url    = {https://github.com/rollroyces/deepcatch},
   doi    = {10.5281/zenodo.24775699},
-  version = {2.6.1},
+  version = {2.6.2},
   note   = {Research-use-only open-data benchmark. NOT clinically validated.
             NOT FDA-approved. NOT a medical device. For methods research only.}
 }
@@ -427,8 +427,8 @@ python scripts/adapter_auc_gate.py
 
 ## Versioning
 
-This model card applies to **DeepCatch v2.6.1** (release tag `v2.6.1`,
-archived at 10.5281/zenodo.24775699). The tag is named rather than a
+This model card applies to **DeepCatch v2.6.2** (release tag `v2.6.2`,
+the previous release is archived at 10.5281/zenodo.24775699). The tag is named rather than a
 commit hash because a tag cannot drift: a commit named here would
 quietly stop being the commit this card describes. Subsequent versions
 may update the headline numbers; check the `results/` directory and

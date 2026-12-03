@@ -8,7 +8,7 @@
 
 **Authors:** Yu Ching Lam — Independent Researcher (ORCID 0009-0008-9113-769X)
 
-**Repository:** https://github.com/rollroyces/deepcatch (v2.6.1)
+**Repository:** https://github.com/rollroyces/deepcatch (v2.6.2)
 
 ## Abstract for arXiv's metadata field
 

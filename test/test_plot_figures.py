@@ -67,7 +67,7 @@ def test_help_is_fast_and_exits_zero() -> None:
 # Test 2: --validate-only runs without exception and writes no docs/figures/
 # ---------------------------------------------------------------------------
 def test_validate_only_runs_clean_and_writes_nothing() -> None:
-    """`--validate-only` must build all 4 figures in a temp dir, succeed,
+    """`--validate-only` must build all 5 figures in a temp dir, succeed,
     and discard the temp files (no pollution of docs/figures/)."""
     # Pre-flight: docs/figures/ contents (snapshot for comparison).
     before = set()
@@ -85,7 +85,7 @@ def test_validate_only_runs_clean_and_writes_nothing() -> None:
         f"--validate-only failed exit={result.returncode}\n"
         f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     )
-    assert "validate-only: built all 4 figures" in result.stdout
+    assert "validate-only: built all 5 figures" in result.stdout
 
     # The validation path is supposed to use a temp dir and discard it.
     # docs/figures/ should be UNCHANGED (no new files).
@@ -191,7 +191,7 @@ def _make_figure_in_tmp(make_fn, name: str, tmp_dir: Path) -> Path:
 
 
 def test_smoke_all_figures_under_size_cap() -> None:
-    """Generate all 4 figures in a temp dir, assert each PNG is
+    """Generate all 5 figures in a temp dir, assert each PNG is
     non-empty and under 500 KB. Mirrors the brief's disk-pressure cap."""
     pooled = pf.load_pooled()
     per_cancer = pf.load_per_cancer()

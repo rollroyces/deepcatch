@@ -8,6 +8,51 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+## [2.6.2] — 2026-12-03
+
+Everything below is the work that has happened since v2.6.1. It is
+released as v2.6.2: the tag points at this section's contents, and the
+archive is what the release cites.
+
+### Changed
+
+- **The manuscript's figures are drawn at the size they are printed, and
+  the one that was half empty now says something.** Two problems, both
+  visible in the PDF and neither visible in the code.
+
+  **The manuscript's main figure had an empty left-hand panel.** The
+  runner's plotting function carried a loop whose body was `pass` and a
+  comment -- "Per-patient scores needed for ROC" -- and the axis it
+  would have drawn stayed on the page as a blank frame. The caption
+  above it described "the curves", in the plural, separating completely
+  at 1%: the caption was describing a curve the figure had never drawn.
+  There is no ROC curve to draw here, because the runner does not keep
+  the per-patient scores; what the artifact does hold is the AUC and the
+  sensitivity at every fraction, and that is what the figure shows now --
+  the panel LLR, the variant caller and the called-variant count on its
+  own, which is the honest contrast (the count alone is close to
+  chance). The caption and the sentence that pointed at the figure were
+  corrected with it.
+
+  **The figures were authored at eleven inches and scaled down to three,
+  which is why they read as smudges.** The manuscript's text block is 6.5
+  inches wide, so a panel printed at 0.62 of it is four inches wide; a
+  figure drawn at eleven inches and scaled to four keeps its pixels but
+  loses three quarters of its type size -- a 10-point label becomes a
+  3-point one. The figures are now drawn at the size they are printed,
+  with 8-point type, and saved at 300 DPI. The cross-study figure is one
+  three-panel image at the width of the text block rather than two
+  side-by-side images at half of it, and the per-cancer panel's three
+  specificity levels are one hue in three shades instead of a green next
+  to a red: specificity is an ordered quantity, and green next to red is
+  the one pair a deuteranope cannot separate.
+
+  The numbers did not move: every figure is still read from the same
+  committed artifacts, and the panel figure is redrawn from
+  `results/real_tcga_validation.json` by a new
+  `real_tcga_validation.py --plot-only` mode, so a change to the
+  plotting code does not need the five-minute validation run behind it.
+
 ## [2.6.1] — 2026-12-03
 
 Everything below is the work that has happened since v2.6.0. It is
