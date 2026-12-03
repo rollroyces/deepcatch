@@ -668,6 +668,14 @@ def test_advanced_fusion_imports_without_torch():
     import sys
     import types
 
+    # scikit-learn's import chain probes `torch.Tensor` (through
+    # scipy's array-API helpers), so it has to run while the REAL torch
+    # is in place. In the CI it is imported long before the stub
+    # exists; here the stub is about to be installed, so the import is
+    # forced first -- otherwise the probe hits the stub and fails on a
+    # name the stub never promised to have.
+    import sklearn.linear_model  # noqa: F401
+
     # Save real torch -- and every key the stub installs, so that the
     # test can put all of them back. Leaving one behind shadows the real
     # module for the rest of the session: "torch.utils" left behind is
@@ -712,6 +720,78 @@ def test_advanced_fusion_imports_without_torch():
             assert False, "should have raised"
         except (ImportError, RuntimeError) as e:
             assert "torch" in str(e).lower(), f"error should mention torch, got: {e}"
+
+        # The environment the CI core job actually has: torch genuinely
+        # ABSENT, so advanced_fusion installs its own stub, and every
+        # torch-importing module in the repository then sees *that* stub
+        # rather than nothing. The FRAGMA trainer's sampler subclasses
+        # `Sampler[int]` at module level, so the stub has to carry a
+        # subscriptable `Sampler` -- `object` is not one (`object[int]`
+        # is a TypeError) -- or the FRAGMA encoder module raises
+        # ImportError, `src.fragma_ablation.real_cohort` cannot be
+        # imported at all, and the core-tests job goes red.
+        #
+        # This is the failure the CI caught on 2026-12-03, on the
+        # reproducibility fix that wired the trainer's worker count.
+        class _BlockTorch:
+            """Make `import torch` fail the way a torch-free machine does."""
+
+            def find_spec(self, name, path=None, target=None):
+                if name == "torch" or name.startswith("torch."):
+                    raise ImportError("torch is not installed in this check")
+                return None
+
+        blocker = _BlockTorch()
+        sys.meta_path.insert(0, blocker)
+        # EVERY torch module is saved, not just the six the stub
+        # installs: the real torch's own submodules (`torch._C` and the
+        # rest) are in `sys.modules` too, and taking them out without
+        # putting them back leaves the session with a `torch._C` that is
+        # not a package -- which breaks the real torch's own import of
+        # `torch._C._functorch` for every test that runs after this one.
+        saved_torch = {
+            key: mod for key, mod in sys.modules.items()
+            if key == "torch" or key.startswith("torch.")
+        }
+        try:
+            # scipy probes `torch.Tensor` when it is imported, so it has
+            # to be imported while the real torch is still in place. In
+            # the CI it is imported long before the stub exists, and the
+            # probe is what fails when the stub is in place first.
+            import scipy.sparse  # noqa: F401
+            for mod in list(sys.modules):
+                if mod == "torch" or mod.startswith("torch."):
+                    sys.modules.pop(mod, None)
+            for mod in list(sys.modules):
+                if ("src.multimodal_fusion" in mod
+                        or "src.fragma_ablation" in mod):
+                    sys.modules.pop(mod, None)
+
+            import src.multimodal_fusion.advanced_fusion as af_without
+            assert af_without._HAS_TORCH is False
+            # The stub is what the encoder module now sees, and the
+            # encoder module has to import against it.
+            import src.fragma_ablation.encoder as fe
+            # The module imported against the stub. The two encoder
+            # classes are named after their architectures, so the
+            # check is on the names the module carries rather than on
+            # a spelling this file has to get right.
+            encoders = [name for name in dir(fe)
+                        if name.endswith("CNN")
+                        or name.endswith("Attention")]
+            assert len(encoders) == 2, encoders
+            assert fe.N_BASES == 4
+            assert fe.N_SEQUENCE_CHANNELS == 5
+        finally:
+            sys.meta_path.remove(blocker)
+            for mod in list(sys.modules):
+                if mod == "torch" or mod.startswith("torch."):
+                    sys.modules.pop(mod, None)
+            sys.modules.update(saved_torch)
+            for mod in list(sys.modules):
+                if ("src.multimodal_fusion" in mod
+                        or "src.fragma_ablation" in mod):
+                    sys.modules.pop(mod, None)
     finally:
         # Restore real torch -- every key the stub touched, not just the
         # three it replaced.

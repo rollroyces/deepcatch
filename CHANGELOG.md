@@ -8,6 +8,29 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+### Fixed
+
+- **The repository's stub torch now carries the `Sampler` the FRAGMA
+  trainer subclasses.** The reproducibility fix made the trainer's
+  sampler subclass `Sampler[int]` at module level, and the stub torch
+  that stands in for PyTorch on a machine without it provided
+  `DataLoader`, `TensorDataset` and `Dataset` -- but not `Sampler`. So
+  on a torch-free machine the FRAGMA encoder module raised ImportError,
+  `src.fragma_ablation.real_cohort` could not be imported at all, and
+  the CI's **core-tests job went red**: that job installs no PyTorch and
+  runs the whole suite over `test/`.
+
+  The stub's `Sampler` has to be *subscriptable*: `object` is not a
+  stand-in for it, because `object[int]` is a TypeError, and the class
+  statement is at module level. The stub's answer now answers
+  `Sampler[int]` with itself.
+
+  **The regression guard is the existing torch-free import test,
+  extended.** It now blocks the `torch` import outright -- the way the
+  CI's core job is -- so advanced_fusion installs its stub, and then
+  asserts that the FRAGMA encoder module imports against that stub.
+  Without the fix it fails with the CI's own error.
+
 ## [2.6.0] — 2026-12-03
 
 Everything below is the work that has happened since v2.5.0. It is

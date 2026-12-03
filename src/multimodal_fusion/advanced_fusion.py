@@ -163,6 +163,20 @@ except (ImportError, AttributeError):  # pragma: no cover
         data.DataLoader = lambda *a, **k: []
         data.TensorDataset = lambda *a, **k: None
         data.Dataset = object
+
+        # `Sampler` is a generic class, and the FRAGMA trainer's own
+        # sampler subclasses `Sampler[int]` at module level. `object` is
+        # not a stand-in for it -- `object[int]` is a TypeError -- so the
+        # stub's answer has to be subscriptable. This one answers
+        # `Sampler[int]` with itself, which is all the class statement
+        # needs; without it the FRAGMA encoder module raises ImportError
+        # in a torch-free environment, and the core-tests CI job (which
+        # has no torch) fails to collect the FRAGMA tests.
+        class _StubSampler:
+            def __class_getitem__(cls, item):
+                return cls
+
+        data.Sampler = _StubSampler
         utils.data = data
         return utils
 
