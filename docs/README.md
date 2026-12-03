@@ -17,7 +17,7 @@ This directory holds the canonical docs for the DeepCatch project:
 ## Manuscript + preprints (sources)
 
 - **[paper/paper.tex →](../paper/paper.tex)** — LaTeX source (the current manuscript)
-- **[paper/biorxiv_submission_v2.5.0.pdf →](../paper/biorxiv_submission_v2.5.0.pdf)** — pre-compiled PDF (the compiled reference copy — arXiv receives the TeX source bundle, not a PDF; rebuilt from `paper/paper.tex` after the v2.5.0 results landed)
+- **[paper/biorxiv_submission_v2.6.0.pdf →](../paper/biorxiv_submission_v2.6.0.pdf)** — pre-compiled PDF (the compiled reference copy — arXiv receives the TeX source bundle, not a PDF; rebuilt from `paper/paper.tex` after the v2.5.0 results landed)
 - **[PAPER.md →](../paper/PAPER.md)** — the earlier panel-only manuscript, kept for reference (superseded by `paper/paper.tex`; it predates the external-validation, leave-one-study-out and methylation-channel results)
 - **[PREPRINT_ABSTRACT.md](PREPRINT_ABSTRACT.md)** — the paste-ready text of the manuscript's own abstract (2,944 characters, against bioRxiv's 3,000-character limit), generated from `paper/paper.tex`
 - **[ARXIV_ABSTRACT.md](ARXIV_ABSTRACT.md)** — the paste-ready abstract for arXiv's metadata field (1,906 characters, against arXiv's 1,920), generated from the same manuscript; the paper itself keeps its full abstract

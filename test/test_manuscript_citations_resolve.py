@@ -39,7 +39,7 @@ import pytest
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _METHODS = _REPO_ROOT / "paper" / "METHODS_PAPER.md"
 _TEX = _REPO_ROOT / "paper" / "paper.tex"
-_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.5.0.pdf"
+_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.6.0.pdf"
 
 # A numbered citation: [3], [3,4], [3-5].
 _CITATION = re.compile(r"\[(\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+)*)\]")

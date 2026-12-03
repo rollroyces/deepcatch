@@ -3,7 +3,7 @@
 > **This is a dated snapshot (2026-09-23), not the current state.**
 > The methods paper is no longer a skeleton: it is written, its numbers
 > are regenerated from the seeded pipeline, and it is compiled to
-> `paper/biorxiv_submission_v2.5.0.pdf` (10 pages). The per-cohort and
+> `paper/biorxiv_submission_v2.6.0.pdf` (10 pages). The per-cohort and
 > pooled figures quoted below are the September values and have been
 > superseded — the current ones are in `paper/METHODS_PAPER.md` §3 and
 > `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`, each tied to the
@@ -49,8 +49,8 @@
 > **The word count above is the September snapshot's, and the manuscript has
 > grown since.** Measured on 2026-12-01 by
 > `python3 scripts/count_methods_paper_words.py`: the whole file reads
-> **10,860 words** (what `wc -w` reads, which counts every table cell and
-> code block) and the prose is **9,269 words** (the same count with the
+> **10,887 words** (what `wc -w` reads, which counts every table cell and
+> code block) and the prose is **9,296 words** (the same count with the
 > fenced code blocks and the table rows removed — what a reviewer reads).
 > The earlier figures here were written by hand and were wrong in both
 > forms: the whole-file count was given as 9,780 and the prose as ~7,800.

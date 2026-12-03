@@ -150,6 +150,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: deepcatch-arxiv-source
-          path: dist/deepcatch_v2_5_0.tar.gz
+          path: dist/deepcatch_v2_6_0.tar.gz
           retention-days: 7
           if-no-files-found: warn

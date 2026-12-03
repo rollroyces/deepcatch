@@ -32,7 +32,7 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
-_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.5.0.pdf"
+_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.6.0.pdf"
 _TEX = _REPO_ROOT / "paper" / "paper.tex"
 
 # The documents that describe the compiled submission. The last one is
@@ -77,7 +77,7 @@ def test_the_pdf_embeds_exactly_the_figures_the_manuscript_includes():
         f"the manuscript includes {manuscript} figure(s) and the PDF embeds "
         f"{embedded}; rebuild it with:\n"
         "    cd paper && tectonic -X compile paper.tex && "
-        "cp paper.pdf biorxiv_submission_v2.5.0.pdf")
+        "cp paper.pdf biorxiv_submission_v2.6.0.pdf")
 
 
 def test_every_description_of_the_submission_states_the_real_counts():

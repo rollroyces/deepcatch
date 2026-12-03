@@ -8,6 +8,12 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+## [2.6.0] — 2026-12-03
+
+Everything below is the work that has happened since v2.5.0. It is
+released as v2.6.0: the tag points at this section's contents, and the
+archive is what the release cites.
+
 ### Added
 
 - **The cleavage extractor reads a BAM, and the package is typed and
