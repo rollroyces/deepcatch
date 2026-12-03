@@ -8,6 +8,21 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+## [2.6.1] — 2026-12-03
+
+Everything below is the work that has happened since v2.6.0. It is
+released as v2.6.1: the tag points at this section's contents, and the
+archive is what the release cites.
+
+**This release exists because the CI caught something.** v2.6.0 shipped
+the reproducibility fix, and that fix made the trainer's sampler
+subclass `Sampler[int]` at module level -- which the repository's stub
+torch did not carry. The core-tests job, the one that installs no
+PyTorch, went red on the commit that carried it, and v2.6.0 was cut
+from a tree whose own CI was failing. A release whose tag is red is not
+a release a reviewer can check, so the fix goes into v2.6.1 and the
+preprint will cite *that* archive.
+
 ### Fixed
 
 - **The repository's stub torch now carries the `Sampler` the FRAGMA

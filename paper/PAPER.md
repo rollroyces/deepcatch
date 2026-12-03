@@ -2,7 +2,7 @@
 
 > **This is the earlier panel-only manuscript, kept for reference.**
 > The current manuscript is [`paper.tex`](paper.tex), compiled to
-> [`biorxiv_submission_v2.6.0.pdf`](biorxiv_submission_v2.6.0.pdf). This
+> [`biorxiv_submission_v2.6.1.pdf`](biorxiv_submission_v2.6.1.pdf). This
 > file predates the held-out external-validation, leave-one-study-out and
 > methylation-channel results, so it does not contain them — its abstract
 > is a shorter earlier revision of the same one. The paste-ready text of

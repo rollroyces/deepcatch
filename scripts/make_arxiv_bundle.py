@@ -46,7 +46,7 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _MANUSCRIPT = _REPO_ROOT / "paper" / "paper.tex"
 _DIST = _REPO_ROOT / "dist"
-_STEM = "deepcatch_v2_6_0"
+_STEM = "deepcatch_v2_6_1"
 
 _INCLUDE = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}")
 
@@ -185,7 +185,7 @@ def main() -> None:
         print(f"[ARXIV]   {relative} -> {flat}")
 
     if args.verify:
-        ok, message = verify(archive, _REPO_ROOT / "paper" / "biorxiv_submission_v2.6.0.pdf")
+        ok, message = verify(archive, _REPO_ROOT / "paper" / "biorxiv_submission_v2.6.1.pdf")
         print(f"[ARXIV] {message}")
         if not ok:
             sys.exit(1)

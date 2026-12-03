@@ -4,7 +4,7 @@ Why this file exists
 --------------------
 The arXiv source archive is a build product: `scripts/make_arxiv_bundle.py`
 copies `paper/paper.tex`, flattens the three figures the manuscript reaches
-outside the repository for, and writes `dist/deepcatch_v2_6_0.tar.gz`. It is
+outside the repository for, and writes `dist/deepcatch_v2_6_1.tar.gz`. It is
 not a tracked file, so nothing kept it honest.
 
 That matters because a stale bundle is not obviously stale. It compiles, it
@@ -34,7 +34,7 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_BUNDLE = _REPO_ROOT / "dist" / "deepcatch_v2_6_0.tar.gz"
+_BUNDLE = _REPO_ROOT / "dist" / "deepcatch_v2_6_1.tar.gz"
 _BUILDER = _REPO_ROOT / "scripts" / "make_arxiv_bundle.py"
 
 

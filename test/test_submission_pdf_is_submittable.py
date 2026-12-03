@@ -2,8 +2,8 @@
 
 Why this file exists
 --------------------
-`paper/biorxiv_submission_v2.6.0.pdf` is the file bioRxiv receives and
-`dist/deepcatch_v2_6_0.tar.gz` is the file arXiv receives. Both are
+`paper/biorxiv_submission_v2.6.1.pdf` is the file bioRxiv receives and
+`dist/deepcatch_v2_6_1.tar.gz` is the file arXiv receives. Both are
 uploaded by a human, once, and the feedback when the server does not
 like them is a rejection screen or a mangled PDF -- not a test failure.
 
@@ -44,7 +44,7 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.6.0.pdf"
+_PDF = _REPO_ROOT / "paper" / "biorxiv_submission_v2.6.1.pdf"
 
 # arXiv's limit: 10 MB for the output PDF or for any individual file in
 # the submission.
