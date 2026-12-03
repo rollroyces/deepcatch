@@ -405,10 +405,8 @@ DeepCatch provides a reproducible fragmentomics engineering substrate. It takes 
 ## 5. Availability
 
 - **Source code:** github.com/rollroyces/deepcatch
-- **Archived release (DOI):** the v2.6.1 tag this manuscript describes
-  (MIT); the archived release of v2.6.0 carries the DOI
-  10.5281/zenodo.24774266, and this version's own DOI is minted when the release is
-  published and is wired into this file by the commit that follows it
+- **Archived release (DOI):** 10.5281/zenodo.24775699 -- the archived
+  source of the v2.6.1 tag this manuscript describes (MIT)
 - **License:** MIT
 - **Data** (all public; re-fetched by the scripts in `scripts/`; no
   patient-identifiable data is redistributed):

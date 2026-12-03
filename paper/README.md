@@ -5,7 +5,7 @@ submit them. **Status as of 2026-12-02: the preprint is compiled
 and current; it has NOT been submitted** — the arXiv account exists and the
 one step left is a **q-bio.GN endorsement** (arXiv's form says *"You are not
 endorsed for this archive"*), then the author's own **Submit Article** click.
-The release carries the Zenodo DOI (10.5281/zenodo.24774266), so nothing else
+The release carries the Zenodo DOI (10.5281/zenodo.24775699), so nothing else
 is waiting on it.
 
 ## Which manuscript is which
@@ -106,7 +106,7 @@ submission PDF's page count is checked against the PDF that *is* kept
       `test/test_author_affiliation_is_consistent.py` fails if any of the four
       manuscripts loses it
 - [ ] **Add the corresponding-author email** to the submission form (kept out of the repo on purpose)
-- [x] **Zenodo's GitHub integration enabled and `v2.6.1` tagged** — its DOI is minted from the release itself; the previous release, v2.6.0, is archived as **10.5281/zenodo.24774266** (see `ZENODO_SETUP.md`)
+- [x] **Zenodo's GitHub integration enabled and `v2.6.1` tagged** — the release is archived as **10.5281/zenodo.24775699** (see `ZENODO_SETUP.md`)
 
 ## Figures
 
