@@ -31,6 +31,24 @@ The work that has not been released yet goes here.
   -- a whole release behind once -- so the parity check now has something
   new to hold.
 
+- **The GitHub profile's CUHK line is the degree, not a job.** The profile
+  README read *"M.S. Applied Data Science, University of Michigan ·
+  currently **bioinformatics** at CUHK"*, which named an institution in the
+  present tense -- the one thing the affiliation guidance in
+  `docs/SCHOLAR_VISIBILITY.md` §4 exists to prevent -- and it was not
+  accurate either: the ORCID record carries CUHK as an **education**
+  (MSc in Genomics and Bioinformatics, from 2026-09), not as an
+  employment. It now reads *"**MSc in Genomics and Bioinformatics**, CUHK
+  (2026–)"* in both places that named it, the About bullet and the
+  education row, so the profile's two surfaces say the same thing as each
+  other and as the ORCID record.
+
+  The affiliation section records the change, and it corrects a clause of
+  its own in the same breath: it described the University of Michigan as
+  an open-dated employment on the ORCID record, which it held until that
+  employment was deleted on 2026-12-02. The record carries it as an
+  education that ended in 2024-08.
+
 ## [2.6.2] — 2026-12-03
 
 Everything below is the work that has happened since v2.6.1. It is
