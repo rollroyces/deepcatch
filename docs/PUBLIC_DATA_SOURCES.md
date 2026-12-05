@@ -35,7 +35,7 @@ kinds and reports `partial`.
 
 - *Study*: publications 1, 7 and 9 were never trained on. Publication
   7 is whole-genome and transfers (0.9444); publication 1 is also
-  whole-genome and transfers less well (0.708, thirteen tumour types
+  whole-genome and transfers less well (0.708, fourteen tumour types
   against nine controls); publication 9 is whole-exome and transfers
   only partly (breast 0.6938, prostate 0.7127). **Depth is not what
   makes those numbers**: sequencing depth on its own separates neither
@@ -374,7 +374,7 @@ early-detection claim:
   this cohort does not carry the depth confound the ccRCC cohort does --
   it is deeper, not shallower.
 
-**Measured: the model tracks the tumour fraction.** The cohort has now
+**Measured: the model tracks the tumour fraction in the colorectal samples.** The cohort has now
 been unpacked, verified and scored with the same protocol as the other
 held-out cohorts (`scripts/prepare_zenodo_sauna_cohort.py` →
 `results/zenodo_sauna_prep.json`; `scripts/external_cohort_zenodo_sauna.py`

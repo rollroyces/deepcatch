@@ -44,13 +44,13 @@
 | `paper/REPRODUCE.md` | ✅ NEW | ~190 | one-bash driver + step-by-step manual commands + acceptance checklist |
 | `paper/REPRODUCE.sh` | ✅ NEW (executable) | (script) | runs cross_study_finallydb.py + pytest gate; accepts `--quick`, `--no-test` |
 
-**Total: ~4,470 words** (well under the 5,000-word ceiling; measured by `wc -w paper/METHODS_PAPER.md` = 4,428 — `wc -w` under-counts markdown table cells)
+**Total: ~4,470 words** (well under the 5,000-word ceiling; measured by `wc -w paper/METHODS_PAPER.md` = 4,428 at that time — `wc -w` under-counts markdown table cells)
 
 > **The word count above is the September snapshot's, and the manuscript has
-> grown since.** Measured on 2026-12-01 by
+> grown since.** Measured on 2026-12-06 by
 > `python3 scripts/count_methods_paper_words.py`: the whole file reads
-> **10,860 words** (what `wc -w` reads, which counts every table cell and
-> code block) and the prose is **9,269 words** (the same count with the
+> **10,907 words** (what `wc -w` reads, which counts every table cell and
+> code block) and the prose is **9,316 words** (the same count with the
 > fenced code blocks and the table rows removed — what a reviewer reads).
 > The earlier figures here were written by hand and were wrong in both
 > forms: the whole-file count was given as 9,780 and the prose as ~7,800.

@@ -11,7 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
-![Tests](https://img.shields.io/badge/Tests-1123%20collected-blue)()
+![Tests](https://img.shields.io/badge/Tests-1140%20collected-blue)()
 [![Real-data CI](https://img.shields.io/badge/Real_data_CI-see%20results%2F-lightgrey)](results/)
 [![Model Card](https://img.shields.io/badge/Model_Card-MODEL.md-blue)](MODEL.md)
 [![Docs](https://img.shields.io/badge/Docs-rollroyces.github.io-blue)](https://rollroyces.github.io/deepcatch/)
@@ -138,7 +138,7 @@ Both figures are the manuscript's, drawn at the size they are printed — 8-pt t
 
 ![Detection AUC against ctDNA tumour fraction](results/real_tcga_performance.png)
 
-**Figure 2 — the cross-study fragmentomics channel on the open-data cohort** (FinaleDB publications 6+8, n=627 with features, GC-corrected). (a) Pooled out-of-fold AUC per seed: the GC-corrected harmonised pipeline (0.9684) against the same pipeline without the GC correction (0.9567); points are individual seeds and the bar their mean. (b) Pooled sensitivity at three fixed specificity levels. (c) The same for the five largest cancers.
+**Figure 2 — the cross-study fragmentomics channel on the open-data cohort** (FinaleDB publications 6+8, n=627 with features, GC-corrected). (a) Pooled out-of-fold AUC per seed: the GC-corrected, per-publication harmonised pipeline (0.9684) against the same run without the per-publication z-score harmonisation (0.9567); points are individual seeds and the bar their mean. The run without the GC correction is the legacy one and gives 0.9770. (b) Pooled sensitivity at three fixed specificity levels. (c) The same for the five largest cancers.
 
 ![Cross-study fragmentomics performance on the open-data cohort](docs/figures/paper_crossstudy.png)
 
@@ -493,7 +493,7 @@ For the **mutation-informed channel** see `docs/CADD_WEIGHTED_LLR.md`, `docs/CAD
 env -u PYTHONPATH ./.venv/bin/python -m pytest \
     test/ src/foundation/test_integration.py \
     -m "not slow" --tb=line -q
-# → 906 passed, 19 skipped, 13 deselected (slow real-data smoke)
+# → 923 passed, 19 skipped, 13 deselected (slow real-data smoke)
 #   Without torch -- the runtime + dev install -- the deep-learning
 #   module is skipped instead: 688 passed, 54 skipped, 2 deselected.
 
@@ -522,7 +522,7 @@ env -u PYTHONPATH ./.venv/bin/python scripts/foundation_real_smoke.py \
 | `test/test_ultrasensitive/` | 8 | ✅ all passing |
 | `test/test_methylation/` | 6 | ✅ all passing |
 | Full `src/` discovery | 228 collected | ✅ 217 run, 11 deselected (slow) |
-| **Combined fast-path gate** | **938 collected** | **906 passed + 19 skipped + 13 deselected** |
+| **Combined fast-path gate** | **955 collected** | **923 passed + 19 skipped + 13 deselected** |
 
 The 13 deselected tests are the slow real-data foundation smoke and per-study harmonization checks. Eleven of them live in `src/foundation/test_integration.py` and run in the deep-learning job of `validate.yml`, which does not deselect them. The other two — `test/test_cross_study_per_cancer_integration.py` and `test/test_load5_with_motifs.py` — need the companion repository's extracted feature cache, which CI does not have; they are deselected here and run only where that cache is present.
 
@@ -573,7 +573,7 @@ deepcatch/
 │   ├── py/                       # Python validation modules (11)
 │   ├── tcga/                     # TCGA data loaders + validators
 │   └── *.py                      # Bioinformatics-grade modules
-├── test/                         # 68 test files (895 fast-path tests)
+├── test/                         # 68 test files (912 fast-path tests)
 ├── results/                      # Cached JSON + 4 figures + ablation artifacts
 ├── paper/                        # LaTeX manuscript + REPRODUCE.sh
 ├── docs/                         # 30+ docs + 4 figures + 3 demo WebM/MP4/GIF (real browser_exec recordings) + terminal asciicasts

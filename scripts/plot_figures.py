@@ -560,7 +560,7 @@ def figure_paper_crossstudy(pooled: dict, per_cancer: dict,
         ax1.text(i, min(vals) - 0.0035, f"{m:.4f}", ha="center", va="top",
                  fontsize=FONT["value"], color=c, fontweight="bold")
     ax1.set_xticks([0, 1])
-    ax1.set_xticklabels(["corrected", "uncorrected"],
+    ax1.set_xticklabels(["harmonised", "no harmonisation"],
                          fontsize=FONT["tick"] - 0.5)
     ax1.set_xlim(-0.55, 1.55)
     ax1.set_ylim(min(min(d) for d in data) - 0.008, 1.0)

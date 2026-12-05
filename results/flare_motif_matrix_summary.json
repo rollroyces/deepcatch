@@ -1,0 +1,122 @@
+{
+  "source": {
+    "accession": "GSE317007",
+    "file": "gse317007_normalized_motifs_matrix.txt.gz",
+    "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE317nnn/GSE317007/suppl/GSE317007_normalized_motifs_matrix.txt.gz",
+    "sha256": "6749b301d677fe7b0ada87dedafe7a50fa6ff6d763f5b0efa5c7e073fc6bed8c",
+    "description": "the deposited 12 x 256 normalised 5'-end motif matrix; the FLARE deposit ships no other processed file and no per-sample somatic calls",
+    "ratio_definition": "scripts/run_jiang_pipeline.py::compute_combined_at_cg_ratio -- the summed motif mass over the AT-pure 4-mers and over the CG-pure 4-mers"
+  },
+  "cohort": {
+    "n_samples": 12,
+    "sample_ids": [
+      "QA08",
+      "QA09",
+      "QA10",
+      "QA11",
+      "QA12",
+      "QA13",
+      "QA14",
+      "QA15",
+      "QA16",
+      "QA17",
+      "QA18",
+      "QA19"
+    ],
+    "n_motifs": 256,
+    "per_sample_total": [
+      1.0,
+      0.9999999999999997,
+      0.9999999999999992,
+      0.9999999999999999,
+      0.9999999999999997,
+      1.000000000000002,
+      0.9999999999999988,
+      0.9999999999999999,
+      0.9999999999999999,
+      0.9999999999999999,
+      1.0,
+      0.9999999999999993
+    ],
+    "platform": "ONT (Oxford Nanopore), per the GSE317007 record",
+    "note": "all 12 samples are HNSCC (6 patients x baseline + on-treatment); the deposit carries no healthy controls"
+  },
+  "ratios": {
+    "at_ratio_mean": 0.10591122392755438,
+    "cg_ratio_mean": 0.03399935269108873,
+    "cpg_ratio_mean": 0.02962718548085644,
+    "at_ratio_per_sample": [
+      0.1134384301620548,
+      0.11140080587817014,
+      0.10955056179775284,
+      0.11121076233183862,
+      0.10420436402341668,
+      0.10607611426444583,
+      0.07552447552447553,
+      0.11410033233106504,
+      0.09977685686962068,
+      0.1075511644318984,
+      0.11582809224318658,
+      0.10227272727272732
+    ],
+    "cg_ratio_per_sample": [
+      0.032851945761217055,
+      0.033064707276605834,
+      0.04026217228464418,
+      0.03587443946188343,
+      0.03810537519957424,
+      0.03489345863962037,
+      0.01958041958041959,
+      0.029751542965659128,
+      0.03538412496015298,
+      0.03330980945659844,
+      0.03930817610062892,
+      0.03560606060606061
+    ],
+    "n_at_pure_motifs": 16,
+    "n_cg_pure_motifs": 16
+  },
+  "ranked_motifs": [
+    {
+      "motif": "AAAA",
+      "mass": 0.011957804020053414
+    },
+    {
+      "motif": "AAAT",
+      "mass": 0.01177917261419509
+    },
+    {
+      "motif": "GGAG",
+      "mass": 0.01157645229324999
+    },
+    {
+      "motif": "GAGG",
+      "mass": 0.010715241645397944
+    },
+    {
+      "motif": "GGAA",
+      "mass": 0.009819208169342826
+    },
+    {
+      "motif": "GTGG",
+      "mass": 0.009591157127817038
+    },
+    {
+      "motif": "GAAA",
+      "mass": 0.009231707450795759
+    },
+    {
+      "motif": "AAAG",
+      "mass": 0.009061234570834282
+    },
+    {
+      "motif": "TTTT",
+      "mass": 0.008982357478660148
+    },
+    {
+      "motif": "AGAA",
+      "mass": 0.00888288826416548
+    }
+  ],
+  "most_abundant_motif": "AAAA"
+}

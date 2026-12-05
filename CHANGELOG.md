@@ -212,6 +212,84 @@ The work that has not been released yet goes here.
   a coincidentally identical three-decimal rendering -- the methods
   manuscript's PCA-component sweep -- are excused, with the reason stated.
 
+- **The manuscript's numbers were audited against the artifacts they claim to
+  come from, and nine of them were wrong or misattributed.** Every figure in
+  `paper/paper.tex` was re-measured from the committed artifact that produced
+  it, with the rounding rule the manuscript writes at. The findings:
+
+  - The TCGA-LUAD cohort's dispersion was wrong. The manuscript said "median
+    199 per patient; range 116--468". Recomputing the 20 per-patient counts
+    from the committed MAF cache reproduces the artifact's 5,738 mutations
+    exactly -- and gives **median 247, range 127--865**. "199" is one
+    patient's count (TCGA-78-7158); neither 116 nor 468 occurs in the
+    distribution.
+  - The cross-study figure's caption called 0.9567 "the same pipeline
+    without the GC correction". It is not: 0.9567 is the **without
+    per-publication z-score harmonisation** arm of the GC-corrected run. The
+    run genuinely without the GC correction is the legacy one, and it gives
+    **0.9770**. The figure's own axis label ("corrected" / "uncorrected")
+    repeated the same mislabel and was wrong for the same reason; the figure
+    was redrawn.
+  - "All 52 of its cancer samples" (publication 1, Stage IV) was a wrong
+    count: 52 is the number of **individuals** the GEO extract protocol
+    describes, and the cohort this model scores labels 43 of them cancer and
+    9 healthy/IBD/SLE controls.
+  - "Across thirteen tumour types" was wrong: publication 1's 43 cancer
+    samples span **fourteen** types.
+  - The breast (0.6938) and prostate (0.7127) AUCs were presented as
+    publication 9's, but the artifact pools them over the held-out cohorts
+    (125 and 122 samples, against the same 22 controls).
+  - "Every mode holds 0.9444 from 1.0x down to 0.1x" was false: the
+    fragmentomics-only baseline dips to **0.9359 at 0.5x**, which the
+    repository's own protocol already recorded and the manuscript had
+    dropped.
+  - The graded cohort's "the tumour-naive score tracks the tumour fraction"
+    contradicted the artifact's own verdict field: over all nine samples the
+    permutation p is 0.0641, which does not reach significance, and only the
+    seven colorectal samples (rho 0.8154, p 0.0355) carry the association.
+  - The library figures were loose: 0.68x is the **5'-end** enrichment (the
+    3'-end is 0.63x), and the "41x deeper" is 40.6x (13,449,528 against
+    330,975 fragments).
+
+  The corrections are in `paper/paper.tex` and in the documents that quoted
+  the same figures (`README.md`, `RESULTS.md`, `REVIEWERS.md`,
+  `NEXT_STEPS.md`, `TEAM.md`, `ULTRA_EARLY_READINESS.md`, `paper.md`,
+  `paper/PAPER.md`, `paper/METHODS_PAPER.md`, `paper/METHODS_PAPER.tex`,
+  `docs/PUBLIC_DATA_SOURCES.md`, `docs/figures/README.md`,
+  `results/README.md`).
+
+  The FLARE figures were checked and are **right**: 0.034 and 0.106 are the
+  repository's own AT-pure and CG-pure motif frequency ratios
+  (`scripts/run_jiang_pipeline.py::compute_combined_at_cg_ratio`) over the
+  deposited GSE317007 5'-end motif matrix, and they reproduce exactly
+  (0.033999 and 0.105911). Nothing carried them, so
+  `scripts/prepare_flare_motif_matrix.py` now writes
+  `results/flare_motif_matrix_summary.json` from that matrix -- the matrix
+  is committed under `validation/flare/` with its SHA-256 recorded, so the
+  two ratios are now reproducible here.
+
+  **Seventeen of the manuscript's own rows are now held to the artifacts.**
+  Each is a row of `paper/paper.tex` pinned to the artifact that produced
+  it, so a regeneration that moves one of those numbers fails the build
+  instead of leaving the paper wrong. Two path shapes needed resolvers for
+  that: the panel-detection table and the assay sweep are lists of rows, so
+  `panel_metric` and `sweep_metric` were added. The suite collects **1140**
+  tests now (1123 + 17), and every document that states the count moved
+  with it: 954 core + 186 deep-learning, `pytest test/` collects 912, and
+  the fast-path gate collects 955 and yields 923 passed + 19 skipped + 13
+  deselected.
+
+  Two gaps are recorded rather than closed. The FRAGMA per-sample library
+  statistics (T99's 3,239 matched CpGs, the observation-depth ranges, the
+  mean predicted beta by read count) and the CRAG graded-share table are
+  computed by committed code but carried only by `docs/FRAGMA_ABLATION.md`,
+  not by a JSON artifact; the inputs to regenerate them (the 31-sample
+  cohort's labels and cleavage profiles, the CRAG BH01 library) live on the
+  author's NAS and are not in the repository. And the guard's number matcher
+  cannot see a CI upper bound written after a LaTeX range dash ("0.8731--
+  1.0000" parses as -1.0000) or a p-value written with a single decimal
+  ("p=1.0"), so those two figures are not row-pinned.
+
 ### Fixed
 
 - **The ported spike-in LOD simulator detects nothing at any VAF, and its

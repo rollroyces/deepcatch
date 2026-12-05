@@ -1576,6 +1576,186 @@ TABLE_ROWS = [
     },
 ]
 
+# The manuscript's own tables and the sentences around them. Each entry
+# holds a row of `paper/paper.tex` to the artifact that produced it, so a
+# regeneration that moves one of these numbers fails the build instead of
+# leaving the paper wrong. The anchor is the row's own text, so the check
+# finds the same line a reader does.
+TABLE_ROWS += [
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'AUC 0.9884',
+        "required": [
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_95_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_99_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_fisher', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_strand', '0.001', 'auc')),
+            ('fusion_ablation_isotonic.json', ('per_strategy', 'mutation_only', 'auc_mean')),
+            ('fusion_ablation_isotonic.json', ('per_strategy', 'naive_average', 'auc_mean')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '7', 'auc')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '1', 'auc')),
+            ('external_validation_finaledb.json', ('pooled_external_auc_matched_publications_only', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '0.9210} & \\textbf{0.8340} & \\textbf{0.8310}',
+        "required": [
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_95_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_99_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_fisher', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_strand', '0.001', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '0.5\\% & 0.9995 & 0.9965 & 0.9955',
+        "required": [
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.005', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.005', 'sens_at_95_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.005', 'sens_at_99_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_fisher', '0.005', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_strand', '0.005', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '2$\\times10^{-3}$ & 5,000$\\times$ & 0.9210 & 0.770',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '2$\\times10^{-3}$ & 50,000$\\times$ & 0.9975 & 0.990',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-3}$ & 5,000$\\times$ & 0.9590 & 0.890',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-3}$ & 50,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '\\textbf{1$\\times10^{-4}$} & \\textbf{5,000$\\times$} & \\textbf{0.9980}',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-4}$ & 50,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-5}$ & 5,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-5}$ & 50,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'Held-out whole-genome study (publication 7)',
+        "required": [
+            ('external_validation_finaledb.json', ('per_publication_auc', '7', 'auc')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '7', 'ci_lo')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '1', 'auc')),
+            ('external_validation_finaledb.json', ('per_disease_auc', 'Breast cancer', 'auc')),
+            ('external_validation_finaledb.json', ('per_disease_auc', 'Prostate cancer', 'auc')),
+            ('external_validation_finaledb.json', ('pooled_external_auc_matched_publications_only', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'The decoded beta summary separates the two arms with leave-one-out AUC',
+        "required": [
+            ('methylation_cohort_channel.json', ('beta_summary_auc_loo',)),
+            ('methylation_cohort_channel.json', ('cpgs_covered_only_auc_loo',)),
+            ('methylation_cohort_channel.json', ('obs_per_cpg_only_auc_loo',)),
+            ('methylation_cohort_channel.json', ('common_cpg_set', 'per_cpg_test', 'n_cpgs_tested')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'harmonised pipeline (0.9684)',
+        "required": [
+            ('cross_study_finallydb_gc_corrected.json', ('pooled', 'harmonized', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'per-publication z-score harmonisation (0.9567)',
+        "required": [
+            ('cross_study_finallydb_gc_corrected.json', ('pooled', 'no_harmonize', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'and gives 0.9770',
+        "required": [
+            ('cross_study_finallydb.json', ('pooled', 'harmonized', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'CG-rich depletion (CG ratio 0.034)',
+        "required": [
+            ('flare_motif_matrix_summary.json', ('ratios', 'cg_ratio_mean')),
+            ('flare_motif_matrix_summary.json', ('ratios', 'at_ratio_mean')),
+        ],
+        "forbidden": [],
+    },
+]
+
+
+
 
 def load(name: str, results_dir: str | None = None):
     path = os.path.join(results_dir or RESULTS_DIR, name)
@@ -1674,6 +1854,34 @@ def dig(artifact, path):
     return node
 
 
+def panel_metric(artifact, method, tumor_fraction, metric):
+    """The panel-detection mean for one (method, tumour fraction, metric).
+
+    The artifact holds the panel detection as a list of rows -- one per
+    (tumour fraction, metric) -- so a plain key walk cannot reach a cell
+    of the manuscript's Table 1. The ``panel_metric`` prefix keeps this
+    apart from the index-based paths the older rows use.
+    """
+    for row in artifact["panel_detection"][method]:
+        if (abs(float(row["tumor_fraction"]) - float(tumor_fraction)) < 1e-12
+                and row["metric"] == metric):
+            return float(row["mean"])
+    raise KeyError(f"no {metric} for {method} at {tumor_fraction}")
+
+
+def sweep_metric(artifact, bg_error_rate, depth, metric):
+    """One cell of the ultra-early assay sweep.
+
+    The sweep is a list of rows keyed by (background error rate, depth),
+    and the manuscript's Table 2 is that list printed.
+    """
+    for row in artifact["ultraearly_sweep"]["sweep"]:
+        if (abs(float(row["bg_error_rate"]) - float(bg_error_rate)) < 1e-12
+                and int(row["depth"]) == int(depth)):
+            return float(row[metric])
+    raise KeyError(f"no sweep cell at error {bg_error_rate} and depth {depth}")
+
+
 def dig_number(artifact, path):
     """Resolve a path to a number, including the fusion per_strategy shape.
 
@@ -1690,6 +1898,10 @@ def dig_number(artifact, path):
     """
     if len(path) == 2 and path[0] == "__literal__":
         return float(path[1])
+    if len(path) == 4 and path[0] == "panel_metric":
+        return panel_metric(artifact, path[1], path[2], path[3])
+    if len(path) == 4 and path[0] == "sweep_metric":
+        return sweep_metric(artifact, path[1], path[2], path[3])
     if (len(path) == 3 and path[0] == "per_strategy"):
         if path[2] == "auc_mean":
             return fusion_strategy_metric(artifact, path[1], "auc")
