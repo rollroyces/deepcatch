@@ -767,6 +767,27 @@ QUOTED_SPECIAL_EXTRA = [
     ("fusion_ablation_isotonic.json", "fusion lr_fusion sens_at_99", "docs/FUSION_ISOTONIC.md"),
 ]
 
+# The v3 acceptance gate's own baselines, re-anchored on 2026-12-05 (see
+# docs/V3_DESIGN.md §9.1 and §9.5). Until they were pinned, nothing failed
+# the build if results/fusion_ablation_isotonic.json were regenerated and
+# they moved -- which is how the design came to rest on a companion-repo
+# figure this repository cannot reproduce.
+#
+# Naming a document is a permanent obligation: the guard fails if a named
+# document stops quoting the figure. So each is named only for the figure it
+# actually carries today. MODEL.md and docs/FUSION_ISOTONIC.md write 0.742
+# and 0.841; paper/deepcatch_final.tex writes 0.840. The 0.841 in the first
+# two is NOT the naive_average sens_at_99 (0.840496 renders as 0.840), so
+# they are not named for it.
+QUOTED_NUMBERS.append(
+    ("fusion_ablation_isotonic.json",
+     ("per_strategy", "tumor_naive", "sens_at_99"),
+     ["MODEL.md", "docs/FUSION_ISOTONIC.md", "docs/V3_DESIGN.md"]))
+QUOTED_NUMBERS.append(
+    ("fusion_ablation_isotonic.json",
+     ("per_strategy", "naive_average", "sens_at_99"),
+     ["docs/V3_DESIGN.md", "paper/deepcatch_final.tex"]))
+
 
 def documents_for(artifact: str, path) -> set[str]:
     """The documents that quote a given (artifact, path) or (artifact, what)."""

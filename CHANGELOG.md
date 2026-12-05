@@ -104,16 +104,17 @@ The work that has not been released yet goes here.
   AUC, which §9.5 quotes, so the revision is held to the artifact like every
   other document that names that figure.
 
-  **The new baseline is not pinned yet.** The 0.7421 frag-only figure and the
-  0.8405 beside it are not in `scripts/benchmark_numbers.py`'s
-  `QUOTED_NUMBERS`, so nothing fails the build if
-  `results/fusion_ablation_isotonic.json` is regenerated and they move.
-  Pinning them is possible — the resolver reaches
-  `("per_strategy", <strategy>, "sens_at_99")` — but three documents already
-  quote those two figures without protection (`MODEL.md`,
-  `docs/FUSION_ISOTONIC.md`, `paper/deepcatch_final.tex`), so a pin would
-  have to name or excuse all three, the paper included. Left for the author to
-  decide rather than decided here.
+  **The two new baselines are pinned.** `scripts/benchmark_numbers.py` now
+  carries `per_strategy.tumor_naive.sens_at_99` (0.7421) and
+  `per_strategy.naive_average.sens_at_99` (0.8405), so a regeneration of
+  `results/fusion_ablation_isotonic.json` that moves either figure fails the
+  build. Naming a document is a permanent obligation — the guard fails if a
+  named document stops quoting the figure — so each document is named only
+  for the figure it actually carries: `MODEL.md` and `docs/FUSION_ISOTONIC.md`
+  write `0.742`, `paper/deepcatch_final.tex` writes `0.840`. The `0.841` in
+  the first two is a different number (0.840496 renders as `0.840`), so they
+  are not named for the second figure. All three documents are now protected,
+  the paper included; none is excused.
 
   The legacy pooled AUC 0.9770 that §9.5 quotes is unprotected for a different
   reason: the figure is pinned, but its three-decimal rendering `0.977` is
@@ -123,6 +124,40 @@ The work that has not been released yet goes here.
   recorded rather than closed, because closing it means resolving the
   ambiguous rendering, which changes what every other document quoting 0.977
   is held to.
+
+- **The suite now collects 1122 tests, and every document that states the
+  count was updated with it.** Pinning the two re-anchored baselines above
+  added one parametrized case each to
+  `test_quoted_number_is_present_wherever_it_is_cited`, so the suite grew
+  from 1120 to 1122 -- and the count guard
+  (`test/test_test_count_consistency.py`) compares what the documents claim
+  with what is actually collected, so a stale 1120 would have failed the
+  build in three places.
+
+  The numbers were measured, not carried over. `pytest src test` collects
+  **1122**; the CI core job's selection
+  (`src/fragmentomics src/preprocessing src/clinical src/multimodal_fusion
+  test/`) collects **936**, so the two jobs are now 936 core + 186
+  deep-learning; `pytest test/` collects **894** (was 892) and the fast-path
+  gate collects **937** (was 935) and yields 905 passed + 19 skipped + 13
+  deselected (was 903 + 19 + 13). `pytest src/` still collects 228 and
+  `src/foundation/test_integration.py` still collects 43.
+
+  Sixteen documents were updated together: `README.md`, `README.zh-CN.md`,
+  `NEXT_STEPS.md`, `REVIEWERS.md`, `RESULTS.md`, `TEAM.md`, `paper.md`,
+  `docs/JOURNAL_SUBMISSION.md`, `docs/PORTFOLIO_ROADMAP.md`,
+  `docs/PATH_TO_IMPACT.md`, `docs/site/index.html`,
+  `paper/PAPER.md`, `paper/METHODS_PAPER.md`, `paper/METHODS_PAPER.tex`,
+  `paper/METHODS_PAPER_PLOS_ABSTRACT.md` and `paper/paper.tex`. Two files
+  outside the guard's list carried the same numbers and were updated with
+  them, because leaving them would have let them drift silently:
+  `paper/METHODS_PAPER.tex` (the `.tex` twin of the methods manuscript) and
+  the `test/` directory count in `README.md`'s repository tree.
+
+  The submission PDF was rebuilt from the edited manuscript
+  (`cd paper && tectonic -X compile paper.tex`), so
+  `paper/biorxiv_submission_v2.6.2.pdf` states 1122 like the source does.
+  The page count is unchanged at 11.
 
 ### Fixed
 
