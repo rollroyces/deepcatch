@@ -252,6 +252,21 @@ The work that has not been released yet goes here.
   spike-in tests carry the new assertions, so the panel-mean definition has
   teeth; the collected count is unchanged at 1120.
 
+- **The spike-in simulator's fallback line named the wrong end of the VAF
+  ladder.** When no VAF level reached 95% detection at the given depth, the
+  CLI summary quoted the HIGHEST VAF in the ladder -- the cheapest one to
+  detect -- under the label "Lowest VAF tested". At 1,000x depth the summary
+  read "Lowest VAF tested: 1.0e-02" while the ladder's lowest rung was
+  1.0e-06, so the line named a VAF a reader could not find in the table
+  printed above it. The label now reads "Highest VAF tested".
+
+  The row it quotes does not change, and could not: the lowest rung's
+  `depth_for_80pct_power` is -1 when even a 50,000,000x depth cannot reach
+  that VAF, and a depth of -1 is not a number a reader can act on. The
+  choice is now a named function (`fallback_vaf_row`) whose row and whose
+  printed string are both pinned by the existing spike-in test, so the
+  label cannot drift back. The collected count is unchanged.
+
 ## [2.6.2] — 2026-12-03
 
 Everything below is the work that has happened since v2.6.1. It is

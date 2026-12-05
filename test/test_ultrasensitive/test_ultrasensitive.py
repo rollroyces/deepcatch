@@ -95,7 +95,7 @@ def test_methylation_beta_value_smoothing():
 
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")
-def test_spike_in_simulator_runs():
+def test_spike_in_simulator_runs(monkeypatch, capsys):
     """The simulator stays non-empty, depth-driven and honest about 0.001%.
 
     ``run_spike_in_experiment`` produces a non-empty summary, and the model
@@ -181,6 +181,35 @@ def test_spike_in_simulator_runs():
     assert d80_panel > sim.depth_for_power(0.80, allele_frequency=mean_af)
     assert sim.mean_hotspot_power(d80_panel) >= 0.80
     assert sim.mean_hotspot_power(d80_panel - 1) < 0.80
+
+    # The fallback line of the CLI summary quotes one row of the ladder, and
+    # it has to name the right end of it. It quotes the HIGHEST VAF -- the
+    # cheapest one to detect -- and it printed it under the label "Lowest
+    # VAF tested", which named the other end: at 1,000x depth the summary
+    # read "Lowest VAF tested: 1.0e-02" while the ladder's lowest rung was
+    # 1.0e-06. The lowest rung cannot be quoted at all, because its
+    # depth_for_80pct_power is -1 when even a 50,000,000x depth cannot
+    # reach it, and a depth of -1 is not something a reader can act on.
+    import pandas as pd
+    from src.ultrasensitive import spike_in_simulator as sis
+
+    rows = pd.DataFrame([
+        {"target_vaf": 1e-2, "detection_rate_mean": 0.10,
+         "depth_for_80pct_power": 7_470, "lod_achieved": False},
+        {"target_vaf": 1e-3, "detection_rate_mean": 0.00,
+         "depth_for_80pct_power": 74_700, "lod_achieved": False},
+        {"target_vaf": 1e-6, "detection_rate_mean": 0.00,
+         "depth_for_80pct_power": -1, "lod_achieved": False},
+    ])
+    quoted = sis.fallback_vaf_row(rows)
+    assert quoted["target_vaf"] == 1e-2
+    assert quoted["depth_for_80pct_power"] > 0
+
+    monkeypatch.setattr(sis, "run_lod_validation", lambda *a, **k: rows)
+    assert sis.main(["--n-samples", "1"]) == 0
+    printed = capsys.readouterr().out
+    assert "Highest VAF tested: 1.0e-02" in printed
+    assert "Lowest VAF tested" not in printed
 
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")

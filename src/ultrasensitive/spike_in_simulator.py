@@ -522,6 +522,17 @@ def _parse_vaf_range(raw: str) -> list:
     return values
 
 
+def fallback_vaf_row(results):
+    """The row the CLI summary quotes when no VAF level was detected.
+
+    It is the HIGHEST VAF in the ladder -- the cheapest one to detect. The
+    lowest rung cannot be quoted instead: its ``depth_for_80pct_power`` is -1
+    when even a 50,000,000x depth cannot reach that VAF, and a depth of -1 is
+    not a number a reader can act on.
+    """
+    return results.sort_values('target_vaf', ascending=False).iloc[0]
+
+
 def main(argv=None) -> int:
     """Console-script entry point for ``deepcatch-lod``.
 
@@ -621,8 +632,8 @@ def main(argv=None) -> int:
               f"{float(achieved.max()):.1e}")
     else:
         print("\nNo VAF level reached >=95% hotspot detection at this depth.")
-        cheapest = results.sort_values('target_vaf', ascending=False).iloc[0]
-        print(f"  Lowest VAF tested: {cheapest['target_vaf']:.1e} "
+        cheapest = fallback_vaf_row(results)
+        print(f"  Highest VAF tested: {cheapest['target_vaf']:.1e} "
               f"(detection {cheapest['detection_rate_mean']:.1%}); "
               f"depth for 80% panel-mean power at that VAF: "
               f"{int(cheapest['depth_for_80pct_power']):,}x")
