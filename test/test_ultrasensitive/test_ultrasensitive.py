@@ -96,7 +96,19 @@ def test_methylation_beta_value_smoothing():
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")
 def test_spike_in_simulator_runs():
-    """``SpikeInSimulator.run_spike_in_experiment`` produces a non-empty summary."""
+    """The simulator stays non-empty, depth-driven and honest about 0.001%.
+
+    ``run_spike_in_experiment`` produces a non-empty summary, and the model
+    behind it is the corrected one. The ported version drew mutant reads from
+    the molecules physically present in a 100 bp window -- 50,000 genome
+    equivalents put 0.0016 molecules in such a window -- so the Poisson mean
+    was ~1e-8 and it detected nothing at any VAF, while the power analysis
+    (computed genome-wide) reported power 1.0. The two columns of the same
+    output row contradicted each other, and the "0.001% VAF confirmed" claim
+    that rested on the simulator had no support. The corrected model samples
+    ``depth`` reads at a target site, so the expected mutant count is
+    ``depth * VAF`` and power rises with depth.
+    """
     from src.ultrasensitive.spike_in_simulator import (
         SpikeInConfig, SpikeInSimulator,
     )
@@ -107,16 +119,63 @@ def test_spike_in_simulator_runs():
     assert len(summary) == 3
     assert "target_vaf" in summary.columns
 
+    def power_at(depth: int, vaf: float = 1e-3) -> float:
+        return SpikeInSimulator(SpikeInConfig(
+            tumor_fraction=vaf,
+            genome_equivalents=50_000,
+            n_samples=5,
+            sequencing_depth=depth,
+        )).power_analysis()["single_sample_power"]
+
+    # 1,000x is far too shallow for 0.1% VAF: 1 expected mutant read.
+    assert power_at(1_000) < 0.2
+    # 100,000x gives 100 expected mutant reads -- comfortable.
+    assert power_at(100_000) > 0.9
+    # Power is monotonically non-decreasing in depth.
+    assert power_at(10_000) <= power_at(100_000) <= power_at(1_000_000)
+
+    # And 0.001% VAF is NOT reachable at 100,000x, which is the honest
+    # result. At 50,000 genome equivalents it is 0.5 mutant molecules in the
+    # whole genome, and 100,000x yields one mutant read at a site -- below
+    # the three-supporting-read calling threshold.
+    deep = SpikeInSimulator(SpikeInConfig(
+        tumor_fraction=1e-5,
+        genome_equivalents=50_000,
+        n_samples=10,
+        sequencing_depth=100_000,
+    ))
+    counts = deep.compute_molecule_counts()
+    power = deep.power_analysis()
+    assert abs(counts["expected_mutant_molecules_genome_wide"] - 0.5) < 1e-9
+    assert abs(counts["expected_mutant_reads"] - 1.0) < 1e-9
+    assert power["single_sample_power"] < 0.5
+    # The depth that would actually clear the threshold is reported, and it
+    # is far above 100,000x.
+    assert power["depth_for_80pct_power"] > 100_000
+
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")
 def test_run_lod_validation_smoke():
-    """``run_lod_validation`` runs at a single VAF and returns the row."""
+    """``run_lod_validation`` runs at a single VAF, and its columns agree.
+
+    The observed detection rate and the modelled power must not diverge: the
+    old model reported ``detection_rate_mean = 0.0`` next to
+    ``single_sample_power = 1.0``, and the module's own entry point printed
+    ``Confirmed LOD (>=95% detection): nan``. At a depth where the model says
+    the mutation is comfortably detectable, the simulated detector has to
+    find it.
+    """
     from src.ultrasensitive.spike_in_simulator import run_lod_validation
 
     df = run_lod_validation([1e-3], n_samples=3)
     assert len(df) == 1
     assert "target_vaf" in df.columns
     assert "lod_achieved" in df.columns
+
+    deep = run_lod_validation([1e-2], n_samples=10, sequencing_depth=100_000)
+    row = deep.iloc[0]
+    assert row["single_sample_power"] > 0.9
+    assert row["detection_rate_mean"] > 0.9
 
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")

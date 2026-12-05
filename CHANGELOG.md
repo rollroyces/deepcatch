@@ -49,6 +49,50 @@ The work that has not been released yet goes here.
   employment was deleted on 2026-12-02. The record carries it as an
   education that ended in 2024-08.
 
+### Fixed
+
+- **The ported spike-in LOD simulator detects nothing at any VAF, and its
+  own power column says otherwise.** The module came across in the
+  CANCER-SEEK port verbatim; the repair for it was committed on
+  `feat/cancer-seek-integration` (`32bac1e`, 2026-11-24) and never reached
+  `main`. The four other defects in that commit were resolved here by
+  other routes -- the CNV logger, the UMI variant guard and the test
+  layout all landed, and the `deepcatch-lod` console script was never
+  registered on `main` at all -- so the simulator was the one still live.
+
+  It drew mutant reads from the molecules physically present in a 100 bp
+  window. At 50,000 genome equivalents that window holds 0.0016 molecules,
+  so the Poisson mean was ~1e-8 and every hotspot came back undetected, at
+  1% VAF as well as at 0.001%. Its power analysis, computed genome-wide,
+  reported power 1.0 in the same row. Running the module's own entry point
+  printed `Confirmed LOD (>=95% detection): nan`.
+
+  It now samples `sequencing_depth` reads at a target site, so the expected
+  mutant count is `depth * VAF` and the modelled power and the simulated
+  detector agree: at 1% VAF and 100,000x both read 1.000, and the depth
+  that would clear the three-supporting-read threshold at 0.001% is
+  reported as ~430,000x rather than being asserted as reached.
+
+  The module docstring documented a `--vaf` flag the CLI does not have;
+  the repaired entry point takes `--vaf-range`, `--n-samples` and
+  `--sequencing-depth`, and the docstring now says so, and says what the
+  simulator is for: the depth an LOD experiment needs, not evidence that
+  any LOD was achieved.
+
+  The two existing spike-in tests now carry the regression assertions
+  rather than only checking the summary's shape, so the repair has teeth --
+  restoring the old simulator fails both of them. The collected count is
+  unchanged at 1120.
+
+  **One gap remains in the same output row, and it is the repair's own
+  assumption rather than a regression.** `run_lod_validation` calls
+  `power_analysis()` at its default `allele_frequency=1.0` -- the most
+  generous case, a mutation clonal in the tumour -- while the simulation
+  uses each hotspot's real allele frequency, all below 0.25. So at 0.01%
+  VAF the row reads `detection_rate_mean = 0.137` next to
+  `single_sample_power = 0.997`, and nothing printed in the row says why.
+  The agreement is pinned at 1% VAF, where both are 1.000.
+
 ## [2.6.2] — 2026-12-03
 
 Everything below is the work that has happened since v2.6.1. It is
