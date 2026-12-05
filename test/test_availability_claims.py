@@ -80,9 +80,20 @@ def _paragraphs(text: str) -> list[str]:
 # cross-channel fusion (0.9921) and the tissue-of-origin runs (0.9338,
 # 0.9533). A document that states one of them has to name where it came
 # from, in the section that states it.
+#
+# 0.755 is pinned for a different reason. The companion repository's
+# frag-only Sens@99% is 0.7548, and that same value is ONE SEED's
+# `tumor_naive` in this repository's `results/fusion_ablation_isotonic.json`,
+# whose 10-seed mean is 0.7421. A check that asked "does some artifact hold
+# this number?" would find it here and say nothing -- which is why it is
+# named, like the rest, rather than found by value. V3_DESIGN.md's v3.1
+# revision (§9.1) made this repository's 0.7421 the acceptance baseline; the
+# pin keeps a later rewrite from quietly going back to the companion's point
+# estimate.
 _COMPANION_QUOTED = (
     # (document, the figure that identifies the section, the figures that
     # section has to state as well)
+    ("docs/V3_DESIGN.md", "0.755", ()),
     ("docs/V3_DESIGN.md", "0.843", ()),
     ("docs/V3_DESIGN.md", "0.970", ()),
     ("docs/V3_DESIGN.md", "0.934", ()),

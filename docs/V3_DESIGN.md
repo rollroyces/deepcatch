@@ -4,6 +4,7 @@
 |**Author:** Yu Ching Lam (via Hermes Agent)
 |**Repo target:** `rollroyces/deepcatch` (and `cfdna-fragmentomics-pipeline` for the fragmentomics channel)
 |**Status:** PROPOSAL — revised to align with what actually moved Sens@99% in the 09-13→09-17 optimization rounds
+|**v3.1 revision:** 2026-12-05 — **§9** supersedes the clauses named in the banners of §2, §4.2, §6 and §8. §4.2 states that any deviation requires a v3.1 design update, so the v3.0 text is left in place as the audit trail.
 
 **Compute target:** Apple M4 MPS (Metal Performance Shaders) primary, CPU fallback for unsupported ops. No CUDA required. This revises the original CPU-only constraint from TEAM.md §3.2 ("Anything that requires GPU/TPU compute") because the user explicitly requested GPU acceleration; the constraint is updated for v3.0 onward.
 
@@ -30,6 +31,12 @@ constraints that any next-gen model MUST satisfy:
 | **ST1-ST3** | Wrong CI, post-hoc testing. | **DeLong 95% CI on pooled OOF** + **bootstrap 95% CI on seed-mean** + **pre-registered analysis plan** frozen before training. |
 
 ### 1.2 What worked (preserve)
+
+> **[v3.1, 2026-12-05] Superseded row in this section.** The "5-channel: short,
+> long, GC, motif, delta-FSD" row does not describe the feature set the
+> committed benchmark uses. **§9.4** records what each frozen channel
+> corresponds to, and the data precondition on the motif channel. The v3.0
+> text below is left in place as the audit trail.
 
 These are the **green-light design choices** from the enhancement rounds:
 
@@ -79,6 +86,16 @@ per-configuration output behind the numbers in the middle column.
 ---
 
 ## 2. Design goals (what "highly sensitive" actually means)
+
+> **[v3.1, 2026-12-05] Superseded clauses in this section.** The frag-only
+> 0.755 baseline — this section's opening figures, the target table, and the
+> "Where the v2.2 baselines come from" note — is superseded by **§9.1**, and
+> the target table's "v2.2 current" column is annotated source-by-source in
+> **§9.5**. The target table's subgroup row, and the "+14 to +40 pp" figures in
+> the per-cancer bullet above it and in the honest-framing note below it, rest
+> on the 20-patient Top-K=200 finding; **§9.3** re-points them to the
+> 150-patient Top-K=20 evidence. The v3.0 text below is left in place as the
+> audit trail.
 
 The user-facing ask is "highly sensitive cancer diagnostics". For blood-based cfDNA
 multi-cancer detection, **the operative metric is Sens @ very high specificity**,
@@ -258,6 +275,12 @@ docs/
 
 This is the auditable contract. Any deviation requires a v3.1 design update.
 
+> **[v3.1, 2026-12-05] Superseded clauses in this section.** The frozen channel
+> set is cross-referenced to the committed benchmark's feature set in **§9.4** —
+> they are not the same five things. The Top-K=200 default, the
+> {100, 200, 500, 1000} K sweep and the 86% match-rate figure are superseded by
+> **§9.3**. The v3.0 text below is left in place as the audit trail.
+
 > **Revision note (2026-09-17).** The primary analysis is no longer OvR
 > elastic-net on pooled 5-channel fragmentomics. That plan shipped 0.97 AUC
 > but never moved Sens@99% on OV/PAAD. The session work shows the leverage
@@ -420,6 +443,11 @@ Total estimate: **5-6 hours wall time** for an experienced engineer + ~30 min CP
 
 ## 6. Acceptance criteria (the bar for "v3 ships")
 
+> **[v3.1, 2026-12-05] Superseded criteria in this section.** Criterion 2's
+> baseline and threshold are superseded by **§9.1** — v2.2 frag-only is 0.7421
+> in this repository, so v3 ≥ 0.792. Criterion 5's 0.843 baseline is withdrawn
+> by **§9.2**. The v3.0 text below is left in place as the audit trail.
+
 v3 is shippable as v3.0 when **all** of the following are met. Criteria 1–4
 are the v3.0 acceptance gate; criterion 5 is the v3.1 stretch bar.
 
@@ -481,6 +509,11 @@ because that's where the headroom actually lives (Insights #3 and #4).
 ---
 
 ## 8. Post-design session insights (2026-09-13 to 17)
+
+> **[v3.1, 2026-12-05] Superseded insights in this section.** Insight #2's
+> Top-K=200 result and Insight #5's 86% match rate are re-pointed to the
+> 150-patient GDC evidence in **§9.3**. The v3.0 text below is left in place as
+> the audit trail.
 
 This section captures the empirical findings from the 09-13→09-17
 optimization rounds that **drove the v3 design revision**. The original
@@ -633,3 +666,145 @@ metric, not with what the original proposal hoped would move it.**
 ---
 
 **End of design proposal. Awaiting approval before any code is written.**
+
+---
+
+## 9. v3.1 design revision (2026-12-05)
+
+§4.2 is the auditable contract and states that any deviation requires a v3.1
+design update. This section is that update. The v3.0 text above is left in
+place as the audit trail; the banners in §2, §4.2, §6 and §8 name the clauses
+each subsection supersedes. No new experiment was run for this revision: every
+figure below was read from an artifact already committed to this repository, or
+from the companion repository's public artifacts where stated.
+
+### 9.1 Criterion 2's baseline is this repository's own 0.7421, not 0.755
+
+**What changed.** The v2.2 frag-only Sens@99% baseline for criterion 2 is
+**0.7421 ± 0.0276** — `results/fusion_ablation_isotonic.json` →
+`per_strategy.tumor_naive.sens_at_99`, 10 seeds. The artifact's std is the
+population std; the sample std is 0.0291, and the per-seed range is
+0.6860–0.7769. Criterion 2 therefore reads **v3 ≥ 0.792** (baseline + 0.05).
+The §2 table's 0.80 is **not** that number: it sits 0.008 above it, and it was
+already inconsistent with the v3.0 criterion's 0.805. Criterion 2 is the
+acceptance gate (§6), so 0.792 governs; if 0.80 is the intended bar, it is
++0.058 over the corrected baseline and the criterion has to say so.
+
+A third candidate was considered and rejected: this repository's current
+default benchmark reports pooled Sens@99% = 0.6997
+(`results/cross_study_finallydb_gc_corrected.json` → `pooled.harmonized`),
+which would put the bar at 0.750. It is a different measurement — a pooled
+cross-study benchmark rather than the frag-only arm of the fusion ablation —
+so it is not a like-for-like baseline for criterion 2.
+
+**Why.** The 0.755 the v3.0 text uses is the **companion repository's**
+`results/fusion_ablation.json` → `per_specificity.fragmentomics_only` at
+specificity 0.99: 0.7548 (274 of 363 cancer samples), bootstrap 95% CI
+[0.6332, 0.8763], `n_bootstrap` 1000. It is a single operating point on one
+pooled OOF set, not a seed mean, and its CI spans 24 points.
+
+§2 and §6 both state that this repository holds the same value in
+`results/fusion_ablation_isotonic.json`. It does not: this repository's
+aggregate is 0.7421, and 0.7548 appears in that artifact only as one seed's
+value (seed index 5). The same artifact's `naive_average` Sens@99% is
+0.8405 ± 0.0334, likewise lower than the companion's 0.8430. Both artifacts
+run on the same cohort — 627 samples, 363 cancer, 264 healthy — so the
+difference is the estimator, not the data.
+
+**Also corrected.** The §2 table's 99.5%-specificity row quotes the same 0.755
+as its v2.2 baseline. This repository's isotonic artifact reports `auc`,
+`sens_at_95` and `sens_at_99` only; it has no 99.5% row, so that baseline is
+the companion repository's alone.
+
+### 9.2 Criterion 5 compares against v3's own fragmentomics-only, not 0.843
+
+**What changed.** Criterion 5 becomes: fusing the 5-channel fragmentomics score
+with the **real** mutation channel must improve Sens@99% by **≥ +0.03 over
+v3's own fragmentomics-only Sens@99%**, on the same cohort and protocol, with
+the CI reported. The 0.843 baseline is withdrawn.
+
+**Why.** 0.8430 (companion `naive_average_fusion` at 0.99) and this
+repository's 0.8405 were both measured with a **calibrated synthetic** mutation
+channel. The companion's is `mutation_only_synthetic` (0.6143 at 0.99), and
+its own `honest_framing` field says so: "The mutation channel is a CALIBRATED
+SYNTHETIC score, not a real mutation model." This repository's isotonic artifact
+carries the same calibration target —
+`mutation_score_calibration_target` = AUC 0.92, Sens@95 0.77, seed 20240820 —
+and its realized channel is `mutation_score_sanity` (AUC 0.9020, Sens@99
+0.2672). Constraint S2 (§1.1) and §4.2 both forbid the synthetic surrogate, so
+a bar measured on it can be neither met nor missed by v3's own design. The
+0.843 and 0.8405 figures stay in this document as history, not as criteria.
+
+### 9.3 The default panel is Top-K=20, not Top-K=200
+
+**What changed.** §4.2's primary panel rule becomes the **Top-K=20
+highest-CADD mutations per patient** within each (study × cancer_type ×
+biological-subgroup) stratum. The K sweep becomes **{10, 20, 50, 100}**, still
+selected by inner-CV Sens@99% on the TRAIN fold. §2's subgroup row and §8's
+Insight #2 are re-pointed to the 150-patient evidence.
+
+**Why.** `docs/CADD_GDC_VALIDATION.md` (2026-09-17) measured the rule on the
+cohort v3 targets: 150 TCGA-LUAD patients from GDC bulk-WXS masked MAFs (a
+seed=42 subsample of 382 unique patients). There the CADD tabix match rate is
+**8.9%** (10,922 of 123,162 SNVs) against 86% on the curated 20-patient
+cohort, and per-patient CADD matches are **min 1, median 21, max 264** — only
+**1 of 150** patients has ≥200, and 8 of 150 have ≥100. Top-K=200 would drop
+almost every patient from the analysis. Top-K=20 sits at the per-patient
+median (21) and is the setting that was validated: whole-cohort Sens@99%
+0.278 ± 0.010
+(uniform) → **0.627 ± 0.035 (+35pp)**; per-subgroup +24 to +50pp on 7 of 8
+subgroups (median +37pp), with one inversion (`low_burden_bottom_half`,
+−16pp) that stays excluded from the default.
+`docs/PORTFOLIO_ROADMAP.md` already records Top-K=20 as the superseding primary
+lever and states that §4 Layer 1 was to be updated before implementation.
+
+**Match-rate budget.** §4.2's 86% SNV match rate is the curated 20-patient
+figure. On the cohort v3 targets it is 8.9%, so the budget has to report both,
+and criterion 11's "panel-coverage-limited" flag (<80%) applies to the
+bulk-WXS cohort from the start rather than as an exception.
+
+### 9.4 The frozen channel list and the benchmark's feature set are not the same five things
+
+**What changed.** No channel is re-frozen. This subsection records the mapping
+the repository does not currently contain, and the precondition on channel 4.
+
+| §4.2 frozen channel | What the committed benchmark actually uses |
+|---|---|
+| 1. Short fragment fraction (100–150 bp) | `5mb_ratio` (631 bins) and `100kb_ratio` (30,894 bins) — DELFI **short/long ratios** per bin. Short and long *fractions* do exist as FSD-derived quantities (`short_fraction_100_150`, `long_fraction_150_220` in the external-cohort and synthetic-pretraining scripts), but they are not among the benchmark's five feature groups |
+| 2. Long fragment fraction (151–220 bp) | — as above: `long_fraction_150_220` exists as a derived quantity, not as a benchmark channel |
+| 3. GC content ratio | `c100_gc_corrected` — GC-bias **correction** of the 100 kb coverage channel (legacy name `100kb_counts`), not a GC channel |
+| 4. 4-mer end-motif entropy (Shannon) | a raw **256-dim 4-mer end-motif block**, appended only with `--include-motifs`; **off by default**. A Shannon motif-entropy computation does exist (`scripts/run_jiang_pipeline.py::compute_motif_entropy`), but the committed benchmark does not use it |
+| 5. Delta-FSD (relative to healthy baseline FSD) | `FSD-196` — the raw fragment-size histogram; nothing in `src/` or `scripts/` applies a delta-from-healthy transform to it |
+
+The committed default benchmark's feature set is
+`5mb_ratio + 5mb_coverage + 100kb_ratio + c100_gc_corrected + FSD-196` with
+`motif_features: {included: false}`. The §1.2 row that calls "short, long, GC,
+motif, delta-FSD" the v2.2 headline 5-channel therefore does not describe the
+benchmark v3 would be measured against.
+
+**Precondition on channel 4.** The only motif-bearing artifact,
+`results/cross_study_finallydb_with_motifs.json`, was produced in
+`cohort mode: zero_fill` and records neither how many samples carried real
+motifs nor how many were zero-filled. The local FinaleDB cache holds 98
+`*.motifs.npy` against 630 `*.delfi.json`; the loader's own warning calls that
+a local-cache limitation, not data missing upstream. Before Layer 1 freezes
+channel 4, either the missing motifs are fetched and the coverage recorded, or
+zero-fill is pre-registered here as part of the design.
+
+**What this means for Layer 1.** The mapping above has to be written into
+`src/deepcatch_v3/channels.py` and its tests, or v3's Layer 1 will not
+reproduce the v2.2 benchmark it is being measured against.
+
+### 9.5 The §2 table's "v2.2 current" column mixes three sources
+
+Recorded so a reader does not take the whole column for this repository's
+current numbers.
+
+| §2 row | v3.0 text | Measured source | This repository's current figure |
+|---|---|---|---|
+| Sens@99% frag-only | 0.755 | companion `fusion_ablation.json`, single OOF point, CI 0.6332–0.8763 | 0.7421 ± 0.0276 (isotonic, 10 seeds) |
+| Sens@99.5% frag-only | 0.755 | companion only | not reported by this repository's isotonic artifact |
+| Sens@99% fusion | 0.843 | companion `naive_average_fusion`, synthetic mutation channel | 0.8405 ± 0.0334, synthetic mutation channel |
+| Pooled AUC frag-only | 0.978 | this repository's **legacy** `cross_study_finallydb.json` (0.9770) | 0.9684 (GC-corrected default) |
+| Macro OvR AUC (5-class) | 0.970 | companion `multiclass_classification.json` (`macro_auc_mean` 0.9703) | not reproducible here — the artifact is not in this repository |
+| Subgroup Sens@99% anchor | 0.46 | 20-patient curated cohort | 0.278 ± 0.010 uniform, on the 150-patient GDC cohort |

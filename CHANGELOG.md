@@ -49,6 +49,81 @@ The work that has not been released yet goes here.
   employment was deleted on 2026-12-02. The record carries it as an
   education that ended in 2024-08.
 
+- **V3's acceptance criteria and frozen panel rule are re-anchored to what
+  this repository can measure.** `docs/V3_DESIGN.md` is the pre-registered
+  contract for v3, and §4.2 states that any deviation requires a v3.1 design
+  update. Four of its anchors did not survive contact with the committed
+  artifacts, so v3's implementation was blocked on numbers nobody could
+  reproduce here.
+
+  **Criterion 2's baseline was the companion repository's 0.755, not this
+  repository's number.** §2 and §6 both state that the frag-only 0.755 is in
+  `results/fusion_ablation_isotonic.json` "with the same value". It is not:
+  that artifact's `per_strategy.tumor_naive.sens_at_99` is 0.7421 ± 0.0276
+  over 10 seeds, and 0.7548 appears in it only as one seed's value. The 0.755
+  the document uses is the companion repository's `fusion_ablation.json` at
+  specificity 0.99 — a single operating point on one pooled OOF set, with a
+  bootstrap CI of 0.6332–0.8763. Both artifacts run on the same cohort
+  (627 / 363 / 264), so the gap is the estimator, not the data. Criterion 2
+  now reads v3 ≥ 0.792 (baseline + 0.05). The §2 table's 0.80 is 0.008 above
+  that and was already inconsistent with the v3.0 criterion's 0.805; criterion
+  2 is the acceptance gate, so 0.792 governs unless 0.80 is restated as +0.058
+  over the corrected baseline.
+
+  **Criterion 5's baseline was measured on an architecture v3 forbids.** The
+  0.843 fusion figure and this repository's own 0.8405 both come from a
+  *calibrated synthetic* mutation channel — the companion's is
+  `mutation_only_synthetic`, and its `honest_framing` field says so; this
+  repository's isotonic artifact carries the same target (AUC 0.92, Sens@95
+  0.77). Constraint S2 drops the synthetic surrogate, so the criterion asked
+  v3 to beat a number its own design cannot produce. It now compares against
+  v3's own fragmentomics-only Sens@99% instead.
+
+  **The frozen Top-K=200 panel rule excluded almost the whole target cohort.**
+  `docs/CADD_GDC_VALIDATION.md` measured it on 150 GDC bulk-WXS patients: the
+  CADD match rate is 8.9% there against 86% on the curated 20-patient cohort,
+  per-patient matches run min 1 / median 21 / max 264, and only 1 of 150
+  patients has ≥200. The default is now Top-K=20 with a {10, 20, 50, 100}
+  sweep — the setting that was actually validated (+35pp whole-cohort, +24 to
+  +50pp on 7 of 8 subgroups) — and the match-rate budget reports both rates.
+
+  **The frozen channel list is not the benchmark's feature set.** The contract
+  freezes short fraction / long fraction / GC ratio / 4-mer end-motif entropy /
+  delta-FSD; the committed benchmark uses `5mb_ratio + 5mb_coverage +
+  100kb_ratio + c100_gc_corrected + FSD-196` with motifs off by default, and
+  the two lists differ in kind, not just in name. §9.4 records the mapping and
+  the precondition on channel 4: the only motif-bearing artifact was produced
+  in `zero_fill` cohort mode and does not record how many samples had real
+  motifs.
+
+  The v3.0 text is left in place as the audit trail, with a banner in each
+  affected section naming the superseding subsection.
+  `test/test_availability_claims.py` now pins `0.755` for the document, so a
+  later rewrite cannot state it without naming the companion repository in the
+  same section. `docs/V3_DESIGN.md` is now named for the GC-corrected pooled
+  AUC, which §9.5 quotes, so the revision is held to the artifact like every
+  other document that names that figure.
+
+  **The new baseline is not pinned yet.** The 0.7421 frag-only figure and the
+  0.8405 beside it are not in `scripts/benchmark_numbers.py`'s
+  `QUOTED_NUMBERS`, so nothing fails the build if
+  `results/fusion_ablation_isotonic.json` is regenerated and they move.
+  Pinning them is possible — the resolver reaches
+  `("per_strategy", <strategy>, "sens_at_99")` — but three documents already
+  quote those two figures without protection (`MODEL.md`,
+  `docs/FUSION_ISOTONIC.md`, `paper/deepcatch_final.tex`), so a pin would
+  have to name or excuse all three, the paper included. Left for the author to
+  decide rather than decided here.
+
+  The legacy pooled AUC 0.9770 that §9.5 quotes is unprotected for a different
+  reason: the figure is pinned, but its three-decimal rendering `0.977` is
+  shared with another pinned number, so
+  `test_every_document_quoting_a_pinned_figure_is_protected` skips that figure
+  altogether and never checks `docs/V3_DESIGN.md` against it. The gap is
+  recorded rather than closed, because closing it means resolving the
+  ambiguous rendering, which changes what every other document quoting 0.977
+  is held to.
+
 ### Fixed
 
 - **The ported spike-in LOD simulator detects nothing at any VAF, and its

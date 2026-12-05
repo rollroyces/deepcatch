@@ -115,7 +115,12 @@ QUOTED_NUMBERS = [
       "docs/site/index.html", "paper/README.md", "paper/REPRODUCE.md",
       # The EGA/dbGaP access request states the pooled AUC to justify the
       # request ("reports AUC 0.968 +/- 0.003"), so it is live in it.
-      "data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md"]),
+      "data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md",
+      # The v3.1 design revision's §9.5 table states this repository's
+      # current pooled AUC beside the legacy one the v3.0 text quotes, so
+      # the revision is held to the artifact like every other document
+      # that names the figure.
+      "docs/V3_DESIGN.md"]),
     # The per-cohort rows of the same table. They were quoted from an
     # earlier, unseeded run for a long time, so they are on the list too.
     ("cross_study_finallydb_gc_corrected.json",
