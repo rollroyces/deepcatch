@@ -94,7 +94,10 @@ per-configuration output behind the numbers in the middle column.
 > **§9.5**. The target table's subgroup row, and the "+14 to +40 pp" figures in
 > the per-cancer bullet above it and in the honest-framing note below it, rest
 > on the 20-patient Top-K=200 finding; **§9.3** re-points them to the
-> 150-patient Top-K=20 evidence. The v3.0 text below is left in place as the
+> 150-patient Top-K=20 evidence. The bullet that names OV and PAAD as the
+> headroom cancers is superseded by **§9.6**: the per-cancer table this
+> repository commits puts the gap in HCC_J, and OV is the strongest cancer in
+> it. The v3.0 text below is left in place as the
 > audit trail.
 
 The user-facing ask is "highly sensitive cancer diagnostics". For blood-based cfDNA
@@ -512,7 +515,9 @@ because that's where the headroom actually lives (Insights #3 and #4).
 
 > **[v3.1, 2026-12-05] Superseded insights in this section.** Insight #2's
 > Top-K=200 result and Insight #5's 86% match rate are re-pointed to the
-> 150-patient GDC evidence in **§9.3**. The v3.0 text below is left in place as
+> 150-patient GDC evidence in **§9.3**. Insight #4's headroom claim is
+> superseded by **§9.6**: the committed per-cancer table puts the gap in
+> HCC_J, not in OV. The v3.0 text below is left in place as
 > the audit trail.
 
 This section captures the empirical findings from the 09-13→09-17
@@ -808,3 +813,52 @@ current numbers.
 | Pooled AUC frag-only | 0.978 | this repository's **legacy** `cross_study_finallydb.json` (0.9770) | 0.9684 (GC-corrected default) |
 | Macro OvR AUC (5-class) | 0.970 | companion `multiclass_classification.json` (`macro_auc_mean` 0.9703) | not reproducible here — the artifact is not in this repository |
 | Subgroup Sens@99% anchor | 0.46 | 20-patient curated cohort | 0.278 ± 0.010 uniform, on the 150-patient GDC cohort |
+
+### 9.6 Insight #4's headroom claim does not match the committed per-cancer table
+
+**What changed.** Insight #4 (§8) and the §2 bullet that repeats it say the
+headroom is in OV (Sens@99% 0.25) and PAAD (0.45), with BRCA / CRC / HCC /
+LUAD clustering at 0.60–0.80 and an aggregate of 0.55–0.65. The committed
+per-cancer clinical table does not agree with any of it.
+
+| Cancer | Sens@99% (committed) | Insight #4 said |
+|---|---|---|
+| HCC_J | **0.146** | not mentioned |
+| BRCA | 0.566 | "cluster 0.60–0.80" |
+| PAAD | 0.567 | 0.45, "second worst" |
+| OV | **0.821** | 0.25, "worst performing cancer type" |
+| LUAD | **0.861** | "cluster 0.60–0.80" |
+
+The source is `results/per_cancer_sens_at_spec.json`, quoted in
+`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md` §4. HCC_J's OvR AUC is 0.7221
+against a seed mean of 0.7043.
+
+**Why.** The insight was written on 2026-09-17 from the 09-13→09-17 session's
+in-session numbers, and no artifact for that per-cancer decomposition was
+committed then. The per-cancer clinical table was first committed six days
+later, and it already put OV at the top of the five and HCC_J at the bottom —
+the opposite order from the insight. The artifact was regenerated on
+2026-11-16; the ordering did not change. So the insight's OV figure never
+matched anything this repository can produce: **OV is the strongest cancer
+here, and the per-cancer gap v3 has to close is HCC_J.** The one figure the
+insight got roughly right is PAAD, still the third weakest of the five.
+
+**What this means for v3.** §6's per-cancer floor (≥ 0.50) is missed by
+HCC_J, which sits at 0.146 — a gap of 0.35, not the 0.25 that Insight #4's
+OV reading implied. Insight #4 is superseded by this subsection, and the §2
+bullet that repeats it is superseded with it.
+
+**The caveat that has to travel with the number.** HCC_J is Jiang-only
+(n=89 cancer) and its per-cancer OvR is 89 HCC against ALL 264 healthy
+controls, while the other four top cancers are Cristiano-only. Part of
+HCC_J's gap may therefore be a cross-publication structure rather than
+biology: the benchmark's true-confound control de-confounds
+cancer-against-healthy across publications, but the per-cancer OvR compares
+one cancer type against a healthy set drawn from both studies, and nothing
+here de-confounds that. That is a question for v3's Layer 1, recorded rather
+than answered.
+
+**The figures are pinned.** HCC_J's Sens@99% (0.146) and its seed-mean AUC
+(0.7043) were already pinned. Its DeLong AUC (0.7221) was quoted by four
+documents and held to the artifact by one table row, but no pin held the
+documents that quote it; it is pinned now.

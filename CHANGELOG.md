@@ -129,21 +129,21 @@ The work that has not been released yet goes here.
   ambiguous rendering, which changes what every other document quoting 0.977
   is held to.
 
-- **The suite now collects 1122 tests, and every document that states the
-  count was updated with it.** Pinning the two re-anchored baselines above
-  added one parametrized case each to
-  `test_quoted_number_is_present_wherever_it_is_cited`, so the suite grew
-  from 1120 to 1122 -- and the count guard
+- **The suite now collects 1123 tests, and every document that states the
+  count was updated with it.** Every pinned figure adds one parametrized case
+  to `test_quoted_number_is_present_wherever_it_is_cited`, so the suite grew
+  from 1120 to 1122 with the two re-anchored baselines below and to 1123 with
+  the HCC_J DeLong AUC pinned in §9.6 -- and the count guard
   (`test/test_test_count_consistency.py`) compares what the documents claim
-  with what is actually collected, so a stale 1120 would have failed the
+  with what is actually collected, so a stale count would have failed the
   build in three places.
 
   The numbers were measured, not carried over. `pytest src test` collects
-  **1122**; the CI core job's selection
+  **1123**; the CI core job's selection
   (`src/fragmentomics src/preprocessing src/clinical src/multimodal_fusion
-  test/`) collects **936**, so the two jobs are now 936 core + 186
-  deep-learning; `pytest test/` collects **894** (was 892) and the fast-path
-  gate collects **937** (was 935) and yields 905 passed + 19 skipped + 13
+  test/`) collects **937**, so the two jobs are now 937 core + 186
+  deep-learning; `pytest test/` collects **895** (was 892) and the fast-path
+  gate collects **938** (was 935) and yields 906 passed + 19 skipped + 13
   deselected (was 903 + 19 + 13). `pytest src/` still collects 228 and
   `src/foundation/test_integration.py` still collects 43.
 
@@ -181,6 +181,36 @@ The work that has not been released yet goes here.
   main is clean and in sync with origin, but the portfolio's other two
   repositories are not in this checkout and could not be checked, so the
   item is not marked done on the strength of one repository.
+
+- **Insight #4's headroom claim does not match the per-cancer table this
+  repository commits.** `docs/V3_DESIGN.md` §8's Insight #4, and the §2
+  bullet that repeats it, say the headroom is in OV (Sens@99% 0.25) and PAAD
+  (0.45), with BRCA / CRC / HCC / LUAD clustering at 0.60–0.80. The committed
+  per-cancer clinical table (`results/per_cancer_sens_at_spec.json`, quoted in
+  `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md` §4) disagrees with all of it:
+  HCC_J 0.146, BRCA 0.566, PAAD 0.567, OV 0.821, LUAD 0.861. **OV is the
+  strongest cancer in it and HCC_J the weakest** -- the opposite of the
+  insight, and the gap against §6's per-cancer floor of 0.50 is 0.35 rather
+  than the 0.25 the insight implied.
+
+  The insight was written on 2026-09-17 from in-session numbers that were
+  never committed as an artifact. The per-cancer table was first committed six
+  days later, and it already put OV first and HCC_J last; the artifact was
+  regenerated on 2026-11-16 and the ordering did not change. So the insight's
+  OV figure never matched anything this repository can produce.
+
+  §9.6 records the correction, with the caveat that has to travel with it:
+  HCC_J is Jiang-only and its per-cancer OvR compares 89 HCC against ALL 264
+  healthy controls, while the other four top cancers are Cristiano-only, so
+  part of the gap may be a cross-publication structure rather than biology.
+  The benchmark's true-confound control does not de-confound that.
+
+  The figures §9.6 quotes are now pinned. HCC_J's Sens@99% and its seed-mean
+  AUC were already pinned; its DeLong AUC (0.7221) was quoted by four
+  documents and held to the artifact by one table row, but no pin held the
+  documents that quote it, so it is pinned now. The two documents that carry
+  a coincidentally identical three-decimal rendering -- the methods
+  manuscript's PCA-component sweep -- are excused, with the reason stated.
 
 ### Fixed
 

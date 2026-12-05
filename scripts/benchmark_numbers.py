@@ -185,17 +185,37 @@ for _cancer in _TOP5_CANCERS:
         "cross_study_finallydb_gc_corrected.json",
         ("per_cancer", _cancer, "auc_mean"),
         # Every document that quotes the row is named, so a copy of one
-        # cannot drift unnoticed.
+        # cannot drift unnoticed. docs/V3_DESIGN.md quotes the HCC_J row
+        # only -- its section 9.6 names the gap -- so it is named for that
+        # cancer alone.
         ["paper/METHODS_PAPER.md", "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md"]
-        + (["docs/SENS_AT_SPEC_ABLATION.md"] if _cancer == "BRCA" else []),
+        + (["docs/SENS_AT_SPEC_ABLATION.md"] if _cancer == "BRCA" else [])
+        + (["docs/V3_DESIGN.md"] if _cancer == "HCC_J" else []),
     ))
     QUOTED_NUMBERS.append((
         "per_cancer_sens_at_spec.json",
         ("per_cancer", _cancer, "sens_at_99"),
         ["paper/METHODS_PAPER.md", "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md",
-         "ULTRA_EARLY_READINESS.md", "docs/ULTRA_EARLY_READINESS_AUTO.md"],
+         "ULTRA_EARLY_READINESS.md", "docs/ULTRA_EARLY_READINESS_AUTO.md",
+         "docs/V3_DESIGN.md"],
     ))
 
+# The HCC_J per-cancer DeLong AUC. The clinical table stores the DeLong
+# POINT ESTIMATE in `auc_mean`, while the benchmark artifact's
+# `per_cancer.*.auc_mean` is the SEED MEAN (0.7043) -- the same field name,
+# two different quantities, and the documents that quote them quote different
+# numbers. This pin holds the documents that quote the DeLong estimate.
+#
+# The cross-platform benchmark already held ONE row to this figure with a
+# table-row guard; no pin held the documents that quote it, so a
+# regeneration could have moved the number under four of them.
+QUOTED_NUMBERS.append((
+    "per_cancer_sens_at_spec.json",
+    ("per_cancer", "HCC_J", "auc_mean"),
+    ["TEAM.md", "docs/CROSS_PLATFORM_BENCHMARK.md",
+     "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md", "docs/V3_DESIGN.md",
+     "results/README.md"],
+))
 # Numbers that need a lookup rather than a plain path.
 # Documents that quote a pinned figure but were not named in the entry
 # above. The guard checks that every named document quotes the figure, so
@@ -584,6 +604,19 @@ EXCUSED_COPIES = {
         "review/agent_review_2026-08-10.md":
             "a dated review record quoting a variant-caller AUC table "
             "(0.969 / 0.967), not the within-publication reference AUC",
+    },
+    ("per_cancer_sens_at_spec.json",
+     ("per_cancer", "HCC_J", "auc_mean")): {
+        # The methods manuscript writes "0.722" -- but it is the third value
+        # of a PCA-component sweep (5/10/20/50/100 -> 0.662/0.707/0.722/
+        # 0.667/0.644), which rounds to the HCC_J DeLong AUC's three-decimal
+        # rendering without being that number.
+        "paper/METHODS_PAPER.md":
+            "a PCA-component sweep value (5/10/20/50/100 -> 0.662/0.707/"
+            "0.722/0.667/0.644), not the HCC_J DeLong AUC",
+        "paper/METHODS_PAPER.tex":
+            "a PCA-component sweep value (5/10/20/50/100 -> 0.662/0.707/"
+            "0.722/0.667/0.644), not the HCC_J DeLong AUC",
     },
 }
 
