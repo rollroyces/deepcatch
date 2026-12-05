@@ -11,11 +11,12 @@ Generates synthetic cfDNA samples by mixing:
 The spike-in dilution series is the gold-standard *design* for an LOD
 experiment. What this module reports is the depth that design needs: at
 50,000 genome equivalents, 0.001% VAF is 0.5 mutant molecules in the whole
-genome, and at 100,000x a target site yields one mutant read -- below the
-three-supporting-read calling threshold -- so the simulator says 0.001% is
-not reachable at that depth rather than confirming it. It is a synthetic
-simulation, not a measurement, and it is not evidence that any LOD was
-achieved.
+genome, and at 100,000x a target site yields one mutant read for a mutation
+clonal in the tumour and 0.095 across the panel's real allele frequencies --
+both below the three-supporting-read calling threshold -- so the simulator
+says 0.001% is not reachable at that depth rather than confirming it. It is
+a synthetic simulation, not a measurement, and it is not evidence that any
+LOD was achieved.
 
 Usage:
   python -m src.ultrasensitive.spike_in_simulator \
@@ -99,10 +100,12 @@ class SpikeInSimulator:
 
     So detection is governed by depth, not by replicate count:
 
-    * 0.001% VAF at 100,000x -> 1 mutant read per site -> below the
-      3-supporting-read threshold -> **not called**.
-    * 0.001% VAF needs ~300,000x to clear the threshold, and ~450,000x for
-      80% power.
+    * 0.001% VAF at 100,000x -> 1 mutant read per site for a mutation clonal
+      in the tumour, 0.095 across the panel's real allele frequencies ->
+      below the 3-supporting-read threshold -> **not called**.
+    * 0.001% VAF needs ~300,000x to clear the threshold and ~430,000x for
+      80% power in that clonal case; the panel's real allele frequencies
+      need ~7,470,000x for 80% panel-mean power.
 
     This is why the CANCER-SEEK architecture document specifies 100,000x
     coverage for 0.001% sensitivity and why the UMI error-correction stage
@@ -330,6 +333,68 @@ class SpikeInSimulator:
         return int(hi)
 
     @staticmethod
+    def hotspot_allele_frequencies() -> list:
+        """Allele frequency in the tumour of every simulated hotspot.
+
+        ``generate_sample`` multiplies the target VAF by these, so they are the
+        frequencies the simulation actually uses. They run from 0.02 to 0.25 --
+        far below the clonal 1.0 that ``power_analysis`` assumes by default.
+        """
+        return [
+            float(allele_freq_in_cancer)
+            for mutations in HOTSPOT_MUTATIONS.values()
+            for _name, _change, allele_freq_in_cancer in mutations
+        ]
+
+    def mean_hotspot_power(self, depth: int | None = None) -> float:
+        """Mean single-sample power across the panel's real allele frequencies.
+
+        This is the analytic counterpart of ``detection_rate_mean``: that column
+        is the fraction of hotspots called, averaged over replicates, and this
+        is the same average computed from the Poisson model instead of sampled.
+        It is the mean of the per-hotspot powers, which is *not* the power at
+        the mean allele frequency -- at 0.1% VAF and 100,000x the two differ by
+        about 0.11.
+        """
+        from scipy.stats import poisson
+
+        if depth is None:
+            depth = self.config.sequencing_depth
+        vaf = self.config.tumor_fraction
+        min_reads = self.MIN_SUPPORTING_READS
+
+        powers = []
+        for af in self.hotspot_allele_frequencies():
+            lam = depth * vaf * af
+            if lam <= 0:
+                powers.append(0.0)
+                continue
+            powers.append(float(1 - sum(poisson.pmf(k, lam) for k in range(min_reads))))
+        return float(np.mean(powers))
+
+    def depth_for_mean_hotspot_power(self, target_power: float) -> int:
+        """Smallest depth at which ``mean_hotspot_power`` reaches ``target_power``.
+
+        Bisection over the panel mean, as ``depth_for_power`` does for a single
+        allele frequency. Returns -1 if no depth up to 50,000,000x reaches it.
+        """
+        if self.config.tumor_fraction <= 0:
+            return 0
+
+        lo, hi = 0, 1
+        while self.mean_hotspot_power(hi) < target_power:
+            hi *= 2
+            if hi > 50_000_000:
+                return -1
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            if self.mean_hotspot_power(mid) >= target_power:
+                hi = mid
+            else:
+                lo = mid
+        return int(hi)
+
+    @staticmethod
     def _get_chrom(gene: str) -> str:
         chromosomes = {
             'EGFR': 'chr7', 'KRAS': 'chr12', 'TP53': 'chr17',
@@ -373,6 +438,15 @@ def run_lod_validation(
     Returns:
         DataFrame summarizing detection rate, statistical power, the depth
         needed for 80% power, and whether the LOD was reached, per VAF.
+
+        The power columns are computed at the hotspots' **real** allele
+        frequencies -- the ones ``generate_sample`` uses -- not at the clonal
+        1.0 that ``power_analysis`` defaults to. ``single_sample_power`` is
+        therefore the mean of the per-hotspot powers, the analytic counterpart
+        of ``detection_rate_mean``, and ``mean_allele_frequency`` records the
+        basis. ``expected_mutant_reads`` is the panel mean at a target site.
+        A depth column reads -1 when no depth up to 50,000,000x reaches the
+        target power.
     """
     results = []
 
@@ -385,28 +459,31 @@ def run_lod_validation(
         )
         sim = SpikeInSimulator(config)
         summary, _ = sim.run_spike_in_experiment()
-        power = sim.power_analysis()
 
         detection_rate = float(summary['detection_rate'].mean())
-        power_estimate = float(power['single_sample_power'])
+        mean_allele_frequency = float(np.mean(sim.hotspot_allele_frequencies()))
+        power_estimate = sim.mean_hotspot_power()
+        depth_for_80 = sim.depth_for_mean_hotspot_power(0.80)
+        depth_for_95 = sim.depth_for_mean_hotspot_power(0.95)
 
         results.append({
             'target_vaf': vaf,
             'sequencing_depth': sequencing_depth,
-            'expected_mutant_molecules_genome_wide': power['expected_mutant_molecules_genome_wide'],
-            'expected_mutant_reads': power['expected_mutant_reads'],
+            'expected_mutant_molecules_genome_wide': genome_equivalents * vaf,
+            'expected_mutant_reads': sequencing_depth * vaf * mean_allele_frequency,
             'detection_rate_mean': detection_rate,
             'detection_rate_std': float(summary['detection_rate'].std()),
             'single_sample_power': power_estimate,
-            'depth_for_80pct_power': power['depth_for_80pct_power'],
-            'depth_for_95pct_power': power['depth_for_95pct_power'],
+            'mean_allele_frequency': mean_allele_frequency,
+            'depth_for_80pct_power': depth_for_80,
+            'depth_for_95pct_power': depth_for_95,
             'lod_achieved': detection_rate >= detection_threshold,
         })
 
         logger.info(
             f"VAF={vaf:.1e}: detection={detection_rate:.1%}, "
             f"power={power_estimate:.1%}, "
-            f"depth_for_80pct={power['depth_for_80pct_power']:,}x"
+            f"depth_for_80pct={depth_for_80:,}x"
         )
 
     df = pd.DataFrame(results)
@@ -547,7 +624,7 @@ def main(argv=None) -> int:
         cheapest = results.sort_values('target_vaf', ascending=False).iloc[0]
         print(f"  Lowest VAF tested: {cheapest['target_vaf']:.1e} "
               f"(detection {cheapest['detection_rate_mean']:.1%}); "
-              f"depth for 80% power at that VAF: "
+              f"depth for 80% panel-mean power at that VAF: "
               f"{int(cheapest['depth_for_80pct_power']):,}x")
     return 0
 

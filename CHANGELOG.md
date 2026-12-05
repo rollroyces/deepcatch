@@ -84,14 +84,40 @@ The work that has not been released yet goes here.
   restoring the old simulator fails both of them. The collected count is
   unchanged at 1120.
 
-  **One gap remains in the same output row, and it is the repair's own
-  assumption rather than a regression.** `run_lod_validation` calls
-  `power_analysis()` at its default `allele_frequency=1.0` -- the most
-  generous case, a mutation clonal in the tumour -- while the simulation
-  uses each hotspot's real allele frequency, all below 0.25. So at 0.01%
-  VAF the row reads `detection_rate_mean = 0.137` next to
-  `single_sample_power = 0.997`, and nothing printed in the row says why.
-  The agreement is pinned at 1% VAF, where both are 1.000.
+  **One gap remained in the same output row, and the next entry closes it.**
+  `run_lod_validation` called `power_analysis()` at its default
+  `allele_frequency=1.0` -- the most generous case, a mutation clonal in the
+  tumour -- while the simulation used each hotspot's real allele frequency,
+  all below 0.25.
+
+- **The LOD table's power column assumed a mutation clonal in the tumour,
+  while the simulation used each hotspot's real allele frequency.** That left
+  the same row reading `detection_rate_mean = 0.137` next to
+  `single_sample_power = 0.997` at 0.01% VAF, with nothing in the row saying
+  why: the two columns described different experiments.
+
+  The power columns are now computed at the 15 hotspots' real frequencies
+  (0.02 to 0.25, mean 0.0953), which is what `generate_sample` multiplies the
+  target VAF by. `single_sample_power` is the mean of the per-hotspot powers,
+  so it is the analytic counterpart of `detection_rate_mean`: across the
+  default ladder the two now differ by at most 0.032 at 20 replicates and by
+  at most 0.003 at 2,000 replicates (|z| <= 1.6), where the clonal column
+  differed by up to 0.86. `mean_allele_frequency` records the basis in the
+  row, and `expected_mutant_reads` is the panel mean at a target site -- 0.95
+  rather than 10 at 0.01% VAF.
+
+  `depth_for_80pct_power` and `depth_for_95pct_power` solve for that panel
+  mean rather than for one allele frequency, so they stay consistent with the
+  power column: at 1% VAF, 80% panel-mean power needs 7,470x, where 80% power
+  at the mean allele frequency alone would have read 4,489x -- a depth at
+  which the panel mean is well short of 80%. A depth column reads -1 when no
+  depth up to 50,000,000x reaches the target, which the 1e-6 row of the
+  default ladder now does.
+
+  `power_analysis()` itself is unchanged: its default remains the clonal 1.0,
+  which its docstring documents as the most generous case. The two existing
+  spike-in tests carry the new assertions, so the panel-mean definition has
+  teeth; the collected count is unchanged at 1120.
 
 ## [2.6.2] — 2026-12-03
 

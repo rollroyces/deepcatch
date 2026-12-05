@@ -153,6 +153,35 @@ def test_spike_in_simulator_runs():
     # is far above 100,000x.
     assert power["depth_for_80pct_power"] > 100_000
 
+    # ``power_analysis()`` defaults to an allele frequency of 1.0 -- a mutation
+    # clonal in the tumour -- but ``generate_sample`` multiplies the target VAF
+    # by each hotspot's real frequency. The panel mean is the quantity that
+    # matches what the simulator actually detects, so it is reported separately.
+    afs = sim.hotspot_allele_frequencies()
+    assert len(afs) == 15
+    assert min(afs) == pytest.approx(0.02)
+    assert max(afs) == pytest.approx(0.25)
+
+    per_hotspot = [
+        sim.power_analysis(allele_frequency=af)["single_sample_power"] for af in afs
+    ]
+    assert sim.mean_hotspot_power() == pytest.approx(sum(per_hotspot) / len(per_hotspot))
+
+    # It is the mean of the per-hotspot powers, not the power of a hypothetical
+    # hotspot at the mean allele frequency. At 0.1% VAF and 100,000x the two
+    # differ by ~0.11, and only the first one matches the simulated detector.
+    mean_af = sum(afs) / len(afs)
+    power_at_mean_af = sim.power_analysis(allele_frequency=mean_af)["single_sample_power"]
+    assert sim.mean_hotspot_power() < power_at_mean_af - 0.05
+
+    # The depth that lifts the panel mean to 80% power is the smallest one that
+    # does so, and it is deeper than the depth that would do it for that
+    # hypothetical mean-frequency hotspot.
+    d80_panel = sim.depth_for_mean_hotspot_power(0.80)
+    assert d80_panel > sim.depth_for_power(0.80, allele_frequency=mean_af)
+    assert sim.mean_hotspot_power(d80_panel) >= 0.80
+    assert sim.mean_hotspot_power(d80_panel - 1) < 0.80
+
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")
 def test_run_lod_validation_smoke():
@@ -164,8 +193,15 @@ def test_run_lod_validation_smoke():
     ``Confirmed LOD (>=95% detection): nan``. At a depth where the model says
     the mutation is comfortably detectable, the simulated detector has to
     find it.
+
+    The power column is also computed at the hotspots' real allele
+    frequencies, because that is what the simulation uses. The clonal default
+    reported 0.997 next to a 13.7% detection rate at 0.01% VAF; the panel mean
+    is 0.105, which is what 200 replicates measure.
     """
-    from src.ultrasensitive.spike_in_simulator import run_lod_validation
+    from src.ultrasensitive.spike_in_simulator import (
+        SpikeInConfig, SpikeInSimulator, run_lod_validation,
+    )
 
     df = run_lod_validation([1e-3], n_samples=3)
     assert len(df) == 1
@@ -176,6 +212,34 @@ def test_run_lod_validation_smoke():
     row = deep.iloc[0]
     assert row["single_sample_power"] > 0.9
     assert row["detection_rate_mean"] > 0.9
+
+    mid = run_lod_validation([1e-4], n_samples=200)
+    row = mid.iloc[0]
+    assert "mean_allele_frequency" in mid.columns
+    assert row["mean_allele_frequency"] == pytest.approx(0.0953333, abs=1e-6)
+    # The modelled power and the simulated detection rate are the same
+    # quantity, so they agree to within Monte Carlo error (SE ~0.005 at 200
+    # replicates) instead of contradicting each other.
+    assert abs(row["single_sample_power"] - row["detection_rate_mean"]) < 0.02
+    assert row["single_sample_power"] < 0.2
+    # The read budget the row implies is the panel's, not the clonal one.
+    assert row["expected_mutant_reads"] == pytest.approx(
+        100_000 * 1e-4 * 0.0953333, rel=1e-6
+    )
+
+    # Each power-derived column is the simulator's panel-mean quantity.
+    sim = SpikeInSimulator(SpikeInConfig(
+        tumor_fraction=1e-4,
+        genome_equivalents=50_000,
+        n_samples=1,
+        sequencing_depth=100_000,
+    ))
+    assert row["single_sample_power"] == pytest.approx(sim.mean_hotspot_power())
+    assert row["depth_for_80pct_power"] == sim.depth_for_mean_hotspot_power(0.80)
+    assert row["depth_for_95pct_power"] == sim.depth_for_mean_hotspot_power(0.95)
+    assert row["depth_for_80pct_power"] > sim.depth_for_power(
+        0.80, allele_frequency=row["mean_allele_frequency"]
+    )
 
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")
