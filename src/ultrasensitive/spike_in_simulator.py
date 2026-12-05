@@ -522,6 +522,33 @@ def _parse_vaf_range(raw: str) -> list:
     return values
 
 
+def lod_bracket(results):
+    """The rows the LOD at this depth is bracketed by, as (lower, upper).
+
+    The LOD is the lowest VAF that can be detected at this depth, and the
+    ladder only ever brackets it: it lies above the highest VAF that failed
+    to reach the detection threshold, and at or below the lowest VAF that
+    reached it. Both rows are None when nothing was achieved at all -- the
+    LOD is then above the whole ladder -- and the lower row is None when
+    every VAF below the lowest achieved one reached the threshold too, which
+    the ladder cannot rule out.
+
+    Printing the lowest achieved VAF as "the LOD" overstates it: at
+    1,000,000x depth 0.01, 0.001 and 0.0005 all reach 100% and 0.0001
+    reaches 89.0%, so the LOD lies between 1.0e-04 and 5.0e-04, not at the
+    1.0e-02 the top of the ladder.
+    """
+    achieved = results[results['lod_achieved']]
+    if not len(achieved):
+        return (None, None)
+    upper_row = achieved.sort_values('target_vaf').iloc[0]
+    upper = float(upper_row['target_vaf'])
+    failed = results[~results['lod_achieved']]
+    below = failed[failed['target_vaf'] < upper]
+    lower_row = below.sort_values('target_vaf').iloc[-1] if len(below) else None
+    return (lower_row, upper_row)
+
+
 def fallback_vaf_row(results):
     """The row the CLI summary quotes when no VAF level was detected.
 
@@ -626,12 +653,22 @@ def main(argv=None) -> int:
     print("=" * 70)
     print(results.to_string(index=False))
 
-    achieved = results[results['lod_achieved']]['target_vaf']
-    if len(achieved):
-        print(f"\nLOD reached at this depth (>=95% of hotspots called): "
-              f"{float(achieved.max()):.1e}")
+    lower_row, upper_row = lod_bracket(results)
+    if upper_row is not None:
+        if lower_row is None:
+            print(f"\nLOD at this depth (>=95% of hotspots called): "
+                  f"{upper_row['target_vaf']:.1e} or lower")
+        else:
+            print(f"\nLOD at this depth (>=95% of hotspots called): "
+                  f"between {lower_row['target_vaf']:.1e} "
+                  f"and {upper_row['target_vaf']:.1e}")
+            print(f"  {upper_row['target_vaf']:.1e} reached "
+                  f"{upper_row['detection_rate_mean']:.1%}; the next VAF down, "
+                  f"{lower_row['target_vaf']:.1e}, reached "
+                  f"{lower_row['detection_rate_mean']:.1%}")
     else:
-        print("\nNo VAF level reached >=95% hotspot detection at this depth.")
+        print("\nNo VAF level reached >=95% hotspot detection at this depth, "
+              "so the LOD is above the highest VAF tested.")
         cheapest = fallback_vaf_row(results)
         print(f"  Highest VAF tested: {cheapest['target_vaf']:.1e} "
               f"(detection {cheapest['detection_rate_mean']:.1%}); "

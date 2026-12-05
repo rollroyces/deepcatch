@@ -211,6 +211,35 @@ def test_spike_in_simulator_runs(monkeypatch, capsys):
     assert "Highest VAF tested: 1.0e-02" in printed
     assert "Lowest VAF tested" not in printed
 
+    # The LOD is the lowest VAF that can be detected, and the ladder only
+    # ever BRACKETS it: the LOD lies above the highest VAF that failed and
+    # at or below the lowest VAF that reached the threshold. The summary
+    # printed the highest achieved VAF instead -- the top of the ladder --
+    # so at 1,000,000x depth, where 0.01, 0.001 and 0.0005 all reached
+    # 100% and 0.0001 reached 89.0%, it reported an LOD of 1.0e-02 when the
+    # truth lay between 1.0e-04 and 5.0e-04.
+    bracketed = pd.DataFrame([
+        {"target_vaf": 1e-2, "detection_rate_mean": 1.00, "lod_achieved": True},
+        {"target_vaf": 1e-3, "detection_rate_mean": 1.00, "lod_achieved": True},
+        {"target_vaf": 5e-4, "detection_rate_mean": 1.00, "lod_achieved": True},
+        {"target_vaf": 1e-4, "detection_rate_mean": 0.89, "lod_achieved": False},
+        {"target_vaf": 1e-5, "detection_rate_mean": 0.12, "lod_achieved": False},
+    ])
+    lower_row, upper_row = sis.lod_bracket(bracketed)
+    assert upper_row["target_vaf"] == pytest.approx(5e-4)
+    assert lower_row["target_vaf"] == pytest.approx(1e-4)
+    assert upper_row["detection_rate_mean"] == pytest.approx(1.00)
+    assert lower_row["detection_rate_mean"] == pytest.approx(0.89)
+
+    monkeypatch.setattr(sis, "run_lod_validation", lambda *a, **k: bracketed)
+    assert sis.main(["--n-samples", "1"]) == 0
+    printed = capsys.readouterr().out
+    assert "between 1.0e-04 and 5.0e-04" in printed
+    assert "5.0e-04 reached 100.0%" in printed
+    assert "the next VAF down, 1.0e-04, reached 89.0%" in printed
+    # The top of the ladder is not the LOD and must not be reported as one.
+    assert "LOD reached at this depth (>=95% of hotspots called): 1.0e-02" not in printed
+
 
 @pytest.mark.skipif(not HAS_NUMPY, reason="requires numpy")
 def test_run_lod_validation_smoke():

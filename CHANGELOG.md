@@ -267,6 +267,26 @@ The work that has not been released yet goes here.
   printed string are both pinned by the existing spike-in test, so the
   label cannot drift back. The collected count is unchanged.
 
+- **The spike-in simulator reported the top of the VAF ladder as "the LOD".**
+  The LOD is the lowest VAF that can be detected at a given depth, and the
+  ladder only ever brackets it: the answer lies above the highest VAF that
+  failed to reach the threshold and at or below the lowest VAF that
+  reached it. The summary printed the highest achieved VAF instead -- the
+  top of the ladder -- so at 1,000,000x depth, where 0.01, 0.001 and
+  0.0005 all reached 100% and 0.0001 reached 89.0%, it reported an LOD of
+  1.0e-02 when the truth lay between 1.0e-04 and 5.0e-04.
+
+  The summary now reports the bracket, with the detection rate at each
+  bound. At 1,000,000x depth it reads "between 1.0e-04 and 5.0e-04", with
+  5.0e-04 at 100.0% and the next VAF down, 1.0e-04, at 89.0%. At 100,000x
+  depth, where only the top rung reaches the threshold, it reads "between
+  1.0e-03 and 1.0e-02" instead of claiming that 1.0e-02 is the LOD. When
+  nothing reaches the threshold at all, the summary says the LOD is above
+  the highest VAF tested.
+
+  `lod_bracket()` names the two rows, and the existing spike-in test pins
+  both the bracket and the printed line. The collected count is unchanged.
+
 ## [2.6.2] — 2026-12-03
 
 Everything below is the work that has happened since v2.6.1. It is
