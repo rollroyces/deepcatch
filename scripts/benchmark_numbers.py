@@ -778,11 +778,14 @@ QUOTED_SPECIAL_EXTRA = [
 # actually carries today. MODEL.md and docs/FUSION_ISOTONIC.md write 0.742
 # and 0.841; paper/deepcatch_final.tex writes 0.840. The 0.841 in the first
 # two is NOT the naive_average sens_at_99 (0.840496 renders as 0.840), so
-# they are not named for it.
+# they are not named for it. docs/PORTFOLIO_ROADMAP.md quotes the baseline
+# in the V3 target it now states, and is a state document: if the number
+# moves, the roadmap has to move with it.
 QUOTED_NUMBERS.append(
     ("fusion_ablation_isotonic.json",
      ("per_strategy", "tumor_naive", "sens_at_99"),
-     ["MODEL.md", "docs/FUSION_ISOTONIC.md", "docs/V3_DESIGN.md"]))
+     ["MODEL.md", "docs/FUSION_ISOTONIC.md", "docs/PORTFOLIO_ROADMAP.md",
+      "docs/V3_DESIGN.md"]))
 QUOTED_NUMBERS.append(
     ("fusion_ablation_isotonic.json",
      ("per_strategy", "naive_average", "sens_at_99"),

@@ -106,17 +106,17 @@ pretrained-model breakthrough.
 
 ### Phase B — V3 model implementation (4-8 weeks)
 
-**Source of truth:** `docs/V3_DESIGN.md` (committed `8a66d24`). Pre-registered acceptance criteria at §6.
+**Source of truth:** `docs/V3_DESIGN.md` (committed `8a66d24`, revised by the v3.1 design update in `1a2981f`, 2026-12-05). Pre-registered acceptance criteria at §6; the v3.1 revision is §9.
 
 | Task | Time | Status |
 |---|---|---|
 | Phase A — pre-registration freeze (channel set, hyperparameters, metric set) | 1 hour | ✅ done (in V3_DESIGN.md §4.2) |
-| Phase B — implementation (Layer 1 channels, Layer 2 OvR elastic-net, Layer 3 fusion/decision) | 6-8 hours compute + 1-2 hours review | **IN PROGRESS** (design revision in progress — primary lever is now **CADD Top-K=20 per-subgroup panel selection**, validated +24 to +50pp on 150-patient GDC cohort; per-cancer top-K remains secondary) |
+| Phase B — implementation (Layer 1 channels, Layer 2 OvR elastic-net, Layer 3 fusion/decision) | 6-8 hours compute + 1-2 hours review | **NOT STARTED** — the design revision is complete (v3.1, 2026-12-05, `docs/V3_DESIGN.md` §9); the primary lever is **CADD Top-K=20 per-subgroup panel selection**, validated +24 to +50pp on 150-patient GDC cohort; per-cancer top-K remains secondary |
 | Phase C — validation (per-cancer AUC, sens@spec, PPV@prev) | 1-2 hours compute | TODO — the pre-V3 validation artifacts exist (`results/per_cancer_sens_at_spec.json`, `results/decision_curve.json`, the pipeline's Sens@Spec + PPV@Prev table); what is missing is the same validation for a V3 model, because the V3 Layer 1-3 model itself did not ship in this form |
 | Phase D — documentation + paper update | 1-2 hours | TODO — the methylation channel's part of V3 shipped and is documented in the paper as a **measured null** (`results/methylation_cohort_channel.json`); the Layer 1-3 model's documentation has no artifact to document |
 
 **Revised V3 targets (2026-09-17):**
-- **Pooled Sens@99%**: 0.85 → **0.80** (revised downward — 0.85 had only ~30–40% hit probability in the original honest note; 0.80 reflects a more defensible bar given observed gains).
+- **Pooled Sens@99%**: 0.85 → 0.80 → **0.792** (revised downward twice — 0.85 had only ~30–40% hit probability in the original honest note, and 0.80 was measured against a v2.2 frag-only baseline of 0.755 that this repository does not reproduce; the re-anchored baseline is its own 0.7421, so the bar is baseline + 0.05 = **0.792** — see `docs/V3_DESIGN.md` §9.1).
 - **Per-cancer Sens@99%**: now **primary** (was secondary). Minimum per-cancer Sens@99% = **0.50** (i.e., no cancer may drop below 50% at the 99% spec operating point). OV is the current weakest at ~0.36 from the per-cancer top-K sweep (`b5d8260`) — V3 must close that gap.
 
 **New insights informing the V3 redesign (this session, 2026-09-17):**
@@ -130,7 +130,7 @@ pretrained-model breakthrough.
 3. Hierarchical study effect with shrinkage (untested)
 4. Prevalence-parameterized decision layer (now informed by the Sens@Spec table — see Insight #2)
 
-**Realistic V3 outcome:** Sens@99% target 0.80 has ~50% probability of being hit (improved from 30–40% at the 0.85 target after the per-cancer top-K evidence). Per-cancer min 0.50 is reachable for LUAD (Top-K=200 subgroup result extrapolates) but **OV is the open question**. If per-cancer min 0.50 is missed, ship V3 anyway as a methods paper (calibrated + per-cancer + bias-budget + sens@spec table).
+**Realistic V3 outcome:** Sens@99% target 0.792 has ~50% probability of being hit (the estimate was made against the old 0.80 target and the bar has since moved down by 0.008, so it is if anything conservative; it improved from 30–40% at the 0.85 target after the per-cancer top-K evidence). Per-cancer min 0.50 is reachable for LUAD (Top-K=200 subgroup result extrapolates) but **OV is the open question**. If per-cancer min 0.50 is missed, ship V3 anyway as a methods paper (calibrated + per-cancer + bias-budget + sens@spec table).
 
 ### Phase C — Methylation integration (8-16 weeks, dependent on FinaleDB access)
 
@@ -166,7 +166,7 @@ pretrained-model breakthrough.
 2. ⏳ **Render BIORXIV_PAPER_FRAGMENTOMICS.md to PDF** (me, 30 min) — pandoc (still pending)
 3. ⏳ **Email FinaleDB authors** (me, 15 min) — request FinaleDB IAM or Globus auth (still pending)
 4. ✅ **CADD Top-K=20 per-subgroup validated on 150-patient GDC cohort** (me, complete at `8b6ce59`) — whole-cohort +35pp; per-subgroup +24 to +50pp on 7/8 LUAD subgroups; supersedes Top-K=200 from 20-patient cohort
-5. ⏳ **V3 Phase B design revision — in progress** (me) — primary lever now **CADD Top-K=20 per-subgroup** (was Top-K=200); V3_DESIGN.md §4 Layer 1 to be updated before implementation. Sens@99% target 0.80, per-cancer min 0.50 still primary (see §2 Phase B)
+5. ✅ **V3 Phase B design revision — complete** (me, `1a2981f`, 2026-12-05) — the primary lever is **CADD Top-K=20 per-subgroup** (was Top-K=200), and `docs/V3_DESIGN.md` §4 Layer 1 has been updated: the panel rule in **§9.3** (Top-K=20, sweep {10, 20, 50, 100}, match-rate budget reporting both the 86% curated and the 8.9% bulk-WXS rates) and the channel mapping in **§9.4**. Sens@99% target is now **0.792** (v2.2 frag-only re-anchored to this repository's 0.7421); per-cancer min 0.50 still primary (see §2 Phase B)
 6. ⏳ **Commit any pending work** (me, 5 min) — clean main branches
 
 ### Next 2 weeks

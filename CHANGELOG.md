@@ -116,6 +116,10 @@ The work that has not been released yet goes here.
   are not named for the second figure. All three documents are now protected,
   the paper included; none is excused.
 
+  A fourth joined them when the portfolio roadmap was refreshed below: it
+  quotes the 0.7421 baseline in the V3 target it now states, and a document
+  that quotes a pinned figure is a document that has to move with it.
+
   The legacy pooled AUC 0.9770 that §9.5 quotes is unprotected for a different
   reason: the figure is pinned, but its three-decimal rendering `0.977` is
   shared with another pinned number, so
@@ -158,6 +162,25 @@ The work that has not been released yet goes here.
   (`cd paper && tectonic -X compile paper.tex`), so
   `paper/biorxiv_submission_v2.6.2.pdf` states 1122 like the source does.
   The page count is unchanged at 11.
+
+- **The portfolio roadmap's V3 status was three generations stale.** It still
+  described the design revision as in progress, pointed at the v3.0 commit
+  `8a66d24`, and carried a Sens@99% target of 0.80 -- a target measured
+  against a v2.2 frag-only baseline of 0.755 that this repository does not
+  reproduce. `docs/PORTFOLIO_ROADMAP.md` now names the v3.1 revision
+  (`1a2981f`, 2026-12-05), records Phase B as not started (the design
+  revision is complete; the implementation is not), and states the target
+  the acceptance gate actually carries: **0.792**, the baseline + 0.05 over
+  this repository's own 0.7421 (`docs/V3_DESIGN.md` §9.1).
+
+  The probability estimate that sat beside the old target is carried over
+  unchanged and is labelled as such: it was made against 0.80, and the bar
+  has since moved down by 0.008, so it is if anything conservative.
+
+  The roadmap's own "clean main branches" item is left open. deepcatch's
+  main is clean and in sync with origin, but the portfolio's other two
+  repositories are not in this checkout and could not be checked, so the
+  item is not marked done on the strength of one repository.
 
 ### Fixed
 
