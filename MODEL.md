@@ -19,6 +19,28 @@ coverage, and full fragment-size-distribution histogram).
 It has not been validated on a held-out clinical cohort. See
 [Limitations](#limitations) below.
 
+## A separate component: the low-cost triage layer
+
+`src/triage/` holds a **gate** that sits in front of the expensive
+confirmatory test: one CBC draw ($8 to the lab under the 2026 US
+Medicare Clinical Laboratory Fee Schedule; free of charge for eligible
+persons in Hong Kong's public system), a small calibrated model, and a
+confidence score that is checked against outcomes on every fit.
+
+It is a separate component with a separate scope, and it is not part of
+this model card's claims. Its own card is
+[`docs/TRIAGE_PANEL.md`](docs/TRIAGE_PANEL.md). The short version: a
+one-draw routine-chemistry panel cannot replace a multi-cancer early
+detection test, and the write-up says so; what it can do is decide who
+pays for the expensive test, and hold up where the expensive test's
+channel fails.
+
+The binding constraint on it is data, not code: the repository's cohorts
+carry sequencing features and clinical annotations but no blood
+chemistry, so the feature-selection step cannot yet be run on this
+project's own data. The column contract for the missing data is in
+[`data/TRIAGE_BLOOD_PANEL_REQUEST.md`](data/TRIAGE_BLOOD_PANEL_REQUEST.md).
+
 ## Model details
 
 | | |

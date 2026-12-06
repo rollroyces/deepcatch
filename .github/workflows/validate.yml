@@ -138,6 +138,26 @@ jobs:
       - name: Run adapter AUC gate
         run: python3 scripts/adapter_auc_gate.py
 
+  # ── Triage-layer code-path gate ────────────────────────────────────────
+  # Builds a synthetic blood-panel cohort with a known signal and runs the
+  # whole low-cost triage path over it: the loader (and its refusal of a
+  # malformed file), the CBC ratios, the calibrated model, the conformal
+  # prediction sets, the out-of-distribution detector and the confidence
+  # gate. A code-path gate only -- the synthetic cohort is not evidence
+  # about any cancer, and the script is not cited as a result.
+  # Runs in <30 seconds, no network required.
+  triage-smoke-gate:
+    name: Triage-layer code-path gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q numpy scipy scikit-learn pandas matplotlib seaborn pytest
+      - name: Run triage smoke gate
+        run: python3 scripts/triage_smoke.py
+
   # ── Ultra-early readiness verdict ──────────────────────────────────────
   # Runs `scripts/ultraearly_readiness.py` against the cached
   # results/*.json artifacts in the repo (no FinaleDB / EGA / sibling

@@ -89,6 +89,9 @@ dev = [
 deepcatch-tumornaive = "src.fragmentomics.train_tumor_naive:main"
 deepcatch-fusion = "src.fragmentomics.fusion_ablation:main"
 deepcatch-decisioncurve = "src.fragmentomics.decision_curve_cli:main"
+# Low-cost triage layer: one blood draw, a calibrated gate in front of the
+# expensive confirmatory test.
+deepcatch-triage = "src.triage.cli:main"
 # Note: deepcatch-aucgate is the synthetic-cohort smoke test. Run
 # directly from the repo:
 #   python scripts/adapter_auc_gate.py
@@ -111,6 +114,7 @@ packages = [
     "src.priming",
     "src.synthetic_data",
     "src.tissue_deconv",
+    "src.triage",
     "src.variant_calling",
     "validation",
 ]

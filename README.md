@@ -11,7 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
-![Tests](https://img.shields.io/badge/Tests-1123%20collected-blue)()
+![Tests](https://img.shields.io/badge/Tests-1179%20collected-blue)()
 [![Real-data CI](https://img.shields.io/badge/Real_data_CI-see%20results%2F-lightgrey)](results/)
 [![Model Card](https://img.shields.io/badge/Model_Card-MODEL.md-blue)](MODEL.md)
 [![Docs](https://img.shields.io/badge/Docs-rollroyces.github.io-blue)](https://rollroyces.github.io/deepcatch/)
@@ -442,6 +442,29 @@ The 5-channel + 4-mer pooled fragmentomics benchmark + the per-cancer sens@spec 
 
 ---
 
+## Low-cost triage layer (research component)
+
+> **Bottom line:** a **gate** in front of the expensive confirmatory test, driven by **one draw of blood** — a CBC ($8 to the lab under the 2026 US Medicare fee schedule; **free** for eligible persons in Hong Kong's public system), with a CMP on the same venipuncture as the optional second draw. It is **not** a replacement for a multi-cancer early detection test, and it does not claim to be: a CBC-based screen reaches AUC 0.77 for colorectal cancer and 0.64 for breast cancer in the published cohorts. It is worth building because it is two orders of magnitude cheaper per case, and because on the one public cohort where the cfDNA channel **fails** (PHTS, transferred AUC 0.4506) a routine-chemistry panel would carry more signal than the expensive test.
+>
+> **Read the full write-up:** [`docs/TRIAGE_PANEL.md`](docs/TRIAGE_PANEL.md) — architecture, the cost-to-information ranking, the evidence behind the panel choice, and the measured tier-0 baseline.
+
+```bash
+# The end-to-end path on a cohort with blood chemistry (one row per sample).
+python -m src.triage.cli --cohort data/<your_blood_panel>.tsv --seeds 5 \
+    --out results/triage_report.json
+
+# The cost-to-information ranking on its own.
+python -c "import json, sys; sys.path.insert(0, '.'); \
+from src.triage.cascade import recommend_panel; \
+print(json.dumps(recommend_panel()['ranking'], indent=2))"
+```
+
+Every prediction carries a calibrated probability, a **confidence score that is checked against outcomes on every fit** (`confidence_gate` — a pass/fail with the per-bin evidence), a conformal prediction set, an out-of-distribution flag, and a `review_required` boolean. An **absent blood panel selects the shallower model** rather than being zero-filled into a deeper one.
+
+**The binding constraint is data, not code:** the repository's cohorts carry sequencing features and clinical annotations but **no blood chemistry**, so the feature-selection step cannot yet be run on this project's own data. The field contract for the missing columns is [`data/TRIAGE_BLOOD_PANEL_REQUEST.md`](data/TRIAGE_BLOOD_PANEL_REQUEST.md).
+
+---
+
 ## Biomedical review fixes (passed; full history in git log)
 
 The post-v2.2.0 biomedical review closed 9 classes of issues; **37 regression tests** in `test/test_biomedical_review_fixes.py` guarantee they don't regress.
@@ -493,9 +516,9 @@ For the **mutation-informed channel** see `docs/CADD_WEIGHTED_LLR.md`, `docs/CAD
 env -u PYTHONPATH ./.venv/bin/python -m pytest \
     test/ src/foundation/test_integration.py \
     -m "not slow" --tb=line -q
-# → 906 passed, 19 skipped, 13 deselected (slow real-data smoke)
+# → 962 passed, 19 skipped, 13 deselected (slow real-data smoke)
 #   Without torch -- the runtime + dev install -- the deep-learning
-#   module is skipped instead: 688 passed, 54 skipped, 2 deselected.
+#   module is skipped instead: 744 passed, 54 skipped, 2 deselected.
 
 # Full per-module discovery
 env -u PYTHONPATH ./.venv/bin/python -m pytest src/ -m "not slow"
@@ -521,8 +544,12 @@ env -u PYTHONPATH ./.venv/bin/python scripts/foundation_real_smoke.py \
 | `src/foundation/test_integration.py` | 43 | ✅ all passing |
 | `test/test_ultrasensitive/` | 8 | ✅ all passing |
 | `test/test_methylation/` | 6 | ✅ all passing |
+| `test/test_triage_registry.py` | 12 | ✅ all passing |
+| `test/test_triage_features.py` | 12 | ✅ all passing |
+| `test/test_triage_model.py` | 19 | ✅ all passing |
+| `test/test_triage_cascade.py` | 13 | ✅ all passing |
 | Full `src/` discovery | 228 collected | ✅ 217 run, 11 deselected (slow) |
-| **Combined fast-path gate** | **938 collected** | **906 passed + 19 skipped + 13 deselected** |
+| **Combined fast-path gate** | **994 collected** | **962 passed + 19 skipped + 13 deselected** |
 
 The 13 deselected tests are the slow real-data foundation smoke and per-study harmonization checks. Eleven of them live in `src/foundation/test_integration.py` and run in the deep-learning job of `validate.yml`, which does not deselect them. The other two — `test/test_cross_study_per_cancer_integration.py` and `test/test_load5_with_motifs.py` — need the companion repository's extracted feature cache, which CI does not have; they are deselected here and run only where that cache is present.
 

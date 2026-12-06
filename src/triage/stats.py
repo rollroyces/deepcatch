@@ -1,0 +1,334 @@
+"""Calibration and discrimination metrics for the triage layer.
+
+Self-contained on numpy / scipy / scikit-learn, for the same reason
+``src/fragmentomics/decision_curve.py`` is: the triage layer's CLI has to
+run in an environment where the heavier framework modules may not import.
+
+Why the calibration metrics are here and not borrowed
+------------------------------------------------------
+``validation/calibration.py`` exists and has the right metrics, but it
+imports ``validation_framework``, which is not in the tree, so it cannot
+be imported at all. Rather than depend on a module that raises on import,
+the triage layer carries the handful of metrics it needs. The formulas are
+the standard ones (Brier 1950; Naeini et al. 2015 for ECE; Niculescu-Mizil
+& Caruana 2005 for the slope and intercept).
+
+The confidence gate
+-------------------
+:func:`confidence_accuracy_gate` is the one function here that is not a
+standard metric, and it is the reason this module exists.
+
+A confidence score is a claim: "this call is right, with this much
+probability". The only way to check the claim is to bin the cases by
+their reported confidence and measure the empirical accuracy inside each
+bin. If a case scored 80% is right 80% of the time, the score is a
+number worth showing a clinician. If a case scored 80% is right 55% of
+the time, the score is decoration and the pipeline should refuse to
+report it.
+
+The gate returns a pass/fail with the evidence attached, because a gate
+that only says "pass" is not auditable.
+"""
+from __future__ import annotations
+
+import os
+import sys
+from typing import Optional
+
+import numpy as np
+
+__all__ = [
+    "brier_score",
+    "expected_calibration_error",
+    "max_calibration_error",
+    "calibration_slope_intercept",
+    "reliability_table",
+    "confidence_accuracy_gate",
+    "delong_paired",
+]
+
+
+def _logit(p: np.ndarray, eps: float = 1e-6) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=float), eps, 1.0 - eps)
+    return np.log(p / (1.0 - p))
+
+
+def brier_score(y_true: np.ndarray, y_prob: np.ndarray) -> float:
+    """Mean squared error of the predicted probability."""
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    return float(np.mean((y_prob - y_true) ** 2))
+
+
+def reliability_table(y_true: np.ndarray,
+                      y_prob: np.ndarray,
+                      n_bins: int = 10) -> list[dict]:
+    """Binned predicted-vs-observed table.
+
+    Bins are equal-width on the probability scale. A perfectly calibrated
+    model has ``observed_frequency`` equal to ``mean_predicted`` in every
+    bin that holds samples.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    table: list[dict] = []
+    for index in range(n_bins):
+        low, high = edges[index], edges[index + 1]
+        if index == n_bins - 1:
+            mask = (y_prob >= low) & (y_prob <= high)
+        else:
+            mask = (y_prob >= low) & (y_prob < high)
+        n = int(mask.sum())
+        table.append({
+            "bin_lower": float(low),
+            "bin_upper": float(high),
+            "n": n,
+            "mean_predicted": float(y_prob[mask].mean()) if n else None,
+            "observed_frequency": float(y_true[mask].mean()) if n else None,
+        })
+    return table
+
+
+def expected_calibration_error(y_true: np.ndarray,
+                               y_prob: np.ndarray,
+                               n_bins: int = 10) -> float:
+    """The sample-weighted mean gap between predicted and observed rate."""
+    table = reliability_table(y_true, y_prob, n_bins=n_bins)
+    total = sum(row["n"] for row in table)
+    if total == 0:
+        return 0.0
+    error = 0.0
+    for row in table:
+        if not row["n"]:
+            continue
+        gap = abs(row["mean_predicted"] - row["observed_frequency"])
+        error += (row["n"] / total) * gap
+    return float(error)
+
+
+def max_calibration_error(y_true: np.ndarray,
+                           y_prob: np.ndarray,
+                           n_bins: int = 10) -> float:
+    """The largest per-bin gap between predicted and observed rate."""
+    table = reliability_table(y_true, y_prob, n_bins=n_bins)
+    gaps = [
+        abs(row["mean_predicted"] - row["observed_frequency"])
+        for row in table if row["n"]
+    ]
+    return float(max(gaps)) if gaps else 0.0
+
+
+def calibration_slope_intercept(y_true: np.ndarray,
+                                y_prob: np.ndarray) -> tuple[float, float]:
+    """Slope and intercept of the logistic recalibration of ``y_prob``.
+
+    The standard fit is ``y ~ logistic(a * logit(p) + b)``. A well
+    calibrated model gives ``a = 1`` and ``b = 0``. ``a < 1`` means the
+    predictions are too extreme (over-confident); ``a > 1`` means they are
+    too timid.
+    """
+    from sklearn.linear_model import LogisticRegression
+
+    y_true = np.asarray(y_true, dtype=float)
+    if len(set(y_true.tolist())) < 2:
+        return (float("nan"), float("nan"))
+    x = _logit(y_prob).reshape(-1, 1)
+    # A very large C is effectively no regularisation: the recalibration
+    # slope and intercept are the quantities of interest, and a penalty
+    # would bias both towards zero.
+    model = LogisticRegression(C=1e6, max_iter=1000)
+    model.fit(x, y_true.astype(int))
+    return float(model.coef_[0][0]), float(model.intercept_[0])
+
+
+def confidence_accuracy_gate(y_true: np.ndarray,
+                             calls: np.ndarray,
+                             confidence: np.ndarray,
+                             n_bins: int = 5,
+                             tolerance: float = 0.15,
+                             z: float = 2.0,
+                             strict: bool = False,
+                             ) -> dict:
+    """Check that a reported confidence tracks the observed accuracy.
+
+    The cases are binned by reported confidence into equal-count bins.
+    Inside each bin the empirical accuracy is compared with the mean
+    reported confidence.
+
+    A bin fails when the gap between the two is **both** larger than
+    ``tolerance`` **and** larger than ``z`` standard errors of the
+    empirical accuracy. The second condition is what makes the gate a
+    statement about the model rather than about the cohort size: the
+    empirical accuracy of a bin of twenty cases has a standard error
+    around 0.1, so an exact "within 0.15" rule fires on binomial noise
+    and a gate that cries wolf gets deleted. A gap that is two standard
+    errors wide is a discrepancy the data can distinguish from zero.
+
+    The monotonicity check is the same shape: a drop in empirical accuracy
+    from one bin to the next is a violation only when it exceeds two
+    standard errors of the difference. The requirement is non-decreasing
+    rather than strictly increasing, because with ninety-nine samples the
+    top bin's empirical accuracy is a step function of the sample count.
+
+    ``strict=True`` restores the exact rule (every bin within
+    ``tolerance``, accuracy non-decreasing) for a reader who wants it.
+
+    Returns a dict with ``passed``, the per-bin evidence, and the reason.
+    """
+    y_true = np.asarray(y_true, dtype=int)
+    calls = np.asarray(calls, dtype=int)
+    confidence = np.asarray(confidence, dtype=float)
+    n = len(y_true)
+    if n == 0:
+        return {
+            "passed": False,
+            "reason": "no cases",
+            "bins": [],
+            "tolerance": tolerance,
+            "z": z,
+            "strict": strict,
+        }
+    correct = (calls == y_true).astype(float)
+
+    order = np.argsort(confidence, kind="mergesort")
+    chunks = np.array_split(order, min(n_bins, n))
+    bins: list[dict] = []
+    for chunk in chunks:
+        if len(chunk) == 0:
+            continue
+        empirical = float(correct[chunk].mean())
+        reported = float(confidence[chunk].mean())
+        count = int(len(chunk))
+        standard_error = float(
+            np.sqrt(max(empirical * (1.0 - empirical), 0.0) / count)
+        )
+        gap = reported - empirical
+        bins.append({
+            "n": count,
+            "confidence_min": float(confidence[chunk].min()),
+            "confidence_max": float(confidence[chunk].max()),
+            "mean_reported_confidence": reported,
+            "empirical_accuracy": empirical,
+            "gap": gap,
+            "standard_error": standard_error,
+            "gap_in_standard_errors": (
+                float(abs(gap) / standard_error) if standard_error > 0 else
+                (0.0 if abs(gap) < 1e-12 else float("inf"))
+            ),
+            "within_tolerance": bool(abs(gap) <= tolerance),
+        })
+
+    if not bins:
+        return {
+            "passed": False,
+            "reason": "no cases",
+            "bins": [],
+            "tolerance": tolerance,
+            "z": z,
+            "strict": strict,
+        }
+
+    def _bin_fails(entry: dict) -> bool:
+        if strict:
+            return not entry["within_tolerance"]
+        return (not entry["within_tolerance"]
+                and entry["gap_in_standard_errors"] > z)
+
+    out_of_tolerance = [entry for entry in bins if _bin_fails(entry)]
+
+    accuracies = [entry["empirical_accuracy"] for entry in bins]
+    monotone_violations: list[dict] = []
+    for index in range(len(accuracies) - 1):
+        drop = accuracies[index] - accuracies[index + 1]
+        if drop <= 0:
+            continue
+        left, right = bins[index], bins[index + 1]
+        pooled = (left["empirical_accuracy"] * left["n"]
+                  + right["empirical_accuracy"] * right["n"]) / (
+                      left["n"] + right["n"])
+        difference_se = float(np.sqrt(
+            max(pooled * (1.0 - pooled), 0.0)
+            * (1.0 / left["n"] + 1.0 / right["n"])
+        ))
+        if strict or drop > z * difference_se:
+            monotone_violations.append({
+                "from_bin": index,
+                "to_bin": index + 1,
+                "drop": float(drop),
+                "difference_standard_error": difference_se,
+            })
+
+    passed = (not out_of_tolerance) and (not monotone_violations)
+    if out_of_tolerance:
+        reason = (
+            f"{len(out_of_tolerance)} of {len(bins)} confidence bins are more "
+            f"than {tolerance:.2f} from their observed accuracy by more than "
+            f"{z:g} standard errors"
+        )
+    elif monotone_violations:
+        reason = (
+            "empirical accuracy drops across confidence bins (the strict "
+            "rule requires it never to)"
+            if strict else
+            "empirical accuracy drops across confidence bins by more than "
+            f"{z:g} standard errors"
+        )
+    else:
+        reason = "reported confidence tracks observed accuracy within tolerance"
+
+    # A single number for the confidence's own calibration: the
+    # sample-weighted mean gap between the reported confidence and the
+    # observed accuracy, in the same units as the expected calibration
+    # error of the probability.
+    total = sum(entry["n"] for entry in bins)
+    confidence_ece = sum(
+        (entry["n"] / total)
+        * abs(entry["mean_reported_confidence"] - entry["empirical_accuracy"])
+        for entry in bins
+    ) if total else 0.0
+
+    return {
+        "passed": bool(passed),
+        "reason": reason,
+        "bins": bins,
+        "tolerance": tolerance,
+        "z": z,
+        "strict": strict,
+        "n_cases": n,
+        "overall_accuracy": float(correct.mean()),
+        "mean_reported_confidence": float(confidence.mean()),
+        "overall_gap": float(confidence.mean() - correct.mean()),
+        "confidence_ece": float(confidence_ece),
+        "monotone_violations": monotone_violations,
+    }
+
+
+def delong_paired(y_true: np.ndarray,
+                  score_a: np.ndarray,
+                  score_b: np.ndarray) -> dict:
+    """Paired DeLong test between two scores on the same cases.
+
+    Uses the repository's own ``validation/delong_test.py`` so the triage
+    layer's comparisons are made with the same routine the rest of the
+    benchmark uses. Returns ``{}`` with a ``"available": False`` marker
+    when that module cannot be imported, rather than failing the run.
+    """
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    try:
+        from validation.delong_test import delong_test
+    except Exception:  # pragma: no cover - import guard
+        return {
+            "available": False,
+            "note": "validation.delong_test could not be imported",
+        }
+    result = delong_test(
+        np.asarray(y_true, dtype=int),
+        np.asarray(score_a, dtype=float),
+        np.asarray(score_b, dtype=float),
+    )
+    payload = dict(result) if isinstance(result, dict) else {"result": result}
+    payload["available"] = True
+    return payload

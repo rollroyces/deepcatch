@@ -8,6 +8,93 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+### Added
+
+- **A low-cost triage layer: one draw of blood in front of the expensive
+  confirmatory test.** The brief this answers was "find the one or two
+  cheapest blood tests that carry the most cancer signal, build a small
+  model around them, and report a trustworthy confidence score". One of
+  those three is not answerable as asked, and the answer is in the
+  implementation.
+
+  The repository carries sequencing features and clinical annotations, but
+  **no blood chemistry**: the PHTS metadata has age and sex, the ccRCC
+  metadata has pathology and staging, and nothing anywhere has a
+  haemoglobin or an albumin. So the mutual-information ranking of blood
+  biomarkers cannot be computed on this repository's own data yet. The
+  panel recommendation is therefore made from published evidence with the
+  cohort, the prevalence and the citation attached
+  (`src/triage/registry.py`), and the code that will do the selection on
+  real data ships with it (`src/triage/selection.py`) with the selection
+  running **inside each training fold** -- the mistake this repository
+  already made once with the Jiang 4-merit motifs.
+
+  The recommendation is a **CBC as the first draw** ($8 to the lab under
+  the 2026 US Medicare Clinical Laboratory Fee Schedule; free of charge
+  for eligible persons in Hong Kong's public system) and a **CMP on the
+  same venipuncture** as the second ($10.56; also free in Hong Kong's
+  public system), against $949 for a multi-cancer early detection test.
+  The CBC is the only panel with a screening-population measurement of
+  its cancer signal (AUC 0.77 for colorectal cancer, 28,450 adults at
+  1.8% prevalence; AUC 0.64 for breast cancer, 396,848 women at 0.72%
+  prevalence -- and in both, a small ridge model beat a bigger one).
+
+  It is a **gate, not a replacement**, and the doc says so. The
+  interesting argument is not the cost but the resilience: on PHTS -- the
+  one public cohort where DeepCatch's cfDNA channel does not separate,
+  transferred AUC 0.4506 -- a two-feature demographic model reaches
+  0.767, so a cheap panel in front of an expensive test is also a hedge
+  against the expensive test's blind spots.
+
+  Three things in the implementation were wrong on the first pass and
+  are now pinned by regression tests:
+
+  * **The confidence rule.** The first version fitted a separate
+    calibration to each side of the decision threshold, on the reasoning
+    that the confidence should be conditional on the call. It is wrong:
+    the call is a deterministic function of the calibrated probability,
+    so conditioning on it cannot change P(y=1|score), and the two
+    calibrations disagreed at the same score -- two PHTS cases with the
+    same margin and the same probability were given confidences of 0.83
+    and 0.13. The rule is now one line: `p` for a positive call,
+    `1 - p` for a negative one.
+  * **The absent panel.** `src/clinical/serological_fusion.py` fills an
+    absent serum marker with zero and then standardises, which puts a
+    patient whose test was never taken at a point on the axis no real
+    patient occupies, scored with full confidence. Here an absent panel
+    selects the shallower model, and a missing analyte inside an
+    available panel gets a median imputation *and* a missing-indicator
+    column.
+  * **The calibration target.** Post-hoc isotonic calibration of the LR
+    fusion regressed the AUC on every one of ten seeds in
+    `docs/FUSION_ISOTONIC.md`, because the input was already a
+    posterior. The calibration here is applied to the decision margin and
+    fitted on out-of-fold margins from inside the training fold.
+
+  Every prediction carries a calibrated probability, a confidence score
+  that is **checked against outcomes on every fit** (a gate that returns
+  a pass/fail with the per-bin evidence, because a gate that cannot fail
+  is decoration), a conformal prediction set, an out-of-distribution flag
+  and a `review_required` boolean.
+
+  The measured tier-0 baseline on the 99 real PHTS samples is AUC 0.7670
+  +/- 0.0072 over five seeds, with a Brier score of 0.1948, a
+  calibration slope of 0.9125, conformal coverage 0.909 at alpha = 0.10,
+  and the confidence gate passing on every bin within 1.4 standard
+  errors. The strict version of the same rule fails on that cohort, and
+  both results are reported.
+
+  The data the feature selection needs is requested in
+  `data/TRIAGE_BLOOD_PANEL_REQUEST.md`, which states the column contract
+  and the units.
+
+  The suite now collects **1179** tests, up from 1123, and every
+  document that states the count moved with it -- the manuscript, the
+  methods paper, both READMEs, the reviewer note, the docs site and the
+  results table. The methods paper's LaTeX is generated from its
+  markdown and the committed submission PDF was rebuilt, because the
+  manuscript's numbers are part of what the PDF has to carry.
+
 ### Changed
 
 - **The repository's front page now shows the manuscript's figures, and

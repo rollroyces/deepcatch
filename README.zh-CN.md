@@ -15,7 +15,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
-![Tests](https://img.shields.io/badge/Tests-1123%20collected-blue)()
+![Tests](https://img.shields.io/badge/Tests-1179%20collected-blue)()
 [![Real-data CI](https://img.shields.io/badge/Real_data_CI-see%20results%2F-lightgrey)](results/)
 [![Model Card](https://img.shields.io/badge/Model_Card-MODEL.md-blue)](MODEL.md)
 [![Docs](https://img.shields.io/badge/Docs-rollroyces.github.io-blue)](https://rollroyces.github.io/deepcatch/)
@@ -440,9 +440,9 @@ v2.2.0 之后的生物医学评审关闭了 9 类问题；`test/test_biomedical_
 env -u PYTHONPATH ./.venv/bin/python -m pytest \
     test/ src/foundation/test_integration.py \
     -m "not slow" --tb=line -q
-# → 906 passed, 19 skipped, 13 deselected (slow real-data smoke)
+# → 962 passed, 19 skipped, 13 deselected (slow real-data smoke)
 #   没有 torch 时（即只装 runtime + dev），深度学习模块会被跳过：
-#   688 passed, 54 skipped, 2 deselected。
+#   744 passed, 54 skipped, 2 deselected。
 
 # Full per-module discovery
 env -u PYTHONPATH ./.venv/bin/python -m pytest src/ -m "not slow"
@@ -468,8 +468,12 @@ env -u PYTHONPATH ./.venv/bin/python scripts/foundation_real_smoke.py \
 | `src/foundation/test_integration.py` | 43 | ✅ 全部通过 |
 | `test/test_ultrasensitive/` | 8 | ✅ 全部通过 |
 | `test/test_methylation/` | 6 | ✅ 全部通过 |
+| `test/test_triage_registry.py` | 12 | ✅ 全部通过 |
+| `test/test_triage_features.py` | 12 | ✅ 全部通过 |
+| `test/test_triage_model.py` | 19 | ✅ 全部通过 |
+| `test/test_triage_cascade.py` | 13 | ✅ 全部通过 |
 | 完整 `src/` 发现 | 收集 228 | ✅ 跑 217，11 个按 slow 排除 |
-| **合并快速路径门禁** | **收集 938** | **906 通过 + 19 跳过 + 13 排除** |
+| **合并快速路径门禁** | **收集 994** | **962 通过 + 19 跳过 + 13 排除** |
 
 那 13 个被排除的测试是慢速的真实数据基础模型冒烟和按研究 harmonization 检查；它们在专门的 GitHub Actions 工作流（`foundation-real-smoke`、`validate.yml`）里用真实数据集运行。
 

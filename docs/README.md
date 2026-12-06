@@ -23,6 +23,16 @@ This directory holds the canonical docs for the DeepCatch project:
 - **[ARXIV_ABSTRACT.md](ARXIV_ABSTRACT.md)** — the paste-ready abstract for arXiv's metadata field (1,906 characters, against arXiv's 1,920), generated from the same manuscript; the paper itself keeps its full abstract
 - **[PATH_TO_IMPACT.md](PATH_TO_IMPACT.md)** — companion-piece narrative
 
+## Low-cost triage layer (research component)
+
+- **[TRIAGE_PANEL.md](TRIAGE_PANEL.md)** — the one-draw triage gate in front of
+  the expensive confirmatory test: architecture, the cost-to-information
+  ranking, the evidence behind the CBC + CMP panel choice, and the measured
+  tier-0 baseline on the PHTS cohort
+- **[../data/TRIAGE_BLOOD_PANEL_REQUEST.md](../data/TRIAGE_BLOOD_PANEL_REQUEST.md)**
+  — the field contract for the routine chemistry this repository's cohorts do
+  not yet carry
+
 ## Design + planning
 
 - **[V3_DESIGN.md](V3_DESIGN.md)** — next-generation model design (GPU-accelerated, MPS)
