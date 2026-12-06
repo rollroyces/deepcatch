@@ -412,6 +412,27 @@ The work that has not been released yet goes here.
   prose 9,333 (`paper/METHODS_PAPER_STATUS.md`).
 
 
+- **The v2.6.2 release is on the ORCID record, and the documents that
+  tracked it say so.** The record carried one work -- the v2.5.0 release,
+  `10.5281/ZENODO.24703803`, added 2026-12-02 -- and the v2.6.2 release
+  (`10.5281/ZENODO.24788275`) was the next one to add, which needs the
+  author's own ORCID sign-in. It is on the record now: added 2026-12-06
+  through **Works -> +Add -> Add work with a DOI**, which pulls the
+  metadata in from DataCite and needs no trusted-party grant. The work
+  is typed `software`, dated 2026-12-03 (the DOI's issued date), and
+  carries the DOI's own title, so the two entries read alike on the
+  record and are told apart by their DOI and date. **Read back from the
+  public API on 2026-12-06**: the record's work list is a setting, not a
+  file, so nothing in this repository can watch it.
+
+  `docs/SCHOLAR_VISIBILITY.md` said the v2.6.2 work was still missing in
+  one paragraph and that it had been added on 2026-12-02 in another --
+  the second of the two was wrong: 2026-12-02 is the date the v2.5.0
+  DOI was added. Both are corrected there now, along with the record's
+  other states (`docs/JOURNAL_SUBMISSION.md`, `paper/BIORXIV_SUBMISSION.md`).
+  What remains for the ORCID side is the preprint's own DOI, which
+  arrives with the submission.
+
 ### Fixed
 
 - **The ported spike-in LOD simulator detects nothing at any VAF, and its
