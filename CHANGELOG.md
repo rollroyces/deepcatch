@@ -290,6 +290,66 @@ The work that has not been released yet goes here.
   1.0000" parses as -1.0000) or a p-value written with a single decimal
   ("p=1.0"), so those two figures are not row-pinned.
 
+- **The FRAGMA paragraph's per-sample numbers are now carried by an artifact,
+  and three of them were wrong.** The manuscript's FRAGMA paragraph quotes
+  T99's 3,239 matched CpGs against the controls' 2,417-3,396, the
+  observation-depth ranges, the mean methylation per sample and the mean
+  predicted beta by observation depth. `docs/FRAGMA_ABLATION.md` carried
+  them, but no JSON artifact did, so nothing held them to the cohort they
+  are measured on.
+
+  `scripts/prepare_fragma_per_sample_library_stats.py` now computes them
+  from the cohort -- with the repository's own `load_cohort` and
+  `summarise_betas`, so the numbers here and the numbers in the ablation
+  cannot drift apart -- and writes
+  `results/fragma_per_sample_library_stats.json`. Every per-sample figure
+  reproduces exactly: the controls' 2,417-3,396 matched CpGs, an
+  observation depth of 1.004-1.029 for the controls and 1.430-2.353 for
+  the other cases, and T99's 3,239 matched CpGs at an observation depth of
+  1.018 and a mean methylation of 0.9355.
+
+  **Three figures did not reproduce and were wrong.** The mean predicted
+  beta by observation depth was given as 0.9424 at one read, 0.9853 at two
+  and 0.9926 at three or more. No definition of the statistic over the
+  cohort reproduces them -- binned by observation depth, by methylated-read
+  count or by predicted-read count, over the matched set, the full decoded
+  set, the depth-matched set, or either arm alone -- and the reproduced
+  values do not even run in the same direction (0.950, 0.987, 0.977). The
+  paragraph now carries the reproduced figures.
+
+  Two guard blind spots were closed on the way, because they stood between
+  these numbers and the check that is supposed to hold them:
+
+  - A dash between two numbers is a RANGE, not a minus sign. The manuscript
+    writes an interval as "0.9299--0.9511" (LaTeX's en dash) and as
+    "0.9299-0.9511" (Markdown), and the matcher read the dash as a sign,
+    so the upper bound of every range was a negative number and the guard
+    could not see it at all.
+  - A thousands-separated integer followed by a comma was invisible for the
+    same reason: the trailing lookahead treated the comma as part of the
+    number, so "3,396, an observation depth" never matched.
+
+  With those fixed, four more of the manuscript's rows are held to the
+  artifact that produced them, and the suite collects 1144 tests: 958 core
+  + 186 deep-learning, `pytest test/` collects 916, and the fast-path gate
+  collects 959 and yields 927 passed + 19 skipped + 13 deselected. The
+  reproduction driver gained the step that regenerates the new artifact
+  from the cohort cache.
+
+  **One gap remains open.** The CRAG control's graded-share table -- the
+  share of CpGs whose methylation estimate is graded, at each observation
+  depth, on the deep MspI library -- is produced by FinaleMe's
+  window-matrix step (`CpgMultiMetricsStatsV2`) and then by
+  `scripts/methylation_channel_diagnosis.py --matrices-dir`. Everything
+  that step needs is on the NAS: the BH01 BAM, the `CG_motif` CpG
+  bedgraph, the ENCODE mapability exclusion bed, the Jensen WGBS prior
+  bigwig and the hg19.2bit. The window matrix itself is not committed and
+  was not in the NAS, so the table is carried by
+  `docs/METHYLATION_PIPELINE.md` section 5.3, which names the command.
+  The companion table in section 5.1 -- the library contrast that gives
+  the 41x depth and the 1.43x CpG-end enrichment -- is already carried
+  by `results/methylation_library_check.json`.
+
 ### Fixed
 
 - **The ported spike-in LOD simulator detects nothing at any VAF, and its

@@ -1576,6 +1576,60 @@ TABLE_ROWS = [
     },
 ]
 
+# The FRAGMA paragraph's per-sample library statistics, held to the
+# cohort they are measured on. The rows below are the lines of the
+# manuscript's FRAGMA paragraph and of the protocol document that
+# carry those figures.
+TABLE_ROWS += [
+    {
+        "doc": 'paper/paper.tex',
+        "anchor": 'What survives the match is the \\emph{observation depth}',
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_obs_per_cpg', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_obs_per_cpg', 'max')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'max')),
+            ('fragma_per_sample_library_stats.json', ('mean_predicted_beta_by_observation_depth', 'as_run', '1')),
+            ('fragma_per_sample_library_stats.json', ('mean_predicted_beta_by_observation_depth', 'as_run', '2')),
+            ('fragma_per_sample_library_stats.json', ('mean_predicted_beta_by_observation_depth', 'as_run', '3_or_more')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": 'paper/paper.tex',
+        "anchor": 'The decisive observation is one sample',
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'n_matched_cpgs')),
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'mean_obs_per_cpg')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'max')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": 'docs/FRAGMA_ABLATION.md',
+        "anchor": "controls' 2,417-3,396, a mean methylation of 0.9355 against their",
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'max')),
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'mean_methylation')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": 'docs/FRAGMA_ABLATION.md',
+        "anchor": "0.9299-0.9511, an observation depth of 1.018 against the other cases' 1.430-2.353,",
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_methylation', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_methylation', 'max')),
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'mean_obs_per_cpg')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'max')),
+        ],
+        "forbidden": [],
+    },
+]
+
 # The manuscript's own tables and the sentences around them. Each entry
 # holds a row of `paper/paper.tex` to the artifact that produced it, so a
 # regeneration that moves one of these numbers fails the build instead of
@@ -1765,15 +1819,29 @@ def load(name: str, results_dir: str | None = None):
         return json.load(f)
 
 
+# A dash between two numbers is a RANGE, not a minus sign: the
+# manuscript writes an interval as "0.9299--0.9511" (LaTeX's en
+# dash) and as "0.9299-0.9511" (Markdown). Reading the dash as a
+# sign made the upper bound of every range a negative number --
+# "0.8731--1.0000" was read as -1.0000 -- so the guard could not
+# see the bound at all. A sign is only taken when the character
+# before the dash is not itself a dash.
 # Every decimal number in a text, with the precision it was written at.
-_NUMBER_RE = re.compile(r"(?<![\d.])[-−]?\d+\.\d+(?![\d])")
+_NUMBER_RE = re.compile(
+    r"(?<![\d.])(?:(?<![\d.\-−])[-−])?\d+\.\d+(?![\d])")
 # An integer written with a thousands separator, e.g. "103,863". A
 # count like this is written EXACTLY -- there is no rounding to allow
 # for -- so it is matched exactly rather than at a decimal precision.
 # Without this, a figure the documents quote in that form is invisible
 # to the guard: the decimal-only pattern skips it, so it could drift
+# A trailing comma is a sentence comma, not part of the number:
+# "3,396, an observation depth" is a count followed by a comma, and
+# the lookahead used to hide it. A comma only disqualifies the match
+# when a digit follows it, which is the case that matters -- the
+# prefix of a longer number.
 # freely while the guard stayed green.
-_THOUSANDS_RE = re.compile(r"(?<![\d.,])[-−]?\d{1,3}(?:,\d{3})+(?![\d,.])")
+_THOUSANDS_RE = re.compile(
+    r"(?<![\d.,])(?:(?<![\d.,\-−])[-−])?\d{1,3}(?:,\d{3})+(?!\d)(?![,]\d)")
 
 
 def numbers_in(text: str):

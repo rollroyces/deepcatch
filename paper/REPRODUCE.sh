@@ -205,6 +205,7 @@ ARTIFACTS=(
     real_tcga_validation.json
     decision_curve.json
     methylation_cohort_channel.json
+    fragma_per_sample_library_stats.json
     flare_motif_matrix_summary.json
     sens_at_spec_ce_n20.json
     ultraearly_readiness.json
@@ -254,7 +255,7 @@ fi
 
 echo
 echo "================================================================"
-echo "[1/15] Cross-study FinaleDB sweep — legacy (no GC correction)"
+echo "[1/16] Cross-study FinaleDB sweep — legacy (no GC correction)"
 echo "================================================================"
 # `--gc-correction` DEFAULTS TO ON, so a driver that passes no flag writes
 # the GC-corrected run into the legacy path. That silently replaced the
@@ -282,7 +283,7 @@ echo "      seeds: ${SEEDS[*]}"
 
 echo
 echo "================================================================"
-echo "[2/15] Cross-study FinaleDB sweep — GC-corrected (headline)"
+echo "[2/16] Cross-study FinaleDB sweep — GC-corrected (headline)"
 echo "================================================================"
 # `--include-screening` is deliberately OFF here. The committed
 # `results/per_cancer_sens_at_spec.json` was produced on the legacy
@@ -306,7 +307,7 @@ echo "================================================================"
 
 echo
 echo "================================================================"
-echo "[3/15] Cross-study FinaleDB sweep — with 4-mer end motifs"
+echo "[3/16] Cross-study FinaleDB sweep — with 4-mer end motifs"
 echo "================================================================"
 # The third tumor-naive benchmark: the same pipeline with the 256-dim
 # 4-mer end-motif vector added. Eight documents quote its pooled AUC,
@@ -346,7 +347,7 @@ echo
 echo "================================================================"
 echo
 echo "================================================================"
-echo "[4/15] FLARE 5'-end motif matrix (GSE317007)"
+echo "[4/16] FLARE 5'-end motif matrix (GSE317007)"
 echo "================================================================"
 # The manuscript's cross-validation of the fragmentomics channel against the
 # FLARE cohort quotes the AT-pure and CG-pure motif frequency ratios of the
@@ -356,7 +357,7 @@ echo "================================================================"
     --input "${REPO_ROOT}/validation/flare/gse317007_normalized_motifs_matrix.txt.gz" \
     --out   "${RESULTS_DIR}/flare_motif_matrix_summary.json"
 
-echo "[5/15] Shuffled-label null control"
+echo "[5/16] Shuffled-label null control"
 echo "================================================================"
 # Single seed (2), matching the committed artifact: the control is a sanity
 # check, and a second seed adds minutes without adding evidence.
@@ -368,7 +369,7 @@ echo "================================================================"
 
 echo
 echo "================================================================"
-echo "[6/15] Leave-one-study-out transfer (train on one publication)"
+echo "[6/16] Leave-one-study-out transfer (train on one publication)"
 echo "================================================================"
 "${PYTHON}" scripts/cross_study_loso.py \
     --features-dir "${FEATURES_DIR}" \
@@ -381,7 +382,7 @@ echo "================================================================"
 
 echo
 echo "================================================================"
-echo "[7/15] External validation on held-out public publications"
+echo "[7/16] External validation on held-out public publications"
 echo "================================================================"
 if [[ ! -d "${EXTERNAL_DIR}" ]]; then
     echo "[REPRODUCE] !! external cohort not found: ${EXTERNAL_DIR}" >&2
@@ -399,7 +400,7 @@ fi
 
 echo
 echo "================================================================"
-echo "[8/15] Fusion ablation (tumor-naive + mutation-informed)"
+echo "[8/16] Fusion ablation (tumor-naive + mutation-informed)"
 echo "================================================================"
 PYTHONPATH=src "${PYTHON}" src/fragmentomics/fusion_ablation.py \
     --features-dir "${FEATURES_DIR}" \
@@ -411,7 +412,7 @@ PYTHONPATH=src "${PYTHON}" src/fragmentomics/fusion_ablation.py \
 
 echo
 echo "================================================================"
-echo "[9/15] Regularized late fusion / Bayesian model averaging"
+echo "[9/16] Regularized late fusion / Bayesian model averaging"
 echo "================================================================"
 # The estimator that replaced the neural encoder, with the permuted-
 # label and arm-swap controls it is reported with. Ten documents quote
@@ -421,7 +422,7 @@ echo "================================================================"
 
 echo
 echo "================================================================"
-echo "[10/15] Decision curve (clinician-facing operating points)"
+echo "[10/16] Decision curve (clinician-facing operating points)"
 echo "================================================================"
 # The operating points RESULTS.md section 4 quotes. Same cohort, same
 # PCA (200 components) and the same five seeds as the decision curve
@@ -436,7 +437,7 @@ PYTHONPATH=src "${PYTHON}" src/fragmentomics/decision_curve_cli.py \
 
 echo
 echo "================================================================"
-echo "[11/15] Methylation channel (FinaleMe on real public fragments)"
+echo "[11/16] Methylation channel (FinaleMe on real public fragments)"
 echo "================================================================"
 # This step needs java, the FinaleMe 0.58 jar and the cached per-sample CpG
 # matrices. When any of those is missing the step is skipped and reported
@@ -466,7 +467,27 @@ fi
 
 echo
 echo "================================================================"
-echo "[12/15] Mutation-informed panel validation (real TCGA-LUAD mutations)"
+echo
+echo "================================================================"
+echo "[12/16] FRAGMA per-sample library statistics (31-sample cohort)"
+echo "================================================================"
+# The manuscript's FRAGMA paragraph quotes per-sample numbers: T99's matched
+# CpG count and observation depth, the arms' ranges, and the mean predicted
+# beta by observation depth. They are computed from the cohort cache -- the
+# same labels, cleavage profiles and decoded methylation the ablation reads
+# -- so this step needs no network and no new cohort.
+if [[ ! -d "${METHYLATION_DIR}/fragma/profiles" ]]; then
+    echo "[REPRODUCE] SKIP: the cleavage profiles are not under ${METHYLATION_DIR}"
+    echo "[REPRODUCE]       the reproduction check below will report the"
+    echo "[REPRODUCE]       artifact as NOT regenerated."
+else
+    "${PYTHON}" scripts/prepare_fragma_per_sample_library_stats.py \
+        --cohort-dir   "${METHYLATION_DIR}" \
+        --profiles-dir "${METHYLATION_DIR}/fragma/profiles" \
+        --out          "${RESULTS_DIR}/fragma_per_sample_library_stats.json"
+fi
+
+echo "[13/16] Mutation-informed panel validation (real TCGA-LUAD mutations)"
 echo "================================================================"
 # The panel-LLR AUC (0.921 at 0.1% ctDNA) is the first figure in the
 # preprint's abstract and the readiness verdict depends on it. It needs
@@ -491,7 +512,7 @@ fi
 
 echo
 echo "================================================================"
-echo "[13/15] Figures"
+echo "[14/16] Figures"
 echo "================================================================"
 "${PYTHON}" scripts/plot_figures.py \
     --results-dir "${RESULTS_DIR}" \
@@ -499,7 +520,7 @@ echo "================================================================"
 
 echo
 echo "================================================================"
-echo "[14/15] Acceptance floors"
+echo "[15/16] Acceptance floors"
 echo "================================================================"
 read_harm() {
     "${PYTHON}" -c "
@@ -535,7 +556,7 @@ fi
 
 echo
 echo "================================================================"
-echo "[15/15] Paired synthetic-plasma honest baseline"
+echo "[16/16] Paired synthetic-plasma honest baseline"
 echo "================================================================"
 # The methods paper's section 3.1 table quotes the paired-cohort benchmark
 # (20 patients x 2 arms, real TCGA-LUAD panel + real mutation-derived
@@ -656,6 +677,7 @@ echo "  ${RESULTS_DIR}/fusion_regularized_smoke.json"
 echo "  ${RESULTS_DIR}/real_tcga_validation.json"
 echo "  ${RESULTS_DIR}/decision_curve.json"
 echo "  ${RESULTS_DIR}/methylation_cohort_channel.json"
+echo "  ${RESULTS_DIR}/fragma_per_sample_library_stats.json"
 echo "  ${RESULTS_DIR}/flare_motif_matrix_summary.json"
 echo "  ${RESULTS_DIR}/ultraearly_readiness.json"
 echo "  ${RESULTS_DIR}/sens_at_spec_ce_n20.json"
