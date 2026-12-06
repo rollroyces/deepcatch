@@ -1806,6 +1806,96 @@ TABLE_ROWS += [
         ],
         "forbidden": [],
     },
+    # ── the CRAG BH01 depth control ──────────────────────────────────────
+    # The graded-share table is the manuscript's control that holds the
+    # library fixed and varies only the depth. It was read off a window
+    # matrix that no longer existed (the author's run was truncated), so
+    # the figures could not be reproduced from any file. They are now
+    # carried by results/crag_bh01_depth_control.json.
+    #
+    # The shares are written as FRACTIONS with three decimals, not as
+    # percentages: the guard reads a written number at the precision it
+    # carries and needs at least three decimals to identify a value, so
+    # "0.8%" cannot be pinned to anything.
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| CpGs whose methylation estimate is graded (share of those scored) |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '2')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '5')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '8')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '15')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": "at one observation per CpG",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/METHODS_PAPER.tex",
+        "anchor": "at one observation per CpG",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/METHODS_PAPER.md",
+        "anchor": "at one observation per CpG",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    # The companion library-contrast row of the same table: how deep the
+    # library is, and how many of its CpGs are scored at all. The median
+    # and the maximum are NOT pinned: the guard's matcher reads a decimal
+    # number or a thousands-separated integer, so a bare "18" or "34" is
+    # invisible to it, and writing them with a thousands separator would
+    # misstate them.
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| observations per CpG | 1.00 | 1.20 |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('library_control', 'observations_per_cpg', 'mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| CpGs with >= 2 observations |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('library_control', 'n_cpgs_with_at_least_2_observations')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| ... with a graded, non-zero boundary fraction |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('library_control', 'of_those_graded', 'boundary_fraction_min')),
+            ('crag_bh01_depth_control.json', ('library_control', 'of_those_graded', 'boundary_fraction_max')),
+        ],
+        "forbidden": [],
+    },
 ]
 
 

@@ -336,9 +336,10 @@ The work that has not been released yet goes here.
   reproduction driver gained the step that regenerates the new artifact
   from the cohort cache.
 
-  **One gap remains open.** The CRAG control's graded-share table -- the
-  share of CpGs whose methylation estimate is graded, at each observation
-  depth, on the deep MspI library -- is produced by FinaleMe's
+  **One gap remained open when this was written.** The CRAG control's
+  graded-share table -- the share of CpGs whose methylation estimate is
+  graded, at each observation depth, on the deep MspI library -- is
+  produced by FinaleMe's
   window-matrix step (`CpgMultiMetricsStatsV2`) and then by
   `scripts/methylation_channel_diagnosis.py --matrices-dir`. Everything
   that step needs is on the NAS: the BH01 BAM, the `CG_motif` CpG
@@ -349,6 +350,67 @@ The work that has not been released yet goes here.
   The companion table in section 5.1 -- the library contrast that gives
   the 41x depth and the 1.43x CpG-end enrichment -- is already carried
   by `results/methylation_library_check.json`.
+
+- **The CRAG depth control is now carried by an artifact, and the window
+  matrix it was read from is complete.** The manuscript's methylation
+  section quotes a control that holds the library fixed and varies only
+  the depth: on one genuinely MspI-digested library (CRAG BH01, Zenodo
+  6914806) the share of CpGs whose methylation estimate is graded rises
+  with the number of observations per CpG. `docs/METHYLATION_PIPELINE.md`
+  §5.3 carried the table, but no JSON artifact did -- and the window
+  matrix the table was read from was a *truncated* file. The author's run
+  was cut short after the first 44 kb of the window, so none of the
+  published figures could be reproduced from any file in the repository or
+  on the author's NAS. Three readings of what survives put the
+  one-observation share at 0.0058 (the truncated window matrix), 0.0074
+  (the truncated whole-chromosome matrix) and 0.008 (the figure as
+  published): the table was a number read off a file that no longer
+  exists.
+
+  `scripts/prepare_crag_window_matrix.sh` regenerates the window matrix
+  from the public CRAG BAM with FinaleMe's own `CpgMultiMetricsStatsV2`,
+  and `scripts/prepare_crag_depth_control.py` reads it -- with the
+  repository's own `read_matrix` and `depth_ablation`, so the numbers
+  here and the numbers in the diagnosis cannot drift apart -- into
+  `results/crag_bh01_depth_control.json`. The matrix is committed under
+  `validation/crag/` and its SHA-256 is recorded in the artifact, so the
+  table regenerates from the repository alone.
+
+  **The window is 500 kb, not 5 Mb, and the figures changed.** FinaleMe's
+  window-matrix step costs about 0.8 s per CpG in the ~30x-covered
+  region, because it re-reads the whole 16 kb index window for every CpG
+  it looks at, and the machine's throughput collapses when more than
+  five copies of it run at once: the 5 Mb window was a four-hour run.
+  The control is therefore measured on chr22:19,000,005-19,500,005
+  (8,173 CpGs covered), and the manuscript, the methods paper and the
+  pipeline document now name that window. The claim that the resolution
+  "rises monotonically" is now stated as a claim about the depths the
+  table quotes: the curve dips at the extreme tail, where only a
+  handful of CpGs reach that depth (534 at twenty-five observations, one
+  at thirty-four), so those points are noise rather than a reversal.
+
+  The reproduced graded shares are **0.005** at one observation per CpG,
+  **0.021** at three, **0.071** at ten and **0.158** at twenty-one, and
+  they replace the published ones in four documents. The library contrast
+  of §5.2 moves with them: **17.349** observations per CpG (median 18,
+  max 34), **8,157** CpGs with at least two observations, of which
+  **87.4%** carry a boundary fraction of exactly zero and **12.6%** are
+  graded.
+
+  Seven more table rows are held to the artifact: the §5.2 and §5.3 rows
+  of `docs/METHYLATION_PIPELINE.md` (four rows), and the paragraph that
+  quotes four of the shares, in `paper/paper.tex`, `paper/METHODS_PAPER.md`
+  and the LaTeX port generated from it (three). The shares are written as
+  fractions with three decimals because the guard cannot see a percentage
+  written to one decimal -- "0.8%" does not identify a value, and the
+  repository's convention is that a quoted benchmark figure carries at
+  least three. The suite collects **1151** tests now (965 core + 186
+  deep-learning, `pytest test/` collects 923), and the reproduction
+  driver gained the step that regenerates the new artifact from the
+  committed matrix. The methods manuscript's own measurements move with
+  the sentences that changed: the whole file reads 10,924 words and the
+  prose 9,333 (`paper/METHODS_PAPER_STATUS.md`).
+
 
 ### Fixed
 

@@ -1,0 +1,253 @@
+{
+  "sample": "BH01",
+  "library": {
+    "name": "CRAG BH01 (Zenodo 6914806), a healthy donor",
+    "assay": "MspI-digested (deep, untrimmed) cfDNA library",
+    "note": "the deep CRAG samples are publication 6, i.e. the DeepCatch training cohort, so this is a feasibility control and not an independent validation"
+  },
+  "window": {
+    "chrom": "chr22",
+    "start": 19000005,
+    "end": 19500005,
+    "n_cpgs_in_window": 8197,
+    "n_cpgs_covered": 8173,
+    "first_cpg": 19000005,
+    "last_cpg": 19499891
+  },
+  "matrix": {
+    "path": "validation/crag/BH01.chr22_matrix.txt.gz",
+    "sha256": "47e1e45c0b01ba093b56ef374d6631987a31be70e8d270018dbf4ec90f71a160",
+    "n_observations": 141793,
+    "n_cpgs": 8173,
+    "truncated": false
+  },
+  "graded_share_by_depth": {
+    "1": 0.00538,
+    "2": 0.01263,
+    "3": 0.02107,
+    "4": 0.02752,
+    "5": 0.03347,
+    "6": 0.03996,
+    "7": 0.04781,
+    "8": 0.05532,
+    "9": 0.06257,
+    "10": 0.07126,
+    "11": 0.08161,
+    "12": 0.09097,
+    "13": 0.09868,
+    "14": 0.1048,
+    "15": 0.11207,
+    "16": 0.11893,
+    "17": 0.12692,
+    "18": 0.13685,
+    "19": 0.14745,
+    "20": 0.15192,
+    "21": 0.15783,
+    "22": 0.16657,
+    "23": 0.17831,
+    "24": 0.17455,
+    "25": 0.1779,
+    "26": 0.18452,
+    "27": 0.23232,
+    "28": 0.24038,
+    "29": 0.2037,
+    "30": 0.30435,
+    "31": 0.09091,
+    "32": 0.25,
+    "33": 0.0,
+    "34": 0.0
+  },
+  "depth_ablation": {
+    "1": {
+      "cpgs_scored": 8173,
+      "cpgs_with_non_zero_boundary_fraction": 44,
+      "fraction_graded": 0.00538
+    },
+    "2": {
+      "cpgs_scored": 8157,
+      "cpgs_with_non_zero_boundary_fraction": 103,
+      "fraction_graded": 0.01263
+    },
+    "3": {
+      "cpgs_scored": 8115,
+      "cpgs_with_non_zero_boundary_fraction": 171,
+      "fraction_graded": 0.02107
+    },
+    "4": {
+      "cpgs_scored": 8068,
+      "cpgs_with_non_zero_boundary_fraction": 222,
+      "fraction_graded": 0.02752
+    },
+    "5": {
+      "cpgs_scored": 8008,
+      "cpgs_with_non_zero_boundary_fraction": 268,
+      "fraction_graded": 0.03347
+    },
+    "6": {
+      "cpgs_scored": 7908,
+      "cpgs_with_non_zero_boundary_fraction": 316,
+      "fraction_graded": 0.03996
+    },
+    "7": {
+      "cpgs_scored": 7780,
+      "cpgs_with_non_zero_boundary_fraction": 372,
+      "fraction_graded": 0.04781
+    },
+    "8": {
+      "cpgs_scored": 7665,
+      "cpgs_with_non_zero_boundary_fraction": 424,
+      "fraction_graded": 0.05532
+    },
+    "9": {
+      "cpgs_scored": 7527,
+      "cpgs_with_non_zero_boundary_fraction": 471,
+      "fraction_graded": 0.06257
+    },
+    "10": {
+      "cpgs_scored": 7325,
+      "cpgs_with_non_zero_boundary_fraction": 522,
+      "fraction_graded": 0.07126
+    },
+    "11": {
+      "cpgs_scored": 7119,
+      "cpgs_with_non_zero_boundary_fraction": 581,
+      "fraction_graded": 0.08161
+    },
+    "12": {
+      "cpgs_scored": 6947,
+      "cpgs_with_non_zero_boundary_fraction": 632,
+      "fraction_graded": 0.09097
+    },
+    "13": {
+      "cpgs_scored": 6719,
+      "cpgs_with_non_zero_boundary_fraction": 663,
+      "fraction_graded": 0.09868
+    },
+    "14": {
+      "cpgs_scored": 6422,
+      "cpgs_with_non_zero_boundary_fraction": 673,
+      "fraction_graded": 0.1048
+    },
+    "15": {
+      "cpgs_scored": 6112,
+      "cpgs_with_non_zero_boundary_fraction": 685,
+      "fraction_graded": 0.11207
+    },
+    "16": {
+      "cpgs_scored": 5667,
+      "cpgs_with_non_zero_boundary_fraction": 674,
+      "fraction_graded": 0.11893
+    },
+    "17": {
+      "cpgs_scored": 5145,
+      "cpgs_with_non_zero_boundary_fraction": 653,
+      "fraction_graded": 0.12692
+    },
+    "18": {
+      "cpgs_scored": 4516,
+      "cpgs_with_non_zero_boundary_fraction": 618,
+      "fraction_graded": 0.13685
+    },
+    "19": {
+      "cpgs_scored": 3825,
+      "cpgs_with_non_zero_boundary_fraction": 564,
+      "fraction_graded": 0.14745
+    },
+    "20": {
+      "cpgs_scored": 3120,
+      "cpgs_with_non_zero_boundary_fraction": 474,
+      "fraction_graded": 0.15192
+    },
+    "21": {
+      "cpgs_scored": 2395,
+      "cpgs_with_non_zero_boundary_fraction": 378,
+      "fraction_graded": 0.15783
+    },
+    "22": {
+      "cpgs_scored": 1771,
+      "cpgs_with_non_zero_boundary_fraction": 295,
+      "fraction_graded": 0.16657
+    },
+    "23": {
+      "cpgs_scored": 1217,
+      "cpgs_with_non_zero_boundary_fraction": 217,
+      "fraction_graded": 0.17831
+    },
+    "24": {
+      "cpgs_scored": 825,
+      "cpgs_with_non_zero_boundary_fraction": 144,
+      "fraction_graded": 0.17455
+    },
+    "25": {
+      "cpgs_scored": 534,
+      "cpgs_with_non_zero_boundary_fraction": 95,
+      "fraction_graded": 0.1779
+    },
+    "26": {
+      "cpgs_scored": 336,
+      "cpgs_with_non_zero_boundary_fraction": 62,
+      "fraction_graded": 0.18452
+    },
+    "27": {
+      "cpgs_scored": 198,
+      "cpgs_with_non_zero_boundary_fraction": 46,
+      "fraction_graded": 0.23232
+    },
+    "28": {
+      "cpgs_scored": 104,
+      "cpgs_with_non_zero_boundary_fraction": 25,
+      "fraction_graded": 0.24038
+    },
+    "29": {
+      "cpgs_scored": 54,
+      "cpgs_with_non_zero_boundary_fraction": 11,
+      "fraction_graded": 0.2037
+    },
+    "30": {
+      "cpgs_scored": 23,
+      "cpgs_with_non_zero_boundary_fraction": 7,
+      "fraction_graded": 0.30435
+    },
+    "31": {
+      "cpgs_scored": 11,
+      "cpgs_with_non_zero_boundary_fraction": 1,
+      "fraction_graded": 0.09091
+    },
+    "32": {
+      "cpgs_scored": 4,
+      "cpgs_with_non_zero_boundary_fraction": 1,
+      "fraction_graded": 0.25
+    },
+    "33": {
+      "cpgs_scored": 2,
+      "cpgs_with_non_zero_boundary_fraction": 0,
+      "fraction_graded": 0.0
+    },
+    "34": {
+      "cpgs_scored": 1,
+      "cpgs_with_non_zero_boundary_fraction": 0,
+      "fraction_graded": 0.0
+    }
+  },
+  "library_control": {
+    "observations_per_cpg": {
+      "mean": 17.349,
+      "median": 18,
+      "max": 34
+    },
+    "n_cpgs": 8173,
+    "n_cpgs_with_at_least_2_observations": 8157,
+    "of_those_boundary_fraction_exactly_zero": {
+      "n": 7126,
+      "share": 0.87361
+    },
+    "of_those_graded": {
+      "n": 1031,
+      "share": 0.12639,
+      "boundary_fraction_min": 0.03125,
+      "boundary_fraction_max": 0.33333
+    },
+    "note": "graded means the CpG's boundary fraction is not a constant zero, i.e. the estimate carries information about whether that CpG was cut out of the library"
+  },
+  "method": "read_matrix and depth_ablation from scripts/methylation_channel_diagnosis.py; the matrix is regenerated by scripts/prepare_crag_window_matrix.sh from the public CRAG BAM with FinaleMe's CpgMultiMetricsStatsV2"
+}
