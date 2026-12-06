@@ -109,11 +109,15 @@ def per_specificity_table(y_true: np.ndarray, y_score: np.ndarray,
         specificities = [0.80, 0.85, 0.90, 0.95, 0.98, 0.99]
     fpr, tpr, thr = roc_curve(y_true, y_score)
     # fpr = 1 - specificity; we want sens at >= specified specificity,
-    # so read where fpr <= 1 - specificity.
+    # so read where fpr <= 1 - specificity. The small tolerance keeps an
+    # ROC point that sits exactly on the target: 1.0 - 0.90 is
+    # 0.09999999999999998 in floating point, so fpr == 0.1 would
+    # otherwise be skipped (same reading as
+    # src/per_cancer_sens_at_spec._read_sens_at_spec).
     out: list[dict] = []
     for sp in specificities:
         target_fpr = 1.0 - sp
-        idx = np.where(fpr <= target_fpr)[0]
+        idx = np.where(fpr <= target_fpr + 1e-12)[0]
         if len(idx):
             sens = float(tpr[idx[-1]])
             op_thr = float(thr[idx[-1]])
