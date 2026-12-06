@@ -62,6 +62,12 @@ results/*.png
 results/*.csv
 results/*.tsv
 results/*.h5
+# The transient files the cohort tests write into results/ while they
+# run. They carry the process id in their names, so two runs cannot
+# collide, but a run that is interrupted leaves them behind -- and an
+# untracked file in a tracked directory is one `git add -A` away from
+# being committed.
+results/_tmp_*
 # The FRAGMA cleavage profiles: one .npz per sample per chromosome, and
 # they are large enough that a stray one would be a silent repository
 # bloat.
