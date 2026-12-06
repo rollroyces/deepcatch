@@ -225,6 +225,23 @@ QUOTED_NUMBERS.append((
 # the deprecated v1.0 draft, the dated status note) are excluded, because
 # naming them would require them to keep quoting figures forever.
 EXTRA_DOCS_ENTRIES = [
+    # The low-cost triage layer's write-up quotes three of this
+    # repository's benchmark figures -- the cross-study pooled AUC, the
+    # naive-average sensitivity at the 99% threshold, and the LR-fusion
+    # sensitivity at the same threshold -- while arguing that a cheap
+    # blood panel is not a replacement for the cfDNA channel. Naming the
+    # documents is what holds them to those numbers: if the artifacts are
+    # regenerated and the figures move, these write-ups have to move
+    # with them.
+    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
+        "docs/TRIAGE_PANEL.md",
+    ]),
+    (("decision_curve.json", 'decision curve naive_average @0.99 threshold'), [
+        "docs/TRIAGE_PANEL.md",
+    ]),
+    (("fusion_ablation_isotonic.json", 'fusion lr_fusion sens_at_99'), [
+        "docs/TRIAGE_PANEL.md",
+    ]),
     (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), [
         "docs/FRAGMA_ABLATION_PLAN.md",
     ]),
@@ -642,6 +659,14 @@ QUOTED_SPECIAL = [
      "paper/paper.tex"),
     ("fusion_ablation_isotonic.json", "naive_average",
      "docs/FRAGMA_ABLATION_PLAN.md"),
+    # The low-cost triage write-up quotes the decision curve's operating
+    # threshold and the fusion's sensitivity at 99% specificity while
+    # arguing that a cheap blood panel is not a replacement for the
+    # cfDNA channel. Naming it is what holds it to those numbers.
+    ("decision_curve.json", "decision curve naive_average @0.99 threshold",
+     "docs/TRIAGE_PANEL.md"),
+    ("fusion_ablation_isotonic.json", "fusion lr_fusion sens_at_99",
+     "docs/TRIAGE_PANEL.md"),
 ]
 
 # Every document that quotes a transfer direction or an in-domain
@@ -1576,6 +1601,330 @@ TABLE_ROWS = [
     },
 ]
 
+# The FRAGMA paragraph's per-sample library statistics, held to the
+# cohort they are measured on. The rows below are the lines of the
+# manuscript's FRAGMA paragraph and of the protocol document that
+# carry those figures.
+TABLE_ROWS += [
+    {
+        "doc": 'paper/paper.tex',
+        "anchor": 'What survives the match is the \\emph{observation depth}',
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_obs_per_cpg', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_obs_per_cpg', 'max')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'max')),
+            ('fragma_per_sample_library_stats.json', ('mean_predicted_beta_by_observation_depth', 'as_run', '1')),
+            ('fragma_per_sample_library_stats.json', ('mean_predicted_beta_by_observation_depth', 'as_run', '2')),
+            ('fragma_per_sample_library_stats.json', ('mean_predicted_beta_by_observation_depth', 'as_run', '3_or_more')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": 'paper/paper.tex',
+        "anchor": 'The decisive observation is one sample',
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'n_matched_cpgs')),
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'mean_obs_per_cpg')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'max')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": 'docs/FRAGMA_ABLATION.md',
+        "anchor": "controls' 2,417-3,396, a mean methylation of 0.9355 against their",
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'n_matched_cpgs', 'max')),
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'mean_methylation')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": 'docs/FRAGMA_ABLATION.md',
+        "anchor": "0.9299-0.9511, an observation depth of 1.018 against the other cases' 1.430-2.353,",
+        "required": [
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_methylation', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'controls', 'mean_methylation', 'max')),
+            ('fragma_per_sample_library_stats.json', ('per_sample', 'T99', 'mean_obs_per_cpg')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'min')),
+            ('fragma_per_sample_library_stats.json', ('arms', 'cases_excluding_T99', 'mean_obs_per_cpg', 'max')),
+        ],
+        "forbidden": [],
+    },
+]
+
+# The manuscript's own tables and the sentences around them. Each entry
+# holds a row of `paper/paper.tex` to the artifact that produced it, so a
+# regeneration that moves one of these numbers fails the build instead of
+# leaving the paper wrong. The anchor is the row's own text, so the check
+# finds the same line a reader does.
+TABLE_ROWS += [
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'AUC 0.9884',
+        "required": [
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_95_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_99_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_fisher', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_strand', '0.001', 'auc')),
+            ('fusion_ablation_isotonic.json', ('per_strategy', 'mutation_only', 'auc_mean')),
+            ('fusion_ablation_isotonic.json', ('per_strategy', 'naive_average', 'auc_mean')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '7', 'auc')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '1', 'auc')),
+            ('external_validation_finaledb.json', ('pooled_external_auc_matched_publications_only', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '0.9210} & \\textbf{0.8340} & \\textbf{0.8310}',
+        "required": [
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_95_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.001', 'sens_at_99_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_fisher', '0.001', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_strand', '0.001', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '0.5\\% & 0.9995 & 0.9965 & 0.9955',
+        "required": [
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.005', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.005', 'sens_at_95_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_llr', '0.005', 'sens_at_99_spec')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_fisher', '0.005', 'auc')),
+            ('real_tcga_validation.json', ('panel_metric', 'panel_strand', '0.005', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '2$\\times10^{-3}$ & 5,000$\\times$ & 0.9210 & 0.770',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '2$\\times10^{-3}$ & 50,000$\\times$ & 0.9975 & 0.990',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.002', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-3}$ & 5,000$\\times$ & 0.9590 & 0.890',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-3}$ & 50,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.001', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '\\textbf{1$\\times10^{-4}$} & \\textbf{5,000$\\times$} & \\textbf{0.9980}',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-4}$ & 50,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.0001', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-5}$ & 5,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '5000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '5000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": '1$\\times10^{-5}$ & 50,000$\\times$ & 1.0000 & 1.000',
+        "required": [
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '50000', 'auc')),
+            ('real_tcga_validation.json', ('sweep_metric', '0.00001', '50000', 'sens_at_95_spec')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'Held-out whole-genome study (publication 7)',
+        "required": [
+            ('external_validation_finaledb.json', ('per_publication_auc', '7', 'auc')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '7', 'ci_lo')),
+            ('external_validation_finaledb.json', ('per_publication_auc', '1', 'auc')),
+            ('external_validation_finaledb.json', ('per_disease_auc', 'Breast cancer', 'auc')),
+            ('external_validation_finaledb.json', ('per_disease_auc', 'Prostate cancer', 'auc')),
+            ('external_validation_finaledb.json', ('pooled_external_auc_matched_publications_only', 'auc')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'The decoded beta summary separates the two arms with leave-one-out AUC',
+        "required": [
+            ('methylation_cohort_channel.json', ('beta_summary_auc_loo',)),
+            ('methylation_cohort_channel.json', ('cpgs_covered_only_auc_loo',)),
+            ('methylation_cohort_channel.json', ('obs_per_cpg_only_auc_loo',)),
+            ('methylation_cohort_channel.json', ('common_cpg_set', 'per_cpg_test', 'n_cpgs_tested')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'harmonised pipeline (0.9684)',
+        "required": [
+            ('cross_study_finallydb_gc_corrected.json', ('pooled', 'harmonized', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'per-publication z-score harmonisation (0.9567)',
+        "required": [
+            ('cross_study_finallydb_gc_corrected.json', ('pooled', 'no_harmonize', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'and gives 0.9770',
+        "required": [
+            ('cross_study_finallydb.json', ('pooled', 'harmonized', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'CG-rich depletion (CG ratio 0.034)',
+        "required": [
+            ('flare_motif_matrix_summary.json', ('ratios', 'cg_ratio_mean')),
+            ('flare_motif_matrix_summary.json', ('ratios', 'at_ratio_mean')),
+        ],
+        "forbidden": [],
+    },
+    # ── the CRAG BH01 depth control ──────────────────────────────────────
+    # The graded-share table is the manuscript's control that holds the
+    # library fixed and varies only the depth. It was read off a window
+    # matrix that no longer existed (the author's run was truncated), so
+    # the figures could not be reproduced from any file. They are now
+    # carried by results/crag_bh01_depth_control.json.
+    #
+    # The shares are written as FRACTIONS with three decimals, not as
+    # percentages: the guard reads a written number at the precision it
+    # carries and needs at least three decimals to identify a value, so
+    # "0.8%" cannot be pinned to anything.
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| CpGs whose methylation estimate is graded (share of those scored) |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '2')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '5')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '8')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '15')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": "at one observation per CpG",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/METHODS_PAPER.tex",
+        "anchor": "at one observation per CpG",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/METHODS_PAPER.md",
+        "anchor": "at one observation per CpG",
+        "required": [
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '1')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '3')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '10')),
+            ('crag_bh01_depth_control.json', ('graded_share_by_depth', '21')),
+        ],
+        "forbidden": [],
+    },
+    # The companion library-contrast row of the same table: how deep the
+    # library is, and how many of its CpGs are scored at all. The median
+    # and the maximum are NOT pinned: the guard's matcher reads a decimal
+    # number or a thousands-separated integer, so a bare "18" or "34" is
+    # invisible to it, and writing them with a thousands separator would
+    # misstate them.
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| observations per CpG | 1.00 | 1.20 |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('library_control', 'observations_per_cpg', 'mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| CpGs with >= 2 observations |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('library_control', 'n_cpgs_with_at_least_2_observations')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "docs/METHYLATION_PIPELINE.md",
+        "anchor": "| ... with a graded, non-zero boundary fraction |",
+        "required": [
+            ('crag_bh01_depth_control.json', ('library_control', 'of_those_graded', 'boundary_fraction_min')),
+            ('crag_bh01_depth_control.json', ('library_control', 'of_those_graded', 'boundary_fraction_max')),
+        ],
+        "forbidden": [],
+    },
+]
+
+
+
 
 def load(name: str, results_dir: str | None = None):
     path = os.path.join(results_dir or RESULTS_DIR, name)
@@ -1585,15 +1934,29 @@ def load(name: str, results_dir: str | None = None):
         return json.load(f)
 
 
+# A dash between two numbers is a RANGE, not a minus sign: the
+# manuscript writes an interval as "0.9299--0.9511" (LaTeX's en
+# dash) and as "0.9299-0.9511" (Markdown). Reading the dash as a
+# sign made the upper bound of every range a negative number --
+# "0.8731--1.0000" was read as -1.0000 -- so the guard could not
+# see the bound at all. A sign is only taken when the character
+# before the dash is not itself a dash.
 # Every decimal number in a text, with the precision it was written at.
-_NUMBER_RE = re.compile(r"(?<![\d.])[-−]?\d+\.\d+(?![\d])")
+_NUMBER_RE = re.compile(
+    r"(?<![\d.])(?:(?<![\d.\-−])[-−])?\d+\.\d+(?![\d])")
 # An integer written with a thousands separator, e.g. "103,863". A
 # count like this is written EXACTLY -- there is no rounding to allow
 # for -- so it is matched exactly rather than at a decimal precision.
 # Without this, a figure the documents quote in that form is invisible
 # to the guard: the decimal-only pattern skips it, so it could drift
+# A trailing comma is a sentence comma, not part of the number:
+# "3,396, an observation depth" is a count followed by a comma, and
+# the lookahead used to hide it. A comma only disqualifies the match
+# when a digit follows it, which is the case that matters -- the
+# prefix of a longer number.
 # freely while the guard stayed green.
-_THOUSANDS_RE = re.compile(r"(?<![\d.,])[-−]?\d{1,3}(?:,\d{3})+(?![\d,.])")
+_THOUSANDS_RE = re.compile(
+    r"(?<![\d.,])(?:(?<![\d.,\-−])[-−])?\d{1,3}(?:,\d{3})+(?!\d)(?![,]\d)")
 
 
 def numbers_in(text: str):
@@ -1674,6 +2037,34 @@ def dig(artifact, path):
     return node
 
 
+def panel_metric(artifact, method, tumor_fraction, metric):
+    """The panel-detection mean for one (method, tumour fraction, metric).
+
+    The artifact holds the panel detection as a list of rows -- one per
+    (tumour fraction, metric) -- so a plain key walk cannot reach a cell
+    of the manuscript's Table 1. The ``panel_metric`` prefix keeps this
+    apart from the index-based paths the older rows use.
+    """
+    for row in artifact["panel_detection"][method]:
+        if (abs(float(row["tumor_fraction"]) - float(tumor_fraction)) < 1e-12
+                and row["metric"] == metric):
+            return float(row["mean"])
+    raise KeyError(f"no {metric} for {method} at {tumor_fraction}")
+
+
+def sweep_metric(artifact, bg_error_rate, depth, metric):
+    """One cell of the ultra-early assay sweep.
+
+    The sweep is a list of rows keyed by (background error rate, depth),
+    and the manuscript's Table 2 is that list printed.
+    """
+    for row in artifact["ultraearly_sweep"]["sweep"]:
+        if (abs(float(row["bg_error_rate"]) - float(bg_error_rate)) < 1e-12
+                and int(row["depth"]) == int(depth)):
+            return float(row[metric])
+    raise KeyError(f"no sweep cell at error {bg_error_rate} and depth {depth}")
+
+
 def dig_number(artifact, path):
     """Resolve a path to a number, including the fusion per_strategy shape.
 
@@ -1690,6 +2081,10 @@ def dig_number(artifact, path):
     """
     if len(path) == 2 and path[0] == "__literal__":
         return float(path[1])
+    if len(path) == 4 and path[0] == "panel_metric":
+        return panel_metric(artifact, path[1], path[2], path[3])
+    if len(path) == 4 and path[0] == "sweep_metric":
+        return sweep_metric(artifact, path[1], path[2], path[3])
     if (len(path) == 3 and path[0] == "per_strategy"):
         if path[2] == "auc_mean":
             return fusion_strategy_metric(artifact, path[1], "auc")

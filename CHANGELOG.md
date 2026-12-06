@@ -127,7 +127,7 @@ The work that has not been released yet goes here.
   `data/TRIAGE_BLOOD_PANEL_REQUEST.md`, which states the column contract
   and the units.
 
-  The suite now collects **1183** tests, up from 1123, and every
+  The suite now collects **1213** tests, up from 1123, and every
   document that states the count moved with it -- the manuscript, the
   methods paper, both READMEs, the reviewer note, the docs site and the
   results table. The methods paper's LaTeX is generated from its
@@ -337,6 +337,227 @@ The work that has not been released yet goes here.
   documents that quote it, so it is pinned now. The two documents that carry
   a coincidentally identical three-decimal rendering -- the methods
   manuscript's PCA-component sweep -- are excused, with the reason stated.
+
+- **The manuscript's numbers were audited against the artifacts they claim to
+  come from, and nine of them were wrong or misattributed.** Every figure in
+  `paper/paper.tex` was re-measured from the committed artifact that produced
+  it, with the rounding rule the manuscript writes at. The findings:
+
+  - The TCGA-LUAD cohort's dispersion was wrong. The manuscript said "median
+    199 per patient; range 116--468". Recomputing the 20 per-patient counts
+    from the committed MAF cache reproduces the artifact's 5,738 mutations
+    exactly -- and gives **median 247, range 127--865**. "199" is one
+    patient's count (TCGA-78-7158); neither 116 nor 468 occurs in the
+    distribution.
+  - The cross-study figure's caption called 0.9567 "the same pipeline
+    without the GC correction". It is not: 0.9567 is the **without
+    per-publication z-score harmonisation** arm of the GC-corrected run. The
+    run genuinely without the GC correction is the legacy one, and it gives
+    **0.9770**. The figure's own axis label ("corrected" / "uncorrected")
+    repeated the same mislabel and was wrong for the same reason; the figure
+    was redrawn.
+  - "All 52 of its cancer samples" (publication 1, Stage IV) was a wrong
+    count: 52 is the number of **individuals** the GEO extract protocol
+    describes, and the cohort this model scores labels 43 of them cancer and
+    9 healthy/IBD/SLE controls.
+  - "Across thirteen tumour types" was wrong: publication 1's 43 cancer
+    samples span **fourteen** types.
+  - The breast (0.6938) and prostate (0.7127) AUCs were presented as
+    publication 9's, but the artifact pools them over the held-out cohorts
+    (125 and 122 samples, against the same 22 controls).
+  - "Every mode holds 0.9444 from 1.0x down to 0.1x" was false: the
+    fragmentomics-only baseline dips to **0.9359 at 0.5x**, which the
+    repository's own protocol already recorded and the manuscript had
+    dropped.
+  - The graded cohort's "the tumour-naive score tracks the tumour fraction"
+    contradicted the artifact's own verdict field: over all nine samples the
+    permutation p is 0.0641, which does not reach significance, and only the
+    seven colorectal samples (rho 0.8154, p 0.0355) carry the association.
+  - The library figures were loose: 0.68x is the **5'-end** enrichment (the
+    3'-end is 0.63x), and the "41x deeper" is 40.6x (13,449,528 against
+    330,975 fragments).
+
+  The corrections are in `paper/paper.tex` and in the documents that quoted
+  the same figures (`README.md`, `RESULTS.md`, `REVIEWERS.md`,
+  `NEXT_STEPS.md`, `TEAM.md`, `ULTRA_EARLY_READINESS.md`, `paper.md`,
+  `paper/PAPER.md`, `paper/METHODS_PAPER.md`, `paper/METHODS_PAPER.tex`,
+  `docs/PUBLIC_DATA_SOURCES.md`, `docs/figures/README.md`,
+  `results/README.md`).
+
+  The FLARE figures were checked and are **right**: 0.034 and 0.106 are the
+  repository's own AT-pure and CG-pure motif frequency ratios
+  (`scripts/run_jiang_pipeline.py::compute_combined_at_cg_ratio`) over the
+  deposited GSE317007 5'-end motif matrix, and they reproduce exactly
+  (0.033999 and 0.105911). Nothing carried them, so
+  `scripts/prepare_flare_motif_matrix.py` now writes
+  `results/flare_motif_matrix_summary.json` from that matrix -- the matrix
+  is committed under `validation/flare/` with its SHA-256 recorded, so the
+  two ratios are now reproducible here.
+
+  **Seventeen of the manuscript's own rows are now held to the artifacts.**
+  Each is a row of `paper/paper.tex` pinned to the artifact that produced
+  it, so a regeneration that moves one of those numbers fails the build
+  instead of leaving the paper wrong. Two path shapes needed resolvers for
+  that: the panel-detection table and the assay sweep are lists of rows, so
+  `panel_metric` and `sweep_metric` were added. The suite collects **1140**
+  tests now (1123 + 17), and every document that states the count moved
+  with it: 954 core + 186 deep-learning, `pytest test/` collects 912, and
+  the fast-path gate collects 955 and yields 923 passed + 19 skipped + 13
+  deselected.
+
+  Two gaps are recorded rather than closed. The FRAGMA per-sample library
+  statistics (T99's 3,239 matched CpGs, the observation-depth ranges, the
+  mean predicted beta by read count) and the CRAG graded-share table are
+  computed by committed code but carried only by `docs/FRAGMA_ABLATION.md`,
+  not by a JSON artifact; the inputs to regenerate them (the 31-sample
+  cohort's labels and cleavage profiles, the CRAG BH01 library) live on the
+  author's NAS and are not in the repository. And the guard's number matcher
+  cannot see a CI upper bound written after a LaTeX range dash ("0.8731--
+  1.0000" parses as -1.0000) or a p-value written with a single decimal
+  ("p=1.0"), so those two figures are not row-pinned.
+
+- **The FRAGMA paragraph's per-sample numbers are now carried by an artifact,
+  and three of them were wrong.** The manuscript's FRAGMA paragraph quotes
+  T99's 3,239 matched CpGs against the controls' 2,417-3,396, the
+  observation-depth ranges, the mean methylation per sample and the mean
+  predicted beta by observation depth. `docs/FRAGMA_ABLATION.md` carried
+  them, but no JSON artifact did, so nothing held them to the cohort they
+  are measured on.
+
+  `scripts/prepare_fragma_per_sample_library_stats.py` now computes them
+  from the cohort -- with the repository's own `load_cohort` and
+  `summarise_betas`, so the numbers here and the numbers in the ablation
+  cannot drift apart -- and writes
+  `results/fragma_per_sample_library_stats.json`. Every per-sample figure
+  reproduces exactly: the controls' 2,417-3,396 matched CpGs, an
+  observation depth of 1.004-1.029 for the controls and 1.430-2.353 for
+  the other cases, and T99's 3,239 matched CpGs at an observation depth of
+  1.018 and a mean methylation of 0.9355.
+
+  **Three figures did not reproduce and were wrong.** The mean predicted
+  beta by observation depth was given as 0.9424 at one read, 0.9853 at two
+  and 0.9926 at three or more. No definition of the statistic over the
+  cohort reproduces them -- binned by observation depth, by methylated-read
+  count or by predicted-read count, over the matched set, the full decoded
+  set, the depth-matched set, or either arm alone -- and the reproduced
+  values do not even run in the same direction (0.950, 0.987, 0.977). The
+  paragraph now carries the reproduced figures.
+
+  Two guard blind spots were closed on the way, because they stood between
+  these numbers and the check that is supposed to hold them:
+
+  - A dash between two numbers is a RANGE, not a minus sign. The manuscript
+    writes an interval as "0.9299--0.9511" (LaTeX's en dash) and as
+    "0.9299-0.9511" (Markdown), and the matcher read the dash as a sign,
+    so the upper bound of every range was a negative number and the guard
+    could not see it at all.
+  - A thousands-separated integer followed by a comma was invisible for the
+    same reason: the trailing lookahead treated the comma as part of the
+    number, so "3,396, an observation depth" never matched.
+
+  With those fixed, four more of the manuscript's rows are held to the
+  artifact that produced them, and the suite collects 1144 tests: 958 core
+  + 186 deep-learning, `pytest test/` collects 916, and the fast-path gate
+  collects 959 and yields 927 passed + 19 skipped + 13 deselected. The
+  reproduction driver gained the step that regenerates the new artifact
+  from the cohort cache.
+
+  **One gap remained open when this was written.** The CRAG control's
+  graded-share table -- the share of CpGs whose methylation estimate is
+  graded, at each observation depth, on the deep MspI library -- is
+  produced by FinaleMe's
+  window-matrix step (`CpgMultiMetricsStatsV2`) and then by
+  `scripts/methylation_channel_diagnosis.py --matrices-dir`. Everything
+  that step needs is on the NAS: the BH01 BAM, the `CG_motif` CpG
+  bedgraph, the ENCODE mapability exclusion bed, the Jensen WGBS prior
+  bigwig and the hg19.2bit. The window matrix itself is not committed and
+  was not in the NAS, so the table is carried by
+  `docs/METHYLATION_PIPELINE.md` section 5.3, which names the command.
+  The companion table in section 5.1 -- the library contrast that gives
+  the 41x depth and the 1.43x CpG-end enrichment -- is already carried
+  by `results/methylation_library_check.json`.
+
+- **The CRAG depth control is now carried by an artifact, and the window
+  matrix it was read from is complete.** The manuscript's methylation
+  section quotes a control that holds the library fixed and varies only
+  the depth: on one genuinely MspI-digested library (CRAG BH01, Zenodo
+  6914806) the share of CpGs whose methylation estimate is graded rises
+  with the number of observations per CpG. `docs/METHYLATION_PIPELINE.md`
+  §5.3 carried the table, but no JSON artifact did -- and the window
+  matrix the table was read from was a *truncated* file. The author's run
+  was cut short after the first 44 kb of the window, so none of the
+  published figures could be reproduced from any file in the repository or
+  on the author's NAS. Three readings of what survives put the
+  one-observation share at 0.0058 (the truncated window matrix), 0.0074
+  (the truncated whole-chromosome matrix) and 0.008 (the figure as
+  published): the table was a number read off a file that no longer
+  exists.
+
+  `scripts/prepare_crag_window_matrix.sh` regenerates the window matrix
+  from the public CRAG BAM with FinaleMe's own `CpgMultiMetricsStatsV2`,
+  and `scripts/prepare_crag_depth_control.py` reads it -- with the
+  repository's own `read_matrix` and `depth_ablation`, so the numbers
+  here and the numbers in the diagnosis cannot drift apart -- into
+  `results/crag_bh01_depth_control.json`. The matrix is committed under
+  `validation/crag/` and its SHA-256 is recorded in the artifact, so the
+  table regenerates from the repository alone.
+
+  **The window is 500 kb, not 5 Mb, and the figures changed.** FinaleMe's
+  window-matrix step costs about 0.8 s per CpG in the ~30x-covered
+  region, because it re-reads the whole 16 kb index window for every CpG
+  it looks at, and the machine's throughput collapses when more than
+  five copies of it run at once: the 5 Mb window was a four-hour run.
+  The control is therefore measured on chr22:19,000,005-19,500,005
+  (8,173 CpGs covered), and the manuscript, the methods paper and the
+  pipeline document now name that window. The claim that the resolution
+  "rises monotonically" is now stated as a claim about the depths the
+  table quotes: the curve dips at the extreme tail, where only a
+  handful of CpGs reach that depth (534 at twenty-five observations, one
+  at thirty-four), so those points are noise rather than a reversal.
+
+  The reproduced graded shares are **0.005** at one observation per CpG,
+  **0.021** at three, **0.071** at ten and **0.158** at twenty-one, and
+  they replace the published ones in four documents. The library contrast
+  of §5.2 moves with them: **17.349** observations per CpG (median 18,
+  max 34), **8,157** CpGs with at least two observations, of which
+  **87.4%** carry a boundary fraction of exactly zero and **12.6%** are
+  graded.
+
+  Seven more table rows are held to the artifact: the §5.2 and §5.3 rows
+  of `docs/METHYLATION_PIPELINE.md` (four rows), and the paragraph that
+  quotes four of the shares, in `paper/paper.tex`, `paper/METHODS_PAPER.md`
+  and the LaTeX port generated from it (three). The shares are written as
+  fractions with three decimals because the guard cannot see a percentage
+  written to one decimal -- "0.8%" does not identify a value, and the
+  repository's convention is that a quoted benchmark figure carries at
+  least three. The suite collects **1151** tests now (965 core + 186
+  deep-learning, `pytest test/` collects 923), and the reproduction
+  driver gained the step that regenerates the new artifact from the
+  committed matrix. The methods manuscript's own measurements move with
+  the sentences that changed: the whole file reads 10,924 words and the
+  prose 9,333 (`paper/METHODS_PAPER_STATUS.md`).
+
+
+- **The v2.6.2 release is on the ORCID record, and the documents that
+  tracked it say so.** The record carried one work -- the v2.5.0 release,
+  `10.5281/ZENODO.24703803`, added 2026-12-02 -- and the v2.6.2 release
+  (`10.5281/ZENODO.24788275`) was the next one to add, which needs the
+  author's own ORCID sign-in. It is on the record now: added 2026-12-06
+  through **Works -> +Add -> Add work with a DOI**, which pulls the
+  metadata in from DataCite and needs no trusted-party grant. The work
+  is typed `software`, dated 2026-12-03 (the DOI's issued date), and
+  carries the DOI's own title, so the two entries read alike on the
+  record and are told apart by their DOI and date. **Read back from the
+  public API on 2026-12-06**: the record's work list is a setting, not a
+  file, so nothing in this repository can watch it.
+
+  `docs/SCHOLAR_VISIBILITY.md` said the v2.6.2 work was still missing in
+  one paragraph and that it had been added on 2026-12-02 in another --
+  the second of the two was wrong: 2026-12-02 is the date the v2.5.0
+  DOI was added. Both are corrected there now, along with the record's
+  other states (`docs/JOURNAL_SUBMISSION.md`, `paper/BIORXIV_SUBMISSION.md`).
+  What remains for the ORCID side is the preprint's own DOI, which
+  arrives with the submission.
 
 ### Fixed
 

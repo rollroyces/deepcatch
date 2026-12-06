@@ -1,0 +1,472 @@
+{
+  "cohort": {
+    "name": "finaleme 31-sample bisulfite cohort (hg19, chr22)",
+    "n_samples": 31,
+    "n_controls": 13,
+    "n_cases": 18,
+    "source": "the cohort cache: labels, cleavage profiles and decoded methylation, read by src/fragma_ablation/real_cohort.py::load_cohort",
+    "note": "the matched-CpG count is the number of CpGs where the cleavage profile and the decoded methylation overlap; the observation depth is the mean reads per matched CpG"
+  },
+  "per_sample": {
+    "T99": {
+      "sample": "T99",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 3239,
+      "mean_obs_per_cpg": 1.0182154986106824,
+      "max_obs_per_cpg": 20,
+      "mean_methylation": 0.9354739117011424,
+      "median_methylation": 1.0,
+      "std_methylation": 0.24568775351593272,
+      "fraction_above_half": 0.9354739117011424,
+      "fraction_at_one": 0.9354739117011424
+    },
+    "TBR1448": {
+      "sample": "TBR1448",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 2597,
+      "mean_obs_per_cpg": 1.0046207162110128,
+      "max_obs_per_cpg": 6,
+      "mean_methylation": 0.9449364651520986,
+      "median_methylation": 1.0,
+      "std_methylation": 0.22810423489702109,
+      "fraction_above_half": 0.9449364651520986,
+      "fraction_at_one": 0.9449364651520986
+    },
+    "TBR1449": {
+      "sample": "TBR1449",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 3396,
+      "mean_obs_per_cpg": 1.0132508833922262,
+      "max_obs_per_cpg": 13,
+      "mean_methylation": 0.931095406360424,
+      "median_methylation": 1.0,
+      "std_methylation": 0.2532918289541549,
+      "fraction_above_half": 0.931095406360424,
+      "fraction_at_one": 0.931095406360424
+    },
+    "TBR1450": {
+      "sample": "TBR1450",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 2894,
+      "mean_obs_per_cpg": 1.0155494125777471,
+      "max_obs_per_cpg": 20,
+      "mean_methylation": 0.939875604699378,
+      "median_methylation": 1.0,
+      "std_methylation": 0.23771716890110509,
+      "fraction_above_half": 0.939875604699378,
+      "fraction_at_one": 0.939875604699378
+    },
+    "TBR1451": {
+      "sample": "TBR1451",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 2997,
+      "mean_obs_per_cpg": 1.0133466800133466,
+      "max_obs_per_cpg": 17,
+      "mean_methylation": 0.92992992992993,
+      "median_methylation": 1.0,
+      "std_methylation": 0.2552650688019133,
+      "fraction_above_half": 0.92992992992993,
+      "fraction_at_one": 0.92992992992993
+    },
+    "TBR1452": {
+      "sample": "TBR1452",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 3361,
+      "mean_obs_per_cpg": 1.0104135673906576,
+      "max_obs_per_cpg": 11,
+      "mean_methylation": 0.9410889616185659,
+      "median_methylation": 1.0,
+      "std_methylation": 0.2354581235342185,
+      "fraction_above_half": 0.9410889616185659,
+      "fraction_at_one": 0.9410889616185659
+    },
+    "TBR1453": {
+      "sample": "TBR1453",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 2702,
+      "mean_obs_per_cpg": 1.0244263508512212,
+      "max_obs_per_cpg": 19,
+      "mean_methylation": 0.9404145077720207,
+      "median_methylation": 1.0,
+      "std_methylation": 0.23671726034222496,
+      "fraction_above_half": 0.9404145077720207,
+      "fraction_at_one": 0.9404145077720207
+    },
+    "TBR1454": {
+      "sample": "TBR1454",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 3091,
+      "mean_obs_per_cpg": 1.0219993529602072,
+      "max_obs_per_cpg": 20,
+      "mean_methylation": 0.9417664186347461,
+      "median_methylation": 1.0,
+      "std_methylation": 0.23418460958532333,
+      "fraction_above_half": 0.9417664186347461,
+      "fraction_at_one": 0.9417664186347461
+    },
+    "TBR1573": {
+      "sample": "TBR1573",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 2531,
+      "mean_obs_per_cpg": 1.0043461082576057,
+      "max_obs_per_cpg": 9,
+      "mean_methylation": 0.9328328723824575,
+      "median_methylation": 1.0,
+      "std_methylation": 0.2503112154601772,
+      "fraction_above_half": 0.9328328723824575,
+      "fraction_at_one": 0.9328328723824575
+    },
+    "TBR1574": {
+      "sample": "TBR1574",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 2417,
+      "mean_obs_per_cpg": 1.0231692180388912,
+      "max_obs_per_cpg": 21,
+      "mean_methylation": 0.942076954902772,
+      "median_methylation": 1.0,
+      "std_methylation": 0.23359787230172382,
+      "fraction_above_half": 0.942076954902772,
+      "fraction_at_one": 0.942076954902772
+    },
+    "TBR1575": {
+      "sample": "TBR1575",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 3187,
+      "mean_obs_per_cpg": 1.0200815814245372,
+      "max_obs_per_cpg": 16,
+      "mean_methylation": 0.9510511452776906,
+      "median_methylation": 1.0,
+      "std_methylation": 0.21576112797184674,
+      "fraction_above_half": 0.9510511452776906,
+      "fraction_at_one": 0.9510511452776906
+    },
+    "TBR1576": {
+      "sample": "TBR1576",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 3266,
+      "mean_obs_per_cpg": 1.018677281077771,
+      "max_obs_per_cpg": 17,
+      "mean_methylation": 0.9409063074096754,
+      "median_methylation": 1.0,
+      "std_methylation": 0.23579997473783743,
+      "fraction_above_half": 0.9409063074096754,
+      "fraction_at_one": 0.9409063074096754
+    },
+    "TBR1577": {
+      "sample": "TBR1577",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 3065,
+      "mean_obs_per_cpg": 1.0225122349102773,
+      "max_obs_per_cpg": 21,
+      "mean_methylation": 0.9396411092985318,
+      "median_methylation": 1.0,
+      "std_methylation": 0.2381505721487068,
+      "fraction_above_half": 0.9396411092985318,
+      "fraction_at_one": 0.9396411092985318
+    },
+    "TBR1578": {
+      "sample": "TBR1578",
+      "label": 0,
+      "disease": "Liver transplant",
+      "n_matched_cpgs": 2605,
+      "mean_obs_per_cpg": 1.0291746641074857,
+      "max_obs_per_cpg": 20,
+      "mean_methylation": 0.9343570057581574,
+      "median_methylation": 1.0,
+      "std_methylation": 0.24765700383556294,
+      "fraction_above_half": 0.9343570057581574,
+      "fraction_at_one": 0.9343570057581574
+    },
+    "TBR901": {
+      "sample": "TBR901",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 434,
+      "mean_obs_per_cpg": 2.046082949308756,
+      "max_obs_per_cpg": 60,
+      "mean_methylation": 0.9873271889400922,
+      "median_methylation": 1.0,
+      "std_methylation": 0.10925279883549102,
+      "fraction_above_half": 0.9861751152073732,
+      "fraction_at_one": 0.9861751152073732
+    },
+    "TBR910": {
+      "sample": "TBR910",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 416,
+      "mean_obs_per_cpg": 2.3533653846153846,
+      "max_obs_per_cpg": 85,
+      "mean_methylation": 0.9955929487179488,
+      "median_methylation": 1.0,
+      "std_methylation": 0.05703051471273145,
+      "fraction_above_half": 0.9951923076923077,
+      "fraction_at_one": 0.9927884615384616
+    },
+    "TBR911.rep1": {
+      "sample": "TBR911.rep1",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 924,
+      "mean_obs_per_cpg": 1.7132034632034632,
+      "max_obs_per_cpg": 83,
+      "mean_methylation": 0.987274531024531,
+      "median_methylation": 1.0,
+      "std_methylation": 0.1078223336475221,
+      "fraction_above_half": 0.9880952380952381,
+      "fraction_at_one": 0.9837662337662337
+    },
+    "TBR911.rep2": {
+      "sample": "TBR911.rep2",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 881,
+      "mean_obs_per_cpg": 1.8388195232690125,
+      "max_obs_per_cpg": 83,
+      "mean_methylation": 0.9900964812712826,
+      "median_methylation": 1.0,
+      "std_methylation": 0.09267738200910174,
+      "fraction_above_half": 0.9909194097616345,
+      "fraction_at_one": 0.985244040862656
+    },
+    "TBR912": {
+      "sample": "TBR912",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 597,
+      "mean_obs_per_cpg": 1.6901172529313233,
+      "max_obs_per_cpg": 52,
+      "mean_methylation": 0.9825317061497966,
+      "median_methylation": 1.0,
+      "std_methylation": 0.12943314190413233,
+      "fraction_above_half": 0.983249581239531,
+      "fraction_at_one": 0.981574539363484
+    },
+    "TBR914.rep1": {
+      "sample": "TBR914.rep1",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 954,
+      "mean_obs_per_cpg": 1.621593291404612,
+      "max_obs_per_cpg": 75,
+      "mean_methylation": 0.9860803301054873,
+      "median_methylation": 1.0,
+      "std_methylation": 0.11501176776582217,
+      "fraction_above_half": 0.9863731656184487,
+      "fraction_at_one": 0.9832285115303984
+    },
+    "TBR914.rep2": {
+      "sample": "TBR914.rep2",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 820,
+      "mean_obs_per_cpg": 1.6512195121951219,
+      "max_obs_per_cpg": 71,
+      "mean_methylation": 0.9851258226867983,
+      "median_methylation": 1.0,
+      "std_methylation": 0.11848507296090811,
+      "fraction_above_half": 0.9853658536585366,
+      "fraction_at_one": 0.9817073170731707
+    },
+    "TBR916.rep1": {
+      "sample": "TBR916.rep1",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 684,
+      "mean_obs_per_cpg": 1.644736842105263,
+      "max_obs_per_cpg": 52,
+      "mean_methylation": 0.9904970760233918,
+      "median_methylation": 1.0,
+      "std_methylation": 0.09511635682930458,
+      "fraction_above_half": 0.9897660818713451,
+      "fraction_at_one": 0.9897660818713451
+    },
+    "TBR916.rep2": {
+      "sample": "TBR916.rep2",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 668,
+      "mean_obs_per_cpg": 1.720059880239521,
+      "max_obs_per_cpg": 59,
+      "mean_methylation": 0.9861526946107785,
+      "median_methylation": 1.0,
+      "std_methylation": 0.1156497682657631,
+      "fraction_above_half": 0.9865269461077845,
+      "fraction_at_one": 0.9850299401197605
+    },
+    "TBR917.rep1": {
+      "sample": "TBR917.rep1",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 771,
+      "mean_obs_per_cpg": 1.828793774319066,
+      "max_obs_per_cpg": 64,
+      "mean_methylation": 0.9800927563573477,
+      "median_methylation": 1.0,
+      "std_methylation": 0.13676812659278034,
+      "fraction_above_half": 0.9792477302204928,
+      "fraction_at_one": 0.9779507133592736
+    },
+    "TBR917.rep2": {
+      "sample": "TBR917.rep2",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 761,
+      "mean_obs_per_cpg": 1.812089356110381,
+      "max_obs_per_cpg": 62,
+      "mean_methylation": 0.9813111403124545,
+      "median_methylation": 1.0,
+      "std_methylation": 0.13239500665503307,
+      "fraction_above_half": 0.9816031537450722,
+      "fraction_at_one": 0.9789750328515112
+    },
+    "TBR919.rep1": {
+      "sample": "TBR919.rep1",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 816,
+      "mean_obs_per_cpg": 1.4571078431372548,
+      "max_obs_per_cpg": 53,
+      "mean_methylation": 0.9856004901960784,
+      "median_methylation": 1.0,
+      "std_methylation": 0.11685894043907817,
+      "fraction_above_half": 0.9852941176470589,
+      "fraction_at_one": 0.9840686274509803
+    },
+    "TBR919.rep2": {
+      "sample": "TBR919.rep2",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 699,
+      "mean_obs_per_cpg": 1.552217453505007,
+      "max_obs_per_cpg": 48,
+      "mean_methylation": 0.9875843041079092,
+      "median_methylation": 1.0,
+      "std_methylation": 0.10623228096468461,
+      "fraction_above_half": 0.9871244635193133,
+      "fraction_at_one": 0.9856938483547926
+    },
+    "TBR921": {
+      "sample": "TBR921",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 1033,
+      "mean_obs_per_cpg": 1.4298160696999032,
+      "max_obs_per_cpg": 53,
+      "mean_methylation": 0.9866777301433641,
+      "median_methylation": 1.0,
+      "std_methylation": 0.10803126548964957,
+      "fraction_above_half": 0.9874152952565344,
+      "fraction_at_one": 0.9825750242013552
+    },
+    "TBR922.rep1": {
+      "sample": "TBR922.rep1",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 1101,
+      "mean_obs_per_cpg": 1.5649409627611262,
+      "max_obs_per_cpg": 69,
+      "mean_methylation": 0.9835503078009891,
+      "median_methylation": 1.0,
+      "std_methylation": 0.1252426492497915,
+      "fraction_above_half": 0.9836512261580381,
+      "fraction_at_one": 0.9818346957311535
+    },
+    "TBR922.rep2": {
+      "sample": "TBR922.rep2",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 1073,
+      "mean_obs_per_cpg": 1.5209692451071761,
+      "max_obs_per_cpg": 67,
+      "mean_methylation": 0.9850951937158833,
+      "median_methylation": 1.0,
+      "std_methylation": 0.11716413688761672,
+      "fraction_above_half": 0.9850885368126747,
+      "fraction_at_one": 0.9813606710158435
+    },
+    "TBR924": {
+      "sample": "TBR924",
+      "label": 1,
+      "disease": "Colorectal cancer",
+      "n_matched_cpgs": 941,
+      "mean_obs_per_cpg": 1.5494155154091391,
+      "max_obs_per_cpg": 54,
+      "mean_methylation": 0.9756110520722635,
+      "median_methylation": 1.0,
+      "std_methylation": 0.14760254447460974,
+      "fraction_above_half": 0.9766206163655685,
+      "fraction_at_one": 0.9691817215727949
+    }
+  },
+  "arms": {
+    "controls": {
+      "n_matched_cpgs": {
+        "min": 2417,
+        "max": 3396
+      },
+      "mean_obs_per_cpg": {
+        "min": 1.0043461082576057,
+        "max": 1.0291746641074857
+      },
+      "mean_methylation": {
+        "min": 0.92992992992993,
+        "max": 0.9510511452776906
+      }
+    },
+    "cases": {
+      "n_matched_cpgs": {
+        "min": 416,
+        "max": 3239
+      },
+      "mean_obs_per_cpg": {
+        "min": 1.0182154986106824,
+        "max": 2.3533653846153846
+      },
+      "mean_methylation": {
+        "min": 0.9354739117011424,
+        "max": 0.9955929487179488
+      }
+    },
+    "cases_excluding_T99": {
+      "n_matched_cpgs": {
+        "min": 416,
+        "max": 1101
+      },
+      "mean_obs_per_cpg": {
+        "min": 1.4298160696999032,
+        "max": 2.3533653846153846
+      },
+      "mean_methylation": {
+        "min": 0.9756110520722635,
+        "max": 0.9955929487179488
+      }
+    }
+  },
+  "mean_predicted_beta_by_observation_depth": {
+    "as_run": {
+      "1": 0.9497028743875859,
+      "2": 0.9872389791183295,
+      "3_or_more": 0.9767780221426698
+    },
+    "depth_matched": {
+      "1": 0.9641691152464904,
+      "2": 0.9841628959276018,
+      "3_or_more": 0.979255319148936
+    },
+    "note": "pooled over the cohort: the decoder emits a hard 0/1 state per locus, so the call at a locus depends on how many reads back it"
+  }
+}

@@ -252,7 +252,7 @@ constant). The explicit channel's 0.9444 does not move.
 
 So the covered-CpG count is *not* what the channel is reading. What
 survives the match is the **observation depth**: the mean number of
-reads per CpG, which is 1.00-1.03 for the controls and 1.43-2.35 for
+reads per CpG, which is 1.004-1.029 for the controls and 1.430-2.353 for
 the cases, and which separates the arms on its own (0.9444 by the
 repository's estimator; 0.9872 as a raw AUROC). The beta summary is a
 restatement of it: after the match, the observation depth still
@@ -261,15 +261,15 @@ explains 80% of the variance of every one of the five statistics.
 The mechanism is measurable. The decoder emits a hard 0/1 state per
 locus, so the summary over a locus set is the *fraction of that set
 called methylated*, and the call at a locus depends on how many reads
-back it: pooled over the cohort, the mean predicted beta is 0.9424 at
-one read, 0.9853 at two and 0.9926 at three or more. The two arms'
+back it: pooled over the cohort, the mean predicted beta is 0.950 at
+one read, 0.987 at two and 0.977 at three or more. The two arms'
 libraries sit at different observation depths, so they carry different
 fractions, and the summary reads the library.
 
 The decisive detail is **T99**. It is a colorectal cancer sample whose
 library looks like the controls': 3,239 matched CpGs against the
 controls' 2,417-3,396, a mean methylation of 0.9355 against their
-0.9299-0.9511, an observation depth of 1.02 against the cases' 1.4-2.4,
+0.9299-0.9511, an observation depth of 1.018 against the other cases' 1.430-2.353,
 and a fragment-size ratio inside the control band. Inside the band of
 the controls' observation depth (which holds 13 controls and exactly
 one case, T99), **every one of T99's five summary statistics falls

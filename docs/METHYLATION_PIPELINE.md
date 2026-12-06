@@ -255,24 +255,24 @@ A null is only interpretable if the measurement is shown to be able to
 produce an effect, so the identical estimator was run on a genuine
 MspI-digested library — CRAG BH01 (Zenodo 6914806), a healthy donor,
 chr22, 13.4 M fragments — using the same pipeline and the same
-5 Mb window of chr22:
+500 kb window of chr22 (19,000,005-19,500,005):
 
 | | FinaleDB pub 7 (control) | FinaleDB pub 7 (cancer) | **CRAG BH01 (deep MspI)** |
 |---|---|---|---|
-| observations per CpG | 1.00 | 1.20 | **21.40** (median 21, max 31) |
-| CpGs with >= 2 observations | 26 | 392 | 158 (of the window so far) |
-| ... of those, with a boundary fraction of exactly 0 | **100%** | **97.2%** | **88.6%** |
-| ... with a graded, non-zero boundary fraction | 0% | 2.8% | **11.4%** (0.042–0.062) |
+| observations per CpG | 1.00 | 1.20 | **17.349** (median 18, max 34) |
+| CpGs with >= 2 observations | 26 | 392 | 8,157 |
+| ... of those, with a boundary fraction of exactly 0 | **100%** | **97.2%** | **87.4%** |
+| ... with a graded, non-zero boundary fraction | 0% | 2.8% | **12.6%** (0.031–0.333) |
 
 At one observation per CpG the estimate is either "interior" or
 nothing: 97–100% of the CpGs that are seen at all carry a boundary
 fraction of exactly zero, which is why the decoder returns hard calls
 and why the per-CpG comparison between the arms has a median difference
 of zero. At 21 observations per CpG the same estimator returns graded
-values for one CpG in nine, and the decoder has something to work
-with. The pipeline is therefore not broken; the FinaleDB libraries are
-too shallow and too trimmed for the feature they are being asked to
-carry.
+values for 0.158 of the CpGs scored at that depth, and the decoder has
+something to work with. The pipeline is therefore not broken; the
+FinaleDB libraries are too shallow and too trimmed for the feature they
+are being asked to carry.
 
 The CRAG samples are publication 6 — the DeepCatch training cohort — so
 this is a feasibility control, not an independent validation. No
@@ -286,21 +286,28 @@ same CRAG matrix, scored at every depth it happens to reach:
 
 | observations per CpG | 1 | 2 | 3 | 5 | 8 | 10 | 15 | 21 |
 |---|---|---|---|---|---|---|---|---|
-| CpGs whose methylation estimate is graded | 0.8% | 1.6% | 3.1% | 3.7% | 5.7% | 8.1% | 11.1% | 11.5% |
+| CpGs whose methylation estimate is graded (share of those scored) | 0.005 | 0.013 | 0.021 | 0.033 | 0.055 | 0.071 | 0.112 | 0.158 |
 
 "Graded" means the CpG's boundary fraction is not a constant zero, i.e.
 the estimate carries information about whether that CpG was cut out of
-the library. The resolution rises monotonically with depth, and at the
-one-observation depth the FinaleDB libraries sit at, it is 0.8% — the
-degenerate regime the channel is stuck in. Reproduce with:
+the library. The resolution rises monotonically over the depths the table
+quotes, and at the one-observation depth the FinaleDB libraries sit at,
+it is 0.005 -- the degenerate regime the channel is stuck in. Beyond
+those depths the curve flattens and then dips, but only a handful of
+CpGs reach that depth (534 at twenty-five observations, one at
+thirty-four), so those points are noise rather than a reversal.
+
+Reproduce with:
 
 ```
-python scripts/methylation_channel_diagnosis.py \
-    --matrices-dir <window matrix dir> \
-    --out-json results/methylation_channel_diagnosis.json
+python scripts/prepare_crag_depth_control.py \
+    --matrix validation/crag/BH01.chr22_matrix.txt.gz \
+    --out    results/crag_bh01_depth_control.json
 ```
 
-and read `depth.resolution_by_depth`.
+and read `graded_share_by_depth`. The matrix itself is
+regenerated from the public CRAG BAM by
+`scripts/prepare_crag_window_matrix.sh`.
 
 ### 5.4 One row of the §5 table is not reproducible — FinaleMe's HMM is not deterministic
 
