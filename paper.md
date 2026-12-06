@@ -150,7 +150,7 @@ Reproducibility is enforced rather than asserted:
 - every test that runs a pipeline writes its outputs to a temporary
   directory, so a test run cannot overwrite a published artifact.
 
-The suite is 1218 tests (`pytest src test -q`), split across two CI jobs so the core fragmentomics path stays installable without a deep-learning stack.
+The suite is 1221 tests (`pytest src test -q`), split across two CI jobs so the core fragmentomics path stays installable without a deep-learning stack.
 
 # Documentation
 

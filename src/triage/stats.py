@@ -39,6 +39,7 @@ import numpy as np
 
 __all__ = [
     "brier_score",
+    "design_based_proportion_ci",
     "weighted_brier_score",
     "weighted_expected_calibration_error",
     "expected_calibration_error",
@@ -381,3 +382,104 @@ def delong_paired(y_true: np.ndarray,
     payload = dict(result) if isinstance(result, dict) else {"result": result}
     payload["available"] = True
     return payload
+
+
+def design_based_proportion_ci(y_true: np.ndarray,
+                                strata: np.ndarray,
+                                psu: np.ndarray,
+                                sample_weight: np.ndarray,
+                                alpha: float = 0.05,
+                                ) -> dict:
+    """A design-based interval for a weighted proportion.
+
+    A weighted proportion is a ratio estimator, so its variance under a
+    clustered design can be estimated by the **stratified cluster
+    jackknife**: within each stratum, the PSU totals of the linearised
+    variable are jackknifed, and the stratum contributions are combined
+    with the squared stratum weights.
+
+    This is the Rao-Wu-Yue collapsed-PSU method, and it is the right
+    estimator for the quantity the triage gate's decisions rest on: the
+    cancer rate in the discharged group (the rule-out) and in the
+    confirmed group (the positive predictive value).
+
+    The **AUC is deliberately not given a design-based interval here.**
+    An AUC is a U-statistic, not a ratio of sums, so its survey
+    linearisation is a different piece of work; an interval produced by
+    treating it as a ratio would be wrong, and a wrong interval is worse
+    than an interval whose method is stated. The strata and the primary
+    sampling unit are carried in the cohort file, so the inputs for that
+    work are in place.
+
+    Returns the point estimate, the standard error, the interval, and
+    the strata and PSU counts it was computed on.
+    """
+    y_true = np.asarray(y_true, dtype=float).ravel()
+    weights = np.asarray(sample_weight, dtype=float).ravel()
+    strata = np.asarray(strata)
+    psu = np.asarray(psu)
+    if not (len(y_true) == len(weights) == len(strata) == len(psu)):
+        raise ValueError("y_true, strata, psu and sample_weight must align")
+    if weights.sum() <= 0:
+        raise ValueError("the weights sum to zero")
+
+    units = {(stratum, unit) for stratum, unit in zip(strata, psu)}
+    if len(units) < 2:
+        raise ValueError(
+            "a design-based interval needs at least two sampling units; "
+            f"this group has {len(units)}")
+
+    total_weight = float(weights.sum())
+    theta = float((weights * y_true).sum() / total_weight)
+    # The linearised variable of a ratio estimator: the weighted sum of
+    # it is zero at the point estimate, and the design variance of that
+    # sum, divided by the squared total weight, is the variance of the
+    # estimate itself.
+    z = (y_true - theta) / total_weight
+
+    total_variance = 0.0
+    used_strata = 0
+    for stratum in np.unique(strata):
+        members = np.unique(psu[strata == stratum])
+        count = len(members)
+        if count < 2:
+            # A stratum with one PSU contributes no within-stratum
+            # variance; it is counted, not silently dropped.
+            continue
+        used_strata += 1
+        scale = count / (count - 1)
+        replicate_totals = []
+        for member in members:
+            # This stratum's other PSUs only: a stratum's jackknife
+            # replicates are about that stratum's contribution.
+            keep = (strata == stratum) & (psu != member)
+            replicate_totals.append(
+                float((weights[keep] * z[keep]).sum() * scale))
+        replicate_totals = np.asarray(replicate_totals)
+        centre = replicate_totals.mean()
+        stratum_variance = ((count - 1) / count) * float(
+            np.sum((replicate_totals - centre) ** 2))
+        # The stratum's contribution to the linearised total. The strata
+        # are independent, so their variances add; there is no weight
+        # share here, because a ratio estimator's variance comes from
+        # the total's variance, not from a weighted average of separate
+        # stratum estimates.
+        total_variance += stratum_variance
+
+    standard_error = float(np.sqrt(total_variance))
+    z_value = 1.959963984540054 if abs(alpha - 0.05) < 1e-9 else None
+    return {
+        "proportion": theta,
+        "standard_error": standard_error,
+        "ci_low": (theta - z_value * standard_error
+                   if z_value is not None else None),
+        "ci_high": (theta + z_value * standard_error
+                    if z_value is not None else None),
+        "n_strata_used": used_strata,
+        "n_strata_total": int(len(np.unique(strata))),
+        "n_psu": int(len({
+            (stratum, unit) for stratum, unit in zip(strata, psu)
+        })),
+        "method": ("stratified cluster jackknife (Rao-Wu-Yue collapsed PSU) "
+                   "on the linearised weighted proportion"),
+    }

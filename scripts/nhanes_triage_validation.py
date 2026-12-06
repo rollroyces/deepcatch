@@ -129,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     # applies the same correction inside its own weights).
     weights = None
     weight_note = "no survey weights in the file; every estimate is unweighted"
+    strata = None
+    psu = None
     if "mec_weight" in records[0]:
         raw = np.asarray(
             [float(record.get("mec_weight") or 0.0) for record in records])
@@ -140,6 +142,20 @@ def main(argv: list[str] | None = None) -> int:
                 "rule for combining cycles. MEC weights, because the blood "
                 "was drawn at the MEC exam."
             )
+    if "strata" in records[0] and "psu" in records[0]:
+        strata = np.asarray([str(record.get("strata")) for record in records])
+        psu = np.asarray([str(record.get("psu")) for record in records])
+
+    def _design_ci(mask, label_text):
+        """A design-based interval for a group's cancer rate."""
+        if weights is None or strata is None:
+            return None
+        from src.triage.stats import design_based_proportion_ci
+        try:
+            return design_based_proportion_ci(
+                y[mask], strata[mask], psu[mask], weights[mask])
+        except ValueError:
+            return None
 
     report: dict = {
         "cohort": {
@@ -327,6 +343,29 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
     report["economics"] = economics
+
+    # --- design-based intervals for the rates the gate rests on ----------
+    design_intervals = {
+        "prevalence": _design_ci(
+            np.ones(len(y), dtype=bool), "prevalence"),
+    }
+    if strata is not None:
+        discharged = oof < derived["discharge_threshold"]
+        confirmed = oof >= derived["confirm_threshold"]
+        design_intervals["discharged_group"] = _design_ci(
+            discharged, "discharged group")
+        design_intervals["confirmed_group"] = _design_ci(
+            confirmed, "confirmed group")
+    report["design_based_intervals"] = design_intervals
+    for name, block in design_intervals.items():
+        if block:
+            print(
+                f"[validation] design-based {name}: "
+                f"{block['proportion']:.5f} "
+                f"(95% CI {block['ci_low']:.5f} to {block['ci_high']:.5f}, "
+                f"{block['n_strata_used']} strata, {block['n_psu']} PSUs)",
+                file=sys.stderr,
+            )
     for name, inst in report["instruments"].items():
         if inst.get("weighted"):
             report.setdefault("weighted_instruments", {})[name] = inst["weighted"]

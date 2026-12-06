@@ -45,6 +45,7 @@ Both files are in the column contract of
 | positives | 3,291 | **286** |
 | prevalence (unweighted) | 15.19% | 1.32% |
 | rows carrying the chemistry panel | 21,240 | 21,240 |
+| strata and PSU (for a design-based interval) | 21,659 | 21,659 |
 | what the label is | a self-reported answer | a death certificate, up to 8 years after the blood draw |
 | what the label is **not** | a contemporaneous diagnosis | a diagnosis |
 | prevalence, weighted | **15.46%** | **1.11%** |
@@ -150,7 +151,7 @@ Weighted prevalence **15.46%**; the sample's own is 15.19%.
 Both instruments pass the confidence gate on both cohorts, with every
 confidence bin inside two standard errors of its observed accuracy.
 
-## 4. The three findings, and what they cost
+## 4. The findings, and what they cost
 
 ### 4.1 The headline AUC is mostly age, and the blood panel says so
 
@@ -183,7 +184,49 @@ second draw should not be automatic.** It should be triggered by
 something other than the model's own uncertainty — and the honest
 candidate for that trigger is not in the blood panel at all.
 
-### 4.3 The gate is not yet worth building as a screen
+### 4.3 The rates the gate rests on, with design-based intervals
+
+The gate's decisions are made on two rates: the cancer rate in the group
+it discharges (the rule-out) and the cancer rate in the group it confirms
+(the positive predictive value). Both are ratio estimators under a
+clustered design, so both get a **design-based** interval — a stratified
+cluster jackknife over the 59 strata and 121 primary sampling units the
+cohort file carries.
+
+On the cancer-death cohort:
+
+| Rate | Point | 95% design-based CI |
+|---|---|---|
+| weighted prevalence | 0.01115 | 0.00933 – 0.01296 |
+| discharged group's cancer rate (the rule-out) | 0.00429 | 0.00299 – 0.00559 |
+| confirmed group's cancer rate (the PPV) | 0.13810 | 0.08623 – 0.18997 |
+
+On the ever-diagnosed cohort the same estimator gives:
+
+| Rate | Point | 95% design-based CI |
+|---|---|---|
+| weighted prevalence | 0.15463 | 0.14712 – 0.16214 |
+| confirmed group's cancer rate (the PPV) | 0.21158 | 0.17990 – 0.24325 |
+
+and **no discharged group at all**: the discharge threshold derived for
+that cohort sits at zero, so nobody is ruled out and there is no
+rule-out rate to put an interval on.
+
+The third row of the first table is the one that settles the question. The gate's
+positive-predictive-value target was 0.20, and the point estimate misses
+it — but the **upper end of the design-based interval is 0.190**, so the
+miss is not noise: at this prevalence, with this instrument, a cut that
+sends 0.16% of the cohort to a $949 test does not reach a 20%
+positive predictive value, and the design says so with an interval rather
+than a shrug.
+
+The AUC keeps its simple-random-sampling interval, and that is a
+deliberate line: an AUC is a U-statistic rather than a ratio of sums, so
+its survey linearisation is a different piece of work, and an interval
+produced by treating it as a ratio would be wrong. The strata and the
+PSU are in the file, so the inputs for that work are in place.
+
+### 4.4 The gate is not yet worth building as a screen
 
 With the thresholds derived from the cohort's own scores
 (`derive_tier_thresholds`), on the cancer-death cohort:
@@ -222,12 +265,19 @@ supports the strong version of the original brief.
    *contemporaneous* cancer diagnoses — the thing the contract actually
    asks for — would sit between them and would probably land nearer the
    published 0.64–0.77 than either.
-2. **The weights are applied to the model and to the rates; the
-   intervals are not design-based.** The fit uses the survey weights,
-   and the reported AUC, Brier and ECE are weighted. The confidence
-   intervals are still simple-random-sampling intervals, so they are
-   understated for a complex design. A design-based interval (Taylor
-   linearisation or a jackknife over the PSUs) is not done.
+2. **The weights are applied to the model and to the rates, and the
+   rates the gate rests on carry design-based intervals; the AUC's does
+   not.** The fit uses the survey weights, and the reported AUC, Brier and
+   ECE are weighted. The prevalence, the discharged group's cancer rate
+   and the confirmed group's cancer rate get a stratified cluster
+   jackknife interval over the 59 strata and 121 PSUs, because they are
+   ratio estimators. The **AUC** keeps a simple-random-sampling
+   interval: an AUC is a U-statistic, not a ratio of sums, so its survey
+   linearisation is a different piece of work, and an interval produced by
+   treating it as a ratio would be wrong. The strata and the PSU are in
+   the file, so the inputs for that work are in place; they cannot be
+   recovered later, because the analysis file is the only place they
+   exist.
 3. **Age is top-coded at 80** in these cycles, which flattens the
    strongest predictor at the top of the range.
 4. **The blood draw precedes the death by up to eight years.** Cohort A

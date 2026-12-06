@@ -244,6 +244,19 @@ def main() -> int:
         data.get("permth_int"), errors="coerce")
     out["exam_weight"] = data.get("WTINT2YR")
     out["mec_weight"] = data.get("WTMEC2YR")
+    # The design variables: the strata and the primary sampling unit.
+    # They are what a design-based variance estimator needs (Taylor
+    # linearisation, or a jackknife over the PSUs), and they are cheap to
+    # carry now and impossible to recover later: the analysis file is the
+    # only place they exist.
+    out["strata"] = data.get("SDMVSTRA")
+    # The PSU identifier is qualified by its stratum: the PSU numbers
+    # restart inside every stratum, so "1.0" alone names four different
+    # units.
+    out["psu"] = [
+        f"{stratum}_{unit}" for stratum, unit
+        in zip(data.get("SDMVSTRA"), data.get("SDMVPSU"))
+    ]
 
     # A row is usable only with the label, the age, the sex and a complete
     # CBC -- the tier-1 feature set cannot be derived without it.

@@ -368,3 +368,61 @@ def test_the_weighted_metrics_agree_with_the_unweighted_ones_on_equal_weights():
         brier_score(y, p), rel=1e-9)
     assert weighted_expected_calibration_error(y, p, ones) == pytest.approx(
         expected_calibration_error(y, p), abs=1e-9)
+
+
+def test_the_design_based_interval_reproduces_the_simple_random_sample_one():
+    """One stratum, PSUs drawn from a large population.
+
+    With one stratum and PSUs drawn from an infinite population, the
+    design-based standard error must be the one the design implies --
+    between-PSU variance over the number of PSUs -- and not the one a
+    naive sample-size calculation would give.
+    """
+    from src.triage.stats import design_based_proportion_ci
+    rng = np.random.default_rng(3)
+    population = rng.normal(0.0, 1.0, 200)
+    chosen = rng.choice(200, 20, replace=False)
+    values = np.repeat(population[chosen], 50)
+    strata = np.repeat("A", len(values))
+    psu = np.repeat([f"p{index}" for index in range(20)], 50)
+    labels = (values > 0).astype(float)
+    weights = np.ones(len(values))
+
+    result = design_based_proportion_ci(labels, strata, psu, weights)
+    truth = np.sqrt(
+        result["proportion"] * (1 - result["proportion"]) / 20)
+    assert result["standard_error"] == pytest.approx(truth, rel=0.25)
+    assert result["n_strata_used"] == 1
+    assert result["n_psu"] == 20
+
+
+def test_the_design_based_interval_wider_than_the_naive_one_when_clustered():
+    """Clustering has to show up in the interval.
+
+    When every member of a PSU shares a value, the PSU is the unit of
+    observation, and an interval computed as if the people were
+    independent would be too narrow.
+    """
+    from src.triage.stats import design_based_proportion_ci
+    rng = np.random.default_rng(11)
+    psu_values = rng.normal(0.0, 1.0, 20)
+    values = np.repeat(psu_values, 50)
+    strata = np.repeat("A", len(values))
+    psu = np.repeat([f"p{index}" for index in range(20)], 50)
+    labels = (values > 0).astype(float)
+    weights = np.ones(len(values))
+
+    result = design_based_proportion_ci(labels, strata, psu, weights)
+    naive = np.sqrt(
+        result["proportion"] * (1 - result["proportion"]) / len(values))
+    assert result["standard_error"] > 3 * naive, (
+        "a clustered design must not get the interval of an independent "
+        "sample")
+
+
+def test_the_design_based_interval_refuses_misaligned_arrays():
+    from src.triage.stats import design_based_proportion_ci
+    with pytest.raises(ValueError):
+        design_based_proportion_ci(
+            np.array([0, 1, 0]), np.array(["a", "a"]), np.array(["p", "p"]),
+            np.ones(2))

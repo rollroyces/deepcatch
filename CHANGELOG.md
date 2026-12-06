@@ -34,10 +34,26 @@ The work that has not been released yet goes here.
   cost is real money; dividing dollars by a projected population count
   would be neither.
 
-  What the weighting does not fix is stated rather than glossed: the
-  confidence intervals are still simple-random-sampling intervals, so
-  they remain understated for a complex design. A design-based interval
-  is not done.
+  What the weighting does not fix is now fixed where it can be. The
+  **strata and the primary sampling unit are carried in the cohort
+  file** (`SDMVSTRA`, `SDMVPSU`), which cannot be recovered later
+  because the analysis file is the only place they exist, and the two
+  rates the gate's decisions rest on -- the cancer rate in the group it
+  discharges and the cancer rate in the group it confirms -- now get a
+  **design-based** interval: a stratified cluster jackknife over the 59
+  strata and 121 PSUs, validated against two sampling frames where the
+  design-based standard error is known in closed form.
+
+  That interval changes a conclusion rather than just adding a number.
+  The gate's positive-predictive-value target was 0.20; the point
+  estimate is 0.138, and the **upper end of the design-based interval is
+  0.190**, so the target is missed by more than the design's uncertainty.
+
+  The **AUC** deliberately keeps its simple-random-sampling interval: an
+  AUC is a U-statistic rather than a ratio of sums, its survey
+  linearisation is a different piece of work, and an interval produced by
+  treating it as a ratio would be wrong -- a wrong interval is worse
+  than one whose method is stated.
 
 - **A test that wrote fixed file names into `results/` can no longer
   collide with itself.** The Zenodo cohort test wrote
@@ -167,7 +183,7 @@ The work that has not been released yet goes here.
   `data/TRIAGE_BLOOD_PANEL_REQUEST.md`, which states the column contract
   and the units.
 
-  The suite now collects **1218** tests, up from 1123, and every
+  The suite now collects **1221** tests, up from 1123, and every
   document that states the count moved with it -- the manuscript, the
   methods paper, both READMEs, the reviewer note, the docs site and the
   results table. The methods paper's LaTeX is generated from its
