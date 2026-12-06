@@ -35,7 +35,7 @@ if __package__ in (None, ""):  # pragma: no cover - script invocation
         REQUIRED_BLOOD_COLUMNS,
         TIERS,
         build_feature_matrix,
-        load_blood_panel_tsv,
+        load_blood_panel_file,
         load_demographics_tsv,
         resolve_tier,
     )
@@ -46,7 +46,7 @@ else:
         REQUIRED_BLOOD_COLUMNS,
         TIERS,
         build_feature_matrix,
-        load_blood_panel_tsv,
+        load_blood_panel_file,
         load_demographics_tsv,
         resolve_tier,
     )
@@ -54,9 +54,11 @@ else:
 
 
 def _header_of(path: str) -> set[str]:
+    """The column names of a panel file, whatever its delimiter."""
     with open(path, newline="", encoding="utf-8") as handle:
         first = handle.readline()
-    return {name.strip() for name in first.rstrip("\n").split("\t")}
+    delimiter = "," if first.count(",") > first.count("\t") else "\t"
+    return {name.strip() for name in first.rstrip("\n").split(delimiter)}
 
 
 def _is_blood_panel(path: str) -> bool:
@@ -98,6 +100,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--market", default="us_medicare",
                         help="Cost market for the panel ranking "
                              "(default us_medicare)")
+    parser.add_argument("--tier", default="auto",
+                        choices=["auto", "0", "1", "2"],
+                        help="Which instrument to score with: 0 = "
+                             "demographics only, 1 = CBC, 2 = CBC + CMP. "
+                             "'auto' takes the deepest tier the cohort's "
+                             "columns support.")
     parser.add_argument("--no-panel-recommendation", action="store_true",
                         help="Skip the cost-to-information ranking")
     args = parser.parse_args(argv)
@@ -107,12 +115,26 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 1
 
     is_blood = _is_blood_panel(args.cohort)
-    records = (load_blood_panel_tsv(args.cohort) if is_blood
+    records = (load_blood_panel_file(args.cohort) if is_blood
                else load_demographics_tsv(args.cohort))
 
     tier = resolve_tier(
         *build_feature_matrix(records, TIERS[-1].features)
     ) if is_blood else 0
+    if args.tier != "auto":
+        # Force the instrument. A cohort can carry more than one panel's
+        # columns, and running the same cohort through the first-draw
+        # model and the two-draw model is how the second draw's worth is
+        # measured rather than asserted.
+        forced = int(args.tier)
+        if forced > tier:
+            print(
+                f"[triage] tier {forced} was requested but the cohort only "
+                f"carries tier {tier}'s columns",
+                file=sys.stderr,
+            )
+            return 1
+        tier = forced
 
     feature_names = list(TIERS[tier].features)
     X, feature_names = build_feature_matrix(records, feature_names)

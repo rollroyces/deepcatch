@@ -67,6 +67,7 @@ __all__ = [
     "build_feature_matrix",
     "derive_cbc_ratios",
     "load_blood_panel_tsv",
+    "load_blood_panel_file",
     "load_demographics_tsv",
     "resolve_tier",
     "tier_feature_names",
@@ -237,16 +238,38 @@ def _product_ratio(a: Optional[float], b: Optional[float],
 # Loading
 # ---------------------------------------------------------------------------
 
-def load_blood_panel_tsv(path: str,
-                         required: Sequence[str] = REQUIRED_BLOOD_COLUMNS,
-                         ) -> list[dict]:
-    """Read a blood-panel TSV into per-sample records.
+def _sniff_delimiter(path: str) -> str:
+    """The delimiter of a panel file, from its header line.
 
-    The file contract is a TSV with a header row and one row per sample:
+    Tab-separated is the contract's own format; comma-separated is what a
+    spreadsheet produces, and a file that arrives as one should not have
+    to be converted by hand to be usable.
+    """
+    with open(path, newline="", encoding="utf-8") as handle:
+        header = handle.readline()
+    tabs = header.count("\t")
+    commas = header.count(",")
+    if commas > tabs:
+        return ","
+    return "\t"
+
+
+def load_blood_panel_file(path: str,
+                           required: Sequence[str] = REQUIRED_BLOOD_COLUMNS,
+                           delimiter: Optional[str] = None,
+                           ) -> list[dict]:
+    """Read a blood-panel file into per-sample records.
+
+    The file contract is a delimited file with a header row and one row
+    per sample:
 
     ``sample_id``, ``label`` (1 = cancer, 0 = control), the raw CBC
     columns listed in ``REQUIRED_BLOOD_COLUMNS``, and optionally the CMP
     columns, ``age`` and ``sex``.
+
+    The delimiter is taken from the header unless one is given: a
+    tab-separated file is the contract's own format and a comma-separated
+    file is what a spreadsheet produces. Both are read the same way.
 
     A missing required column is an error that names the file and the
     column. It is not a warning and it is not a skipped sample: a panel
@@ -256,8 +279,10 @@ def load_blood_panel_tsv(path: str,
     """
     if not os.path.exists(path):
         raise FileNotFoundError(f"blood-panel file not found: {path}")
+    if delimiter is None:
+        delimiter = _sniff_delimiter(path)
     with open(path, newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
+        reader = csv.DictReader(handle, delimiter=delimiter)
         if reader.fieldnames is None:
             raise ValueError(f"{path}: the file has no header row")
         header = {name.strip() for name in reader.fieldnames}
@@ -285,6 +310,18 @@ def load_blood_panel_tsv(path: str,
         row["sex_male"] = _encode_sex(row.get("sex"))
 
     return derive_cbc_ratios(rows)
+
+
+def load_blood_panel_tsv(path: str,
+                         required: Sequence[str] = REQUIRED_BLOOD_COLUMNS,
+                         ) -> list[dict]:
+    """Read a **tab-separated** blood-panel file into per-sample records.
+
+    The strict form of :func:`load_blood_panel_file`: the delimiter is
+    tab and a comma-separated file is a malformed one, not a file to be
+    re-read with a different guess.
+    """
+    return load_blood_panel_file(path, required=required, delimiter="\t")
 
 
 def load_demographics_tsv(path: str) -> list[dict]:

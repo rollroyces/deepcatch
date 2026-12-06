@@ -25,6 +25,10 @@ This directory holds the canonical docs for the DeepCatch project:
 
 ## Low-cost triage layer (research component)
 
+- **[NHANES_BLOOD_PANEL.md](NHANES_BLOOD_PANEL.md)** — the real blood-panel
+  cohort the triage layer is scored on (21,659 NHANES participants), its
+  provenance, its label caveats, the true-confound controls and the three
+  findings the measurements produced
 - **[TRIAGE_PANEL.md](TRIAGE_PANEL.md)** — the one-draw triage gate in front of
   the expensive confirmatory test: architecture, the cost-to-information
   ranking, the evidence behind the CBC + CMP panel choice, and the measured

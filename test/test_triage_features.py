@@ -38,6 +38,7 @@ from src.triage.features import (  # noqa: E402
     TIERS,
     build_feature_matrix,
     derive_cbc_ratios,
+    load_blood_panel_file,
     load_blood_panel_tsv,
     load_demographics_tsv,
     resolve_tier,
@@ -200,3 +201,35 @@ def test_the_demographics_loader_refuses_a_file_without_a_label(tmp_path):
     with pytest.raises(ValueError) as excinfo:
         load_demographics_tsv(str(path))
     assert "label" in str(excinfo.value)
+
+
+def test_the_loader_reads_a_comma_separated_file(tmp_path):
+    """A panel file that arrives as a spreadsheet is still a panel file.
+
+    The contract's own format is tab-separated, but the file that
+    actually turns up is often a CSV, and a loader that refuses it makes
+    the collaborator do the conversion by hand.
+    """
+    header = ",".join(REQUIRED_BLOOD_COLUMNS + ("age", "sex"))
+    values = ["S1", "1", "13.5", "4.6", "13.2", "60", "25", "8", "55", "Female"]
+    path = tmp_path / "panel.csv"
+    path.write_text(header + "\n" + ",".join(values) + "\n", encoding="utf-8")
+    records = load_blood_panel_file(str(path))
+    assert len(records) == 1
+    assert records[0]["label"] == 1
+    # The loader keeps the analytes as the raw strings the file carries;
+    # the matrix builder is what converts them.
+    assert records[0]["hemoglobin"] == "13.5"
+    assert records[0]["nlr"] == pytest.approx(60.0 / 25.0)
+    matrix, names = build_feature_matrix(records, ["hemoglobin"])
+    assert matrix[0, names.index("hemoglobin")] == pytest.approx(13.5)
+
+
+def test_the_strict_tsv_loader_refuses_a_comma_separated_file(tmp_path):
+    """The strict form stays strict: a comma file is not a TSV."""
+    header = ",".join(REQUIRED_BLOOD_COLUMNS)
+    values = ["S1", "1", "13.5", "4.6", "13.2", "60", "25", "8"]
+    path = tmp_path / "panel.csv"
+    path.write_text(header + "\n" + ",".join(values) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_blood_panel_tsv(str(path))

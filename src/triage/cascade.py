@@ -55,6 +55,7 @@ __all__ = [
     "TierPolicy",
     "CascadeDecision",
     "plan_case",
+    "derive_tier_thresholds",
     "simulate_cascade",
     "compare_with_test_everyone",
     "recommend_panel",
@@ -142,6 +143,95 @@ def plan_case(p_cancer: float,
     return CascadeDecision("second_draw", "in the ambiguous band; the second "
                           "draw is cheaper than the confirmatory test",
                           p, tier_available)
+
+
+def derive_tier_thresholds(y_true: np.ndarray,
+                           p_cancer: np.ndarray,
+                           residual_risk_target: float = 0.005,
+                           min_ppv: float = 0.20,
+                           ) -> dict:
+    """Derive the gate's two thresholds from the cohort's own scores.
+
+    A threshold pair is a statement about the population the gate is
+    used in, so it cannot be a constant. The pair used in
+    :class:`TierPolicy` was chosen for a **screening** population
+    (prevalence around 0.4%), where a probability above 0.5 is a rare
+    and meaningful event. On a cohort with 15% prevalence the same pair
+    is degenerate: almost nobody clears it, and the gate sends nobody to
+    the confirmatory test.
+
+    This function derives the pair from the scores instead:
+
+    * the **discharge threshold** is the largest cut whose discharged
+      group carries no more than ``residual_risk_target`` of cancer --
+      the rule-out has to be safe, and "safe" is a number, not a shape;
+    * the **confirm threshold** is the smallest cut whose group clears
+      ``min_ppv``. When no cut reaches that positive predictive value,
+      the best available cut is used and ``ppv_target_reachable`` is
+      False -- which is itself the finding: at this label quality and
+      this instrument, no cut makes the expensive test worth ordering.
+
+    Returns the thresholds plus the evidence for them.
+    """
+    y_true = np.asarray(y_true, dtype=int).ravel()
+    p_cancer = np.asarray(p_cancer, dtype=float).ravel()
+    if len(y_true) != len(p_cancer):
+        raise ValueError("y_true and p_cancer must align")
+    if len(y_true) == 0:
+        raise ValueError("cannot derive thresholds on no cases")
+
+    candidates = np.unique(p_cancer)
+    candidates = np.concatenate([[0.0], candidates, [1.0]])
+
+    discharge = 0.0
+    for cut in candidates:
+        below = p_cancer < cut
+        if not below.any():
+            continue
+        risk = float(y_true[below].mean())
+        if risk <= residual_risk_target:
+            discharge = float(cut)
+        else:
+            break
+
+    confirm = 1.0
+    best_ppv = 0.0
+    reachable = False
+    for cut in candidates:
+        above = p_cancer >= cut
+        if not above.any():
+            continue
+        ppv = float(y_true[above].mean())
+        if ppv > best_ppv:
+            best_ppv = ppv
+            confirm = float(cut)
+        if ppv >= min_ppv:
+            confirm = float(cut)
+            reachable = True
+            break
+
+    if confirm <= discharge:
+        # The two cuts crossed: the confirmatory band is empty. Keep the
+        # pair ordered rather than let the policy discharge a case it
+        # would also confirm.
+        confirm = discharge
+
+    return {
+        "discharge_threshold": discharge,
+        "confirm_threshold": confirm,
+        "residual_risk_target": residual_risk_target,
+        "min_ppv": min_ppv,
+        "ppv_target_reachable": reachable,
+        "best_ppv": best_ppv,
+        "discharged_group_cancer_rate": (
+            float(y_true[p_cancer < discharge].mean())
+            if (p_cancer < discharge).any() else 0.0
+        ),
+        "confirmed_group_cancer_rate": (
+            float(y_true[p_cancer >= confirm].mean())
+            if (p_cancer >= confirm).any() else 0.0
+        ),
+    }
 
 
 def simulate_cascade(y_true: np.ndarray,

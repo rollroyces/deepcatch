@@ -24,7 +24,8 @@ answerable the way the brief assumes, and the honest answer is in
 | **Why it is worth building anyway** | Two orders of magnitude cheaper per case; and on the one public cohort where DeepCatch's cfDNA channel **fails** (PHTS, AUC 0.45), a routine-chemistry panel would carry more signal than the expensive test. |
 | **Confidence** | The score is calibrated, and it is **checked against outcomes on every fit**. On the PHTS cohort the gate passes; on the same cohort the strictest version of the rule does not, and both results are reported. |
 | **Code** | `src/triage/` — `deepcatch-triage` CLI, 56 unit tests. |
-| **The blocker** | **This repository contains no blood-panel data.** Phase 1's mutual-information selection therefore cannot be run here yet. The code for it is shipped; the data is requested in `data/TRIAGE_BLOOD_PANEL_REQUEST.md`. |
+| **Real data** | **21,659 real participants** (NHANES 2011–2018) with measured blood chemistry, linked to a real outcome, scored through this pipeline. See [`docs/NHANES_BLOOD_PANEL.md`](NHANES_BLOOD_PANEL.md). |
+| **The blocker** | **A contemporaneous-diagnosis cohort.** NHANES gives real blood chemistry, but its labels are a self-reported answer and a death certificate. The cohort the brief actually asks for -- current cancer, same blood draw -- is still requested in `data/TRIAGE_BLOOD_PANEL_REQUEST.md`. |
 
 ---
 
@@ -48,8 +49,17 @@ Verified, not assumed:
 * A content search of the whole tree for `HbA1c|CBC|CMP|albumin|CRP|
   lipid` returns two bibliography entries and nothing else.
 
-So the mutual-information ranking is **not computed here**, and this
-document does not pretend otherwise. What it does instead:
+**This has since changed, and the change is reported rather than
+quietly folded in.** The layer has since been scored on **real data**:
+21,659 NHANES participants with measured blood chemistry, linked to
+death certificates and to self-reported diagnoses. The full results, the
+true-confound controls and the three findings they produced are in
+[`docs/NHANES_BLOOD_PANEL.md`](NHANES_BLOOD_PANEL.md); the short version
+is that the headline AUC is mostly age, that the second draw buys
+**nothing** on the clean-outcome cohort, and that the gate is cheaper
+per cancer detected but not yet a screen.
+
+What the repository's own cohorts could not provide:
 
 1. The panel recommendation is made from **published evidence with the
    cohort, the prevalence and the citation attached** (`src/triage/
@@ -344,7 +354,7 @@ reported on every run, so the guarantee is visible rather than asserted.
 
 ---
 
-## 6. What was actually measured on real data
+## 6. What was measured on the repository's own cohort
 
 **Cohort:** PHTS — 99 plasma samples, 49 cancer / 50 control, from the
 PTEN hamartoma tumour syndrome screening population at the Cleveland
@@ -432,6 +442,11 @@ test's blind spots, and it costs $8.
 
 ## 7. Limitations
 
+0. **The real-data results supersede parts of this document.** The
+   measured numbers, the confound controls and the three findings are in
+   [`docs/NHANES_BLOOD_PANEL.md`](NHANES_BLOOD_PANEL.md); the
+   recommendation there (one draw, no automatic second draw) is
+   narrower than the one this document originally argued for.
 1. **No blood-panel data exists in this project.** The Phase-1
    mutual-information ranking is not computed. The recommendation rests on
    published evidence with citations; the selection code ships and is

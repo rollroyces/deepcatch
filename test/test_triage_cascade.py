@@ -30,6 +30,7 @@ if _REPO_ROOT not in sys.path:
 from src.triage.cascade import (  # noqa: E402
     TierPolicy,
     compare_with_test_everyone,
+    derive_tier_thresholds,
     plan_case,
     recommend_panel,
     simulate_cascade,
@@ -155,3 +156,42 @@ def test_the_recommendation_works_in_the_hong_kong_public_market():
     recommendation = recommend_panel(market="hk_public")
     assert recommendation["primary"]["cost"] == 0.0
     assert recommendation["primary"]["usd_per_auc_point"] == 0.0
+
+
+def test_the_thresholds_are_derived_from_the_cohort_not_assumed():
+    """A threshold pair is a statement about the population.
+
+    The pair in TierPolicy was chosen for a screening population. On a
+    cohort with a different prevalence the same pair is degenerate, so
+    the thresholds have to be derivable from the cohort's own scores.
+    """
+    rng = np.random.default_rng(4)
+    n = 4000
+    prevalence = 0.05
+    y = rng.binomial(1, prevalence, n)
+    signal = rng.normal(0.0, 1.0, n) + y * 1.2
+    p = 1.0 / (1.0 + np.exp(-signal))
+
+    derived = derive_tier_thresholds(y, p, residual_risk_target=0.02,
+                                     min_ppv=0.10)
+    assert 0.0 <= derived["discharge_threshold"] <= 1.0
+    assert derived["confirm_threshold"] >= derived["discharge_threshold"]
+    # The discharged group has to be safe: its cancer rate is at or
+    # below the target the derivation was asked for.
+    assert derived["discharged_group_cancer_rate"] <= 0.02
+    # The confirmed group's rate is the positive predictive value of the
+    # expensive test, and it is reported whether or not it reached the
+    # target.
+    assert derived["confirmed_group_cancer_rate"] > 0.0
+    assert isinstance(derived["ppv_target_reachable"], bool)
+
+
+def test_a_threshold_derivation_says_when_the_target_is_unreachable():
+    """A cohort with no signal cannot reach a positive predictive value."""
+    rng = np.random.default_rng(6)
+    n = 2000
+    y = rng.binomial(1, 0.05, n)
+    p = rng.uniform(0.0, 1.0, n)
+    derived = derive_tier_thresholds(y, p, min_ppv=0.90)
+    assert derived["ppv_target_reachable"] is False
+    assert derived["best_ppv"] < 0.90

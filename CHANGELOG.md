@@ -10,6 +10,45 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The triage layer has been scored on real data, and three of its
+  claims did not survive the measurement.** The layer was built against
+  published cohorts and a synthetic code-path fixture; it has now been
+  run on **21,659 NHANES participants** (2011-2018) with measured blood
+  chemistry, linked to a death certificate and to a self-reported
+  diagnosis, and the controls that keep a headline AUC honest have been
+  run with it.
+
+  The findings are in `docs/NHANES_BLOOD_PANEL.md`:
+
+  * **The headline AUC is mostly age.** On the cancer-death cohort the
+    model reaches 0.8396, but **age alone reaches 0.8278**; the blood
+    panel's own contribution over age and sex is **+0.0105 AUC**, and the
+    CBC analytes alone (no demographics) reach 0.7231. A report saying
+    "a $8 CBC predicts cancer with AUC 0.84" would be misleading by most
+    of its margin.
+  * **The second draw buys nothing.** Adding the chemistry panel to the
+    blood count moves the AUC by **-0.0004** on the clean-outcome
+    cohort and **+0.0126** on the diluted-label one, for $10.56. The
+    recommendation therefore narrows: one draw, and no automatic second
+    draw until a contemporaneous-diagnosis cohort says otherwise.
+  * **The gate is cheaper but not yet a screen.** It sends 0.15%-9.8% of
+    the cohort to the confirmatory test against 100% for testing
+    everyone, and it is cheaper per cancer detected -- but on the cleaner
+    cohort the positive-predictive-value target is unreachable and the
+    gate detects 2 of the 112 expected detections.
+
+  What did hold up: **the confidence gate passes on both cohorts at
+  n = 21,659**, with every confidence bin inside two standard errors of
+  its observed accuracy and a confidence ECE of 0.0010-0.0111. At
+  ninety-nine samples that check could not settle anything; at
+  twenty-one thousand it is a measurement.
+
+  The cohort files are built by `scripts/fetch_nhanes_blood_panel.py`
+  from the CDC's public NHANES data and the public-use Linked Mortality
+  File. They are written under `data/`, which this repository gitignores
+  because they are regenerable by exactly that command; the script, the
+  provenance and the caveats are committed.
+
 - **A low-cost triage layer: one draw of blood in front of the expensive
   confirmatory test.** The brief this answers was "find the one or two
   cheapest blood tests that carry the most cancer signal, build a small
@@ -88,7 +127,7 @@ The work that has not been released yet goes here.
   `data/TRIAGE_BLOOD_PANEL_REQUEST.md`, which states the column contract
   and the units.
 
-  The suite now collects **1179** tests, up from 1123, and every
+  The suite now collects **1183** tests, up from 1123, and every
   document that states the count moved with it -- the manuscript, the
   methods paper, both READMEs, the reviewer note, the docs site and the
   results table. The methods paper's LaTeX is generated from its
