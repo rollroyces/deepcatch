@@ -195,3 +195,45 @@ def test_a_threshold_derivation_says_when_the_target_is_unreachable():
     derived = derive_tier_thresholds(y, p, min_ppv=0.90)
     assert derived["ppv_target_reachable"] is False
     assert derived["best_ppv"] < 0.90
+
+
+def test_the_economics_count_detections_in_sample_units_and_rates_in_weights():
+    """Two different units, kept apart on purpose.
+
+    The cohort contains a number of cancers and costs a number of
+    dollars; those are sample facts. The prevalence and the predictive
+    values are population statements, and only the weights can make
+    them. Dividing real money by a projected population count would be
+    neither.
+    """
+    y = np.array([0, 1, 0, 1, 0, 0, 1, 0])
+    p = np.array([0.01, 0.99, 0.02, 0.98, 0.03, 0.01, 0.97, 0.02])
+    tiers = np.ones(len(y), dtype=int)
+    weights = np.array([1.0, 4.0, 1.0, 4.0, 1.0, 1.0, 4.0, 1.0])
+
+    weighted = simulate_cascade(
+        y, p, tiers, TierPolicy(0.05, 0.5),
+        cost_tier1=8.0, cost_tier2=10.56, cost_confirmatory=949.0,
+        sample_weight=weights,
+    )
+    unweighted = simulate_cascade(
+        y, p, tiers, TierPolicy(0.05, 0.5),
+        cost_tier1=8.0, cost_tier2=10.56, cost_confirmatory=949.0,
+    )
+    # The weighted prevalence moves; the count of cancers does not.
+    assert weighted["weighted_prevalence"] > weighted["sample_prevalence"]
+    assert weighted["cancers_detected"] == unweighted["cancers_detected"]
+    assert weighted["weighted"] is True
+    assert unweighted["weighted"] is False
+
+
+def test_testing_everyone_and_the_gate_use_the_same_weighting():
+    y = np.array([0, 1, 0, 1, 0, 0, 1, 0])
+    weights = np.array([1.0, 4.0, 1.0, 4.0, 1.0, 1.0, 4.0, 1.0])
+    everyone = compare_with_test_everyone(
+        y, 949.0, confirmatory_sensitivity=0.393, sample_weight=weights)
+    assert everyone["weighted"] is True
+    assert everyone["weighted_prevalence"] > everyone["sample_prevalence"]
+    # The detections stay in sample units: this cohort has three cancers.
+    assert everyone["cancers_detected"] == pytest.approx(
+        3 * 0.393, abs=1.0)

@@ -500,7 +500,7 @@ class TriageModel:
 
     # -- internals ---------------------------------------------------------
 
-    def _fit_fold(self, X_tr, y_tr, X_te, seed):
+    def _fit_fold(self, X_tr, y_tr, X_te, seed, w_tr=None):
         """Fit on a training fold, return the artefacts and the test scores."""
         feature_names = self.feature_names
         columns = list(range(X_tr.shape[1]))
@@ -523,7 +523,8 @@ class TriageModel:
         X_tr_t = preprocessor.transform(X_tr)
         X_te_t = preprocessor.transform(X_te)
 
-        model = _make_base_model(self.base, seed).fit(X_tr_t, y_tr)
+        model = _make_base_model(self.base, seed).fit(
+            X_tr_t, y_tr, sample_weight=w_tr)
         margins_tr = _decision_function(model, X_tr_t)
         margins_te = _decision_function(model, X_te_t)
 
@@ -534,7 +535,8 @@ class TriageModel:
         for inner_tr, inner_te in inner:
             inner_pre = Preprocessor.fit(X_tr[inner_tr], feature_names)
             inner_model = _make_base_model(self.base, seed).fit(
-                inner_pre.transform(X_tr[inner_tr]), y_tr[inner_tr]
+                inner_pre.transform(X_tr[inner_tr]), y_tr[inner_tr],
+                sample_weight=(None if w_tr is None else w_tr[inner_tr]),
             )
             inner_margins[inner_te] = _decision_function(
                 inner_model, inner_pre.transform(X_tr[inner_te])
@@ -576,9 +578,28 @@ class TriageModel:
     # -- public API --------------------------------------------------------
 
     def fit(self, X: np.ndarray, y: np.ndarray,
-            feature_names: Optional[Sequence[str]] = None) -> "TriageModel":
+            feature_names: Optional[Sequence[str]] = None,
+            sample_weight: Optional[np.ndarray] = None) -> "TriageModel":
+        """Fit the model, optionally with survey weights.
+
+        ``sample_weight`` is a per-sample weight, and it is how a complex
+        survey enters the model: NHANES oversamples some groups, and an
+        unweighted fit answers a question about the *sample* rather than
+        about the population the sample stands for. The weights are passed
+        to the base learner's fit; they are not used to reweight the
+        calibration set, because the calibration is already fitted on
+        out-of-fold margins from the same weighted fit.
+        """
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=int).ravel()
+        if sample_weight is not None:
+            sample_weight = np.asarray(sample_weight, dtype=float).ravel()
+            if len(sample_weight) != len(y):
+                raise ValueError(
+                    f"sample_weight has {len(sample_weight)} entries for "
+                    f"{len(y)} samples")
+            if (sample_weight <= 0).any():
+                raise ValueError("sample_weight must be positive")
         if X.shape[0] != len(y):
             raise ValueError(
                 f"X has {X.shape[0]} rows and y has {len(y)} entries"
@@ -605,7 +626,9 @@ class TriageModel:
             thresholds: list[float] = []
             for train_idx, test_idx in splits:
                 fold = self._fit_fold(
-                    X[train_idx], y[train_idx], X[test_idx], seed
+                    X[train_idx], y[train_idx], X[test_idx], seed,
+                    w_tr=(None if sample_weight is None
+                          else sample_weight[train_idx]),
                 )
                 y_seed.extend(y[test_idx].tolist())
                 p_seed.extend(fold["p"].tolist())
@@ -645,7 +668,7 @@ class TriageModel:
         # out-of-fold calibration.
         self.preprocessor_, self.model_, self.calibrator_, self.confidence_, \
             self.ood_, self.threshold_, self.conformal_q_ = \
-            self._fit_final(X, y)
+            self._fit_final(X, y, w=sample_weight)
 
         from .stats import (
             brier_score,
@@ -658,6 +681,27 @@ class TriageModel:
         from sklearn.metrics import roc_auc_score
 
         slope, intercept = calibration_slope_intercept(y_pool, p_pool)
+        weighted_block = None
+        if sample_weight is not None:
+            from sklearn.metrics import roc_auc_score as _roc_auc
+
+            from .stats import (
+                weighted_brier_score,
+                weighted_expected_calibration_error,
+            )
+            w_pool = np.asarray(sample_weight, dtype=float)
+            weighted_block = {
+                "auc": float(_roc_auc(y_pool, p_pool, sample_weight=w_pool)),
+                "brier": weighted_brier_score(y_pool, p_pool, w_pool),
+                "ece": weighted_expected_calibration_error(
+                    y_pool, p_pool, w_pool),
+                "note": (
+                    "Weighted by the survey weights. A complex survey is "
+                    "not a simple random sample, so the unweighted numbers "
+                    "above answer a question about the sample rather than "
+                    "about the population the sample stands for."
+                ),
+            }
         coverage = float(np.mean([
             int(y_pool[index]) in pooled["sets"][index]
             for index in range(len(y_pool))
@@ -725,6 +769,7 @@ class TriageModel:
                     "transferable part."
                 ),
             },
+            "weighted": weighted_block,
             "confidence_gate": gate,
             "confidence_gate_strict": {
                 "passed": strict_gate["passed"],
@@ -743,7 +788,7 @@ class TriageModel:
         }
         return self
 
-    def _fit_final(self, X: np.ndarray, y: np.ndarray):
+    def _fit_final(self, X: np.ndarray, y: np.ndarray, w=None):
         """Fit the deployable artefacts on all the data."""
         feature_names = self.feature_names
         if self.select_k is not None and self.select_k < X.shape[1]:
@@ -761,7 +806,8 @@ class TriageModel:
 
         preprocessor = Preprocessor.fit(X, feature_names)
         X_t = preprocessor.transform(X)
-        model = _make_base_model(self.base, self.seed).fit(X_t, y)
+        model = _make_base_model(self.base, self.seed).fit(
+            X_t, y, sample_weight=w)
         margins = _decision_function(model, X_t)
 
         inner = _stratified_splits(X, y, self.n_splits, self.seed + 104729)
@@ -769,7 +815,8 @@ class TriageModel:
         for inner_tr, inner_te in inner:
             inner_pre = Preprocessor.fit(X[inner_tr], feature_names)
             inner_model = _make_base_model(self.base, self.seed).fit(
-                inner_pre.transform(X[inner_tr]), y[inner_tr]
+                inner_pre.transform(X[inner_tr]), y[inner_tr],
+                sample_weight=(None if w is None else w[inner_tr]),
             )
             inner_margins[inner_te] = _decision_function(
                 inner_model, inner_pre.transform(X[inner_te])

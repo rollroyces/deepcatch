@@ -319,3 +319,52 @@ def test_a_perfectly_calibrated_probability_scores_well():
     slope, intercept = calibration_slope_intercept(y, probabilities)
     assert slope == pytest.approx(1.0, abs=0.35)
     assert abs(intercept) < 0.35
+
+
+def test_the_model_accepts_survey_weights():
+    """A complex survey is not a simple random sample.
+
+    The weights have to reach the fit, and the report has to say that
+    they did -- otherwise the numbers answer a question about the sample
+    while looking like an answer about the population.
+    """
+    X, y = _cohort()
+    weights = np.linspace(0.5, 3.0, len(y))
+    model = TriageModel(n_seeds=2, n_splits=5).fit(
+        X, y, feature_names=FEATURE_NAMES, sample_weight=weights)
+    report = model.report_
+    assert report["weighted"] is not None
+    assert 0.0 <= report["weighted"]["auc"] <= 1.0
+    assert report["weighted"]["brier"] >= 0.0
+    assert report["weighted"]["ece"] >= 0.0
+    # The unweighted headline is still reported, and it is a different
+    # number: that difference is the point of the control.
+    assert "auc_mean" in report
+
+
+def test_the_model_refuses_weights_that_do_not_fit_the_data():
+    X, y = _cohort()
+    with pytest.raises(ValueError):
+        TriageModel(n_seeds=1).fit(
+            X, y, feature_names=FEATURE_NAMES,
+            sample_weight=np.ones(len(y) - 1))
+    with pytest.raises(ValueError):
+        TriageModel(n_seeds=1).fit(
+            X, y, feature_names=FEATURE_NAMES,
+            sample_weight=np.zeros(len(y)))
+
+
+def test_the_weighted_metrics_agree_with_the_unweighted_ones_on_equal_weights():
+    """Equal weights must reproduce the unweighted numbers exactly."""
+    from src.triage.stats import (
+        weighted_brier_score,
+        weighted_expected_calibration_error,
+    )
+    rng = np.random.default_rng(19)
+    y = rng.binomial(1, 0.3, 500)
+    p = np.clip(y * 0.7 + rng.uniform(0.05, 0.35, 500), 0, 1)
+    ones = np.ones(len(y))
+    assert weighted_brier_score(y, p, ones) == pytest.approx(
+        brier_score(y, p), rel=1e-9)
+    assert weighted_expected_calibration_error(y, p, ones) == pytest.approx(
+        expected_calibration_error(y, p), abs=1e-9)

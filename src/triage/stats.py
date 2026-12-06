@@ -39,6 +39,8 @@ import numpy as np
 
 __all__ = [
     "brier_score",
+    "weighted_brier_score",
+    "weighted_expected_calibration_error",
     "expected_calibration_error",
     "max_calibration_error",
     "calibration_slope_intercept",
@@ -58,6 +60,53 @@ def brier_score(y_true: np.ndarray, y_prob: np.ndarray) -> float:
     y_true = np.asarray(y_true, dtype=float)
     y_prob = np.asarray(y_prob, dtype=float)
     return float(np.mean((y_prob - y_true) ** 2))
+
+
+def weighted_brier_score(y_true: np.ndarray,
+                          y_prob: np.ndarray,
+                          sample_weight: np.ndarray) -> float:
+    """The Brier score of a weighted sample.
+
+    A complex survey is not a simple random sample: some groups are
+    over-sampled and carry more weight, so the score has to be weighted
+    or it answers a question about the sample rather than about the
+    population.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    w = np.asarray(sample_weight, dtype=float)
+    total = w.sum()
+    if total <= 0:
+        return float("nan")
+    return float(np.sum(w * (y_prob - y_true) ** 2) / total)
+
+
+def weighted_expected_calibration_error(y_true: np.ndarray,
+                                         y_prob: np.ndarray,
+                                         sample_weight: np.ndarray,
+                                         n_bins: int = 10) -> float:
+    """The expected calibration error of a weighted sample."""
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    w = np.asarray(sample_weight, dtype=float)
+    total = w.sum()
+    if total <= 0:
+        return float("nan")
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    error = 0.0
+    for index in range(n_bins):
+        low, high = edges[index], edges[index + 1]
+        if index == n_bins - 1:
+            mask = (y_prob >= low) & (y_prob <= high)
+        else:
+            mask = (y_prob >= low) & (y_prob < high)
+        weight = w[mask].sum()
+        if weight <= 0:
+            continue
+        gap = abs(float((y_prob[mask] * w[mask]).sum() / weight)
+                  - float((y_true[mask] * w[mask]).sum() / weight))
+        error += (weight / total) * gap
+    return float(error)
 
 
 def reliability_table(y_true: np.ndarray,

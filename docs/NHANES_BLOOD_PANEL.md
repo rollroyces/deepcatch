@@ -43,10 +43,19 @@ Both files are in the column contract of
 | Label | **Ever told you had a cancer** other than skin cancer (`MCQ010`) | **Death from malignant neoplasms** (linked mortality, leading-cause recode `002` = C00–C97) |
 | n | 21,659 | 21,659 |
 | positives | 3,291 | **286** |
-| prevalence | **15.2%** | **1.32%** |
+| prevalence (unweighted) | 15.19% | 1.32% |
 | rows carrying the chemistry panel | 21,240 | 21,240 |
 | what the label is | a self-reported answer | a death certificate, up to 8 years after the blood draw |
 | what the label is **not** | a contemporaneous diagnosis | a diagnosis |
+| prevalence, weighted | **15.46%** | **1.11%** |
+| prevalence, unweighted | 15.19% | 1.32% |
+
+**The survey weights are applied.** NHANES over-samples some groups, so
+an unweighted fit answers a question about the sample rather than about
+the population. The model is fitted with `WTMEC2YR` divided by the four
+two-year cycles (the CDC's rule for combining cycles), and every rate
+below is weighted. The unweighted numbers are kept beside the weighted
+ones so that the difference is visible rather than buried.
 
 **The two labels answer different questions, and the gap between them
 is the most important thing on this page.** "Ever told you had cancer"
@@ -94,71 +103,79 @@ scored on age + sex + five CBC quantities, the tier-2 model on the same
 plus five chemistry quantities, and the **true-confound controls** the
 headline AUC has to be read against.
 
-### Cohort A — cancer death (n = 21,659, 286 events, prevalence 1.32%)
+**Both numbers are given from here on.** NHANES is a complex survey:
+some groups are over-sampled and carry more weight, so an unweighted fit
+answers a question about the *sample* rather than about the population
+the sample stands for. The model is fitted with the survey weights
+(`WTMEC2YR` divided by the four two-year cycles, the CDC's own rule for
+combining cycles), and the **weighted** column is the population
+estimate. The unweighted column is kept beside it, because the
+difference between them is itself a measurement: it says how much the
+over-sampled groups were distorting the answer.
 
-| Model | AUC (5 seeds) |
-|---|---|
-| age alone | 0.8278 |
-| sex alone | 0.5215 |
-| age + sex | 0.8291 |
-| **CBC analytes alone** (no age, no sex) | **0.7231** |
-| **tier 1: age + sex + CBC** | **0.8396 ± 0.0007** |
-| tier 2: + CMP | 0.8392 ± 0.0005 |
+### Cohort A — cancer death (n = 21,659, 286 events)
+
+| Model | AUC unweighted | AUC weighted |
+|---|---|---|
+| age alone | 0.8278 | **0.8358** |
+| sex alone | 0.5229 | 0.5286 |
+| age + sex | 0.8288 | 0.8367 |
+| **CBC analytes alone** (no age, no sex) | 0.7159 | **0.7015** |
+| **tier 1: age + sex + CBC** | 0.8343 | **0.8394** |
+| tier 2: + CMP | 0.8317 | **0.8366** |
 
 | | tier 1 (CBC) | tier 2 (CBC + CMP) |
 |---|---|---|
-| Brier | 0.0127 | 0.0127 |
-| Expected calibration error | 0.0003 | 0.0003 |
-| Calibration slope / intercept | 1.029 / 0.105 | 1.016 / 0.052 |
-| Specificity / sensitivity at the 95% threshold | 0.952 / 0.290 | 0.951 / 0.294 |
-| Conformal coverage (α = 0.10) | 0.898 | 0.900 |
+| Weighted Brier | 0.01373 | 0.01374 |
+| Weighted expected calibration error | 0.00126 | 0.00162 |
+| Conformal coverage (α = 0.10) | 0.900 | 0.899 |
 | Out-of-distribution rate | 0.010 | 0.010 |
-| **Confidence gate** | **PASS** (confidence ECE 0.0010) | **PASS** (confidence ECE 0.0011) |
+| **Confidence gate** | **PASS** (confidence ECE 0.0012) | **PASS** (confidence ECE 0.0014) |
 
-### Cohort B — ever diagnosed (n = 21,659, 3,291 events, prevalence 15.2%)
+Weighted prevalence **1.11%**; the sample's own prevalence is 1.32%.
 
-| Model | AUC (5 seeds) |
-|---|---|
-| age alone | 0.5388 |
-| sex alone | 0.5295 |
-| age + sex | 0.5570 |
-| CBC analytes alone | 0.5314 |
-| tier 1: age + sex + CBC | 0.5714 ± 0.0012 |
-| tier 2: + CMP | 0.5840 ± 0.0009 |
+### Cohort B — ever diagnosed (n = 21,659, 3,291 events)
 
-Both instruments pass the confidence gate on both cohorts (confidence ECE
-0.0075–0.0111), with every confidence bin inside two standard errors of
-its observed accuracy.
+| Model | AUC unweighted | AUC weighted |
+|---|---|---|
+| age alone | 0.5387 | 0.5403 |
+| sex alone | 0.5296 | 0.5260 |
+| age + sex | 0.5567 | 0.5529 |
+| CBC analytes alone | 0.5316 | 0.5209 |
+| tier 1: age + sex + CBC | 0.5727 | **0.5679** |
+| tier 2: + CMP | 0.5839 | **0.5842** |
 
----
+Weighted prevalence **15.46%**; the sample's own is 15.19%.
+
+Both instruments pass the confidence gate on both cohorts, with every
+confidence bin inside two standard errors of its observed accuracy.
 
 ## 4. The three findings, and what they cost
 
 ### 4.1 The headline AUC is mostly age, and the blood panel says so
 
-On the cancer-death cohort the headline is 0.8396. **Age alone is
-0.8278.** The blood panel's own contribution, over age and sex, is
-**+0.0105 AUC**; the CBC analytes on their own, with no demographics,
-reach 0.7231.
+On the cancer-death cohort the weighted headline is **0.8394**. **Age
+alone is 0.8358.** The blood panel's own contribution, over age and
+sex, is **+0.0027 AUC**; the CBC analytes on their own, with no
+demographics, reach **0.7015**.
 
 This is the control that stops the number being quoted wrong. A report
 that said "a $8 CBC predicts cancer with AUC 0.84" would be misleading
-by 98% of its margin: it is mostly the age structure of the cohort. The
-honest sentence is: **a $8 blood panel adds about one AUC point over
-age and sex, and the CBC analytes carry about as much as a decade of
-age.**
+by almost all of its margin: it is the age structure of the cohort. The
+honest sentence is: **a $8 blood panel adds almost nothing over age and
+sex here, while the CBC analytes carry about as much as a decade of age.**
 
-### 4.2 The second draw buys nothing on this cohort
+### 4.2 The second draw buys nothing on the clean-outcome cohort
 
-| Cohort | Δ AUC from adding the CMP | Cost |
-|---|---|---|
-| cancer death | **−0.0004** | $10.56 |
-| ever diagnosed | **+0.0126** | $10.56 |
+| Cohort | Δ AUC, unweighted | Δ AUC, weighted | Cost |
+|---|---|---|---|
+| cancer death | −0.0027 | **−0.0029** | $10.56 |
+| ever diagnosed | +0.0112 | **+0.0163** | $10.56 |
 
 On the cohort with the cleaner outcome the chemistry panel adds
 **nothing** — a negative result, measured, on real data, at n = 21,659.
-On the diluted-label cohort it adds a measurable but small +0.0126, at
-$838 per AUC point.
+On the diluted-label cohort it adds a measurable but small amount, at
+$647 per AUC point (weighted).
 
 This is the answer to "when should the second test be triggered", and
 it is not the answer the design hoped for: on this evidence, **the
@@ -173,19 +190,22 @@ With the thresholds derived from the cohort's own scores
 
 | | cancer death | ever diagnosed |
 |---|---|---|
-| discharge threshold | < 0.0202 (discharged group's cancer rate **0.0050**) | < 0.0842 (**0.0000**) |
-| confirm threshold | ≥ 0.1428 (confirmed group's cancer rate **0.1818**) | ≥ 0.1914 (**0.2000**) |
+| weighted prevalence | 1.11% | 15.46% |
+| discharge threshold | < 0.0183 (discharged group's cancer rate **0.0050**) | < 0.0000 (**0.0000**) |
+| confirm threshold | ≥ 0.1550 (confirmed group's cancer rate **0.1765**) | ≥ 0.2009 (**0.2000**) |
 | PPV target (0.20) reachable? | **no** | yes |
-| sent to the confirmatory test | 0.15% of the cohort | 9.8% of the cohort |
-| cost per cancer detected (gate) | $106,066 | $14,358 |
+| sent to the confirmatory test | 0.16% of the cohort | 5.93% of the cohort |
+| cost per cancer detected (gate) | $108,259 | $15,920 |
 | cost per cancer detected (test everyone) | $183,521 | $15,897 |
 
-The gate is cheaper per cancer detected in both cohorts, but the
-cancer-death cohort's gate detects **2 of the 112 expected detections**:
-it is not a screening gate, it is a way of spending 0.15% of the budget
-to find almost nothing. The reason is visible in the controls — with
-1.32% prevalence and a model whose margin over chance is mostly age,
-there is no cut at which a $949 test is worth ordering.
+The gate is cheaper per cancer detected on the cancer-death cohort and
+slightly *more* expensive on the ever-diagnosed one, where the
+difference is inside the noise. And on the cancer-death cohort the gate
+detects **2 of the 112 expected detections**: it is not a screening
+gate, it is a way of spending 0.16% of the budget to find almost
+nothing. The reason is visible in the controls — with 1.11% prevalence
+and a model whose margin over chance is mostly age, there is no cut at
+which a $949 test is worth ordering.
 
 **The honest summary: at this prevalence and with this instrument, a
 cheap blood panel does not make an expensive multi-cancer test
@@ -202,16 +222,17 @@ supports the strong version of the original brief.
    *contemporaneous* cancer diagnoses — the thing the contract actually
    asks for — would sit between them and would probably land nearer the
    published 0.64–0.77 than either.
-2. **NHANES is not a screening population.** It oversamples certain
-   groups; the survey weights are carried in the file but **not applied**
-   by the pipeline, so the prevalences here are unweighted and the
-   variance estimates are understated. A weighted pipeline is a real
-   piece of work and is not done.
+2. **The weights are applied to the model and to the rates; the
+   intervals are not design-based.** The fit uses the survey weights,
+   and the reported AUC, Brier and ECE are weighted. The confidence
+   intervals are still simple-random-sampling intervals, so they are
+   understated for a complex design. A design-based interval (Taylor
+   linearisation or a jackknife over the PSUs) is not done.
 3. **Age is top-coded at 80** in these cycles, which flattens the
    strongest predictor at the top of the range.
 4. **The blood draw precedes the death by up to eight years.** Cohort A
    measures prognosis, not detection. A person who would die of cancer
-   in 2025 may have had no disease in 2014; the model's 0.72 on the CBC
+   in 2025 may have had no disease in 2014; the model's 0.70 on the CBC
    analytes is a mixture of early-detection and late-stage signal.
 5. **`ast` and `alt` are absent** from the panel, so the chemistry
    tier is five analytes, not seven.
@@ -221,6 +242,9 @@ supports the strong version of the original brief.
 7. **Two endpoints, one dataset.** Every comparison between the cohorts
    is also a comparison between two labels, and the two labels are not
    interchangeable.
+8. **The weights are MEC weights.** Blood was drawn at the MEC exam and
+   NHANES does not publish a phlebotomy-specific weight for these
+   cycles, so the MEC weight is the closest available.
 
 ---
 
@@ -231,13 +255,16 @@ supports the strong version of the original brief.
 python scripts/fetch_nhanes_blood_panel.py
 
 # The full validation: both instruments, the confound controls, the
-# confidence gate and the cascade economics.
+# confidence gate and the cascade economics. --cycles says how many
+# two-year cycles the cohort pools; the survey weights are divided by it.
 python scripts/nhanes_triage_validation.py \
     --cohort data/nhanes_blood_panel_cancer_death.csv \
+    --cycles 4 \
     --out results/nhanes_triage_validation.json
 
 python scripts/nhanes_triage_validation.py \
     --cohort data/nhanes_blood_panel_contract.csv \
+    --cycles 4 \
     --out results/nhanes_triage_validation_contract.json
 ```
 
@@ -255,9 +282,10 @@ before this data existed and are now measured rather than assumed:
 
 | Claim before | Measured |
 |---|---|
-| "a CBC-based screen reaches AUC 0.77" (published) | 0.72 on the CBC analytes alone in NHANES; 0.84 with age — and the age is most of it |
-| "the second draw buys confirmation" (directional) | **−0.0004 AUC** on the clean-outcome cohort, **+0.0126** on the diluted one |
-| "the gate cuts the expensive test's volume" | true (0.15%–9.8% of the cohort), but it also loses most of the cancers, and the PPV target is unreachable on the cleaner cohort |
+| "a CBC-based screen reaches AUC 0.77" (published) | **0.70** on the CBC analytes alone in NHANES; **0.84** with age — and the age is most of it (age alone: 0.836) |
+| "the second draw buys confirmation" (directional) | **−0.0029 AUC** on the clean-outcome cohort, **+0.0163** on the diluted one |
+| "the gate cuts the expensive test's volume" | true (0.16%–5.9% of the cohort), but it also loses most of the cancers, and the PPV target is unreachable on the cleaner cohort |
+| "the survey weights are not applied" (a stated limitation) | **applied**: the fit and the reported AUC, Brier and ECE use `WTMEC2YR / 4`. The intervals are still simple-random-sampling intervals, so that part of the limitation stands. |
 
 The recommendation therefore narrows: **one draw (CBC), used as a
 triage instrument in front of a confirmatory test, with the confidence

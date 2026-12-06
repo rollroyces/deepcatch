@@ -243,6 +243,7 @@ def simulate_cascade(y_true: np.ndarray,
                      cost_confirmatory: float,
                      confirmatory_sensitivity: float = 1.0,
                      confirmatory_specificity: float = 1.0,
+                     sample_weight: Optional[np.ndarray] = None,
                      ) -> dict:
     """Run the cascade over a cohort and count the money and the cancers.
 
@@ -261,6 +262,12 @@ def simulate_cascade(y_true: np.ndarray,
     tiers = np.asarray(tier_available, dtype=int).ravel()
     if not (len(y_true) == len(p_cancer) == len(tiers)):
         raise ValueError("y_true, p_cancer and tier_available must align")
+    if sample_weight is None:
+        weights = np.ones(len(y_true), dtype=float)
+    else:
+        weights = np.asarray(sample_weight, dtype=float).ravel()
+        if len(weights) != len(y_true):
+            raise ValueError("sample_weight must align with y_true")
 
     n = len(y_true)
     decisions = [
@@ -294,15 +301,31 @@ def simulate_cascade(y_true: np.ndarray,
         # a simulated number of cancers detected has a sampling error the
         # reader cannot see. The confirmatory test's operating
         # characteristics are applied to the cases that actually reach it.
+        # The detections are counted in SAMPLE units: this cohort
+        # contains this many cancers, and the cost is this cohort's real
+        # cost. The weights carry the RATES (prevalence, positive
+        # predictive value, residual risk), which are what a population
+        # statement needs. Mixing the two would divide real money by a
+        # projected population count.
         if y_true[index] == 1:
             cancers_detected += confirmatory_sensitivity
         else:
             false_positives += (1.0 - confirmatory_specificity)
 
-    prevalence = float(y_true.mean()) if n else 0.0
+    weight_total = float(weights.sum())
+    weighted_prevalence = (
+        float((weights * y_true).sum() / weight_total) if weight_total else 0.0
+    )
+    prevalence = (
+        weighted_prevalence if sample_weight is not None
+        else (float(y_true.mean()) if n else 0.0)
+    )
     return {
         "n": n,
         "prevalence": prevalence,
+        "weighted": sample_weight is not None,
+        "sample_prevalence": float(y_true.mean()) if n else 0.0,
+        "weighted_prevalence": weighted_prevalence,
         "total_cost": float(total_cost),
         "cost_per_case": float(total_cost / n) if n else 0.0,
         "sent_to_confirmatory": sent_to_confirm,
@@ -322,21 +345,45 @@ def compare_with_test_everyone(y_true: np.ndarray,
                                 cost_confirmatory: float,
                                 confirmatory_sensitivity: float = 1.0,
                                 confirmatory_specificity: float = 1.0,
+                                sample_weight: Optional[np.ndarray] = None,
                                 ) -> dict:
-    """The baseline: every screened person gets the confirmatory test."""
+    """The baseline: every screened person gets the confirmatory test.
+
+    With survey weights, the detections are counted in weighted
+    population units rather than in people, so that the baseline and the
+    cascade are in the same units and can be compared. The cost is still
+    the cost of testing every person in the cohort.
+    """
     y_true = np.asarray(y_true, dtype=int).ravel()
     n = len(y_true)
     if n == 0:
         return {"n": 0}
-    prevalence = float(y_true.mean())
+    if sample_weight is None:
+        weights = np.ones(n, dtype=float)
+    else:
+        weights = np.asarray(sample_weight, dtype=float).ravel()
+        if len(weights) != n:
+            raise ValueError("sample_weight must align with y_true")
+    total_weight = float(weights.sum())
+    weighted_prevalence = (
+        float((weights * y_true).sum() / total_weight) if total_weight else 0.0
+    )
+    prevalence_sample = float(y_true.mean())
     total_cost = n * cost_confirmatory
-    cancers_detected = int(round(prevalence * n * confirmatory_sensitivity))
-    false_positives = int(round(
-        (1 - prevalence) * n * (1.0 - confirmatory_specificity)
-    ))
+    # Sample units again: this cohort contains this many cancers and
+    # this is its real cost.
+    cancers_detected = float(
+        round(prevalence_sample * n * confirmatory_sensitivity))
+    false_positives = float(
+        round((1 - prevalence_sample) * n * (1.0 - confirmatory_specificity)))
     return {
         "n": n,
-        "prevalence": prevalence,
+        "prevalence": (
+            weighted_prevalence if sample_weight is not None
+            else prevalence_sample),
+        "weighted": sample_weight is not None,
+        "sample_prevalence": prevalence_sample,
+        "weighted_prevalence": weighted_prevalence,
         "total_cost": float(total_cost),
         "cost_per_case": float(cost_confirmatory),
         "sent_to_confirmatory": n,

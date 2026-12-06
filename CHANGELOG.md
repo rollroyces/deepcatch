@@ -10,6 +10,46 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The NHANES cohorts are now scored with the survey weights, and the
+  numbers say which weighting they are.** NHANES is a complex survey:
+  some groups are over-sampled and carry more weight, so an unweighted
+  fit answers a question about the *sample* rather than about the
+  population the sample stands for. The limitation was written down
+  (`docs/NHANES_BLOOD_PANEL.md`) rather than quietly left in place, and
+  now it is fixed.
+
+  `TriageModel.fit` takes a `sample_weight` and passes it to the base
+  learner's fit; the validation script applies `WTMEC2YR` divided by the
+  four two-year cycles, which is the CDC's own rule for combining
+  cycles, and reports the weighted and unweighted AUC, Brier and
+  expected calibration error side by side. The difference between them is
+  itself a measurement: on the cancer-death cohort the weighted AUC is
+  0.8394 against 0.8343 unweighted, and the weighted prevalence is 1.11%
+  against the sample's 1.32%.
+
+  Two units are kept apart on purpose. The **rates** -- prevalence,
+  predictive value, residual risk -- are weighted, because they are
+  population statements. The **detections and the costs** stay in sample
+  units, because this cohort contains this many cancers and this cohort's
+  cost is real money; dividing dollars by a projected population count
+  would be neither.
+
+  What the weighting does not fix is stated rather than glossed: the
+  confidence intervals are still simple-random-sampling intervals, so
+  they remain understated for a complex design. A design-based interval
+  is not done.
+
+- **A test that wrote fixed file names into `results/` can no longer
+  collide with itself.** The Zenodo cohort test wrote
+  `results/_tmp_bedpe_test.frag.bed.gz` and two others under fixed
+  names, so two runs of the suite at once wrote the same files. On a
+  network volume the second run failed with `Resource busy`, and a run
+  that was interrupted left a handle that made the *next* run fail too --
+  which is what happened here, twice, and looked like a code defect when
+  it was not. The names now carry the process id, and the cleanup
+  tolerates a volume that will not release the file. Two concurrent runs
+  of that file now both pass, which is the check that matters.
+
 - **The triage layer has been scored on real data, and three of its
   claims did not survive the measurement.** The layer was built against
   published cohorts and a synthetic code-path fixture; it has now been
@@ -127,7 +167,7 @@ The work that has not been released yet goes here.
   `data/TRIAGE_BLOOD_PANEL_REQUEST.md`, which states the column contract
   and the units.
 
-  The suite now collects **1213** tests, up from 1123, and every
+  The suite now collects **1218** tests, up from 1123, and every
   document that states the count moved with it -- the manuscript, the
   methods paper, both READMEs, the reviewer note, the docs site and the
   results table. The methods paper's LaTeX is generated from its

@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 from pathlib import Path
 
@@ -737,8 +738,15 @@ def test_the_extractor_reads_a_bed_file_with_a_header():
     ]
     body = "\n".join(rows[1:]) + "\n"
 
-    with_header = _REPO_ROOT / "results" / "_tmp_header_test.frag.bed.gz"
-    without_header = _REPO_ROOT / "results" / "_tmp_noheader_test.frag.bed.gz"
+    # The names carry the process id: two runs of this suite at once
+    # used to write the same two files, and on a network volume the
+    # second one failed with "Resource busy" -- or, worse, read the first
+    # one's half-written file.
+    unique = f"{os.getpid()}"
+    results_dir = _REPO_ROOT / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    with_header = results_dir / f"_tmp_header_test.{unique}.frag.bed.gz"
+    without_header = results_dir / f"_tmp_noheader_test.{unique}.frag.bed.gz"
     try:
         with gzip.open(with_header, "wt") as handle:
             handle.write("\n".join(rows) + "\n")
@@ -753,8 +761,14 @@ def test_the_extractor_reads_a_bed_file_with_a_header():
             "same fragments")
     finally:
         for path in (with_header, without_header):
-            if path.exists():
-                path.unlink()
+            try:
+                if path.exists():
+                    path.unlink()
+            except OSError:
+                # A file the volume will not release is not a test
+                # failure; the name is unique, so it cannot affect
+                # another run.
+                pass
 
     # The Cleveland Clinic PHTS deposit ships BEDPE, not fragment BED:
     # one row per read PAIR, with the two mates' coordinates in separate
@@ -771,8 +785,8 @@ def test_the_extractor_reads_a_bed_file_with_a_header():
         "chr1\t5000\t5146\tchr1\t5000\t5099\tread2\t60\t-\t+\t146",
         "chr2\t2000\t2146\tchr2\t2100\t2200\tread3\t60\t+\t-\t200",
     ]
-    raw = _REPO_ROOT / "results" / "_tmp_bedpe_test.frag.bed.gz"
-    converted = _REPO_ROOT / "results" / "_tmp_bedpe_converted.frag.bed.gz"
+    raw = results_dir / f"_tmp_bedpe_test.{unique}.frag.bed.gz"
+    converted = results_dir / f"_tmp_bedpe_converted.{unique}.frag.bed.gz"
     try:
         with gzip.open(raw, "wt") as handle:
             handle.write("\n".join(bedpe_rows) + "\n")

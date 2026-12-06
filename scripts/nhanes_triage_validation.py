@@ -93,9 +93,9 @@ COST_CBC_HK_PUBLIC_USD = 0.00
 COST_CMP_HK_PUBLIC_USD = 0.00
 
 
-def _fit(tier: int, X, y, feature_names, seeds: int):
+def _fit(tier: int, X, y, feature_names, seeds: int, weights=None):
     model = TriageModel(n_seeds=seeds, n_splits=5).fit(
-        X, y, feature_names=feature_names)
+        X, y, feature_names=feature_names, sample_weight=weights)
     return model
 
 
@@ -106,11 +106,40 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default=None,
                         help="Write the JSON report here")
     parser.add_argument("--seeds", type=int, default=5)
+    parser.add_argument("--cycles", type=int, default=4,
+                        help="How many two-year cycles the cohort pools; "
+                             "the survey weights are divided by this "
+                             "(default 4)")
     parser.add_argument("--target-specificity", type=float, default=0.95)
     args = parser.parse_args(argv)
 
     records = load_blood_panel_file(args.cohort)
     y = np.asarray([record["label"] for record in records], dtype=int)
+
+    # --- the survey weights ---------------------------------------------
+    # NHANES is a complex survey: some groups are over-sampled and carry
+    # more weight. An unweighted fit answers a question about the sample
+    # rather than about the population the sample stands for, so the
+    # weights are applied when they are in the file.
+    #
+    # The division by the number of cycles is the CDC's own rule for
+    # combining two-year cycles: each cycle's two-year weight expands its
+    # sample to that cycle's population, so a pooled estimate divides by
+    # the number of cycles combined (the 2017-March 2020 continuous file
+    # applies the same correction inside its own weights).
+    weights = None
+    weight_note = "no survey weights in the file; every estimate is unweighted"
+    if "mec_weight" in records[0]:
+        raw = np.asarray(
+            [float(record.get("mec_weight") or 0.0) for record in records])
+        if raw.sum() > 0:
+            cycles = args.cycles
+            weights = raw / cycles
+            weight_note = (
+                f"WTMEC2YR divided by {cycles} two-year cycles, the CDC's "
+                "rule for combining cycles. MEC weights, because the blood "
+                "was drawn at the MEC exam."
+            )
 
     report: dict = {
         "cohort": {
@@ -118,6 +147,10 @@ def main(argv: list[str] | None = None) -> int:
             "n": len(y),
             "n_pos": int((y == 1).sum()),
             "prevalence": float(y.mean()),
+        },
+        "survey_weights": {
+            "applied": weights is not None,
+            "note": weight_note,
         },
         "confirmatory_test": {
             "sensitivity": CONFIRMATORY_SENSITIVITY,
@@ -148,11 +181,15 @@ def main(argv: list[str] | None = None) -> int:
     ):
         Xc, names_c = build_feature_matrix(records, columns)
         control = TriageModel(n_seeds=args.seeds, n_splits=5).fit(
-            Xc, y, feature_names=names_c)
+            Xc, y, feature_names=names_c, sample_weight=weights)
         controls[name] = {
             "features": columns,
             "auc_mean": control.report_["auc_mean"],
             "auc_std": control.report_["auc_std"],
+            "weighted_auc": (
+                control.report_["weighted"]["auc"]
+                if control.report_.get("weighted") else None
+            ),
         }
         print(f"[validation] control {name}: AUC "
               f"{control.report_['auc_mean']:.4f}", file=sys.stderr)
@@ -162,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     for tier_index in (1, 2):
         tier = TIERS[tier_index]
         X, feature_names = build_feature_matrix(records, tier.features)
-        model = _fit(tier_index, X, y, feature_names, args.seeds)
+        model = _fit(tier_index, X, y, feature_names, args.seeds, weights)
         fitted[tier_index] = model
         pooled = model.report_["pooled_oof"]
         gate = model.report_["confidence_gate"]
@@ -183,6 +220,7 @@ def main(argv: list[str] | None = None) -> int:
                 "bins": gate["bins"],
             },
             "feature_ranking": model.report_["feature_ranking"],
+            "weighted": model.report_.get("weighted"),
         }
         print(
             f"[validation] {tier.name}: AUC {model.report_['auc_mean']:.4f} "
@@ -208,8 +246,20 @@ def main(argv: list[str] | None = None) -> int:
         ),
     }
 
+    weighted_block = {
+        name: inst.get("weighted") for name, inst in
+        report["instruments"].items() if inst.get("weighted")
+    }
+    weighted_deltas = {}
+    for name, block in weighted_block.items():
+        weighted_deltas[name] = block["auc"]
     report["second_draw_worth"] = {
         "delta_auc": auc_second - auc_first,
+        "weighted_delta_auc": (
+            weighted_deltas.get("tier2_cbc_cmp", 0.0)
+            - weighted_deltas.get("tier1_cbc", 0.0)
+            if weighted_deltas else None
+        ),
         "cost_usd": COST_CMP_USD,
         "usd_per_auc_point": (
             COST_CMP_USD / (auc_second - auc_first)
@@ -231,7 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     X1, names1 = build_feature_matrix(records, TIERS[1].features)
     # Out-of-fold probabilities: the economics must not be run on the
     # model's own in-sample scores.
-    oof = _out_of_fold(tier1, X1, y, names1, args.seeds)
+    oof = _out_of_fold(tier1, X1, y, names1, args.seeds, weights)
     derived = derive_tier_thresholds(y, oof)
     policy = TierPolicy(
         discharge_threshold=derived["discharge_threshold"],
@@ -258,11 +308,13 @@ def main(argv: list[str] | None = None) -> int:
             cost_confirmatory=COST_CONFIRMATORY_USD,
             confirmatory_sensitivity=CONFIRMATORY_SENSITIVITY,
             confirmatory_specificity=CONFIRMATORY_SPECIFICITY,
+            sample_weight=weights,
         )
         everyone = compare_with_test_everyone(
             y, COST_CONFIRMATORY_USD,
             confirmatory_sensitivity=CONFIRMATORY_SENSITIVITY,
             confirmatory_specificity=CONFIRMATORY_SPECIFICITY,
+            sample_weight=weights,
         )
         economics[label] = {"cascade": cascade, "test_everyone": everyone}
         print(
@@ -270,10 +322,14 @@ def main(argv: list[str] | None = None) -> int:
             f"{cascade['confirmatory_fraction']:.3f} of the cohort to the "
             f"confirmatory test (testing everyone would send 1.000) and "
             f"keeps {cascade['cancers_detected']:.0f} of "
-            f"{everyone['cancers_detected']:.0f} cancers",
+            f"{everyone['cancers_detected']:.0f} expected detections "
+            f"(weighted units: {cascade['weighted']})",
             file=sys.stderr,
         )
     report["economics"] = economics
+    for name, inst in report["instruments"].items():
+        if inst.get("weighted"):
+            report.setdefault("weighted_instruments", {})[name] = inst["weighted"]
 
     payload = json.dumps(report, indent=2, default=float)
     if args.out:
@@ -285,7 +341,8 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _out_of_fold(model: TriageModel, X, y, feature_names, seeds: int):
+def _out_of_fold(model: TriageModel, X, y, feature_names, seeds: int,
+                 weights=None):
     """Pooled out-of-fold probabilities, for the economics.
 
     The cascade's decisions have to come from scores the model has not
@@ -301,7 +358,8 @@ def _out_of_fold(model: TriageModel, X, y, feature_names, seeds: int):
         seed_scores = np.zeros(len(y), dtype=float)
         for train_idx, test_idx in splits:
             fold = model._fit_fold(
-                X[train_idx], y[train_idx], X[test_idx], seed)
+                X[train_idx], y[train_idx], X[test_idx], seed,
+                w_tr=(None if weights is None else weights[train_idx]))
             seed_scores[test_idx] = fold["p"]
         scores += seed_scores
     return scores / seeds
