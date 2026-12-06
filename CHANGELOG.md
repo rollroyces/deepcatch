@@ -10,6 +10,87 @@ The work that has not been released yet goes here.
 
 ### Changed
 
+- **The motif configuration's +0.0077 is not the motifs' doing, and the
+  controls say so.** The repository holds a second tumour-naive benchmark --
+  the GC-corrected 5-channel profile plus the 256-dim 4-mer end-motif block
+  -- at **0.9761 ± 0.0034** against the headline's 0.9684 ± 0.0031. Re-measured on the
+  same protocol it reproduces the committed artifact exactly, and the gap is
+  consistent (+0.0077, 5 of 5 seeds, paired p = 0.00042). Two controls
+  then say the reading is wrong: **permuting the motif vectors among the
+  samples that have one** keeps the number (0.9760 ± 0.0038), so the vectors'
+  content contributes nothing measurable, and **256 columns of pure noise**
+  reproduce about half of the gap (0.9727 ± 0.0029), so the difference is not evidence
+  that end-motifs carry class information. The availability pattern is
+  class-independent (the availability bit reads AUC 0.513 as a cancer
+  score) and the PCA solver's seed is not the mechanism either (the base
+  moves only between 0.9712 and 0.9721 across three solver seeds). The
+  controls still pass (permuted-label null 0.4628, true-confound control
+  0.4707 and 0.4752), so the configuration difference is real -- it is
+  simply not explained yet, and until it is, the repository must not
+  describe the motif block as a representation that adds signal, and the
+  0.9761 figure must not become the headline on that basis. The artifacts
+  are `results/cross_study_model_design_motifs.json`,
+  `results/cross_study_model_design_motif_control.json`,
+  `results/cross_study_model_design_feature_control.json` and
+  `results/cross_study_model_design_pca_seed1000.json`.
+
+
+- **What an AI-driven model design does to the headline AUC -- measured on
+  the same protocol, and the answer is that the model is not the bottleneck.**
+  `scripts/cross_study_model_design.py` runs seven model designs on the
+  cross-study fragmentomics benchmark (627 samples, publications 6+8) with
+  the same features, the same folds, the same per-study harmonization and
+  the same PCA-200 representation, changing only the model: the logistic
+  regression baseline (0.9684 ± 0.0031), a pairwise AUC-surrogate objective
+  (0.9495 ± 0.0032), a supervised projection by shrinkage LDA (0.9664 ± 0.0028) and by PLS
+  (0.9637 ± 0.0027), histogram gradient boosting (0.9460 ± 0.0071), a 1D convolutional network
+  over the genome-axis profile (0.9289 ± 0.0149) with its own matched linear baseline
+  (0.9522 ± 0.0031), and the rank-mean ensembles of the arms. **No design raises
+  the AUC**: the network loses to the linear model on the same profile, the
+  AUC-surrogate objective loses to the log-loss, and the nonlinear model
+  loses to the linear one. The ensemble of every arm appears to win
+  (0.9748 ± 0.0012, +0.0063, 5/5 seeds, paired p = 0.006453) and it
+  **fails the true-confound control**: with cancer = Jiang and healthy =
+  Cristiano it reads 0.6169 where the baseline reads 0.4747,
+  because the gradient-boosting arm inside it separates the two studies
+  (0.9724). The ensemble without that arm has no lift at all
+  (0.9683 ± 0.0018, -0.0001, p = 0.925741) and passes the control
+  (0.4866). The reading is that on this cohort the AUC is
+  limited by the features rather than by the classifier -- so the next
+  lever is the representation (the 4-mer motif block, already measured at
+  +0.0077; a semi-supervised representation over the unlabelled cached
+  samples; the methylation structure channel, which does beat its classical
+  baseline at 0.9159 against 0.7688) -- and every candidate has to clear
+  the true-confound control before its AUC is a cancer number. The artifact
+  is `results/cross_study_model_design.json`.
+
+- **The one public stage-labelled plasma cohort now carries a measured answer
+  to "can a model find an early-stage signal the burden number misses?"**
+  `scripts/geo_gse124600_ai_early_detection.py` runs on the deposited
+  GSE124600 matrices -- 205,250 loci x 274 plasma samples, plus the 66 tissue
+  samples over the identical loci -- and writes
+  `results/geo_gse124600_ai_early_detection.json`. It gates on the committed
+  burden numbers in `results/methylation_cohort_geo_gse124600.json` first,
+  then measures: out-of-fold detection AUC **0.9159**
+  (CI95 0.8821-0.9446) against the called-locus count's 0.7688 (DeLong
+  p = 6.9e-11, foldwise permuted-label null 0.5506); Stage I **0.8558** (CI95
+  0.7892-0.9187) against the count's 0.7130; and a stage trend the count does
+  not have -- Spearman(stage, burden-residualised structure) **0.2414**
+  (p = 0.0038) against 0.0961 (p = 0.26). No multiple-testing correction is
+  applied across the arms and stages, so the stage trend is suggestive rather
+  than confirmed.
+
+  The honest half is as large as the result. The values are call counts, so
+  this is not a methylation-level result. The signal's tumour origin is
+  **unverified**: the tissue-trained classifier transfers to plasma at 0.5508,
+  and the two tissue classes sit in disjoint SRA accession blocks, so the
+  class is confounded with submission order and the tissue contrast cannot be
+  read as biology. The patient pairing a tumour-informed test would need is
+  not established either -- 10 of 19 stage labels agree, which is chance. The
+  models are classical (PCA, L2 logistic regression, Welch t-test selection)
+  and named as such; the repository's GNN, Transformer, XGBoost, VAE and RL
+  arms have no loader for this matrix and were not run.
+
 - **The repository's front page now shows the manuscript's figures, and
   its citation block names the release's DOI.** Two things a reader
   arriving at `github.com/rollroyces/deepcatch` could not do: see what
@@ -432,6 +513,53 @@ The work that has not been released yet goes here.
   other states (`docs/JOURNAL_SUBMISSION.md`, `paper/BIORXIV_SUBMISSION.md`).
   What remains for the ORCID side is the preprint's own DOI, which
   arrives with the submission.
+
+- **The arXiv route's state is recorded again, from the live form.** The
+  second attempt at the Start stage (2026-12-06) filled every field the
+  submission sheet in `paper/BIORXIV_SUBMISSION.md` §3a names — the
+  contact-information certification, the Submission Agreement, the
+  authorship selection, the licence (CC BY 4.0), the archive (`q-bio`)
+  and the primary class (`q-bio.GN`) — and arXiv answered with the
+  same two errors it gave on 2026-12-02: *"You must make an authorship
+  selection"* and *"You are not endorsed for this archive"*.
+
+  Two rows of `docs/JOURNAL_SUBMISSION.md` §1 were stale and are now
+  correct. The **account** row still described the registration as
+  pending; the account was created on 2026-12-02 as `roycelam`, with the
+  organization "independent Researcher", the groups `cs` and `q-bio` and
+  the ORCID iD linked to it. The **licence** row said the CC BY notice
+  sat on `feat/arxiv-cc-by-notice` and *"not on `main`"*; the branch has
+  been merged and the notice is in `paper/paper.tex`. The
+  **endorsement** row now carries the re-check, arXiv's own criteria
+  read fresh from its endorsement help page (an institutional email
+  alone no longer qualifies: the account must also have claimed
+  ownership of a paper submitted by a co-author, which a first-time
+  submitter has none of). The policy text settles the question of
+  whether a **different archive** would help: "Endorsement for new
+  submitters **in all categories** will now follow two paths", and arXiv
+  staff "cannot waive endorsement requirements or provide a personal
+  endorsement for authors" — this account has no arXiv paper at all, so
+  **no archive is open on the automatic path** and the computer-science
+  group it also carries is not a way around q-bio. The row also records
+  what would make the request actionable: the request mail goes to the
+  account's contact address, which nothing on this machine can read,
+  and the **account row's own argument** (the affiliation is
+  "Independent Researcher", so the affiliated address should be a
+  personal one) makes changing that address the fix rather than a
+  workaround. Two facts the form only teaches by failing are recorded
+  too: the `is_author` radio group carries a **hidden checked default**
+  the server rejects, so the visible "I am submitting as an author of
+  this article" radio has to be clicked; and the Start stage is a **POST
+  whose session expires**, so an expired session redirects to the login
+  page instead of erroring, and the form has to be re-filled after every
+  login.
+
+  Nothing about the paper changed: the source archive
+  `dist/deepcatch_v2_6_2.tar.gz` was rebuilt and re-verified (11 pages
+  standalone), its author block carries the ORCID iD and the
+  "Independent Researcher" affiliation, and the abstract field is still
+  the 1,906-character generated one. What is still missing is the
+  endorsement itself, which is an external person's action.
 
 ### Fixed
 
@@ -916,7 +1044,7 @@ archive is what the release cites.
 
 - **The arXiv account is created, the ORCID iD is linked to it, and the one thing still standing between it and the upload is now named: an endorsement.** On 2026-12-02 the account (`roycelam`, organization "independent Researcher", country Hong Kong) was created, the submission agreement was accepted, the licence was set to CC BY 4.0, q-bio.GN was selected as the primary class, and the ORCID iD 0009-0008-9113-769X was associated with the account — arXiv's own words: *"Your ORCID iD has been successfully associated with your arXiv account."*
 
-  The form then refused to advance: *"You are not endorsed for this archive"*, and because the Start stage will not save, the file upload and the metadata stage sit behind it. arXiv changed the policy on 2026-01-21 — an institutional email is no longer a qualifier on its own, and the automatic path now needs **both** an institutional email **and** claimed authorship of an existing paper in the endorsement domain. There is no earlier arXiv paper to claim, so the only route left is a personal endorsement, and the request email went to `roycelam@umich.edu` with the code **UC9QGI**.
+  The form then refused to advance: *"You are not endorsed for this archive"*, and because the Start stage will not save, the file upload and the metadata stage sit behind it. arXiv changed the policy on 2026-01-21 — an institutional email is no longer a qualifier on its own, and the automatic path now needs **both** an institutional email **and** claimed authorship of an existing paper in the endorsement domain. There is no earlier arXiv paper to claim, so the only route left is a personal endorsement, and the request email went to the address registered on the arXiv account (kept in the local, gitignored checklist) with the code **UC9QGI**.
 
   Who qualifies is arXiv's own list, and it is narrower than it looks: an endorser must have *claimed ownership* of at least two papers in a q-bio subject class submitted between three months and five years ago. Verified on 2026-12-02: Rémi Vaucher qualifies (arXiv:2506.09097, a ctDNA paper in q-bio.QM), and the three names this repository already lists do not — Victor Velculescu has one arXiv paper (2007), Peiyong Jiang and Y. M. Dennis Lo have none.
 
