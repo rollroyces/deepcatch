@@ -76,6 +76,22 @@ def test_per_specificity_monotone_in_spec():
             f"non-monotone: {sens} at specificities {rows}")
 
 
+def test_per_specificity_keeps_roc_point_exactly_on_target():
+    """An ROC point at exactly fpr = 1 - specificity is a valid operating
+    point. In floating point 1.0 - 0.90 is 0.09999999999999998, so with
+    100 negatives the point at fpr = 10/100 used to be skipped and the
+    table reported a stricter threshold (here specificity 1.00, half the
+    sensitivity)."""
+    y = np.array([0] * 100 + [1] * 10)
+    s = np.concatenate([np.arange(100.0), np.arange(9.5, 100.0, 10.0)])
+    rows = per_specificity_table(y, s, specificities=[0.80, 0.90])
+    neg = s[y == 0]
+    for r, want_sens in zip(rows, [0.30, 0.20]):
+        assert abs(r["sensitivity"] - want_sens) < 1e-12, rows
+        spec = float((neg < r["operating_threshold"]).mean())
+        assert abs(spec - r["specificity"]) < 1e-12, rows
+
+
 def test_net_benefit_degenerate_cohort():
     """No-positive cohort → all NBs are 0 (undefined, returned as 0)."""
     y = np.zeros(10)
