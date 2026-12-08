@@ -1,0 +1,515 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-08T07:01:45.083762+00:00",
+  "accession": "GSE124600",
+  "question": "Does a model that reads the joint call structure of the GSE124600 matrices find an early-stage signal that the called-locus count misses?",
+  "cohort": {
+    "n_plasma": 274,
+    "n_cancer": 142,
+    "n_healthy": 132,
+    "n_loci": 205250,
+    "stage_distribution": {
+      "Stage_I": 30,
+      "Stage_II": 65,
+      "Stage_III": 42,
+      "Stage_IV": 5
+    },
+    "tissue_samples": 66,
+    "tissue_tumour": 33,
+    "tissue_adjacent_mucosa": 33
+  },
+  "matrix_semantics": {
+    "plasma_zero_fraction": 0.911,
+    "plasma_max_value": 6949.25,
+    "tissue_zero_fraction": 0.8053,
+    "tissue_max_value": 42765.58984375,
+    "median_called_loci_plasma": 17421.0,
+    "median_called_loci_tissue": 40242.5,
+    "reading": "Both matrices are methylated-CpG CALL matrices, not fractional methylomes, and the tissue arm is far deeper than the plasma arm. Nothing measured here is a methylation-level result.",
+    "duplicate_loci_note": "4,520 rows share a (chr,start) position because a position can sit in two overlapping CpG islands; rows are kept as deposited and never deduplicated on (chr,start)."
+  },
+  "gate": {
+    "burden_auc_overall": {
+      "expected": 0.7688,
+      "observed": 0.7688
+    },
+    "burden_auc_Stage_I": {
+      "expected": 0.713,
+      "observed": 0.713
+    },
+    "burden_auc_Stage_II": {
+      "expected": 0.8223,
+      "observed": 0.8223
+    },
+    "burden_auc_Stage_III": {
+      "expected": 0.7188,
+      "observed": 0.7188
+    },
+    "burden_auc_Stage_IV": {
+      "expected": 0.8288,
+      "observed": 0.8288
+    },
+    "matches": true
+  },
+  "one_class_structure": {
+    "n_components": 20,
+    "fitted_on": "healthy plasma only",
+    "raw_reconstruction_error": {
+      "all_cancer_vs_healthy": {
+        "auc": 0.8508,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8038,
+          0.8934
+        ]
+      },
+      "Stage_I": {
+        "n": 30,
+        "auc": 0.8023,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.6989,
+          0.8933
+        ]
+      },
+      "Stage_II": {
+        "n": 65,
+        "auc": 0.8902,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8404,
+          0.9368
+        ]
+      },
+      "Stage_III": {
+        "n": 42,
+        "auc": 0.8131,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.7218,
+          0.8953
+        ]
+      },
+      "Stage_IV": {
+        "n": 5,
+        "auc": 0.9455,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8252,
+          1.0
+        ]
+      }
+    },
+    "burden_residualised": {
+      "all_cancer_vs_healthy": {
+        "auc": 0.8921,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8519,
+          0.9252
+        ]
+      },
+      "Stage_I": {
+        "n": 30,
+        "auc": 0.8558,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.7892,
+          0.9187
+        ]
+      },
+      "Stage_II": {
+        "n": 65,
+        "auc": 0.8894,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8411,
+          0.9325
+        ]
+      },
+      "Stage_III": {
+        "n": 42,
+        "auc": 0.9113,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8621,
+          0.9544
+        ]
+      },
+      "Stage_IV": {
+        "n": 5,
+        "auc": 0.9848,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.9529,
+          1.0
+        ]
+      }
+    }
+  },
+  "supervised": {
+    "model": "L2 logistic regression on fold-internal principal components of the binary call matrix",
+    "n_components": 50,
+    "folds": 5,
+    "out_of_fold": {
+      "all_cancer_vs_healthy": {
+        "auc": 0.9159,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8821,
+          0.9446
+        ]
+      },
+      "Stage_I": {
+        "n": 30,
+        "auc": 0.8614,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.7887,
+          0.9262
+        ]
+      },
+      "Stage_II": {
+        "n": 65,
+        "auc": 0.9329,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8945,
+          0.9658
+        ]
+      },
+      "Stage_III": {
+        "n": 42,
+        "auc": 0.9194,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8586,
+          0.9664
+        ]
+      },
+      "Stage_IV": {
+        "n": 5,
+        "auc": 0.9939,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.9774,
+          1.0
+        ]
+      }
+    },
+    "foldwise_permuted_label_null_auc": 0.5506,
+    "delong_vs_burden": {
+      "auc_model": 0.9159,
+      "auc_burden": 0.7688,
+      "delta_burden_minus_model": -0.1471,
+      "p_value": 6.85e-11
+    }
+  },
+  "stage_discrimination": {
+    "arms": {
+      "early_I_II_vs_late_III_IV": {
+        "contrast": "Stage I+II against Stage III+IV",
+        "n_group0": 95,
+        "n_group1": 47,
+        "burden": {
+          "auc": 0.5207,
+          "permutation_p": 0.346833,
+          "ci95": [
+            0.4103,
+            0.6311
+          ]
+        },
+        "structure": {
+          "auc": 0.5653,
+          "permutation_p": 0.106345,
+          "ci95": [
+            0.46,
+            0.6756
+          ]
+        },
+        "structure_residualised": {
+          "auc": 0.6172,
+          "permutation_p": 0.011899,
+          "ci95": [
+            0.516,
+            0.7223
+          ]
+        },
+        "supervised_out_of_fold": {
+          "auc": 0.6049,
+          "permutation_p": 0.022799,
+          "ci95": [
+            0.5042,
+            0.7056
+          ]
+        }
+      },
+      "stage_I_vs_stage_IV": {
+        "contrast": "Stage I against Stage IV",
+        "n_group0": 30,
+        "n_group1": 5,
+        "burden": {
+          "auc": 0.6733,
+          "permutation_p": 0.115594,
+          "ci95": [
+            0.3333,
+            1.0
+          ]
+        },
+        "structure": {
+          "auc": 0.78,
+          "permutation_p": 0.023599,
+          "ci95": [
+            0.4694,
+            1.0
+          ]
+        },
+        "structure_residualised": {
+          "auc": 0.84,
+          "permutation_p": 0.0064,
+          "ci95": [
+            0.625,
+            1.0
+          ]
+        },
+        "supervised_out_of_fold": {
+          "auc": 0.8733,
+          "permutation_p": 0.0033,
+          "ci95": [
+            0.6765,
+            1.0
+          ]
+        }
+      }
+    },
+    "spearman_stage_vs_burden": {
+      "rho": 0.0961,
+      "p": 0.2552
+    },
+    "spearman_stage_vs_structure_residual": {
+      "rho": 0.2414,
+      "p": 0.0038
+    }
+  },
+  "tissue_transfer": {
+    "trained_on": "33 colorectal cancer tissues vs 33 adjacent mucosa",
+    "features": "sample-normalised binary calls, top 2,000 loci by Welch t",
+    "plasma_scores": {
+      "all_cancer_vs_healthy": {
+        "auc": 0.5508,
+        "permutation_p": 0.076296,
+        "ci95": [
+          0.481,
+          0.6198
+        ]
+      },
+      "Stage_I": {
+        "n": 30,
+        "auc": 0.4298,
+        "permutation_p": 0.889306,
+        "ci95": [
+          0.306,
+          0.5528
+        ]
+      },
+      "Stage_II": {
+        "n": 65,
+        "auc": 0.5231,
+        "permutation_p": 0.303335,
+        "ci95": [
+          0.4313,
+          0.6118
+        ]
+      },
+      "Stage_III": {
+        "n": 42,
+        "auc": 0.6461,
+        "permutation_p": 0.00215,
+        "ci95": [
+          0.5352,
+          0.756
+        ]
+      },
+      "Stage_IV": {
+        "n": 5,
+        "auc": 0.8379,
+        "permutation_p": 0.00355,
+        "ci95": [
+          0.4627,
+          1.0
+        ]
+      }
+    },
+    "depth_only_control": {
+      "all_cancer_vs_healthy": {
+        "auc": 0.7688,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.708,
+          0.8211
+        ]
+      },
+      "Stage_I": {
+        "n": 30,
+        "auc": 0.713,
+        "permutation_p": 0.00015,
+        "ci95": [
+          0.5959,
+          0.8205
+        ]
+      },
+      "Stage_II": {
+        "n": 65,
+        "auc": 0.8223,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.7602,
+          0.8843
+        ]
+      },
+      "Stage_III": {
+        "n": 42,
+        "auc": 0.7188,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.6132,
+          0.8198
+        ]
+      },
+      "Stage_IV": {
+        "n": 5,
+        "auc": 0.8288,
+        "permutation_p": 0.00465,
+        "ci95": [
+          0.4653,
+          1.0
+        ]
+      }
+    },
+    "delong_transfer_vs_depth_only": {
+      "auc_transfer": 0.5508,
+      "auc_depth_only": 0.7688,
+      "delta_depth_only_minus_transfer": 0.218,
+      "p_value": 3e-06
+    },
+    "tissue_5fold_cv_auc": 0.9899,
+    "reverse_plasma_to_tissue": {
+      "auc_tumour_vs_mucosa": 0.6428,
+      "permutation_p": 0.022449,
+      "ci95": [
+        0.4977,
+        0.7675
+      ]
+    },
+    "burden_matched_healthy_subset": {
+      "burden": {
+        "auc": 0.7458,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.6866,
+          0.8083
+        ]
+      },
+      "transfer": {
+        "auc": 0.5594,
+        "permutation_p": 0.047098,
+        "ci95": [
+          0.4885,
+          0.6293
+        ]
+      },
+      "structure_residualised": {
+        "auc": 0.9073,
+        "permutation_p": 5e-05,
+        "ci95": [
+          0.8719,
+          0.9404
+        ]
+      }
+    }
+  },
+  "accession_order": {
+    "plasma_cancer": {
+      "n": 142,
+      "min": 5589032,
+      "max": 5589368,
+      "median": 5589170.5
+    },
+    "plasma_healthy": {
+      "n": 132,
+      "min": 5589046,
+      "max": 5589248,
+      "median": 5589111.5
+    },
+    "tissue_tumour": {
+      "n": 33,
+      "min": 5589029,
+      "max": 5589278,
+      "median": 5589262.0
+    },
+    "tissue_adjacent_mucosa": {
+      "n": 33,
+      "min": 5589279,
+      "max": 5589311,
+      "median": 5589295.0
+    },
+    "plasma_class_ranges_overlap": true,
+    "tissue_class_ranges_overlap": false,
+    "within_class_score_vs_accession": {
+      "burden": {
+        "cancer": {
+          "rho": 0.0694,
+          "p": 0.4118
+        },
+        "healthy": {
+          "rho": -0.1904,
+          "p": 0.0287
+        }
+      },
+      "structure": {
+        "cancer": {
+          "rho": 0.047,
+          "p": 0.5782
+        },
+        "healthy": {
+          "rho": -0.2102,
+          "p": 0.0156
+        }
+      },
+      "supervised_out_of_fold": {
+        "cancer": {
+          "rho": 0.0129,
+          "p": 0.879
+        },
+        "healthy": {
+          "rho": -0.0012,
+          "p": 0.9887
+        }
+      }
+    },
+    "reading": "The SRA accession number is the only processing-order handle the deposit offers. Where the two classes sit in disjoint accession blocks, the class is confounded with submission order and a classifier trained on that contrast cannot be read as biology."
+  },
+  "pairing": {
+    "n_pairs_with_all_three_samples": 19,
+    "n_stage_agreements": 10,
+    "documented_in_geo": false,
+    "reading": "The pairing is an inference from the sample numbering; the stage labels are the measurement that supports it."
+  },
+  "tumour_informed": null,
+  "models_not_run": [
+    "methylation_gnn",
+    "ultrasensitive transformer encoder",
+    "xgboost_classifier",
+    "vae_anomaly",
+    "screening_policy rl_agent"
+  ],
+  "controls": [
+    "committed-baseline gate",
+    "foldwise permuted labels",
+    "label-permutation p",
+    "percentile bootstrap CI",
+    "DeLong comparison against the burden baseline",
+    "depth-only classifier",
+    "burden-matched healthy subset"
+  ]
+}

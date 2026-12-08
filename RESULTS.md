@@ -47,6 +47,19 @@ different tumor-naive benchmarks exist and each lives in its own
 artifact: 0.9684 GC-corrected, 0.9770 legacy no-GC, 0.9761 with
 4-mer motifs. They are not interchangeable, and a figure quoted without
 its artifact is ambiguous.
+**The motif block's advantage is not a representation gain.** Re-measured
+on the same protocol (2026-12-08), the 0.9761 ± 0.0030 reproduces exactly and the
+gap over the headline is +0.0077 (5 of 5 seeds, paired p = 0.00042) -- but
+permuting the motif vectors among the samples that have one keeps the
+number (0.9760), while random content in the same zero-filled positions
+(0.9664) and 256 noise columns on the base matrix (0.9651) do not
+reproduce it. The mechanism is not identified, and the cause is a partial
+cache: only 98 of the 627 samples have a motif vector today, so the
+configuration's advantage is a property of the cache rather than of the
+assay (`results/cross_study_model_design_motifs.json`,
+`results/cross_study_model_design_motif_control.json`,
+`results/cross_study_model_design_sparse_control.json`,
+`results/cross_study_model_design_feature_control.json`).
 
 All code (MIT), data (open access), and results (JSON) are
 publicly available. The project deliberately publishes **negative

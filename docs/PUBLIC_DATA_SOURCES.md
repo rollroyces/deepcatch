@@ -197,6 +197,64 @@ records), and the answer is in
   early-detection result, and `ULTRA_EARLY_READINESS.md` §1.3's readiness
   gap is closed with a measurement rather than a plan.
 
+### 4.2 What a model reads from the same matrix
+
+`scripts/geo_gse124600_ai_early_detection.py` asks the question §4.1 leaves
+open. A per-locus summary cannot read the JOINT structure of which loci are
+called, and a model can. It runs on the same 205,250 x 274 plasma matrix --
+the 142 cancer samples with `crc grade: Stage_I` / `Stage_II` / `Stage_III` /
+`Stage_IV` and the 132 controls -- plus the 66 tissue samples the deposit
+carries over the identical loci, and every number below is measured in
+`results/geo_gse124600_ai_early_detection.json`.
+
+- **The baseline gate holds.** Every burden number in
+  `results/methylation_cohort_geo_gse124600.json` is recomputed first and
+  compared; a mismatch stops the run.
+- **Detection improves, and not by re-reading coverage.** Out-of-fold scores
+  from L2 logistic regression on fold-internal principal components reach
+  **AUC 0.9159** (CI95 0.8821-0.9446) against the called-locus count's 0.7688
+  (DeLong p = 6.9e-11; foldwise permuted-label null 0.5506). The one-class
+  arm -- PCA fitted on healthy plasma only, every sample scored strictly out
+  of fold -- reads 0.8508, and **0.8921** once residualised on log burden,
+  which is the arm that cannot be a coverage proxy.
+- **Stage I is detected better than the count detects it.** Against the 132
+  healthy plasmas, the Stage I arm (n = 30) reads 0.7130 on the called-locus
+  count, **0.8558** (CI95 0.7892-0.9187) on the burden-residualised structure
+  score and 0.8614 (CI95 0.7887-0.9262) on the supervised score.
+- **And the structure score carries stage information the count does not.**
+  Spearman(stage, called loci) is 0.0961 (p = 0.26) -- the known null -- while
+  Spearman(stage, burden-residualised structure) is **0.2414** (p = 0.0038).
+  Early (I+II, n = 95) against late (III+IV, n = 47) reads 0.6172 (CI95
+  0.5160-0.7223, permutation p = 0.0119) on that score against 0.5207 on the
+  count. These are weak effects on small arms, with the intervals stated; they
+  are not a stage classifier, and **no multiple-testing correction is applied
+  across these arms and stages** -- the same convention `RESULTS.md` records
+  for its own comparisons -- so the stage trend and the early-versus-late
+  contrast are read as suggestive, not confirmed.
+- **The score does not track submission order.** The SRA accession number is
+  the only processing-order handle the deposit offers. The two plasma classes
+  interleave across it, and within either class the supervised score is
+  uncorrelated with it (cancer rho 0.0129, p = 0.879; healthy rho -0.0012,
+  p = 0.9887).
+- **What this is not.** The values are call counts, not methylation levels, so
+  nothing here is a methylation-level result -- and the signal's **tumour
+  origin is unverified**. A tumour-vs-mucosa classifier trained on the 33 + 33
+  tissue samples reaches 0.9899 inside tissue but **0.5508** on plasma, and
+  the tissue contrast cannot be read as biology in the first place: the two
+  tissue classes sit in **disjoint SRA accession blocks** (tumour
+  5589029-5589278, adjacent mucosa 5589279-5589311), so the class is
+  confounded with submission order. The reverse direction is **not separable
+  from chance** (0.6428, CI95 0.4977-0.7675). The patient pairing a
+  tumour-informed test would need is **not established** either: of the 19
+  patients carrying all three samples, 10 have the same stage label in tissue
+  and plasma, which is chance.
+- **Which models ran.** PCA, L2 logistic regression and Welch t-test locus
+  selection -- classical, and named here so the claim is not read as a deep
+  learning result. The repository's GNN, Transformer encoder, XGBoost, VAE
+  and RL arms were not run: none has a loader for this matrix, and whether the
+  cohort carries a stage signal at all had to be measured before a heavier
+  model was worth training on it.
+
 ## 5. EGA (surveyed, blocked by a DAC)
 
 | Study | Dataset | Samples | Access |

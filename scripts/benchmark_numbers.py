@@ -230,6 +230,10 @@ EXTRA_DOCS_ENTRIES = [
     ]),
     (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
         "docs/FRAGMA_ABLATION_PLAN.md",
+        # The AI leverage plan quotes the headline beside the model
+        # designs that were measured against it, so it is held to the
+        # artifact like every other document that names the figure.
+        "docs/AI_LEVERAGE_PLAN.md",
     ]),
     # The entries below are PAIRS, not dict keys. A dict literal
     # with a repeated key silently keeps only the LAST list, so
@@ -402,6 +406,9 @@ EXTRA_DOCS_ENTRIES = [
     ]),
     (("cross_study_finallydb_with_motifs.json", ('pooled', 'harmonized', 'auc_mean')), [
         "docs/ALPHAMISSENSE_REAL_LLR.md",
+        # The AI leverage plan quotes this configuration beside the
+        # controls that qualify it.
+        "docs/AI_LEVERAGE_PLAN.md",
     ]),
     (("cross_study_finallydb_with_motifs.json", ('per_publication', '6', 'auc_mean')), [
         "RESULTS.md",

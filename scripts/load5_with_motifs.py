@@ -323,7 +323,7 @@ def _motif_block(labels, feat_dir: str, cohort_mode: str = "zero_fill"):
 
 def load5_gc_corrected_with_motifs_cv(
     labels, studies, feat_dir: str = DEFAULT_FEATURES_DIR, *,
-    seeds=(42,), cohort_mode: str = "zero_fill",
+    seeds=(42,), cohort_mode: str = "zero_fill", gc_npy=None,
 ):
     """The GC-corrected 5-channel profile PLUS the motif block.
 
@@ -354,8 +354,12 @@ def load5_gc_corrected_with_motifs_cv(
             "concatenated row-for-row. Use the default zero_fill mode, or "
             "run the correction without motifs.")
 
+    # The GC reference is passed through, so a run can use the same
+    # per-bin reference as the baseline it is compared against. Without
+    # it the loader would fall back to the coarse per-chromosome table,
+    # which is a different correction rather than the same one.
     X_gc, y, st = load5_gc_corrected_cv(labels, studies, feat_dir,
-                                        seeds=seeds)
+                                        seeds=seeds, gc_npy=gc_npy)
     motifs, order = _motif_block(labels, feat_dir, cohort_mode)
     if motifs.shape[0] != X_gc.shape[0]:
         raise RuntimeError(

@@ -10,30 +10,35 @@ The work that has not been released yet goes here.
 
 ### Changed
 
-- **The motif configuration's +0.0077 is not the motifs' doing, and the
-  controls say so.** The repository holds a second tumour-naive benchmark --
-  the GC-corrected 5-channel profile plus the 256-dim 4-mer end-motif block
-  -- at **0.9761 ± 0.0034** against the headline's 0.9684 ± 0.0031. Re-measured on the
-  same protocol it reproduces the committed artifact exactly, and the gap is
-  consistent (+0.0077, 5 of 5 seeds, paired p = 0.00042). Two controls
-  then say the reading is wrong: **permuting the motif vectors among the
-  samples that have one** keeps the number (0.9760 ± 0.0038), so the vectors'
-  content contributes nothing measurable, and **256 columns of pure noise**
-  reproduce about half of the gap (0.9727 ± 0.0029), so the difference is not evidence
-  that end-motifs carry class information. The availability pattern is
-  class-independent (the availability bit reads AUC 0.513 as a cancer
-  score) and the PCA solver's seed is not the mechanism either (the base
-  moves only between 0.9712 and 0.9721 across three solver seeds). The
-  controls still pass (permuted-label null 0.4628, true-confound control
-  0.4707 and 0.4752), so the configuration difference is real -- it is
-  simply not explained yet, and until it is, the repository must not
-  describe the motif block as a representation that adds signal, and the
-  0.9761 figure must not become the headline on that basis. The artifacts
-  are `results/cross_study_model_design_motifs.json`,
+- **The motif configuration's +0.0077 is not a representation gain, and
+  four controls say what it is instead.** The repository holds a second
+  tumour-naive benchmark -- the GC-corrected 5-channel profile plus the
+  256-dim 4-mer end-motif block -- at **0.9761 ± 0.0030** against the headline's
+  0.9684 ± 0.0027. Re-measured on the same protocol it reproduces the committed
+  artifact exactly, and the gap is consistent (+0.0077, 5 of 5 seeds,
+  paired p = 0.00042). Four controls bound it. **Permuting the motif vectors
+  among the samples that have one keeps the number** (0.9760 ± 0.0034), so which
+  sample carries which vector does not matter. **Random content in the same
+  zero-filled positions does not reproduce it** (0.9664 ± 0.0034), so the
+  zero-fill structure does not carry it either. **256 dense noise columns on
+  the base matrix do not reproduce it** (0.9651 ± 0.0021). And the **PCA solver's
+  seed** moves the base configuration by less than 0.001, so it is not that
+  either. The availability bit is not a label proxy (AUC 0.522 as a cancer
+  score) and the 98 samples that carry a vector are not memorised (their
+  out-of-fold AUC is lower than the other 529's). So the lift needs the real
+  4-mer profiles but not their assignment, and **the mechanism is not
+  identified**. The repository must therefore stop describing the motif
+  block as a representation that adds signal, and the 0.9761 must not
+  become the headline on that basis -- it would move 29 documents and the
+  manuscript for a reason nobody can name. The cause is a partial cache:
+  only 98 of the 627 samples have a motif vector today, so the
+  configuration's advantage is a property of the cache, not of the assay.
+  The artifacts are `results/cross_study_model_design_motifs.json`,
   `results/cross_study_model_design_motif_control.json`,
-  `results/cross_study_model_design_feature_control.json` and
-  `results/cross_study_model_design_pca_seed1000.json`.
-
+  `results/cross_study_model_design_sparse_control.json`,
+  `results/cross_study_model_design_feature_control.json`,
+  `results/cross_study_model_design_pca_seed1000.json` and
+  `results/cross_study_model_design_pca_seed2000.json`.
 
 - **What an AI-driven model design does to the headline AUC -- measured on
   the same protocol, and the answer is that the model is not the bottleneck.**
@@ -41,20 +46,20 @@ The work that has not been released yet goes here.
   cross-study fragmentomics benchmark (627 samples, publications 6+8) with
   the same features, the same folds, the same per-study harmonization and
   the same PCA-200 representation, changing only the model: the logistic
-  regression baseline (0.9684 ± 0.0031), a pairwise AUC-surrogate objective
-  (0.9495 ± 0.0032), a supervised projection by shrinkage LDA (0.9664 ± 0.0028) and by PLS
-  (0.9637 ± 0.0027), histogram gradient boosting (0.9460 ± 0.0071), a 1D convolutional network
-  over the genome-axis profile (0.9289 ± 0.0149) with its own matched linear baseline
-  (0.9522 ± 0.0031), and the rank-mean ensembles of the arms. **No design raises
+  regression baseline (0.9684 ± 0.0027), a pairwise AUC-surrogate objective
+  (0.9495 ± 0.0028), a supervised projection by shrinkage LDA (0.9664 ± 0.0025) and by PLS
+  (0.9637 ± 0.0024), histogram gradient boosting (0.9460 ± 0.0063), a 1D convolutional network
+  over the genome-axis profile (0.9289 ± 0.0133) with its own matched linear baseline
+  (0.9522 ± 0.0028), and the rank-mean ensembles of the arms. **No design raises
   the AUC**: the network loses to the linear model on the same profile, the
   AUC-surrogate objective loses to the log-loss, and the nonlinear model
   loses to the linear one. The ensemble of every arm appears to win
-  (0.9748 ± 0.0012, +0.0063, 5/5 seeds, paired p = 0.006453) and it
+  (0.9748 ± 0.0011, +0.0063, 5/5 seeds, paired p = 0.006453) and it
   **fails the true-confound control**: with cancer = Jiang and healthy =
   Cristiano it reads 0.6169 where the baseline reads 0.4747,
   because the gradient-boosting arm inside it separates the two studies
   (0.9724). The ensemble without that arm has no lift at all
-  (0.9683 ± 0.0018, -0.0001, p = 0.925741) and passes the control
+  (0.9683 ± 0.0016, -0.0001, p = 0.925741) and passes the control
   (0.4866). The reading is that on this cohort the AUC is
   limited by the features rather than by the classifier -- so the next
   lever is the representation (the 4-mer motif block, already measured at
@@ -62,7 +67,7 @@ The work that has not been released yet goes here.
   samples; the methylation structure channel, which does beat its classical
   baseline at 0.9159 against 0.7688) -- and every candidate has to clear
   the true-confound control before its AUC is a cancer number. The artifact
-  is `results/cross_study_model_design.json`.
+  is `results/cross_study_model_design_base.json`.
 
 - **The one public stage-labelled plasma cohort now carries a measured answer
   to "can a model find an early-stage signal the burden number misses?"**
