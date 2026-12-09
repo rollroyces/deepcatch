@@ -259,6 +259,73 @@ weights at this scale).
 Fusion has a quality threshold: below mutation AUC ~0.80, the
 synthetic mutation channel adds noise rather than information.
 
+### The methylation structure channel inside the fusion layer (measured)
+
+The structure channel (`src/methylation/structure_channel.py`) reads the
+joint pattern of which CpGs were called rather than one locus at a time.
+It is now wired into the **existing** fusion layer -- the `meth` slot of
+`src/foundation/regularized_fusion.py::regularized_late_fusion_3` -- and
+measured with the three controls that decide whether a fused number means
+anything: a shuffled channel, a noise channel and a label permutation
+(`results/structure_channel_fusion.json`).
+
+| Arm | Publication-7 (paired, 31 libraries / 25 patients) | GSE124600 (supplementary, 274 plasma) |
+|---|---|---|
+| partner channel alone (fragmentomics / called-locus count) | 0.9504 ± 0.0021 | 0.7688 |
+| structure channel alone | 0.9487 ± 0.0038 | 0.9115 ± 0.0029 |
+| **fused (channel in the `meth` slot)** | **0.9487 ± 0.0038** | **0.9102 ± 0.0032** |
+| shuffled-channel control | 0.9624 ± 0.0110 | 0.7587 |
+| noise-channel control | 0.9625 ± 0.0123 | 0.7589 |
+| label-permutation null (foldwise) | 0.3853 ± 0.1099 | 0.4745 ± 0.0570 |
+| label-permutation null (global) | 0.4425 ± 0.1124 | -- |
+
+Two readings, and they point in opposite directions:
+
+- **The fusion layer carries the channel** (GSE124600): with the channel in
+  the `meth` slot the fused model reads 0.9102; with the channel permuted
+  (0.7587) or replaced by noise (0.7589) it falls back to the partner
+  channel's 0.7688. The fused number is the structure channel's.
+- **The benchmark cohort cannot use it.** The overlap between the
+  cross-study benchmark's sample ids and every methylation cohort in this
+  repository is **zero** -- measured, not assumed -- so the 627-sample
+  cohort is the protocol and the yardstick (it reproduces exactly, 0.9684 ±
+  0.0027) and never the cohort. The paired measurement therefore runs on
+  the publication-7 T-series, where the pairing is *proved*: all 31
+  libraries' SRA run ids match between the fragmentomics manifest and the
+  methylation cohort's run ids, and all 31 labels match.
+- **On the paired cohort the channel adds nothing, and the controls say
+  so.** The fragmentomics channel alone already sits at the cohort's
+  practical ceiling (0.9504, one misranked library), every arm lands within
+  two discordant pairs of it, and the shuffled and noise controls do
+  **not** lower the fused AUC. The single misranked library is `T99` in
+  every arm -- the sample the repository's FRAGMA ablation already
+  reported as misranked by every mode.
+
+Both label-permutation nulls sit below 0.5 on the paired cohort -- the
+repository's shared control writes each fold's blocks into one vector, and
+the folds' training blocks overlap, so the relabelled cohort it measures is
+a global one and its centre is not 0.5 there. The null is read against
+itself, and the observed arms are nowhere near it.
+
+Caveats that travel with the numbers: the T-series cohort's control arm is
+liver-transplant patients rather than healthy donors; its methylation data
+is a **coverage mask** (chr22-only call matrices in which every observed
+CpG is 100% methylated), so the observation count alone reads 0.9744 and
+the depth-matched pass (one pass, the first seed's folds) is reported
+beside it; and the GSE124600 arm is a
+*methylation-only* fusion because that cohort has no fragmentomics.
+
+The GSE124600 arm inherits that cohort's recorded limits. The cohort is
+**142** cancer and **132** control plasma samples, every plasma sample
+carrying a `crc grade` (`Stage_I` / `Stage_II` / `Stage_III` / `Stage_IV`;
+`results/geo_gse124600_cohort.json`). The deposit is a methylated-CpG call
+matrix whose only class signal is the called-locus count (AUC 0.7688) and
+**the count does not rise with stage** (Spearman rho 0.0961, p = 0.26), and
+the tumour origin of the structure channel's signal is unverified -- a
+tumour-vs-mucosa classifier trained on the deposited tissue transfers to
+plasma at 0.5508 (`results/methylation_cohort_geo_gse124600.json`,
+`results/geo_gse124600_ai_early_detection.json`).
+
 ### LLM baseline (negative result for LLMs)
 
 Google's Gemma 2 9B IT (Q4_K_M quantized, runs locally via

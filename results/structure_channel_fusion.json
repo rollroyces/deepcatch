@@ -1,0 +1,1569 @@
+{
+  "arms": {
+    "fragmentomics_only": {
+      "per_seed_auc": [
+        0.953,
+        0.9487,
+        0.9487,
+        0.953,
+        0.9487
+      ],
+      "spread": {
+        "max": 0.953,
+        "mean": 0.9504,
+        "min": 0.9487,
+        "n": 5,
+        "std": 0.0021
+      }
+    },
+    "fused_one_class": {
+      "per_seed_auc": [
+        0.953,
+        0.9487,
+        0.953,
+        0.953,
+        0.9487
+      ],
+      "spread": {
+        "max": 0.953,
+        "mean": 0.9513,
+        "min": 0.9487,
+        "n": 5,
+        "std": 0.0021
+      }
+    },
+    "fused_supervised": {
+      "per_seed_auc": [
+        0.953,
+        0.9444,
+        0.9487,
+        0.953,
+        0.9444
+      ],
+      "spread": {
+        "max": 0.953,
+        "mean": 0.9487,
+        "min": 0.9444,
+        "n": 5,
+        "std": 0.0038
+      }
+    },
+    "fused_two_channel_one_class": {
+      "per_seed_auc": [
+        0.953,
+        0.9487,
+        0.953,
+        0.953,
+        0.9487
+      ],
+      "spread": {
+        "max": 0.953,
+        "mean": 0.9513,
+        "min": 0.9487,
+        "n": 5,
+        "std": 0.0021
+      }
+    },
+    "fused_two_channel_supervised": {
+      "per_seed_auc": [
+        0.953,
+        0.9444,
+        0.9487,
+        0.953,
+        0.9444
+      ],
+      "spread": {
+        "max": 0.953,
+        "mean": 0.9487,
+        "min": 0.9444,
+        "n": 5,
+        "std": 0.0038
+      }
+    },
+    "structure_channel_only": {
+      "per_seed_auc": [
+        0.953,
+        0.9444,
+        0.9487,
+        0.953,
+        0.9444
+      ],
+      "spread": {
+        "max": 0.953,
+        "mean": 0.9487,
+        "min": 0.9444,
+        "n": 5,
+        "std": 0.0038
+      }
+    }
+  },
+  "benchmark_gate": {
+    "benchmark": {
+      "committed_headline": {
+        "mean": 0.9684,
+        "std": 0.0027
+      },
+      "matches_committed_headline": true,
+      "n_samples": 627,
+      "per_seed_auc": [
+        0.9685,
+        0.972,
+        0.9701,
+        0.9638,
+        0.9678
+      ],
+      "publications": [
+        "6",
+        "8"
+      ],
+      "spread": {
+        "max": 0.972,
+        "mean": 0.9684,
+        "min": 0.9638,
+        "n": 5,
+        "std": 0.0027
+      }
+    },
+    "conclusion": "The benchmark cohort and every methylation cohort in this repository share zero samples, so the structure channel cannot be scored on the benchmark. The benchmark is the protocol and the yardstick here; the fused measurement runs on the paired publication-7 cohort.",
+    "overlap": {
+      "benchmark_label_universe": 658,
+      "benchmark_modelled_samples": 627,
+      "per_cohort": {
+        "gse124600_plasma": {
+          "n_samples": 340,
+          "overlap_with_benchmark": 0
+        },
+        "publication_7_t_series": {
+          "n_samples": 31,
+          "overlap_with_benchmark": 0
+        }
+      }
+    }
+  },
+  "caveats": [
+    "31 libraries from 25 patients: a difference of a few AUC points is not a result on this cohort.",
+    "The control arm is liver-transplant patients, not healthy donors.",
+    "The methylation channel reads a coverage mask, not methylation levels.",
+    "The cohort is depth-confounded: the observation count alone reads 0.9744 on it, and every arm has to be read against that."
+  ],
+  "cohort": {
+    "called_loci_per_sample": {
+      "max": 56007,
+      "median": 13611,
+      "min": 8086
+    },
+    "control_arm": "liver transplant (not healthy donors)",
+    "dropped_without_features": [],
+    "feature_channels": [
+      "delfi_5mb_ratio",
+      "delfi_5mb_coverage",
+      "delfi_100kb_ratio",
+      "delfi_100kb_counts"
+    ],
+    "min_shared_samples": 10,
+    "n_base_samples": 25,
+    "n_cancer": 18,
+    "n_control": 13,
+    "n_features": 63050,
+    "n_libraries": 31,
+    "n_loci": 1920,
+    "name": "publication-7 T-series (the FinaleMe bisulfite cohort)"
+  },
+  "controls": {
+    "label_permutation": {
+      "auc_vs_permuted_labels": {
+        "max": 0.641,
+        "mean": 0.3853,
+        "min": 0.2137,
+        "n": 20,
+        "std": 0.1099
+      },
+      "auc_vs_true_labels": {
+        "max": 0.8846,
+        "mean": 0.5519,
+        "min": 0.3291,
+        "n": 20,
+        "std": 0.1247
+      },
+      "degenerate_guard": "assert_not_degenerate",
+      "implementation": "src/foundation/label_control.py::foldwise_permuted_labels",
+      "mode": "foldwise",
+      "n_permutations": 20,
+      "permutation_aucs": [
+        {
+          "auc_vs_permuted_labels": 0.3675,
+          "auc_vs_true_labels": 0.4573
+        },
+        {
+          "auc_vs_permuted_labels": 0.3462,
+          "auc_vs_true_labels": 0.4573
+        },
+        {
+          "auc_vs_permuted_labels": 0.2692,
+          "auc_vs_true_labels": 0.7436
+        },
+        {
+          "auc_vs_permuted_labels": 0.359,
+          "auc_vs_true_labels": 0.6453
+        },
+        {
+          "auc_vs_permuted_labels": 0.312,
+          "auc_vs_true_labels": 0.6838
+        },
+        {
+          "auc_vs_permuted_labels": 0.4145,
+          "auc_vs_true_labels": 0.5897
+        },
+        {
+          "auc_vs_permuted_labels": 0.5684,
+          "auc_vs_true_labels": 0.3889
+        },
+        {
+          "auc_vs_permuted_labels": 0.312,
+          "auc_vs_true_labels": 0.4915
+        },
+        {
+          "auc_vs_permuted_labels": 0.3077,
+          "auc_vs_true_labels": 0.3291
+        },
+        {
+          "auc_vs_permuted_labels": 0.3803,
+          "auc_vs_true_labels": 0.8846
+        },
+        {
+          "auc_vs_permuted_labels": 0.4359,
+          "auc_vs_true_labels": 0.4615
+        },
+        {
+          "auc_vs_permuted_labels": 0.2863,
+          "auc_vs_true_labels": 0.4957
+        },
+        {
+          "auc_vs_permuted_labels": 0.4231,
+          "auc_vs_true_labels": 0.4744
+        },
+        {
+          "auc_vs_permuted_labels": 0.3846,
+          "auc_vs_true_labels": 0.4957
+        },
+        {
+          "auc_vs_permuted_labels": 0.641,
+          "auc_vs_true_labels": 0.594
+        },
+        {
+          "auc_vs_permuted_labels": 0.3034,
+          "auc_vs_true_labels": 0.4744
+        },
+        {
+          "auc_vs_permuted_labels": 0.5171,
+          "auc_vs_true_labels": 0.5812
+        },
+        {
+          "auc_vs_permuted_labels": 0.5684,
+          "auc_vs_true_labels": 0.5726
+        },
+        {
+          "auc_vs_permuted_labels": 0.2949,
+          "auc_vs_true_labels": 0.641
+        },
+        {
+          "auc_vs_permuted_labels": 0.2137,
+          "auc_vs_true_labels": 0.5769
+        }
+      ]
+    },
+    "label_permutation_global": {
+      "auc_vs_permuted_labels": {
+        "max": 0.7222,
+        "mean": 0.4425,
+        "min": 0.2735,
+        "n": 20,
+        "std": 0.1124
+      },
+      "auc_vs_true_labels": {
+        "max": 0.7436,
+        "mean": 0.5077,
+        "min": 0.2991,
+        "n": 20,
+        "std": 0.1261
+      },
+      "degenerate_guard": "assert_not_degenerate",
+      "implementation": "src/foundation/label_control.py::global_permuted_labels",
+      "mode": "global",
+      "n_permutations": 20,
+      "permutation_aucs": [
+        {
+          "auc_vs_permuted_labels": 0.2735,
+          "auc_vs_true_labels": 0.5342
+        },
+        {
+          "auc_vs_permuted_labels": 0.4444,
+          "auc_vs_true_labels": 0.7308
+        },
+        {
+          "auc_vs_permuted_labels": 0.3932,
+          "auc_vs_true_labels": 0.4829
+        },
+        {
+          "auc_vs_permuted_labels": 0.3462,
+          "auc_vs_true_labels": 0.4274
+        },
+        {
+          "auc_vs_permuted_labels": 0.5427,
+          "auc_vs_true_labels": 0.3504
+        },
+        {
+          "auc_vs_permuted_labels": 0.3419,
+          "auc_vs_true_labels": 0.4829
+        },
+        {
+          "auc_vs_permuted_labels": 0.3291,
+          "auc_vs_true_labels": 0.7436
+        },
+        {
+          "auc_vs_permuted_labels": 0.4359,
+          "auc_vs_true_labels": 0.5385
+        },
+        {
+          "auc_vs_permuted_labels": 0.5983,
+          "auc_vs_true_labels": 0.6581
+        },
+        {
+          "auc_vs_permuted_labels": 0.4188,
+          "auc_vs_true_labels": 0.7137
+        },
+        {
+          "auc_vs_permuted_labels": 0.4915,
+          "auc_vs_true_labels": 0.5214
+        },
+        {
+          "auc_vs_permuted_labels": 0.2821,
+          "auc_vs_true_labels": 0.3162
+        },
+        {
+          "auc_vs_permuted_labels": 0.4359,
+          "auc_vs_true_labels": 0.5598
+        },
+        {
+          "auc_vs_permuted_labels": 0.4487,
+          "auc_vs_true_labels": 0.4402
+        },
+        {
+          "auc_vs_permuted_labels": 0.3376,
+          "auc_vs_true_labels": 0.4316
+        },
+        {
+          "auc_vs_permuted_labels": 0.5299,
+          "auc_vs_true_labels": 0.4231
+        },
+        {
+          "auc_vs_permuted_labels": 0.3718,
+          "auc_vs_true_labels": 0.5897
+        },
+        {
+          "auc_vs_permuted_labels": 0.7222,
+          "auc_vs_true_labels": 0.4701
+        },
+        {
+          "auc_vs_permuted_labels": 0.5513,
+          "auc_vs_true_labels": 0.2991
+        },
+        {
+          "auc_vs_permuted_labels": 0.5556,
+          "auc_vs_true_labels": 0.4402
+        }
+      ]
+    },
+    "noise_channel": {
+      "definition": "the same slot filled with iid Gaussian noise of the channel's own mean and scale",
+      "n_draws_per_seed": 20,
+      "per_seed_mean": [
+        0.9575,
+        0.969,
+        0.9506,
+        0.9519,
+        0.9833
+      ],
+      "spread_over_seeds": {
+        "max": 0.9833,
+        "mean": 0.9625,
+        "min": 0.9506,
+        "n": 5,
+        "std": 0.0123
+      }
+    },
+    "shuffled_channel": {
+      "definition": "the structure channel's per-sample scores permuted among the samples: the distribution is preserved and the assignment destroyed",
+      "n_draws_per_seed": 20,
+      "per_seed_mean": [
+        0.963,
+        0.9701,
+        0.9466,
+        0.9545,
+        0.9776
+      ],
+      "spread_over_seeds": {
+        "max": 0.9776,
+        "mean": 0.9624,
+        "min": 0.9466,
+        "n": 5,
+        "std": 0.011
+      }
+    }
+  },
+  "depth_controls": {
+    "called_loci_count_auc": 0.0256,
+    "called_loci_count_spread": {
+      "max": 56007,
+      "median": 13611,
+      "min": 8086
+    },
+    "depth_matched": {
+      "cap": 368,
+      "fragmentomics_only_auc": 0.953,
+      "fused_noise_channel_mean": 0.9575,
+      "fused_one_class_auc": 0.9658,
+      "fused_shuffled_channel_mean": 0.9588,
+      "fused_supervised_auc": 0.9487,
+      "n_passes": 1,
+      "seed": 42,
+      "structure_channel_only_auc": 0.953
+    },
+    "mean_observations_auc": 0.9744
+  },
+  "generated_at": "2026-12-09T15:43:25+0800",
+  "matrix_semantics": {
+    "consequence": "No number in this artifact is a methylation-level result.",
+    "reading": "The decoded matrices are methylated-CpG CALL matrices on chr22 only, and every observed CpG in them is 100% methylated: there is no unmethylated observation in the public deposit. The matrix the structure channel reads is therefore a COVERAGE MASK -- which CpGs were observed, not which were methylated."
+  },
+  "pairing_proof": {
+    "claim": "the fragmentomics features and the decoded methylation of these libraries come from the same SRA runs, so the two channels describe the same samples",
+    "labels_matched": 31,
+    "manifest_rows_found": 31,
+    "n_libraries": 31,
+    "source": {
+      "fragmentomics": "data/external_cohort/manifest.json",
+      "methylation": "cohort_seqruns.tsv, cohort_labels.tsv"
+    },
+    "sra_run_ids_matched": 31
+  },
+  "per_seed": [
+    {
+      "block_balance": [
+        {
+          "fold": 0,
+          "n_fit": 22,
+          "n_fit_cancer": 12,
+          "n_fit_control": 10,
+          "n_score": 9,
+          "n_score_cancer": 6,
+          "n_score_control": 3
+        },
+        {
+          "fold": 1,
+          "n_fit": 25,
+          "n_fit_cancer": 15,
+          "n_fit_control": 10,
+          "n_score": 6,
+          "n_score_cancer": 3,
+          "n_score_control": 3
+        },
+        {
+          "fold": 2,
+          "n_fit": 25,
+          "n_fit_cancer": 15,
+          "n_fit_control": 10,
+          "n_score": 6,
+          "n_score_cancer": 3,
+          "n_score_control": 3
+        },
+        {
+          "fold": 3,
+          "n_fit": 26,
+          "n_fit_cancer": 15,
+          "n_fit_control": 11,
+          "n_score": 5,
+          "n_score_cancer": 3,
+          "n_score_control": 2
+        },
+        {
+          "fold": 4,
+          "n_fit": 26,
+          "n_fit_cancer": 15,
+          "n_fit_control": 11,
+          "n_score": 5,
+          "n_score_cancer": 3,
+          "n_score_control": 2
+        }
+      ],
+      "fragmentomics_only": 0.953,
+      "fragmentomics_only_misranked": [
+        "T99"
+      ],
+      "fused_noise_channel": {
+        "max": 0.9829,
+        "mean": 0.9575,
+        "min": 0.9103,
+        "n": 20,
+        "std": 0.0215
+      },
+      "fused_one_class": 0.953,
+      "fused_one_class_misranked": [
+        "T99"
+      ],
+      "fused_shuffled_channel": {
+        "max": 0.9872,
+        "mean": 0.963,
+        "min": 0.9145,
+        "n": 20,
+        "std": 0.0155
+      },
+      "fused_supervised": 0.953,
+      "fused_supervised_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_one_class": 0.953,
+      "fused_two_channel_one_class_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_supervised": 0.953,
+      "fused_two_channel_supervised_misranked": [
+        "T99"
+      ],
+      "panel_slot_equivalence": {
+        "note": "A constant-zero panel slot leaves the estimator's information unchanged, and the two estimators agree on every AUC. They are not bit-identical in their probabilities: the meta-learner's L2 penalty is not scale-invariant and the empty panel slot still takes a third of the equal-weight average, so the calibration moves while the ranking does not (the per-fold Spearman between the two score vectors is 1). The AUCs are what the arms are compared on.",
+        "one_class": {
+          "auc_three_channel": 0.953,
+          "auc_two_channel": 0.953,
+          "max_abs_score_difference": 0.075316
+        },
+        "selection_by_fold": [
+          {
+            "fold": 0,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9167,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9167,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 1,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 2,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.94,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.94,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 3,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9394,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9394,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 4,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          }
+        ],
+        "supervised": {
+          "auc_three_channel": 0.953,
+          "auc_two_channel": 0.953,
+          "max_abs_score_difference": 0.074364
+        }
+      },
+      "seed": 42,
+      "structure_channel_only": 0.953,
+      "structure_channel_only_misranked": [
+        "T99"
+      ]
+    },
+    {
+      "block_balance": [
+        {
+          "fold": 0,
+          "n_fit": 23,
+          "n_fit_cancer": 13,
+          "n_fit_control": 10,
+          "n_score": 8,
+          "n_score_cancer": 5,
+          "n_score_control": 3
+        },
+        {
+          "fold": 1,
+          "n_fit": 24,
+          "n_fit_cancer": 14,
+          "n_fit_control": 10,
+          "n_score": 7,
+          "n_score_cancer": 4,
+          "n_score_control": 3
+        },
+        {
+          "fold": 2,
+          "n_fit": 26,
+          "n_fit_cancer": 16,
+          "n_fit_control": 10,
+          "n_score": 5,
+          "n_score_cancer": 2,
+          "n_score_control": 3
+        },
+        {
+          "fold": 3,
+          "n_fit": 25,
+          "n_fit_cancer": 14,
+          "n_fit_control": 11,
+          "n_score": 6,
+          "n_score_cancer": 4,
+          "n_score_control": 2
+        },
+        {
+          "fold": 4,
+          "n_fit": 26,
+          "n_fit_cancer": 15,
+          "n_fit_control": 11,
+          "n_score": 5,
+          "n_score_cancer": 3,
+          "n_score_control": 2
+        }
+      ],
+      "fragmentomics_only": 0.9487,
+      "fragmentomics_only_misranked": [
+        "T99"
+      ],
+      "fused_noise_channel": {
+        "max": 0.9915,
+        "mean": 0.969,
+        "min": 0.9402,
+        "n": 20,
+        "std": 0.0141
+      },
+      "fused_one_class": 0.9487,
+      "fused_one_class_misranked": [
+        "T99"
+      ],
+      "fused_shuffled_channel": {
+        "max": 0.9957,
+        "mean": 0.9701,
+        "min": 0.9231,
+        "n": 20,
+        "std": 0.0176
+      },
+      "fused_supervised": 0.9444,
+      "fused_supervised_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_one_class": 0.9487,
+      "fused_two_channel_one_class_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_supervised": 0.9444,
+      "fused_two_channel_supervised_misranked": [
+        "T99"
+      ],
+      "panel_slot_equivalence": {
+        "note": "A constant-zero panel slot leaves the estimator's information unchanged, and the two estimators agree on every AUC. They are not bit-identical in their probabilities: the meta-learner's L2 penalty is not scale-invariant and the empty panel slot still takes a third of the equal-weight average, so the calibration moves while the ranking does not (the per-fold Spearman between the two score vectors is 1). The AUCs are what the arms are compared on.",
+        "one_class": {
+          "auc_three_channel": 0.9487,
+          "auc_two_channel": 0.9487,
+          "max_abs_score_difference": 0.076142
+        },
+        "selection_by_fold": [
+          {
+            "fold": 0,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9308,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9308,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 1,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9786,
+              "selected_C": 0.003,
+              "selected_shrink": 0.75
+            },
+            "two_channel": {
+              "inner_auc": 0.9786,
+              "selected_C": 0.01,
+              "selected_shrink": 1.0
+            }
+          },
+          {
+            "fold": 2,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 3,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9351,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9351,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 4,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          }
+        ],
+        "supervised": {
+          "auc_three_channel": 0.9444,
+          "auc_two_channel": 0.9444,
+          "max_abs_score_difference": 0.075463
+        }
+      },
+      "seed": 13,
+      "structure_channel_only": 0.9444,
+      "structure_channel_only_misranked": [
+        "T99"
+      ]
+    },
+    {
+      "block_balance": [
+        {
+          "fold": 0,
+          "n_fit": 25,
+          "n_fit_cancer": 15,
+          "n_fit_control": 10,
+          "n_score": 6,
+          "n_score_cancer": 3,
+          "n_score_control": 3
+        },
+        {
+          "fold": 1,
+          "n_fit": 23,
+          "n_fit_cancer": 13,
+          "n_fit_control": 10,
+          "n_score": 8,
+          "n_score_cancer": 5,
+          "n_score_control": 3
+        },
+        {
+          "fold": 2,
+          "n_fit": 25,
+          "n_fit_cancer": 15,
+          "n_fit_control": 10,
+          "n_score": 6,
+          "n_score_cancer": 3,
+          "n_score_control": 3
+        },
+        {
+          "fold": 3,
+          "n_fit": 25,
+          "n_fit_cancer": 14,
+          "n_fit_control": 11,
+          "n_score": 6,
+          "n_score_cancer": 4,
+          "n_score_control": 2
+        },
+        {
+          "fold": 4,
+          "n_fit": 26,
+          "n_fit_cancer": 15,
+          "n_fit_control": 11,
+          "n_score": 5,
+          "n_score_cancer": 3,
+          "n_score_control": 2
+        }
+      ],
+      "fragmentomics_only": 0.9487,
+      "fragmentomics_only_misranked": [
+        "T99"
+      ],
+      "fused_noise_channel": {
+        "max": 0.9829,
+        "mean": 0.9506,
+        "min": 0.9103,
+        "n": 20,
+        "std": 0.0204
+      },
+      "fused_one_class": 0.953,
+      "fused_one_class_misranked": [
+        "T99"
+      ],
+      "fused_shuffled_channel": {
+        "max": 0.9829,
+        "mean": 0.9466,
+        "min": 0.8974,
+        "n": 20,
+        "std": 0.0249
+      },
+      "fused_supervised": 0.9487,
+      "fused_supervised_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_one_class": 0.953,
+      "fused_two_channel_one_class_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_supervised": 0.9487,
+      "fused_two_channel_supervised_misranked": [
+        "T99"
+      ],
+      "panel_slot_equivalence": {
+        "note": "A constant-zero panel slot leaves the estimator's information unchanged, and the two estimators agree on every AUC. They are not bit-identical in their probabilities: the meta-learner's L2 penalty is not scale-invariant and the empty panel slot still takes a third of the equal-weight average, so the calibration moves while the ranking does not (the per-fold Spearman between the two score vectors is 1). The AUCs are what the arms are compared on.",
+        "one_class": {
+          "auc_three_channel": 0.953,
+          "auc_two_channel": 0.953,
+          "max_abs_score_difference": 0.069921
+        },
+        "selection_by_fold": [
+          {
+            "fold": 0,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 1,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9308,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9308,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 2,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 3,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9286,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9286,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 4,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          }
+        ],
+        "supervised": {
+          "auc_three_channel": 0.9487,
+          "auc_two_channel": 0.9487,
+          "max_abs_score_difference": 0.069206
+        }
+      },
+      "seed": 7,
+      "structure_channel_only": 0.9487,
+      "structure_channel_only_misranked": [
+        "T99"
+      ]
+    },
+    {
+      "block_balance": [
+        {
+          "fold": 0,
+          "n_fit": 23,
+          "n_fit_cancer": 13,
+          "n_fit_control": 10,
+          "n_score": 8,
+          "n_score_cancer": 5,
+          "n_score_control": 3
+        },
+        {
+          "fold": 1,
+          "n_fit": 25,
+          "n_fit_cancer": 15,
+          "n_fit_control": 10,
+          "n_score": 6,
+          "n_score_cancer": 3,
+          "n_score_control": 3
+        },
+        {
+          "fold": 2,
+          "n_fit": 24,
+          "n_fit_cancer": 14,
+          "n_fit_control": 10,
+          "n_score": 7,
+          "n_score_cancer": 4,
+          "n_score_control": 3
+        },
+        {
+          "fold": 3,
+          "n_fit": 26,
+          "n_fit_cancer": 15,
+          "n_fit_control": 11,
+          "n_score": 5,
+          "n_score_cancer": 3,
+          "n_score_control": 2
+        },
+        {
+          "fold": 4,
+          "n_fit": 26,
+          "n_fit_cancer": 15,
+          "n_fit_control": 11,
+          "n_score": 5,
+          "n_score_cancer": 3,
+          "n_score_control": 2
+        }
+      ],
+      "fragmentomics_only": 0.953,
+      "fragmentomics_only_misranked": [
+        "T99"
+      ],
+      "fused_noise_channel": {
+        "max": 0.9915,
+        "mean": 0.9519,
+        "min": 0.8803,
+        "n": 20,
+        "std": 0.025
+      },
+      "fused_one_class": 0.953,
+      "fused_one_class_misranked": [
+        "T99"
+      ],
+      "fused_shuffled_channel": {
+        "max": 0.9957,
+        "mean": 0.9545,
+        "min": 0.9145,
+        "n": 20,
+        "std": 0.0215
+      },
+      "fused_supervised": 0.953,
+      "fused_supervised_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_one_class": 0.953,
+      "fused_two_channel_one_class_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_supervised": 0.953,
+      "fused_two_channel_supervised_misranked": [
+        "T99"
+      ],
+      "panel_slot_equivalence": {
+        "note": "A constant-zero panel slot leaves the estimator's information unchanged, and the two estimators agree on every AUC. They are not bit-identical in their probabilities: the meta-learner's L2 penalty is not scale-invariant and the empty panel slot still takes a third of the equal-weight average, so the calibration moves while the ranking does not (the per-fold Spearman between the two score vectors is 1). The AUCs are what the arms are compared on.",
+        "one_class": {
+          "auc_three_channel": 0.953,
+          "auc_two_channel": 0.953,
+          "max_abs_score_difference": 0.074964
+        },
+        "selection_by_fold": [
+          {
+            "fold": 0,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9308,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9308,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 1,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 2,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9714,
+              "selected_C": 0.01,
+              "selected_shrink": 1.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9714,
+              "selected_C": 0.01,
+              "selected_shrink": 1.0
+            }
+          },
+          {
+            "fold": 3,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9333,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 4,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9455,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9455,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          }
+        ],
+        "supervised": {
+          "auc_three_channel": 0.953,
+          "auc_two_channel": 0.953,
+          "max_abs_score_difference": 0.074391
+        }
+      },
+      "seed": 99,
+      "structure_channel_only": 0.953,
+      "structure_channel_only_misranked": [
+        "T99"
+      ]
+    },
+    {
+      "block_balance": [
+        {
+          "fold": 0,
+          "n_fit": 23,
+          "n_fit_cancer": 13,
+          "n_fit_control": 10,
+          "n_score": 8,
+          "n_score_cancer": 5,
+          "n_score_control": 3
+        },
+        {
+          "fold": 1,
+          "n_fit": 22,
+          "n_fit_cancer": 12,
+          "n_fit_control": 10,
+          "n_score": 9,
+          "n_score_cancer": 6,
+          "n_score_control": 3
+        },
+        {
+          "fold": 2,
+          "n_fit": 26,
+          "n_fit_cancer": 16,
+          "n_fit_control": 10,
+          "n_score": 5,
+          "n_score_cancer": 2,
+          "n_score_control": 3
+        },
+        {
+          "fold": 3,
+          "n_fit": 27,
+          "n_fit_cancer": 16,
+          "n_fit_control": 11,
+          "n_score": 4,
+          "n_score_cancer": 2,
+          "n_score_control": 2
+        },
+        {
+          "fold": 4,
+          "n_fit": 26,
+          "n_fit_cancer": 15,
+          "n_fit_control": 11,
+          "n_score": 5,
+          "n_score_cancer": 3,
+          "n_score_control": 2
+        }
+      ],
+      "fragmentomics_only": 0.9487,
+      "fragmentomics_only_misranked": [
+        "T99"
+      ],
+      "fused_noise_channel": {
+        "max": 1.0,
+        "mean": 0.9833,
+        "min": 0.8889,
+        "n": 20,
+        "std": 0.0234
+      },
+      "fused_one_class": 0.9487,
+      "fused_one_class_misranked": [
+        "T99"
+      ],
+      "fused_shuffled_channel": {
+        "max": 1.0,
+        "mean": 0.9776,
+        "min": 0.9231,
+        "n": 20,
+        "std": 0.0193
+      },
+      "fused_supervised": 0.9444,
+      "fused_supervised_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_one_class": 0.9487,
+      "fused_two_channel_one_class_misranked": [
+        "T99"
+      ],
+      "fused_two_channel_supervised": 0.9444,
+      "fused_two_channel_supervised_misranked": [
+        "T99"
+      ],
+      "panel_slot_equivalence": {
+        "note": "A constant-zero panel slot leaves the estimator's information unchanged, and the two estimators agree on every AUC. They are not bit-identical in their probabilities: the meta-learner's L2 penalty is not scale-invariant and the empty panel slot still takes a third of the equal-weight average, so the calibration moves while the ranking does not (the per-fold Spearman between the two score vectors is 1). The AUCs are what the arms are compared on.",
+        "one_class": {
+          "auc_three_channel": 0.9487,
+          "auc_two_channel": 0.9487,
+          "max_abs_score_difference": 0.076571
+        },
+        "selection_by_fold": [
+          {
+            "fold": 0,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9231,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9231,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 1,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.925,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.925,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 2,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 1.0,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          },
+          {
+            "fold": 3,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9545,
+              "selected_C": 0.003,
+              "selected_shrink": 0.75
+            },
+            "two_channel": {
+              "inner_auc": 0.9489,
+              "selected_C": 0.003,
+              "selected_shrink": 0.75
+            }
+          },
+          {
+            "fold": 4,
+            "spearman_between_the_two": 1.0,
+            "three_channel": {
+              "inner_auc": 0.9394,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            },
+            "two_channel": {
+              "inner_auc": 0.9394,
+              "selected_C": 0.003,
+              "selected_shrink": 0.0
+            }
+          }
+        ],
+        "supervised": {
+          "auc_three_channel": 0.9444,
+          "auc_two_channel": 0.9444,
+          "max_abs_score_difference": 0.075383
+        }
+      },
+      "seed": 1234,
+      "structure_channel_only": 0.9444,
+      "structure_channel_only_misranked": [
+        "T99"
+      ]
+    }
+  ],
+  "protocol": {
+    "fold_rule": "stratified by class, grouped by base sample (the replicate libraries of one patient stay together)",
+    "fusion_estimator": "src/foundation/regularized_fusion.py::regularized_late_fusion_3",
+    "inner_cross_fitting": "the training rows' channel scores are cross-fitted inside the fold, with group-aware inner splits",
+    "methylation_slot": "src/methylation/structure_channel.py::structure_channel_scores",
+    "n_folds": 5,
+    "panel_slot": "absent: these libraries carry no somatic mutations, so the slot is fed a constant zero vector and the two-channel estimator is run as an equivalence check",
+    "pca_n": 200,
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ],
+    "spread_convention": "population standard deviation (ddof=0)"
+  },
+  "question": "Does the methylation structure channel add anything to the repository's fusion layer, and does the gain survive the shuffled-channel, noise-channel and label-permutation controls?",
+  "schema_version": "1.0",
+  "supplementary_gse124600": {
+    "arms": {
+      "count_only": {
+        "per_seed_auc": [
+          0.7688,
+          0.7688,
+          0.7688,
+          0.7688,
+          0.7688
+        ],
+        "spread": {
+          "max": 0.7688,
+          "mean": 0.7688,
+          "min": 0.7688,
+          "n": 5,
+          "std": 0.0
+        }
+      },
+      "fused_supervised": {
+        "per_seed_auc": [
+          0.9149,
+          0.9118,
+          0.9107,
+          0.9057,
+          0.9078
+        ],
+        "spread": {
+          "max": 0.9149,
+          "mean": 0.9102,
+          "min": 0.9057,
+          "n": 5,
+          "std": 0.0032
+        }
+      },
+      "fused_two_channel_supervised": {
+        "per_seed_auc": [
+          0.9149,
+          0.9118,
+          0.9107,
+          0.9057,
+          0.9078
+        ],
+        "spread": {
+          "max": 0.9149,
+          "mean": 0.9102,
+          "min": 0.9057,
+          "n": 5,
+          "std": 0.0032
+        }
+      },
+      "structure_channel_only": {
+        "per_seed_auc": [
+          0.9148,
+          0.9149,
+          0.9105,
+          0.9078,
+          0.9093
+        ],
+        "spread": {
+          "max": 0.9149,
+          "mean": 0.9115,
+          "min": 0.9078,
+          "n": 5,
+          "std": 0.0029
+        }
+      }
+    },
+    "cohort": {
+      "accession": "GSE124600",
+      "n_cancer": 142,
+      "n_healthy": 132,
+      "n_loci": 205250,
+      "n_samples": 274
+    },
+    "controls": {
+      "label_permutation": {
+        "auc_vs_permuted_labels": {
+          "max": 0.5335,
+          "mean": 0.4745,
+          "min": 0.3957,
+          "n": 5,
+          "std": 0.057
+        },
+        "auc_vs_true_labels": {
+          "max": 0.7518,
+          "mean": 0.6517,
+          "min": 0.5026,
+          "n": 5,
+          "std": 0.0972
+        },
+        "degenerate_guard": "assert_not_degenerate",
+        "implementation": "src/foundation/label_control.py::foldwise_permuted_labels",
+        "mode": "foldwise",
+        "n_permutations": 5,
+        "permutation_aucs": [
+          {
+            "auc_vs_permuted_labels": 0.522,
+            "auc_vs_true_labels": 0.7306
+          },
+          {
+            "auc_vs_permuted_labels": 0.3957,
+            "auc_vs_true_labels": 0.5026
+          },
+          {
+            "auc_vs_permuted_labels": 0.5049,
+            "auc_vs_true_labels": 0.7012
+          },
+          {
+            "auc_vs_permuted_labels": 0.4162,
+            "auc_vs_true_labels": 0.5722
+          },
+          {
+            "auc_vs_permuted_labels": 0.5335,
+            "auc_vs_true_labels": 0.7518
+          }
+        ]
+      }
+    },
+    "gate": {
+      "burden_auc_expected": 0.7688,
+      "burden_auc_observed": 0.7688,
+      "matches": true
+    },
+    "per_seed": [
+      {
+        "count_only": 0.7688,
+        "fused_noise_channel": {
+          "max": 0.7674,
+          "mean": 0.7546,
+          "min": 0.7358,
+          "n": 20,
+          "std": 0.0081
+        },
+        "fused_shuffled_channel": {
+          "max": 0.7698,
+          "mean": 0.7568,
+          "min": 0.7308,
+          "n": 20,
+          "std": 0.0089
+        },
+        "fused_supervised": 0.9149,
+        "fused_two_channel_supervised": 0.9149,
+        "seed": 42,
+        "structure_channel_only": 0.9148
+      },
+      {
+        "count_only": 0.7688,
+        "fused_noise_channel": {
+          "max": 0.7725,
+          "mean": 0.7586,
+          "min": 0.7464,
+          "n": 20,
+          "std": 0.0068
+        },
+        "fused_shuffled_channel": {
+          "max": 0.7701,
+          "mean": 0.7581,
+          "min": 0.7479,
+          "n": 20,
+          "std": 0.0067
+        },
+        "fused_supervised": 0.9118,
+        "fused_two_channel_supervised": 0.9118,
+        "seed": 13,
+        "structure_channel_only": 0.9149
+      },
+      {
+        "count_only": 0.7688,
+        "fused_noise_channel": {
+          "max": 0.7736,
+          "mean": 0.7626,
+          "min": 0.7405,
+          "n": 20,
+          "std": 0.008
+        },
+        "fused_shuffled_channel": {
+          "max": 0.7742,
+          "mean": 0.7616,
+          "min": 0.7486,
+          "n": 20,
+          "std": 0.0072
+        },
+        "fused_supervised": 0.9107,
+        "fused_two_channel_supervised": 0.9107,
+        "seed": 7,
+        "structure_channel_only": 0.9105
+      },
+      {
+        "count_only": 0.7688,
+        "fused_noise_channel": {
+          "max": 0.7659,
+          "mean": 0.7572,
+          "min": 0.7451,
+          "n": 20,
+          "std": 0.0056
+        },
+        "fused_shuffled_channel": {
+          "max": 0.7695,
+          "mean": 0.7567,
+          "min": 0.7323,
+          "n": 20,
+          "std": 0.0075
+        },
+        "fused_supervised": 0.9057,
+        "fused_two_channel_supervised": 0.9057,
+        "seed": 99,
+        "structure_channel_only": 0.9078
+      },
+      {
+        "count_only": 0.7688,
+        "fused_noise_channel": {
+          "max": 0.776,
+          "mean": 0.7613,
+          "min": 0.7465,
+          "n": 20,
+          "std": 0.0073
+        },
+        "fused_shuffled_channel": {
+          "max": 0.7703,
+          "mean": 0.7602,
+          "min": 0.7482,
+          "n": 20,
+          "std": 0.0062
+        },
+        "fused_supervised": 0.9078,
+        "fused_two_channel_supervised": 0.9078,
+        "seed": 1234,
+        "structure_channel_only": 0.9093
+      }
+    ],
+    "status": "supplementary: a methylation-only fusion, because GSE124600 has no fragmentomics; the called-locus count occupies the fragmentomics slot and the panel slot is absent"
+  },
+  "wall_seconds": 580.2
+}

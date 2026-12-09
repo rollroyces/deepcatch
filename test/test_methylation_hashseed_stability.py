@@ -104,8 +104,23 @@ def test_helper_output_is_identical_across_hash_seeds(seed):
         "calls = (rng.random((200, 40)) < 0.3).astype(np.float32)\n"
         "y = (rng.random(40) < 0.5).astype(int)\n"
         "scores = ch.structure_scores(calls, y == 0, n_components=5, folds=2, seed=7)\n"
+        # The fusion-facing entry point draws its own inner folds, and the
+        # group-aware variant reads a group array; neither may depend on
+        # the hash seed either.
+        "fit_scores, score_scores = ch.structure_channel_scores(\n"
+        "    calls, y, np.arange(0, 32), np.arange(32, 40),\n"
+        "    variant='supervised', n_components=5, n_inner=3, seed=7,\n"
+        "    groups=np.arange(40))\n"
+        "one_class_fit, one_class_score = ch.structure_channel_scores(\n"
+        "    calls, y, np.arange(0, 32), np.arange(32, 40),\n"
+        "    variant='one_class', n_components=5, n_inner=3, seed=7,\n"
+        "    groups=np.arange(40))\n"
         "print(json.dumps([repr(v) for v in vals]))\n"
         "print(json.dumps([repr(float(v)) for v in scores]))\n"
+        "print(json.dumps([repr(float(v)) for v in fit_scores]))\n"
+        "print(json.dumps([repr(float(v)) for v in score_scores]))\n"
+        "print(json.dumps([repr(float(v)) for v in one_class_fit]))\n"
+        "print(json.dumps([repr(float(v)) for v in one_class_score]))\n"
     )
     env = {**os.environ, "PYTHONHASHSEED": seed}
     env.pop("PYTHONPATH", None)

@@ -10,6 +10,55 @@ The work that has not been released yet goes here.
 
 ### Changed
 
+- **The methylation structure channel is now inside the fusion layer, and the
+  controls say exactly what it adds.** The channel that had been a result is
+  now a component: `src/methylation/structure_channel.py::structure_channel_scores`
+  produces its per-sample scores for one fold -- the training rows' scores
+  cross-fitted inside the fold with group-aware inner splits, the scored row's
+  score from a model fitted on the training fold only -- and those scores go
+  into the `meth` slot of the **existing**
+  `src/foundation/regularized_fusion.py::regularized_late_fusion_3`. No new
+  estimator was written.
+  `scripts/structure_channel_fusion.py` measures it, and the measurement has
+  two halves that point in opposite directions.
+  **The fusion layer carries the channel.** On GSE124600 -- the cohort where
+  the channel has power -- the fused model reads **0.9102 ± 0.0032** against
+  the called-locus count's 0.7688, and it falls back to that count when the
+  channel is replaced by a permuted one (0.7587) or by iid noise (0.7589):
+  the fused number is the structure channel's, and the shuffled-channel and
+  noise-channel controls are what make it readable.
+  **The cross-study benchmark cannot host the channel at all.** The overlap
+  between the benchmark's sample ids and every methylation cohort in this
+  repository is **zero**, measured; the 627-sample cohort is the protocol and
+  the yardstick (it reproduces exactly, 0.9684 ± 0.0027), never the cohort.
+  So the fused measurement runs on the only paired cross-platform cohort here,
+  the publication-7 T-series, where the pairing is proved rather than
+  assumed: all **31** libraries' SRA run ids match between
+  `data/external_cohort/manifest.json` and the cohort's `cohort_seqruns.tsv`,
+  and all **31** labels match its `cohort_labels.tsv`. There the answer is
+  negative, and the controls are what make it readable: the fused model reads
+  **0.9487 ± 0.0038** against the fragmentomics channel's own 0.9504 ±
+  0.0021, and the shuffled-channel (0.9624) and noise-channel (0.9625)
+  controls do **not** lower it -- the fused model there is the fragmentomics
+  model, and no part of it is attributable to the methylation channel. The
+  single misranked library is `T99` in every arm, the sample the repository's
+  own FRAGMA ablation already reported as misranked by every mode.
+  The label-permutation control uses the repository's single implementation
+  (`src/foundation/label_control.py`) with the degenerate-permutation guard:
+  0.3853 ± 0.1099 on the T-series with the foldwise construction and
+  0.4425 ± 0.1124 with the global one (both below 0.5 -- that
+  implementation writes each fold's blocks into one vector and the folds'
+  training blocks overlap, so the relabelled cohort it measures is a global
+  one), and 0.4745 ± 0.0570 on GSE124600.
+  The cohort's methylation data is a **coverage mask** -- chr22-only
+  methylated-CpG call matrices in which every observed CpG is 100%
+  methylated -- so the depth controls are reported with it (the observation
+  count alone reads 0.9744), and nothing in the artifact is a
+  methylation-level result. The artifact is
+  `results/structure_channel_fusion.json`; the analysis is
+  `docs/AI_LEVERAGE_PLAN.md` §4.4.
+
+
 - **More data from another cohort makes the cross-study benchmark worse, and
   the control says why.** The feature cache holds 322 samples from
   publications 1, 7 and 9 with the same five channels as the cross-study

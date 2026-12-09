@@ -63,7 +63,7 @@ fragmentomics samples of publications 6 and 8.
 | Question | Status | What would close it |
 |---|---|---|
 | **Detection.** Can a model separate cancer plasma from healthy plasma better than the coverage count? | **Answered**: 0.9159 out-of-fold against 0.7688 (DeLong p = 6.9e-11, foldwise permuted-label null 0.5506), and 0.8921 for the burden-residualised structure score | nothing; this one is done and measured |
-| **Stage.** Does any signal separate early from late disease? | **Weakly answered**: Spearman(stage, structure) 0.2414 (p = 0.0038) against the count's 0.0961 (p = 0.26); early-vs-late 0.6172 (CI95 0.5160-0.7223) with no multiple-testing correction, on 95 and 47 samples | a stage-labelled **fragmentomics** cohort (§4.4, item 3), and a power calculation before any more arms |
+| **Stage.** Does any signal separate early from late disease? | **Weakly answered**: Spearman(stage, structure) 0.2414 (p = 0.0038) against the count's 0.0961 (p = 0.26); early-vs-late 0.6172 (CI95 0.5160-0.7223) with no multiple-testing correction, on 95 and 47 samples | a stage-labelled **fragmentomics** cohort (§4.5, item 3), and a power calculation before any more arms |
 | **Tumour origin.** Is the plasma signal the tumour's own methylation? | **Not answered**, and not answerable with this deposit | the patient pairing (a per-sample tumour/plasma key) and a cohort whose tissue arm is not confounded with submission order |
 
 ## 3. Fixes
@@ -249,7 +249,123 @@ in the training set. So the arms' numbers are cancer numbers, and they say
 the extra cohort is not a lever. **Naive multi-cohort training is not the
 answer here**, and the roadmap says so rather than repeating the suggestion.
 
-### 4.4 The roadmap
+### 4.4 The structure channel in the fusion layer -- measured
+
+The structure channel was a result; it is now a component, and the question
+it has to answer is what it adds to a *fused* model.
+
+**The wiring.** `src/methylation/structure_channel.py::structure_channel_scores`
+produces the channel's per-sample scores for one fold: the training rows'
+scores are cross-fitted inside the fold with group-aware inner splits (a
+patient's replicate libraries never sit on opposite sides of an inner
+split), and the scored row's score comes from a model fitted on the
+training fold only. Those scores go into the `meth` slot of the existing
+`src/foundation/regularized_fusion.py::regularized_late_fusion_3`. **No new
+estimator was written.**
+
+**Where it can be measured, and where it cannot.** The cross-study
+benchmark (publications 6 and 8, 627 samples) is the protocol and the
+yardstick -- re-measured here it reproduces exactly, 0.9684 ± 0.0027 -- but
+it cannot carry the channel: the overlap between the benchmark's sample ids
+and every methylation cohort in this repository is **zero**, measured, not
+assumed. The fused measurement therefore runs on the **publication-7
+T-series**, the only cohort in this repository where the same library has
+both a fragmentomics feature vector and a decoded methylation matrix. The
+pairing is not assumed either: all **31** libraries' SRA run ids match
+between `data/external_cohort/manifest.json` (the fragmentomics extraction)
+and the cohort's `cohort_seqruns.tsv` (the methylation libraries), and all
+**31** labels match its `cohort_labels.tsv`. 31 libraries, 25 base samples,
+18 cancer against 13 liver-transplant controls, on chr22.
+
+**The measurement** (`results/structure_channel_fusion.json`):
+
+| Arm | Publication-7 (paired) | GSE124600 (supplementary) |
+|---|---|---|
+| partner channel alone (fragmentomics / called-locus count) | 0.9504 ± 0.0021 | 0.7688 |
+| structure channel alone | 0.9487 ± 0.0038 | 0.9115 ± 0.0029 |
+| **fused (structure channel in the `meth` slot)** | **0.9487 ± 0.0038** | **0.9102 ± 0.0032** |
+| shuffled-channel control | 0.9624 ± 0.0110 | 0.7587 |
+| noise-channel control | 0.9625 ± 0.0123 | 0.7589 |
+| label-permutation null | 0.3853 ± 0.1099 | 0.4745 ± 0.0570 |
+
+The protocol is the benchmark's: five seeds (42, 13, 7, 99, 1234), five
+folds, pooled out-of-fold AUC, the per-seed spread as a population
+standard deviation (ddof=0). The folds are grouped by base sample, so a
+patient's replicate libraries stay on one side of the split. The
+GSE124600 structure-channel column reads 0.9115 where the committed
+standalone measurement on the same matrix reads 0.9159 -- the same channel
+under this script's folds, not a different number.
+
+**What the controls say.** On GSE124600 -- the cohort where the channel has
+power -- the fusion layer **carries** the channel: with it the fused model
+reads 0.9102, and with the channel replaced by a permuted one (0.7587) or by
+noise (0.7589) it falls back to the partner channel's 0.7688. The fused
+number is therefore the structure channel's, and the controls are what make
+it readable. On the publication-7 cohort the answer is the opposite, and
+that is the more useful half: the fragmentomics channel alone already sits
+at the cohort's practical ceiling (0.9504, one misranked library), every arm
+lands within two discordant pairs of it, and **the shuffled and noise
+controls do not lower the fused AUC** (0.9624 and 0.9625 -- if anything
+higher). The fused model there is the fragmentomics model, and no part of it
+is attributable to the methylation channel. The single misranked library is
+`T99` in every arm, which is the sample the repository's own FRAGMA
+ablation already reported as misranked by every mode.
+
+**The depth controls.** This cohort's methylation data is a **coverage
+mask**: the decoded matrices are chr22-only methylated-CpG call matrices
+in which every observed CpG is 100% methylated, so the "call matrix"
+says which CpGs were observed, not which were methylated. The cohort is
+depth-confounded accordingly -- the observation count alone reads 0.9744 and
+the called-locus count 0.0256 -- so the fused arms are also read in a
+depth-matched pass in which every sample is capped at the same 368 loci,
+where the count carries nothing: on that pass (one pass, the first seed's
+folds) the fused arm reads 0.9487 and the one-class variant 0.9658,
+against the shuffled and noise controls' 0.9588 and 0.9575.
+
+**The panel slot.** These libraries carry no somatic mutations, so the
+panel slot is fed a constant zero vector, and the two-channel estimator
+(the repository's own convention for a panel-less cohort) is run beside it
+as the check. The two agree on every AUC (0.9487 ± 0.0038 and 0.9102 ±
+0.0032) and on every fold's hyper-parameter selection, and they rank the
+samples identically (the per-fold Spearman between the two score vectors
+is 1). They differ in their *probabilities* by up to 0.075, and the reason
+is measured: the meta-learner's L2 penalty is not scale-invariant, and the
+empty panel slot still takes a third of the equal-weight average, so the
+calibration moves while the ranking does not. The AUC is what the arms are
+compared on.
+
+**The label-permutation null.** On GSE124600 the null reads 0.4745 ± 0.0570
+over 5 permutations -- centred where a null belongs. On the publication-7
+cohort it reads **0.3853 ± 0.1099** over 20 foldwise permutations, and
+**0.4425 ± 0.1124** with the label vector permuted as a whole
+(`global_permuted_labels`, the same module's unpaired construction). Both
+are *below* 0.5, so the offset is a property of this cohort and not of the
+permutation's shape, and `src/foundation/label_control.py` says as much
+about cohorts whose replicates stay together: a null below 0.5 is not on
+its own evidence of leakage, and the null is read against itself. What
+the control establishes here is the comparison: the observed arm (0.9487)
+is nowhere near the relabelled pipeline's range.
+
+One measured property of the shared implementation belongs with it. The
+implementation writes each fold's blocks into **one** vector, and because
+the folds' training blocks overlap, the last write per row wins: the
+vector a fold is fitted on is the last fold's relabelling, and for the
+earlier folds the test rows' labels are not even a permutation of that
+fold's own labels. The relabelled cohort the null therefore measures is a
+global one. It is the repository's single implementation and the controls
+use it unchanged; the property is recorded here so that the null's centre
+is read as what it is.
+
+**What this does not say.** The publication-7 cohort is 31 libraries from 25
+patients: a difference of a few AUC points there is not a result, and the
+control says there is none to be had. The GSE124600 arm is a
+*methylation-only* fusion, because that cohort has no fragmentomics; it
+answers "can the fusion layer carry the channel?", not "what does the
+channel add to the multi-modal model?". And the **cross-study benchmark
+itself still cannot carry the channel** -- that gap is a data gap, and no
+measurement in this repository can close it.
+
+### 4.5 The roadmap
 
 1. **Model design on the strong channel -- measured: the model is not the
    bottleneck.** The headline (0.9684 ± 0.0027) is a *design*: the 5-channel
@@ -279,11 +395,26 @@ answer here**, and the roadmap says so rather than repeating the suggestion.
    a complete cache -- and only then does the motif block become a candidate
    headline. *Cost: the comparisons are done; the fetch and the
    re-measurement are days.*
-2. **Promote the structure channel into the fusion layer.** Score it on the
-   cohorts where the other channels run and measure what it adds to the
-   fused model. This is the only route by which the methylation capability
-   enters the repository's headline numbers; until it does, it is a result,
-   not a component. *Cost: one afternoon on data already on disk.*
+2. **Promote the structure channel into the fusion layer -- done, and the
+   answer is that the fusion layer can carry it but the headline cohort
+   cannot use it.** The channel is now a component
+   (`src/methylation/structure_channel.py::structure_channel_scores`) that
+   feeds the `meth` slot of the existing
+   `src/foundation/regularized_fusion.py::regularized_late_fusion_3`, and
+   it was measured on the only paired cross-platform cohort in this
+   repository with the shuffled-channel, noise-channel and label-permutation
+   controls (§4.4). Two findings. **The fusion layer carries the channel**:
+   on GSE124600 the fused model reads 0.9102 with it and falls back to the
+   partner channel's 0.7688 when the channel is permuted (0.7587) or
+   replaced by noise (0.7589). **The cross-study benchmark cannot host it**:
+   the overlap between the benchmark's sample ids and every methylation
+   cohort here is zero, so the 627-sample cohort is the protocol and the
+   yardstick, never the cohort. What is left on the table is a
+   *cross-platform* benchmark of the repository's own: paired
+   fragmentomics and methylation on one cohort large enough to measure. The
+   T-series is 31 libraries and its fragmentomics channel already saturates
+   it. *Cost: the wiring and the controls are done; what is missing is
+   data.*
 3. **Get stage labels for the strong channel.** The fragmentomics cohort has
    no stage labels, so the early-detection question cannot be asked of the
    channel that matters. A request to the FinaleDB authors for the
@@ -353,4 +484,5 @@ test_availability_claims.py` requires every arm's evidence cell to name a
 | `scripts/cross_study_model_design.py` (shape control) | measured: 256 noise columns on the base matrix do not reproduce the gap | `results/cross_study_model_design_feature_control.json` |
 | `scripts/cross_study_model_design.py` (structure control) | measured: random content in the same zero-filled positions does not reproduce it either | `results/cross_study_model_design_sparse_control.json` |
 | `scripts/cross_study_extra_cohort.py` | measured: the 322 extra samples cost the benchmark | `results/cross_study_extra_cohort.json` |
+| `src/methylation/structure_channel.py` (fusion wiring) | measured: the fusion layer carries the channel, and the benchmark cohort cannot host it | `results/structure_channel_fusion.json` |
 
