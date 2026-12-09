@@ -63,7 +63,7 @@ fragmentomics samples of publications 6 and 8.
 | Question | Status | What would close it |
 |---|---|---|
 | **Detection.** Can a model separate cancer plasma from healthy plasma better than the coverage count? | **Answered**: 0.9159 out-of-fold against 0.7688 (DeLong p = 6.9e-11, foldwise permuted-label null 0.5506), and 0.8921 for the burden-residualised structure score | nothing; this one is done and measured |
-| **Stage.** Does any signal separate early from late disease? | **Weakly answered**: Spearman(stage, structure) 0.2414 (p = 0.0038) against the count's 0.0961 (p = 0.26); early-vs-late 0.6172 (CI95 0.5160-0.7223) with no multiple-testing correction, on 95 and 47 samples | a stage-labelled **fragmentomics** cohort (§4.3, item 3), and a power calculation before any more arms |
+| **Stage.** Does any signal separate early from late disease? | **Weakly answered**: Spearman(stage, structure) 0.2414 (p = 0.0038) against the count's 0.0961 (p = 0.26); early-vs-late 0.6172 (CI95 0.5160-0.7223) with no multiple-testing correction, on 95 and 47 samples | a stage-labelled **fragmentomics** cohort (§4.4, item 3), and a power calculation before any more arms |
 | **Tumour origin.** Is the plasma signal the tumour's own methylation? | **Not answered**, and not answerable with this deposit | the patient pairing (a per-sample tumour/plasma key) and a cohort whose tissue arm is not confounded with submission order |
 
 ## 3. Fixes
@@ -135,18 +135,20 @@ features, not by the classifier**, and the one apparent gain a model-design
 change produces is a study effect that the repository's own control catches.
 Three things follow:
 
-- **The lever is the representation, not the model class.** One of them is
-   usable now: the **322 samples from publications 1, 7 and 9** already in
-   the feature cache under `data/external_cohort/features` -- they carry
-   their own labels (300 cancer, 22 control), so they are extra
-   representation data rather than an unlabelled pool -- which makes a
-   larger representation possible without any new data access. A
-   convolutional network over a 631-bin profile with 500 training samples
-   has nothing a linear model cannot use; the same network over a richer
-   representation, fitted on more data, is a different proposition. The
-   **4-mer end-motif block** is the obvious second candidate, but §4.2 shows
-   its +0.0077 over the headline is not a representation gain, so it is not a
-   lever until the motif cache is complete (98 of 627 vectors today).
+- **The lever is the representation, not the model class.** Two candidate
+   representations were measured rather than proposed, and neither is the
+   lever. The **322 samples from publications 1, 7 and 9** already in the
+   feature cache were tried as extra representation data and as extra
+   training data: both cost the benchmark (§4.3). The **4-mer end-motif
+   block**'s +0.0077 over the headline is a property of the partial motif
+   cache rather than of the motifs (§4.2), so it is not a lever until that
+   cache is complete. A convolutional network over a 631-bin profile with 500
+   training samples has nothing a linear model cannot use; the same network
+   over a richer representation, fitted on more data, is a different
+   proposition -- and the one representation that is richer and available is
+   the motif profile, whose signal is real on an independent cohort
+   (AUC 0.8207, permutation p = 0.00005,
+   `results/external_cogress_zenodo_endmotif.json`).
 - **The methylation structure channel is the one AI component in this
    repository that beats a classical baseline on real data** (0.9159 against
    0.7688 on the stage-labelled cohort). Fusing it into the fragmentomics
@@ -210,7 +212,44 @@ The measurements are in `results/cross_study_model_design_motifs.json`,
 `results/cross_study_model_design_pca_seed1000.json` and
 `results/cross_study_model_design_pca_seed2000.json`.
 
-### 4.3 The roadmap
+### 4.3 The extra cohort: more data makes the benchmark worse
+
+The feature cache holds **322 samples from publications 1, 7 and 9** with the
+same five channels as the cross-study cohort (300 cancer, 22 control, from
+`data/external_cohort/manifest.json`). They are the obvious candidate
+"more data for the representation", so `scripts/cross_study_extra_cohort.py`
+adds them to the benchmark under its own protocol: the same features, folds,
+seeds, harmonization and classifier, with the committed headline reproduced
+first as a gate.
+
+| Arm | What the extra samples join | AUC (mean ± std over 5 seeds) | Paired delta | p |
+|---|---|---|---|---|
+| `baseline` | nothing -- the committed benchmark | 0.9684 | -- | -- |
+| `extra_repr` | the representation (their labels unused) | 0.9667 ± 0.0039 | -0.0018 | 0.51 |
+| `extra_train` | the training set, with their labels | 0.9498 ± 0.0033 | -0.0186 | 0.00000 |
+| `extra_both` | both | 0.9519 ± 0.0031 | -0.0165 | 0.0011 |
+| `extra_train_shuffled` | the training set, with their **labels permuted** | 0.9517 ± 0.0053 | -0.0167 | 0.0010 |
+
+**More data costs the benchmark.** As representation data the effect is
+noise (-0.0018, p = 0.51); as
+training data it costs 0.0186 (p =
+0.00000, worse on every seed). And the
+**shuffled-label control settles what the damage is**: permuting the extra
+cohort's labels leaves the result where it was
+(0.9517 against 0.9498),
+so the loss comes from that cohort's *data*, not from its labels. It is a
+distribution shift -- 93% cancer, mostly breast and prostate, from other
+publications -- and a classifier fitted on it learns a different decision
+boundary from the one the cross-study cohort asks for.
+
+The controls are clean, which is what makes the negative readable: the
+foldwise permuted-label null reads 0.4827 and the true-confound control reads
+0.4911 for the baseline and 0.4943 with the extra cohort
+in the training set. So the arms' numbers are cancer numbers, and they say
+the extra cohort is not a lever. **Naive multi-cohort training is not the
+answer here**, and the roadmap says so rather than repeating the suggestion.
+
+### 4.4 The roadmap
 
 1. **Model design on the strong channel -- measured: the model is not the
    bottleneck.** The headline (0.9684 ± 0.0027) is a *design*: the 5-channel
@@ -225,20 +264,21 @@ The measurements are in `results/cross_study_model_design_motifs.json`,
    study separation that the true-confound control catches. The reading is
    that the AUC on this cohort is limited by the features, not by the
    classifier, so the next lever is the representation, not the model class.
-   Two candidate levers sit on disk. The **4-mer end-motif block** looks
-   like one -- the repository's motif configuration reads +0.0077 over the
-   headline -- but §4.2 measures it end to end and finds the lift needs the
-   real 4-mer profiles while depending on neither their assignment, nor the
-   zero-fill structure, nor the column count, nor the solver seed. The
-   mechanism is unidentified and the cause is a partial cache (98 of 627
-   vectors today), so the block is not a lever until that cache is complete
-   -- a data-completion task, not a modelling one. The other candidate, the
-   **322 samples from publications 1, 7 and 9** already in the feature
-   cache, is usable now: they carry their own labels (300 cancer, 22
-   control), so they are extra representation data rather than an unlabelled
-   pool, and using them means fitting the representation on more data than
-   the cross-study cohort provides. *Cost: the comparison is done; the
-   levers are days.*
+   The two candidate levers that sat on disk were both measured and neither
+   is one. The **4-mer end-motif block**'s +0.0077 over the headline is a
+   property of the partial motif cache rather than of the motifs (§4.2), and
+   the **322 samples from publications 1, 7 and 9** cost the benchmark
+   whether they join the representation or the training set (§4.3). What
+   remains is therefore a data task and not a modelling one: **complete the
+   motif cache**. The motif profile separates cancer from healthy plasma on
+   an independent cohort at AUC 0.8207 (permutation p = 0.00005,
+   `results/external_cohort_zenodo_endmotif.json`), so the signal is real;
+   the cross-study configuration's number is confounded by having 98 of 627
+   vectors. The fragments are public on FinaleDB's S3 and the repository
+   already has the extraction scripts, so the measurement can be repeated on
+   a complete cache -- and only then does the motif block become a candidate
+   headline. *Cost: the comparisons are done; the fetch and the
+   re-measurement are days.*
 2. **Promote the structure channel into the fusion layer.** Score it on the
    cohorts where the other channels run and measure what it adds to the
    fused model. This is the only route by which the methylation capability
@@ -308,4 +348,9 @@ test_availability_claims.py` requires every arm's evidence cell to name a
 | `src/multimodal_fusion/advanced_fusion.py` | architecture-only | architecture-only: the training and evaluation drivers run on the synthetic cohort |
 | `src/screening_policy/rl_agent.py` | architecture-only | architecture-only: simulated cohort |
 | `src/methylation/structure_channel.py` | measured, and it wins | `results/geo_gse124600_ai_early_detection.json` |
+| `scripts/cross_study_model_design.py` | measured: no model design raises the AUC | `results/cross_study_model_design_base.json` |
+| `scripts/cross_study_model_design.py` (content control) | measured: the motif configuration's lift does not come from the motif values | `results/cross_study_model_design_motif_control.json` |
+| `scripts/cross_study_model_design.py` (shape control) | measured: 256 noise columns on the base matrix do not reproduce the gap | `results/cross_study_model_design_feature_control.json` |
+| `scripts/cross_study_model_design.py` (structure control) | measured: random content in the same zero-filled positions does not reproduce it either | `results/cross_study_model_design_sparse_control.json` |
+| `scripts/cross_study_extra_cohort.py` | measured: the 322 extra samples cost the benchmark | `results/cross_study_extra_cohort.json` |
 

@@ -10,6 +10,30 @@ The work that has not been released yet goes here.
 
 ### Changed
 
+- **More data from another cohort makes the cross-study benchmark worse, and
+  the control says why.** The feature cache holds 322 samples from
+  publications 1, 7 and 9 with the same five channels as the cross-study
+  cohort (300 cancer, 22 control), which looked like the obvious
+  "representation lever" the plan pointed at.
+  `scripts/cross_study_extra_cohort.py` adds them to the benchmark under its
+  own protocol -- same features, folds, seeds, harmonization and classifier,
+  with the committed headline reproduced first as a gate -- and they cost the
+  benchmark: 0.9667 ± 0.0039 as representation data
+  (-0.0018, p = 0.51) and
+  0.9498 ± 0.0033 as training data (-0.0186,
+  p = 0.00000, worse on every seed). The
+  **shuffled-label control** settles what the damage is: permuting the extra
+  cohort's labels leaves the result where it was
+  (0.9517 ± 0.0053), so the loss comes from that
+  cohort's data -- 93% cancer, mostly breast and prostate, from other
+  publications -- and not from its labels. The controls are clean
+  (permuted-label null 0.4827,
+  true-confound 0.4911 and
+  0.4943), so the negative is
+  readable. The plan's roadmap no longer offers the extra cohort as a lever:
+  naive multi-cohort training is not the answer here. The artifact is
+  `results/cross_study_extra_cohort.json`.
+
 - **The motif configuration's +0.0077 is not a representation gain, and
   four controls say what it is instead.** The repository holds a second
   tumour-naive benchmark -- the GC-corrected 5-channel profile plus the

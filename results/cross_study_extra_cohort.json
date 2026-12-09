@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-09T03:12:51.731032+00:00",
+  "question": "Does the 322 samples from publications 1, 7 and 9 move the pooled cross-study AUC, and is any movement the extra data's labels or its features?",
+  "cohorts": {
+    "evaluated": {
+      "publications": [
+        6,
+        8
+      ],
+      "n": 627,
+      "n_cancer": 363,
+      "n_healthy": 264
+    },
+    "extra": {
+      "publications": [
+        1,
+        7,
+        9
+      ],
+      "n": 322,
+      "n_cancer": 300,
+      "n_healthy": 22,
+      "source": "data/external_cohort/manifest.json"
+    }
+  },
+  "protocol": {
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ],
+    "cv": "5-fold StratifiedKFold, pooled over seeds",
+    "pca_n": 200,
+    "harmonization": "per-study z-score, fitted on the training rows",
+    "classifier": "LogisticRegression(max_iter=2000)",
+    "extra_rows_preprocessing": "the extra rows' coverage channel is corrected with a cohort-level GC curve (label-free, and it touches only the extra rows); the benchmark's own matrix carries a fold-averaged correction"
+  },
+  "gate": {
+    "baseline_mean": 0.9684,
+    "committed_headline": 0.9684,
+    "matches": true
+  },
+  "arms": {
+    "baseline": {
+      "mean_auc_per_seed": 0.9684,
+      "std_auc_per_seed": 0.0027,
+      "per_seed_auc": [
+        0.968466,
+        0.972003,
+        0.970052,
+        0.963791,
+        0.967819
+      ],
+      "pooled_auc": 0.9715,
+      "paired_vs_baseline": {
+        "mean_delta": 0.0,
+        "t": null,
+        "p": null,
+        "wins": 0,
+        "n_seeds": 5
+      }
+    },
+    "extra_repr": {
+      "mean_auc_per_seed": 0.9667,
+      "std_auc_per_seed": 0.0039,
+      "per_seed_auc": [
+        0.966713,
+        0.963916,
+        0.964949,
+        0.963572,
+        0.974153
+      ],
+      "pooled_auc": 0.9729,
+      "paired_vs_baseline": {
+        "mean_delta": -0.001766,
+        "t": -0.7235,
+        "p": 0.509396,
+        "wins": 1,
+        "n_seeds": 5
+      }
+    },
+    "extra_train": {
+      "mean_auc_per_seed": 0.9498,
+      "std_auc_per_seed": 0.0033,
+      "per_seed_auc": [
+        0.950998,
+        0.95394,
+        0.95081,
+        0.943912,
+        0.949474
+      ],
+      "pooled_auc": 0.9551,
+      "paired_vs_baseline": {
+        "mean_delta": -0.018599,
+        "t": -43.3488,
+        "p": 2e-06,
+        "wins": 0,
+        "n_seeds": 5
+      }
+    },
+    "extra_both": {
+      "mean_auc_per_seed": 0.9519,
+      "std_auc_per_seed": 0.0031,
+      "per_seed_auc": [
+        0.95129,
+        0.953126,
+        0.948044,
+        0.949871,
+        0.957071
+      ],
+      "pooled_auc": 0.9603,
+      "paired_vs_baseline": {
+        "mean_delta": -0.016546,
+        "t": -8.4784,
+        "p": 0.001061,
+        "wins": 0,
+        "n_seeds": 5
+      }
+    },
+    "extra_train_shuffled": {
+      "mean_auc_per_seed": 0.9517,
+      "std_auc_per_seed": 0.0053,
+      "per_seed_auc": [
+        0.955558,
+        0.960368,
+        0.948326,
+        0.946563,
+        0.947857
+      ],
+      "pooled_auc": 0.9608,
+      "paired_vs_baseline": {
+        "mean_delta": -0.016692,
+        "t": -8.5509,
+        "p": 0.001027,
+        "wins": 0,
+        "n_seeds": 5
+      }
+    }
+  },
+  "controls": {
+    "permuted_label_null_auc": 0.4827,
+    "true_confound_auc": {
+      "baseline": 0.4911,
+      "extra_both": 0.4943
+    },
+    "reading": "The null has to sit at chance and the true-confound control has to collapse, or the arms' numbers are not cancer numbers."
+  }
+}
