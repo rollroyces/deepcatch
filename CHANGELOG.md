@@ -10,6 +10,44 @@ The work that has not been released yet goes here.
 
 ### Changed
 
+- **The motif cache can be completed -- and the committed motif vectors are
+  not what they were taken to be.** The repository's second tumour-naive
+  benchmark (the GC-corrected profile plus a 256-dim 4-mer end-motif
+  block) reads 0.9761 against the headline's 0.9684, and four controls say
+  the lift is not a motif signal: permuting the vectors among the samples
+  that carry one keeps the number (0.9760), random content in the same
+  zero-filled positions does not (0.9664), 256 dense noise columns do not
+  (0.9651), and the PCA solver's seed does not. The cause was a partial
+  cache -- 98 of 627 samples -- and there is a second cause underneath it.
+  Every committed vector carries `n_motifs` of about 4,000,000, which is
+  exactly the `--max-frags 2000000` cap of the sibling pipeline's
+  extractor, on FinaleDB fragment records that are **sorted by position**:
+  the committed vectors are a **chromosome-1-local** 4-mer profile, not a
+  genome-wide one. The two confounds -- how many samples carry a vector,
+  and how much of the genome a vector covers -- are separable, and nothing
+  in the repository had separated them.
+  `scripts/fetch_motif_cache.py` builds the cache and records where every
+  vector came from (the SRA run id, the source URL, the sha256 of the
+  downloaded bytes, the number of records read and the number of fragments
+  and ends in each vector). It downloads the public fragment records once
+  and computes **two** samples per file in the same pass: the legacy
+  prefix (the first two million fragments, which is what the committed
+  cache holds) and a genome-wide systematic sample (every sixteenth
+  record). The legacy sample **reproduces the repository's own vectors**
+  -- `n_ends` 3,999,999 exactly, the frequencies equal to 4.6e-10 -- so
+  the extraction here is the extraction the committed cache was built
+  with, and the genome-wide sample differs from it by up to 0.0034 per
+  bin.
+  `scripts/cross_study_motif_cache_complete.py` then measures the four
+  corners of the design (coverage x sampling) on the benchmark's own
+  protocol, with the controls re-run. It reproduces both committed
+  numbers first as gates: the base at 0.9684 +/- 0.0027 and the committed
+  motif configuration at 0.9761 +/- 0.0030. The cache is being completed
+  on the NAS share (627 samples, about 136 GB of public fragment records);
+  the measurement and its conclusion land in the next commit.
+  Everything this job produces -- the fragment files, the motif cache and
+  the manifest -- is written to the share, not to the local disk.
+
 - **The methylation structure channel is now inside the fusion layer, and the
   controls say exactly what it adds.** The channel that had been a result is
   now a component: `src/methylation/structure_channel.py::structure_channel_scores`

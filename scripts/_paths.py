@@ -60,6 +60,14 @@ LABELS_TSV = Path(
 METHYLATION_PIPELINE = _sibling(
     "deepcatch-methylation", "DEEPCATCH_METHYLATION_PIPELINE")
 
+# The NAS share. The public inputs (the FinaleMe cohort, the GSE124600
+# deposit, the hg38 reference) and the caches this repository builds from
+# them live there, because the local disk is small and the fragment
+# cache is large. The environment variable overrides the mount point for
+# a reader whose share is mounted elsewhere.
+NAS_ROOT = Path(
+    os.environ.get("DEEPCATCH_NAS_ROOT") or "/Volumes/Download")
+
 # FinaleMe, the tool that decodes methylation from fragment files. It is
 # an installation, not a repository, so it is looked up in the home
 # directory the tool was installed into.
