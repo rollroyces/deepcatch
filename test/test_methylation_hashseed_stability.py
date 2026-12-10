@@ -89,18 +89,45 @@ def test_helper_output_is_identical_across_hash_seeds(seed):
     confirm the output is byte-identical to the default-seed run."""
     program = (
         "import importlib.util, json, sys\n"
+        "import numpy as np\n"
         "spec = importlib.util.spec_from_file_location('m', sys.argv[1])\n"
         "m = importlib.util.module_from_spec(spec)\n"
         "spec.loader.exec_module(m)\n"
         "loci = {f'chr1:{i*10+1}': float(i % 7)/7.0 for i in range(500)}\n"
         "vals = m._ordered_common_values(set(loci), loci)\n"
+        # The structure channel is the new methylation component, and it
+        # selects loci and folds; it must not depend on the hash seed either.
+        "spec2 = importlib.util.spec_from_file_location('ch', sys.argv[2])\n"
+        "ch = importlib.util.module_from_spec(spec2)\n"
+        "spec2.loader.exec_module(ch)\n"
+        "rng = np.random.default_rng(0)\n"
+        "calls = (rng.random((200, 40)) < 0.3).astype(np.float32)\n"
+        "y = (rng.random(40) < 0.5).astype(int)\n"
+        "scores = ch.structure_scores(calls, y == 0, n_components=5, folds=2, seed=7)\n"
+        # The fusion-facing entry point draws its own inner folds, and the
+        # group-aware variant reads a group array; neither may depend on
+        # the hash seed either.
+        "fit_scores, score_scores = ch.structure_channel_scores(\n"
+        "    calls, y, np.arange(0, 32), np.arange(32, 40),\n"
+        "    variant='supervised', n_components=5, n_inner=3, seed=7,\n"
+        "    groups=np.arange(40))\n"
+        "one_class_fit, one_class_score = ch.structure_channel_scores(\n"
+        "    calls, y, np.arange(0, 32), np.arange(32, 40),\n"
+        "    variant='one_class', n_components=5, n_inner=3, seed=7,\n"
+        "    groups=np.arange(40))\n"
         "print(json.dumps([repr(v) for v in vals]))\n"
+        "print(json.dumps([repr(float(v)) for v in scores]))\n"
+        "print(json.dumps([repr(float(v)) for v in fit_scores]))\n"
+        "print(json.dumps([repr(float(v)) for v in score_scores]))\n"
+        "print(json.dumps([repr(float(v)) for v in one_class_fit]))\n"
+        "print(json.dumps([repr(float(v)) for v in one_class_score]))\n"
     )
     env = {**os.environ, "PYTHONHASHSEED": seed}
     env.pop("PYTHONPATH", None)
     proc = subprocess.run(
         [sys.executable, "-c", program,
-         str(_REPO_ROOT / "scripts" / "methylation_cohort_channel.py")],
+         str(_REPO_ROOT / "scripts" / "methylation_cohort_channel.py"),
+         str(_REPO_ROOT / "src" / "methylation" / "structure_channel.py")],
         capture_output=True, text=True, env=env, timeout=120)
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout.strip(), "the helper produced no output"
@@ -110,9 +137,11 @@ def test_helper_output_is_identical_across_hash_seeds(seed):
     env_default.pop("PYTHONPATH", None)
     base = subprocess.run(
         [sys.executable, "-c", program,
-         str(_REPO_ROOT / "scripts" / "methylation_cohort_channel.py")],
+         str(_REPO_ROOT / "scripts" / "methylation_cohort_channel.py"),
+         str(_REPO_ROOT / "src" / "methylation" / "structure_channel.py")],
         capture_output=True, text=True, env=env_default, timeout=120)
     assert base.returncode == 0, base.stderr
     assert proc.stdout == base.stdout, (
-        "the shared-locus values changed with PYTHONHASHSEED"
+        "the shared-locus values or the structure channel's scores changed "
+        "with PYTHONHASHSEED"
     )

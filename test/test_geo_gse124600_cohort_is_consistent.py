@@ -298,7 +298,13 @@ def test_the_methylation_cohort_artifact_is_internally_consistent():
 
 
 def test_the_methylation_findings_are_pinned():
-    """The numbers that answer the readiness gap cannot drift silently."""
+    """The numbers that answer the readiness gap cannot drift silently.
+
+    Both halves of the answer are pinned here: what the matrix contains, and
+    what a model reads from it -- the detection gain, and the part that stays
+    unverified because the tissue contrast is confounded with submission
+    order and the patient pairing is not established.
+    """
     artifact = _methylation_artifact()
     coverage_auc = None
     for block in artifact["summaries"].values():
@@ -315,6 +321,57 @@ def test_the_methylation_findings_are_pinned():
     assert artifact["stage_monotonicity"]["p"] > 0.05, (
         "the called-CpG count now rises with stage; the negative answer "
         "about the stage gap no longer holds and the documents must say so")
+
+    # The same cohort asked of a model. Skipped rather than failed when the
+    # artifact is absent, so the matrix pins above keep their coverage.
+    ai_path = _REPO_ROOT / _AI_ARTIFACT
+    if ai_path.is_file():
+        ai = json.loads(ai_path.read_text(encoding="utf-8"))
+        assert ai["gate"]["matches"] is True, (
+            "the model run no longer reproduces the committed burden numbers, "
+            "so it cannot be read against them")
+        for key, block in ai["gate"].items():
+            if isinstance(block, dict):
+                assert block["expected"] == pytest.approx(
+                    block["observed"], abs=1e-4), key
+        supervised = ai["supervised"]
+        assert supervised["delong_vs_burden"]["auc_burden"] == (
+            pytest.approx(_AI_BURDEN_AUC, abs=1e-4))
+        assert supervised["out_of_fold"]["all_cancer_vs_healthy"]["auc"] == (
+            pytest.approx(_AI_DETECTION_AUC, abs=1e-4)), (
+            "the out-of-fold detection AUC moved; the documents quote "
+            f"{_AI_DETECTION_AUC} and have to move with it")
+        # The null is what makes the number readable, so it stays at chance.
+        assert 0.4 <= supervised["foldwise_permuted_label_null_auc"] <= 0.6, (
+            "the foldwise permuted-label null left the chance band")
+        one_class = ai["one_class_structure"]
+        assert one_class["fitted_on"].startswith("healthy"), (
+            "the one-class arm must be fitted on the healthy arm only; "
+            "scoring a sample with a basis that saw it would inflate the AUC")
+        stage_one = one_class["burden_residualised"]["Stage_I"]
+        assert stage_one["auc"] == pytest.approx(
+            _AI_STAGE1_RESIDUAL_AUC, abs=1e-4)
+        assert stage_one["ci95"][0] > 0.5, (
+            "the Stage I interval now reaches chance")
+        assert ai["stage_discrimination"][
+            "spearman_stage_vs_structure_residual"]["rho"] == (
+            pytest.approx(_AI_STAGE_RHO, abs=1e-4))
+        # The unverified half: the tumour origin of the signal.
+        assert ai["tissue_transfer"]["plasma_scores"][
+            "all_cancer_vs_healthy"]["auc"] == pytest.approx(
+            _AI_TISSUE_TRANSFER_AUC, abs=1e-4)
+        assert ai["accession_order"]["tissue_class_ranges_overlap"] is False, (
+            "the two tissue classes no longer sit in disjoint accession "
+            "blocks; the statement that the tissue contrast is confounded "
+            "with submission order has to be revisited")
+        assert ai["accession_order"]["plasma_class_ranges_overlap"] is True
+        pairing = ai["pairing"]
+        assert pairing["n_stage_agreements"] < (
+            pairing["n_pairs_with_all_three_samples"]), (
+            "the patient pairing now looks established; the tumour-informed "
+            "arm must be run rather than left unrun")
+        assert ai["tumour_informed"] is None
+        assert "methylation_gnn" in ai["models_not_run"]
 
 
 def test_every_document_quoting_the_methylation_finding_names_its_artifact():
@@ -334,4 +391,53 @@ def test_every_document_quoting_the_methylation_finding_names_its_artifact():
                 f"{rel} does not state the stage monotonicity "
                 f"({_METHYLATION_STAGE_RHO}) -- the negative answer that "
                 "travels with the finding")
+    # The model finding travels with its own artifact and its own numbers.
+    for rel, numbers in _AI_DOC_REQUIREMENTS.items():
+        text = (_REPO_ROOT / rel).read_text(encoding="utf-8")
+        if Path(_AI_ARTIFACT).name not in text:
+            problems.append(f"{rel} does not name {_AI_ARTIFACT}")
+        for number in numbers:
+            if str(number) not in text:
+                problems.append(f"{rel} does not state {number}")
     assert not problems, "\n  ".join(problems)
+
+
+# ─────────────────────────────────────────────────────────────────────
+# What a model reads from the same matrix.
+#
+# §4.1's answer is narrow: per-locus summaries are anti-correlated with
+# cancer, the called-locus count is the only class signal, and the count
+# does not rise with stage. The model experiment asks what a method that
+# reads the JOINT call structure finds instead, and both halves of its
+# answer have to stay attached to the numbers that produced them -- the
+# detection gain, and the fact that the signal's tumour origin is
+# unverified because the tissue classes sit in disjoint accession blocks
+# and the patient pairing is not established.
+# ─────────────────────────────────────────────────────────────────────
+
+_AI_ARTIFACT = "results/geo_gse124600_ai_early_detection.json"
+_AI_DETECTION_AUC = 0.9159
+_AI_STAGE1_RESIDUAL_AUC = 0.8558
+_AI_STAGE_RHO = 0.2414
+_AI_TISSUE_TRANSFER_AUC = 0.5508
+_AI_BURDEN_AUC = 0.7688
+
+# The documents that quote the model finding, and the numbers each of them
+# has to carry with it.
+_AI_DOC_REQUIREMENTS = {
+    "docs/PUBLIC_DATA_SOURCES.md": (_AI_DETECTION_AUC, _AI_STAGE1_RESIDUAL_AUC,
+                                    _AI_STAGE_RHO, _AI_TISSUE_TRANSFER_AUC),
+    "results/README.md": (_AI_DETECTION_AUC, _AI_STAGE1_RESIDUAL_AUC,
+                          _AI_STAGE_RHO, _AI_TISSUE_TRANSFER_AUC),
+    "CHANGELOG.md": (_AI_DETECTION_AUC, _AI_STAGE1_RESIDUAL_AUC,
+                     _AI_STAGE_RHO, _AI_TISSUE_TRANSFER_AUC),
+    "ULTRA_EARLY_READINESS.md": (_AI_STAGE1_RESIDUAL_AUC, _AI_STAGE_RHO,
+                                 _AI_TISSUE_TRANSFER_AUC),
+}
+
+
+def _ai_artifact() -> dict:
+    path = _REPO_ROOT / _AI_ARTIFACT
+    if not path.is_file():
+        pytest.skip(f"{_AI_ARTIFACT} is not present")
+    return json.loads(path.read_text(encoding="utf-8"))

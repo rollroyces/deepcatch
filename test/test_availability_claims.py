@@ -59,6 +59,67 @@ _INCLUDE = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}")
 # broken promise.
 _NOT_DISTRIBUTED = "not distributed"
 
+# The AI arm table: every component the repository carries has to say
+# whether it has been measured on real data.
+_AI_PLAN = "docs/AI_LEVERAGE_PLAN.md"
+# The two ways an arm may say "not measured on real data".
+_ARCHITECTURE_ONLY = "architecture-only"
+_NO_REAL_COHORT_RESULT = "no real-cohort result"
+_AI_ARM_MARKER = "<!-- arm-table -->"
+
+# The numbers each cited artifact has to appear with, and the documents that
+# carry them. Pinning them here rather than in the quotable-number list is
+# deliberate: that list is parameterised, so every entry would move the
+# suite's size, and the suite's size is a number every document in the
+# repository has to agree on.
+_AI_ARM_NUMBERS = {
+    "results/geo_gse124600_ai_early_detection.json":
+        ("0.9159", "0.8558", "0.2414", "0.5508"),
+    "results/cross_study_model_design_base.json":
+        ("0.9684", "0.9683", "0.9724"),
+    "results/cross_study_model_design_motifs.json":
+        ("0.9761", "0.4628", "0.4752"),
+    "results/cross_study_model_design_motif_control.json":
+        ("0.9761",),
+    "results/cross_study_model_design_feature_control.json":
+        ("0.9651",),
+    "results/cross_study_model_design_sparse_control.json":
+        ("0.9664",),
+    "results/structure_channel_fusion.json":
+        ("0.9487", "0.9102", "0.7688"),
+}
+_AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
+                     "CHANGELOG.md")
+
+
+def _ai_arm_rows(text: str) -> list[tuple[str, str, str]]:
+    """The arm table's rows as (arm, status, evidence) triples.
+
+    The table is found by its marker rather than by scanning the document,
+    so the plan's other tables -- which have different columns -- are not
+    read as arm declarations.
+    """
+    rows: list[tuple[str, str, str]] = []
+    if _AI_ARM_MARKER not in text:
+        return rows
+    tail = text.split(_AI_ARM_MARKER, 1)[1]
+    for line in tail.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if not stripped.startswith("|"):
+            if rows:
+                break
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if len(cells) != 3:
+            continue
+        head = cells[0]
+        if head.lower().startswith("arm") or set(head) <= set("-: "):
+            continue
+        rows.append((cells[0], cells[1], cells[2]))
+    return rows
+
 
 def _tracked(*patterns: str) -> list[str]:
     """The tracked files matching the given git pathspecs."""
@@ -401,8 +462,19 @@ def _artifact_pairs() -> dict[str, tuple[set[float], set[int]]]:
     return pairs
 
 
-def test_a_named_checkpoint_either_exists_or_is_declared_not_distributed():
-    """No path may be offered as available unless the file is there."""
+def test_a_named_checkpoint_or_ai_arm_either_exists_or_is_declared_as_not_measured():
+    """No path may be offered as available unless the file is there.
+
+    Two places make an offer. The manuscript's Availability section names
+    model files; the AI arm table in ``docs/AI_LEVERAGE_PLAN.md`` names the
+    evidence for each machine-learning component the repository carries. A
+    repository with seven ML components has to say, for each of them, whether
+    it has been measured on real data -- and the table's evidence cell has
+    to name an artifact that exists, or carry the literal marker
+    ``architecture-only``. Without that rule "we have a GNN" and "we
+    measured the GNN" read the same way, and a reader cannot tell which
+    claim is being made.
+    """
     text = _MANUSCRIPT.read_text(encoding="utf-8")
     offenders = []
     for paragraph in _paragraphs(text):
@@ -418,6 +490,39 @@ def test_a_named_checkpoint_either_exists_or_is_declared_not_distributed():
         "Either commit the file, or say in the same paragraph that it is "
         "not distributed and how to regenerate it."
     )
+
+    plan = _REPO_ROOT / _AI_PLAN
+    if not plan.is_file():
+        pytest.skip(f"{_AI_PLAN} is not present")
+    problems: list[str] = []
+    rows = _ai_arm_rows(plan.read_text(encoding="utf-8"))
+    assert rows, f"{_AI_PLAN} has no arm table rows to check"
+    for arm, status, evidence in rows:
+        # The marker may sit in the status column or in the evidence
+        # column; either says "this arm has no measured result".
+        marked = f"{status} {evidence}"
+        if (_ARCHITECTURE_ONLY in marked
+                or _NO_REAL_COHORT_RESULT in marked):
+            continue
+        named = re.findall(r"results/[A-Za-z0-9_./-]+\.json", evidence)
+        if not named:
+            problems.append(
+                f"{arm}: the evidence cell names no artifact and is not "
+                f"marked '{_ARCHITECTURE_ONLY}'")
+            continue
+        for rel in named:
+            if not (_REPO_ROOT / rel).exists():
+                problems.append(
+                    f"{arm}: {rel} is named as the evidence but does not "
+                    "exist, so the arm's status cannot be checked")
+            for number in _AI_ARM_NUMBERS.get(rel, ()):
+                for doc in _AI_ARM_DOCUMENTS:
+                    doc_text = (_REPO_ROOT / doc).read_text(encoding="utf-8")
+                    if number not in doc_text:
+                        problems.append(
+                            f"{arm}: {doc} does not state {number}, which "
+                            f"the evidence in {rel} rests on")
+    assert not problems, "\n  ".join(problems)
 
 
 def test_the_way_to_regenerate_the_checkpoint_is_a_script_that_exists():

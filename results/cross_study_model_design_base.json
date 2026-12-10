@@ -1,0 +1,262 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-08T16:18:43.927649+00:00",
+  "question": "Does an AI-driven model design raise the cross-study fragmentomics AUC over the repository's PCA + logistic regression baseline, on the same features, the same folds and the same protocol?",
+  "protocol": {
+    "cohort": "FinaleDB publications 6 (Jiang 2015) + 8 (Cristiano 2019)",
+    "n_samples": 627,
+    "n_cancer": 363,
+    "n_healthy": 264,
+    "feature_set": "5-channel DELFI with the GC-corrected 100 kb coverage channel",
+    "harmonization": "per-study z-score, fitted on the train fold",
+    "representation": "PCA-200 fitted inside every fold",
+    "cv": "5-fold StratifiedKFold, pooled over seeds",
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ],
+    "arms": [
+      "lr",
+      "ranking",
+      "lda",
+      "pls",
+      "gbm",
+      "lr_5mb_flat",
+      "cnn_5mb",
+      "blend",
+      "blend_models",
+      "blend_clean"
+    ],
+    "motif_control": "none",
+    "gc_reference": "the sibling pipeline's per-bin reference"
+  },
+  "headline_auc_mean_per_seed": {
+    "lr": {
+      "mean": 0.9684,
+      "std": 0.0027
+    },
+    "ranking": {
+      "mean": 0.9495,
+      "std": 0.0028
+    },
+    "lda": {
+      "mean": 0.9664,
+      "std": 0.0025
+    },
+    "pls": {
+      "mean": 0.9637,
+      "std": 0.0024
+    },
+    "gbm": {
+      "mean": 0.946,
+      "std": 0.0063
+    },
+    "lr_5mb_flat": {
+      "mean": 0.9522,
+      "std": 0.0028
+    },
+    "cnn_5mb": {
+      "mean": 0.9289,
+      "std": 0.0133
+    },
+    "blend": {
+      "mean": 0.9748,
+      "std": 0.0011
+    },
+    "blend_models": {
+      "mean": 0.9711,
+      "std": 0.0012
+    },
+    "blend_clean": {
+      "mean": 0.9683,
+      "std": 0.0016
+    }
+  },
+  "pooled_score_auc": {
+    "lr": 0.9715,
+    "ranking": 0.952,
+    "lda": 0.9696,
+    "pls": 0.9711,
+    "gbm": 0.9625,
+    "lr_5mb_flat": 0.9554,
+    "cnn_5mb": 0.9551,
+    "blend": 0.9767,
+    "blend_models": 0.9729,
+    "blend_clean": 0.9703
+  },
+  "motif_availability": null,
+  "per_seed_auc": {
+    "lr": [
+      0.968466,
+      0.972003,
+      0.970052,
+      0.963791,
+      0.967819
+    ],
+    "ranking": [
+      0.952646,
+      0.949474,
+      0.94866,
+      0.944653,
+      0.951999
+    ],
+    "lda": [
+      0.970427,
+      0.96378,
+      0.966118,
+      0.963853,
+      0.968048
+    ],
+    "pls": [
+      0.963833,
+      0.962486,
+      0.968393,
+      0.961631,
+      0.962215
+    ],
+    "gbm": [
+      0.951123,
+      0.955307,
+      0.938017,
+      0.944131,
+      0.941377
+    ],
+    "lr_5mb_flat": [
+      0.955505,
+      0.950069,
+      0.952125,
+      0.948253,
+      0.955015
+    ],
+    "cnn_5mb": [
+      0.915216,
+      0.946563,
+      0.911627,
+      0.936472,
+      0.934698
+    ],
+    "blend": [
+      0.975827,
+      0.975833,
+      0.973328,
+      0.973527,
+      0.975238
+    ],
+    "blend_models": [
+      0.971805,
+      0.97266,
+      0.970782,
+      0.968982,
+      0.971231
+    ],
+    "blend_clean": [
+      0.969603,
+      0.968711,
+      0.969233,
+      0.965153,
+      0.968987
+    ]
+  },
+  "paired_vs_baseline": {
+    "ranking": {
+      "mean_delta": -0.018939,
+      "t": -13.667,
+      "p": 0.000166,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "lda": {
+      "mean_delta": -0.001981,
+      "t": -1.079,
+      "p": 0.3413,
+      "wins": 3,
+      "n_seeds": 5
+    },
+    "pls": {
+      "mean_delta": -0.004715,
+      "t": -3.3455,
+      "p": 0.02869,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "gbm": {
+      "mean_delta": -0.022435,
+      "t": -7.5889,
+      "p": 0.001617,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "lr_5mb_flat": {
+      "mean_delta": -0.016233,
+      "t": -9.5051,
+      "p": 0.000684,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "cnn_5mb": {
+      "mean_delta": -0.039511,
+      "t": -5.7818,
+      "p": 0.004445,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "blend": {
+      "mean_delta": 0.006325,
+      "t": 5.2142,
+      "p": 0.006453,
+      "wins": 5,
+      "n_seeds": 5
+    },
+    "blend_models": {
+      "mean_delta": 0.002666,
+      "t": 3.0614,
+      "p": 0.037606,
+      "wins": 5,
+      "n_seeds": 5
+    },
+    "blend_clean": {
+      "mean_delta": -8.9e-05,
+      "t": -0.0992,
+      "p": 0.925741,
+      "wins": 3,
+      "n_seeds": 5
+    }
+  },
+  "controls": {
+    "foldwise_permuted_label_null_auc": {
+      "lr": 0.4659,
+      "cnn_5mb": 0.4546
+    },
+    "true_confound": {
+      "definition": "cancer = one study, healthy = the other",
+      "studies": [
+        "cristiano",
+        "jiang"
+      ],
+      "arms": {
+        "cancer_cristiano_healthy_jiang": {
+          "lr": 0.4605,
+          "ranking": 0.395,
+          "lda": 0.4787,
+          "pls": 0.4627,
+          "gbm": 0.5835,
+          "blend_models": 0.4617,
+          "blend_clean": 0.4388
+        },
+        "cancer_jiang_healthy_cristiano": {
+          "lr": 0.4747,
+          "ranking": 0.5117,
+          "lda": 0.4753,
+          "pls": 0.4855,
+          "gbm": 0.9724,
+          "blend_models": 0.6169,
+          "blend_clean": 0.4866
+        }
+      }
+    },
+    "reading": "A permuted-label null near 0.5 is what makes the measured AUC readable; the representation is unsupervised, so the cached fold components stay valid under the permutation."
+  }
+}

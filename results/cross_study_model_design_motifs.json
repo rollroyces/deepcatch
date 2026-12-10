@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-08T16:32:46.007814+00:00",
+  "question": "Does an AI-driven model design raise the cross-study fragmentomics AUC over the repository's PCA + logistic regression baseline, on the same features, the same folds and the same protocol?",
+  "protocol": {
+    "cohort": "FinaleDB publications 6 (Jiang 2015) + 8 (Cristiano 2019)",
+    "n_samples": 627,
+    "n_cancer": 363,
+    "n_healthy": 264,
+    "feature_set": "5-channel DELFI with the GC-corrected 100 kb coverage channel + the 256-dim 4-mer end-motif block",
+    "harmonization": "per-study z-score, fitted on the train fold",
+    "representation": "PCA-200 fitted inside every fold",
+    "cv": "5-fold StratifiedKFold, pooled over seeds",
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ],
+    "arms": [
+      "lr",
+      "blend",
+      "blend_models",
+      "blend_clean"
+    ],
+    "motif_control": "none",
+    "gc_reference": "the sibling pipeline's per-bin reference"
+  },
+  "headline_auc_mean_per_seed": {
+    "lr": {
+      "mean": 0.9761,
+      "std": 0.003
+    },
+    "blend": {
+      "mean": 0.9761,
+      "std": 0.003
+    },
+    "blend_models": {
+      "mean": 0.9761,
+      "std": 0.003
+    },
+    "blend_clean": {
+      "mean": 0.9761,
+      "std": 0.003
+    }
+  },
+  "pooled_score_auc": {
+    "lr": 0.9797,
+    "blend": 0.9797,
+    "blend_models": 0.9797,
+    "blend_clean": 0.9797
+  },
+  "motif_availability": {
+    "n_samples": 627,
+    "n_with_a_cached_motif_vector": 98,
+    "of_which_cancer": 50,
+    "of_which_healthy": 48,
+    "availability_bit_auc_as_a_cancer_score": 0.522,
+    "reading": "0.5 means the availability bit carries no class information, so it is not a label proxy."
+  },
+  "availability_group_auc": {
+    "with_a_cached_motif_vector": {
+      "n": 98,
+      "n_cancer": 50,
+      "auc": 0.9746
+    },
+    "without_one": {
+      "n": 529,
+      "n_cancer": 313,
+      "auc": 0.9811
+    }
+  },
+  "per_seed_auc": {
+    "lr": [
+      0.975561,
+      0.979151,
+      0.976949,
+      0.970532,
+      0.978337
+    ],
+    "blend": [
+      0.975561,
+      0.979151,
+      0.976949,
+      0.970532,
+      0.978337
+    ],
+    "blend_models": [
+      0.975561,
+      0.979151,
+      0.976949,
+      0.970532,
+      0.978337
+    ],
+    "blend_clean": [
+      0.975561,
+      0.979151,
+      0.976949,
+      0.970532,
+      0.978337
+    ]
+  },
+  "paired_vs_baseline": {
+    "blend": {
+      "mean_delta": 0.0,
+      "t": null,
+      "p": null,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "blend_models": {
+      "mean_delta": 0.0,
+      "t": null,
+      "p": null,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "blend_clean": {
+      "mean_delta": 0.0,
+      "t": null,
+      "p": null,
+      "wins": 0,
+      "n_seeds": 5
+    }
+  },
+  "controls": {
+    "foldwise_permuted_label_null_auc": {
+      "lr": 0.4628
+    },
+    "true_confound": {
+      "definition": "cancer = one study, healthy = the other",
+      "studies": [
+        "cristiano",
+        "jiang"
+      ],
+      "arms": {
+        "cancer_cristiano_healthy_jiang": {
+          "lr": 0.4707,
+          "blend_models": 0.4707,
+          "blend_clean": 0.4707
+        },
+        "cancer_jiang_healthy_cristiano": {
+          "lr": 0.4752,
+          "blend_models": 0.4752,
+          "blend_clean": 0.4752
+        }
+      }
+    },
+    "reading": "A permuted-label null near 0.5 is what makes the measured AUC readable; the representation is unsupervised, so the cached fold components stay valid under the permutation."
+  }
+}

@@ -23,7 +23,19 @@ The two channels are from DISJOINT cohorts:
 This is therefore a METHODOLOGY demo of how 3 fusion strategies would
 combine a fragmentomics channel with a methylation channel; it is NOT a
 clinical cross-cohort fusion. A clinical fusion requires paired fragmentomics
-+ methylation on the SAME patients (no such cohort exists today).
++ methylation on the SAME patients.
+
+  The repository does now hold ONE paired cross-platform cohort -- the
+  publication-7 T-series, where the same 31 libraries have both a
+  fragmentomics feature vector and a decoded methylation matrix (every SRA
+  run id matches between `data/external_cohort/manifest.json` and the
+  cohort's `cohort_seqruns.tsv`). It is small -- 31 libraries from 25
+  patients, the control arm is liver-transplant patients, and its
+  methylation data is a coverage mask -- so the fused model there is
+  measured, with its controls, in `scripts/structure_channel_fusion.py`
+  (`results/structure_channel_fusion.json`) rather than in this demo. This
+  script's own two channels are still from disjoint cohorts, and that is
+  what the numbers below are about.
 
 WHAT THIS SCRIPT DOES
 ---------------------
@@ -450,9 +462,15 @@ def main() -> int:
             "Per-sample scores for BOTH channels are synthesized from the "
             "published aggregate metrics (calibrated Gaussian + sigmoid). "
             "This demonstrates the FUSION CODE PATH, not a clinical result.",
-            "A true cross-platform fusion would require paired "
-            "fragmentomics + methylation measurements on the SAME patients. "
-            "No such public cohort of meaningful size exists as of 2026-Q1.",
+            "A true cross-platform fusion needs paired fragmentomics + "
+            "methylation measurements on the SAME patients. The repository "
+            "now holds one such cohort -- the publication-7 T-series (31 "
+            "libraries, 25 patients, every SRA run id matched) -- but it is "
+            "small, its control arm is liver-transplant patients and its "
+            "methylation data is a coverage mask, so it is measured "
+            "separately (scripts/structure_channel_fusion.py, "
+            "results/structure_channel_fusion.json) and it is not a cohort "
+            "of meaningful size.",
             "The methylation-proxy feature is not true methylation (no "
             "bisulfite, no FinaleMe). See "
             "deepcatch-methylation/docs/METHYLATION_PROXY_RESULTS.md for "
