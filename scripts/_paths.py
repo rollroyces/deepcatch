@@ -62,11 +62,18 @@ METHYLATION_PIPELINE = _sibling(
 
 # The NAS share. The public inputs (the FinaleMe cohort, the GSE124600
 # deposit, the hg38 reference) and the caches this repository builds from
-# them live there, because the local disk is small and the fragment
-# cache is large. The environment variable overrides the mount point for
-# a reader whose share is mounted elsewhere.
-NAS_ROOT = Path(
-    os.environ.get("DEEPCATCH_NAS_ROOT") or "/Volumes/Download")
+# them live there, because the local disk is small and the fragment cache
+# is large.
+#
+# The share is read from the environment and not written here: a mount
+# path belongs to the machine it was mounted on, and a path that names a
+# share is a path a reader cannot follow -- which is the same rule the
+# arXiv bundle guard enforces on the published tree. Set
+# DEEPCATCH_NAS_ROOT to the share's root (the scripts that need it also
+# take --nas-root).
+NAS_ROOT_ENV = "DEEPCATCH_NAS_ROOT"
+NAS_ROOT = (Path(os.environ[NAS_ROOT_ENV])
+            if os.environ.get(NAS_ROOT_ENV) else None)
 
 # FinaleMe, the tool that decodes methylation from fragment files. It is
 # an installation, not a repository, so it is looked up in the home

@@ -69,6 +69,9 @@ is not:
   parent loads the whole genome into memory and the workers inherit it.
 
 Usage:
+    export DEEPCATCH_NAS_ROOT=<the share's root>   # a mount path is not
+                                                    # written into the
+                                                    # repository
     python3 scripts/fetch_motif_cache.py --limit 4          # a pilot
     python3 scripts/fetch_motif_cache.py                     # the whole cohort
     python3 scripts/fetch_motif_cache.py --validate-only     # compare, fetch nothing
@@ -522,7 +525,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("--publications", nargs="+", default=["6", "8"],
                          help="the FinaleDB publications of the cohort")
-    parser.add_argument("--nas-root", default=str(NAS_ROOT),
+    parser.add_argument("--nas-root", default=(str(NAS_ROOT)
+                                              if NAS_ROOT else None),
                          help="the NAS share that holds the inputs and the "
                               "cache")
     parser.add_argument("--out-dir", default=None,
@@ -537,6 +541,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--existing-motifs", default=None,
                          help="the sibling pipeline's motif cache, for the "
                               "reproduction check")
+    parser.add_argument("--features-dir", default=None,
+                         help="the DELFI feature cache; samples with no "
+                              "5-channel vector are not part of the "
+                              "benchmark cohort and are not fetched")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--limit", type=int, default=0,
                          help="stop after N samples (0 = all)")
@@ -555,7 +563,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                               "<out-dir>/fetch_manifest.json)")
     args = parser.parse_args(argv)
 
-    nas = Path(args.nas_root)
+    nas = Path(args.nas_root) if args.nas_root else None
+    if nas is None and not (args.out_dir and args.frag_dir and args.ref):
+        raise SystemExit(
+            "no NAS share: pass --out-dir, --frag-dir and --ref, or set "
+            "DEEPCATCH_NAS_ROOT to the share's root")
     out_dir = Path(args.out_dir) if args.out_dir else \
         nas / "projects" / "deepcatch" / "motif_cache"
     frag_dir = Path(args.frag_dir) if args.frag_dir else \
@@ -575,7 +587,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         raise SystemExit(f"the reference is not there: {ref_path}")
 
     # The cohort and its run ids.
-    from _paths import LABELS_TSV
+    from _paths import FEATURES_DIR, LABELS_TSV
     from cross_study_finallydb import (apply_cell_line_filter,
                                         load_labels_multiclass)
 
@@ -583,7 +595,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         load_labels_multiclass(str(LABELS_TSV), set(args.publications))
     apply_cell_line_filter(labels, studies, disease_class, publication)
     seqruns = build_seqrun_map(args.publications, out_dir / "seqrun_map.json")
-    wanted = [s for s in sorted(labels) if s in seqruns]
+    # The benchmark cohort is the samples that carry a 5-channel DELFI
+    # vector: the loader drops the others, so their motif vectors could
+    # never enter the measurement, and fetching them would cost the share
+    # tens of gigabytes for nothing.
+    features_dir = Path(args.features_dir) if args.features_dir else \
+        Path(str(FEATURES_DIR))
+    in_cohort = [s for s in sorted(labels) if s in seqruns]
+    if features_dir.is_dir():
+        wanted = [s for s in in_cohort
+                  if all((features_dir / f"{s}{suffix}").is_file()
+                         for suffix in (".delfi_5mb_ratio.npy",
+                                        ".delfi_5mb_coverage.npy",
+                                        ".delfi_100kb_ratio.npy",
+                                        ".delfi_100kb_counts.npy"))]
+        skipped = len(in_cohort) - len(wanted)
+        print(f"[motif] {skipped} samples have no 5-channel vector and are "
+              f"not part of the benchmark cohort; they are not fetched",
+              file=sys.stderr)
+    else:
+        wanted = list(in_cohort)
     missing = [s for s in sorted(labels) if s not in seqruns]
     print(f"[motif] cohort {len(labels)} samples; {len(wanted)} resolve to a "
           f"FinaleDB run id; {len(missing)} do not", file=sys.stderr)

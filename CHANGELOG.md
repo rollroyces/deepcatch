@@ -10,6 +10,44 @@ The work that has not been released yet goes here.
 
 ### Changed
 
+- **The motif configuration's +0.0077 was a property of the cache, and on a
+  complete cache it is a different number.** The repository's second
+  tumour-naive benchmark -- the GC-corrected 5-channel profile plus the
+  256-dim 4-mer end-motif block -- reads 0.9761 against the headline's
+  0.9684, and the documents described that gap as "the end-motif
+  representation adds +0.0077". The motif cache has now been completed --
+  all 627 samples of the cohort, twice: the legacy sampling and a
+  genome-wide one -- and the configuration was measured again at the four
+  corners of the design (coverage x sampling) with the same protocol and
+  the same gates.
+  **The number moves with the cache**: 0.9761 at 98 vectors, 0.9880 at
+  480, 0.9779 at 627. And the reason is measured rather than guessed: the
+  samples without a motif vector are **not a random subset**, because the
+  FinaleDB sample ids sort by class, so at an intermediate cache the
+  samples still missing were **100% cancer in both studies** (58 of 58 in
+  Cristiano, 89 of 89 in Jiang) and the availability bit read AUC 0.2975
+  as a score. The decisive control fills those rows with the mean of the
+  rows that have one -- removing the zero/non-zero pattern and keeping the
+  content -- and the arm falls from 0.9880 to **0.9684**, the base
+  exactly. So the lift at intermediate coverage was the cache's own state.
+  **On a complete cache the lift is per-sample again**, with every control
+  clean: the configuration reads **0.9779 +/- 0.0017** against the base's
+  0.9684 +/- 0.0027; permuting the vectors among the samples falls back to
+  the base (0.9658 +/- 0.0031); 256 dense noise columns read 0.9652 +/-
+  0.0024; the PCA solver's seed moves nothing (0.9778 +/- 0.0029); and the
+  true-confound control reads 0.467-0.474 for every configuration; and the
+  library's depth is not the carrier either -- the per-sample fragment
+  count on the base matrix reads 0.9683 +/- 0.0027, the base to three
+  decimals, while the depths in this cohort span 1.3 million to 148
+  million records.
+  What this does and does not license: the motif block may be a candidate
+  representation -- +0.0095 over the base on a complete cache, with the
+  controls clean -- but the committed **0.9761 must not be quoted as a
+  representation gain**, because it was measured on 98 of 627 samples and it
+  was not a stable number. The artifact is
+  `results/cross_study_motif_cache_complete.json`; the analysis is
+  `docs/AI_LEVERAGE_PLAN.md` §4.2.
+
 - **The motif cache can be completed -- and the committed motif vectors are
   not what they were taken to be.** The repository's second tumour-naive
   benchmark (the GC-corrected profile plus a 256-dim 4-mer end-motif

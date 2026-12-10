@@ -87,6 +87,8 @@ _AI_ARM_NUMBERS = {
         ("0.9664",),
     "results/structure_channel_fusion.json":
         ("0.9487", "0.9102", "0.7688"),
+    "results/cross_study_motif_cache_complete.json":
+        ("0.9779", "0.9658", "0.9684"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")

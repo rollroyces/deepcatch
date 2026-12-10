@@ -201,6 +201,33 @@ def availability_diagnostics(present: Sequence[str],
     return out
 
 
+def depth_column(sample_ids: Sequence[str], cache_dir: Optional[Path]
+                 ) -> Optional[np.ndarray]:
+    """The number of fragment records per sample, from the cache's
+    per-sample provenance.
+
+    That count is the library's depth: the number of fragments the
+    sequencing produced for that sample, before any filter. It is the
+    simplest confound the motif block could be carrying -- the vector is
+    a frequency distribution, so it is scale-free in principle, but the
+    *shape* of a 4-mer profile can still track how deep the library was
+    -- so it is measured as its own control.
+    """
+    if cache_dir is None:
+        return None
+    values = []
+    for sample in sample_ids:
+        path = Path(cache_dir) / "genome" / f"{sample}.motifs.json"
+        if not path.is_file():
+            return None
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        count = payload.get("n_records_read")
+        if count is None:
+            return None
+        values.append(float(count))
+    return np.asarray(values, dtype=float)
+
+
 def true_confound(X: np.ndarray) -> Dict[str, float]:
     """The true-confound control, for this configuration.
 
@@ -232,7 +259,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         description=__doc__.split("\n")[0],
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--nas-root", default=str(NAS_ROOT))
+    parser.add_argument("--nas-root", default=(str(NAS_ROOT)
+                                              if NAS_ROOT else None))
     parser.add_argument("--cache-dir", default=None,
                          help="the motif cache (default: <nas>/projects/"
                               "deepcatch/motif_cache)")
@@ -245,9 +273,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     started = time.time()
-    nas = Path(args.nas_root)
-    cache = Path(args.cache_dir) if args.cache_dir else \
-        nas / "projects" / "deepcatch" / "motif_cache"
+    nas = Path(args.nas_root) if args.nas_root else None
+    if args.cache_dir:
+        cache = Path(args.cache_dir)
+    elif nas is not None:
+        cache = nas / "projects" / "deepcatch" / "motif_cache"
+    else:
+        raise SystemExit(
+            "no motif cache: pass --cache-dir, or set DEEPCATCH_NAS_ROOT "
+            "to the share's root")
+    cache.mkdir(parents=True, exist_ok=True)
     if args.features_dir:
         features_dir = Path(args.features_dir)
     else:
@@ -383,6 +418,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         controls["pca_seed_offset_1000"] = run_arm(
             np.hstack([X_base, block if target == "genome_complete"
                        else legacy_block]), y, st, pca_seed_offset=1000)
+        # The depth control: the number of fragment records per sample, as
+        # a single column on the base matrix. The motif vector is a
+        # frequency distribution, so it is scale-free in principle -- but
+        # the shape of a 4-mer profile can still track how deep the
+        # library was, and depth is a confound this cohort has before the
+        # motif block arrives. If this column reaches the motif
+        # configuration's AUC, the lift is a depth proxy and not a motif
+        # signal.
+        depth = depth_column(sample_ids, cache)
+        if depth is not None:
+            controls["library_depth"] = run_arm(
+                np.hstack([X_base, depth.reshape(-1, 1)]), y, st)
+            controls["library_depth"]["depth_source"] = (
+                "the number of fragment records per sample, from the fetch "
+                "manifest")
         for name, measurement in controls.items():
             print(f"[motif] control {name}: "
                   f"{measurement['spread']['mean']} +/- "
