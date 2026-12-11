@@ -84,6 +84,9 @@ MAX_K = max(KMERS)
 #: samples. The standard chromosomes are what the profile is about.
 CANONICAL_CONTIGS = tuple([f"chr{i}" for i in range(1, 23)]
                            + ["chrX", "chrY", "chrM"])
+#: The feature families, by the suffix their files carry.
+FAMILY_NAMES = ("motif3", "motif4", "motif5", "motif6", "length",
+                "end_gc", "chrom_gc")
 
 #: The reverse complement, on bytes. The counting loop works on bytes
 #: end to end: decoding every end of every fragment to a string is the
@@ -611,7 +614,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     in_base = [s for s in subset if s in position]
     dropped = [s for s in subset if s not in position]
     if dropped:
-        print(f"[feat] {len(dropped)} subset samples have no base matrix "
+        print(f"[feat] {len(dropped)} cohort samples have no base matrix "
               f"row and cannot be measured: {dropped}", file=sys.stderr)
 
     families: Dict[str, Dict[str, np.ndarray]] = {}
@@ -624,16 +627,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if sample not in position:
             continue
         block = {}
+        # The family is matched by its suffix, not by "the file name
+        # without the sample's prefix": two samples of this cohort carry
+        # a dot in their name (CGPLLU14_D0.33, CGPLLU86_D0.5), and the
+        # prefix rule reads one sample's files as another's.
         for family_path in sorted(out_dir.glob(f"{sample}.*.npy")):
-            name = family_path.name[len(sample) + 1: -len(".npy")]
-            block[name] = np.load(family_path).astype(np.float64)
+            stem = family_path.name[: -len(".npy")]
+            for family in FAMILY_NAMES:
+                if stem.endswith("." + family):
+                    block[family] = np.load(family_path).astype(np.float64)
+                    break
         families[sample] = block
 
     # The rows of the base matrix and the rows of the family matrix
     # have to be the same samples in the same order.
     measured = [s for s in in_base if s in families]
     if len(measured) < len(in_base):
-        print(f"[feat] {len(measured)} of {len(in_base)} subset samples have "
+        print(f"[feat] {len(measured)} of {len(in_base)} cohort samples have "
               f"features; measuring those", file=sys.stderr)
     rows = np.asarray([position[s] for s in measured])
     X_sub = X_base[rows]
