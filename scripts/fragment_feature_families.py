@@ -40,6 +40,7 @@ representation.
 Usage:
     export DEEPCATCH_NAS_ROOT=<the share's root>
     python3 scripts/fragment_feature_families.py --samples 120
+    python3 scripts/fragment_feature_families.py --all-samples
     python3 scripts/fragment_feature_families.py --measure-only
 """
 from __future__ import annotations
@@ -457,6 +458,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                               if NAS_ROOT else None))
     parser.add_argument("--samples", type=int, default=120,
                          help="the subset size for the feature computation")
+    parser.add_argument("--all-samples", action="store_true",
+                         help="use every sample of the cohort instead of a "
+                              "balanced subset")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--seed", type=int, default=20261211)
     parser.add_argument("--measure-only", action="store_true",
@@ -497,9 +501,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     fetch = _load_module("fetch_motif_cache", _HERE / "fetch_motif_cache.py")
     seqruns = fetch.build_seqrun_map(["6", "8"], out_dir / "seqrun_map.json")
-    subset = [s for s in choose_subset(labels, studies, args.samples, args.seed)
-              if s in seqruns]
-    print(f"[feat] subset: {len(subset)} samples", file=sys.stderr)
+    if args.all_samples:
+        # The whole cohort, not a balanced subset: the subset was for
+        # reading the signal's identity, the cohort is for quoting it.
+        subset = sorted(s for s in labels if s in seqruns)
+        mode = "every sample of the cohort"
+    else:
+        subset = [s for s in choose_subset(labels, studies, args.samples,
+                                           args.seed) if s in seqruns]
+        mode = "a class- and study-balanced subset"
+    print(f"[feat] cohort: {len(subset)} samples ({mode})", file=sys.stderr)
 
     if not args.measure_only:
         records: List[Dict[str, object]] = []
@@ -643,6 +654,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "subset": {
             "n_samples": len(subset),
             "n_measured": len(measured),
+            "mode": mode,
             "seed": args.seed,
             "samples": subset,
             "measured_samples": measured,
