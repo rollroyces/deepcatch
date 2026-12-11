@@ -22,25 +22,30 @@ The work that has not been released yet goes here.
   motif block was measured: added to the base matrix, on the benchmark's
   own protocol, with the family's own values permuted among the samples
   as its control.
-  **The lift rises monotonically with the k-mer length** -- nothing at
-  3-mers, +0.0098 at 4-mers, +0.0288 at 5-mers, +0.0404 at 6-mers --
-  while the end GC (+0.0001), the per-chromosome GC (-0.0023) and the
-  fragment-length profile (+0.0026) carry nothing: the carrier is finer
+  **The lift rises monotonically with the k-mer length** -- +0.0057 at
+  3-mers, +0.0104 at 4-mers, +0.0151 at 5-mers, +0.0191 at 6-mers --
+  while the end GC (-0.0001), the per-chromosome GC (-0.0004) and the
+  fragment-length profile (+0.0017) carry nothing: the carrier is finer
   end-sequence composition, not GC, not nucleosome length, not
   chromosome.
-  The 6-mer end profile reads **0.9238** against the subset base's
-  **0.8834**; the permuted control falls to **0.8388** (the width alone
-  lowers the AUC, the same dilution the 256 noise columns show), the
-  shared foldwise label null reads **0.5223 +/- 0.0103** for every arm,
-  and the true-confound control reads 0.500/0.4185, so no arm separates
-  the studies. The 4-mer row is the cross-check: the committed
-  representation recomputed from the same fragments gives +0.0098 here
-  against +0.0095 on the full 627-sample cohort.
-  **This is a 117-sample subset measurement** (120 balanced samples, three
-  of them without a base-matrix row), so no 6-mer number may be quoted as
-  a cohort number until the same families are run over all 627 samples
-  and re-measured on the cohort's protocol. The artifact is
-  `results/fragment_feature_families.json`; the analysis is
+  The 6-mer end profile reads **0.9875** against the base's **0.9684**
+  (the base reproduces the committed headline to four decimals); the
+  permuted control falls to **0.9529** (the width alone lowers the AUC,
+  the same dilution the 256 noise columns show), the shared foldwise
+  label null reads 0.4967-0.5004 for every arm, and the true-confound
+  control reads 0.4534-0.4788, so no arm separates the studies. The
+  4-mer row is the check that this is the measurement it claims to be:
+  the committed representation recomputed genome-wide reads 0.9788
+  against the committed configuration's 0.9779.
+  The carrier was first identified on a 117-sample subset -- 0.9238 for
+  the 6-mer profile against the subset base's 0.8834 -- and then measured
+  on the whole cohort.
+  **The 6-mer end profile is a third candidate representation and now a
+  cohort number**; whether it becomes the headline is the author's
+  decision, since it would move every number the repository quotes
+  against the base. The artifacts are
+  `results/fragment_feature_families_cohort.json` (the cohort) and
+  `results/fragment_feature_families.json` (the subset); the analysis is
   `docs/AI_LEVERAGE_PLAN.md` §4.2a.
 
 ### Changed

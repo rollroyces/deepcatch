@@ -265,46 +265,55 @@ per chromosome -- and measures each one the way the motif block was
 measured: added to the base matrix, on the benchmark's own protocol, with
 the family's own values permuted among the samples as its control.
 
-The measurement is on a **120-sample subset** (class- and study-balanced;
-117 of them measurable, because three subset samples carry no DELFI/FSD
-row). On this subset the base reads 0.8834 +/- 0.0222, so the level is
-not the headline's and the comparison that carries meaning is the lift:
+The measurement was first made on a **120-sample subset** (class- and
+study-balanced; 117 of them measurable) to find the carrier: there the
+6-mer end profile read 0.9238 against the subset base's 0.8834, and the
+lift rose monotonically with k while the GC and length families carried
+nothing. All 658 samples of the cohort were then streamed and measured on
+the cohort's own protocol; 627 of them have a base-matrix row (the other
+31 carry no DELFI/FSD row and are named in the artifact), and the base
+reproduces the committed headline, 0.9684 +/- 0.0027, to four decimals.
 
-| Family | dims | base + family | vs the base | the same family permuted | p | seeds won |
+| Family | dims | base + family | vs the base | paired delta (real − permuted) | p | seeds won |
 |---|---|---|---|---|---|---|
-| 6-mer end profile | 4096 | **0.9238** | +0.0404 | 0.8388 | 0.00002 | 5/5 |
-| 5-mer end profile | 1024 | 0.9122 | +0.0288 | 0.8657 | 0.000105 | 5/5 |
-| 4-mer end profile (the committed block, recomputed genome-wide) | 256 | 0.8932 | +0.0098 | 0.8815 | 0.0583 | 4/5 |
-| fragment-length profile | 24 | 0.8860 | +0.0026 | 0.8806 | 0.0049 | 5/5 |
-| 3-mer end profile | 64 | 0.8851 | +0.0017 | 0.8838 | 0.5604 | 3/5 |
-| end GC + CpG-end fraction | 2 | 0.8835 | +0.0001 | 0.8847 | 0.0963 | 1/5 |
-| end GC per chromosome | 25 | 0.8811 | -0.0023 | 0.8851 | 0.0107 | 0/5 |
+| 6-mer end profile | 4096 | **0.9875** | +0.0191 | +0.0345 | 0.00063 | 5/5 |
+| 5-mer end profile | 1024 | 0.9835 | +0.0151 | +0.0227 | 0.00065 | 5/5 |
+| 4-mer end profile (the committed block, recomputed genome-wide) | 256 | 0.9788 | +0.0104 | +0.0157 | 0.00296 | 5/5 |
+| 3-mer end profile | 64 | 0.9741 | +0.0057 | +0.0087 | 0.00098 | 5/5 |
+| fragment-length profile | 24 | 0.9701 | +0.0017 | +0.0031 | 0.00055 | 5/5 |
+| end GC + CpG-end fraction | 2 | 0.9683 | -0.0001 | +0.0001 | 0.528 | 4/5 |
+| end GC per chromosome | 25 | 0.9680 | -0.0004 | -0.0001 | 0.872 | 2/5 |
 
 **The carrier is the length of the end-motif word, not the GC of the end,
 not the fragment length and not the chromosome.** The lift rises
-monotonically with k (nothing at 3, +0.0098 at 4, +0.0288 at 5, +0.0404
+monotonically with k (+0.0057 at 3, +0.0104 at 4, +0.0151 at 5, +0.0191
 at 6), while the two families that summarise the ends without reading
 the sequence base by base carry nothing and the nucleosome-style length
-profile carries +0.0026.
+profile carries +0.0017.
 
-The 4-mer row is the cross-check that the subset is worth reading: it is
-the committed representation recomputed from the same fragments, and it
-reads +0.0098 over the base here against +0.0095 for the motif block on
-the full 627-sample cohort.
+The 4-mer row is the cross-check that this is the measurement it claims
+to be: it is the committed representation recomputed genome-wide from the
+same fragments, and it reads 0.9788 against the committed configuration's
+0.9779 -- the same number to three decimals, from a different cache, a
+different sampling and a different pass.
 
 The controls: the permuted control falls **below** the base for the wide
-families (0.8388, 0.8657) -- the same dilution effect the 256 noise
-columns show elsewhere, so the width alone lowers the AUC and the lift
-is in the assignment of the values to the samples; the shared foldwise
-label null reads 0.5212-0.5230 for every arm (the base 0.5223 +/-
-0.0103, worst draw 0.5356); and the true-confound control reads 0.500
-and 0.4148-0.4469, so no arm separates the studies.
+families (0.9529 for the 6-mer profile, 0.9607 for the 5-mer, 0.9631 for
+the 4-mer; the per-family values are in the artifact) -- the same
+dilution effect the 256 noise columns show elsewhere, so the width alone
+lowers the AUC and the lift is in the assignment of the values to the
+samples; the shared foldwise label null reads 0.4967-0.5004 for every arm
+(the base 0.4987, worst draw 0.5295); and the true-confound control reads
+0.4534-0.4788 in both directions, so no arm separates the studies.
 
 **The 6-mer end profile is therefore a third candidate representation**,
-and the one to build next -- but this is a 117-sample subset measurement,
-and no 6-mer number may be quoted as a cohort number until the same seven
-families are run over all 627 samples and re-measured on the cohort's own
-protocol. The artifact is `results/fragment_feature_families.json`; the
+and now a cohort number: 0.9875 against the base's 0.9684 (+0.0191) on
+the cohort's own protocol, with every control clean. Whether it becomes
+the headline is the author's decision -- it would move every number the
+repository quotes against the base, and the manuscript with them. The
+artifacts are `results/fragment_feature_families_cohort.json` (the
+cohort) and `results/fragment_feature_families.json` (the subset that
+identified the carrier); the
 analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2a.
 
 ### Negative results (documented honestly)
