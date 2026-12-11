@@ -8,6 +8,41 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+### Added
+
+- **The motif block was taken apart, and the signal has a shape: it is the
+  length of the end-motif word.** The complete-cache measurement left one
+  question open -- the lift is per-sample and every control is clean, but
+  what is the signal? The motif block is a 256-dimensional summary of
+  10-150 million fragments per sample and the fragments are still on the
+  share, so `scripts/fragment_feature_families.py` computes seven
+  families in one streaming pass per file (the end-motif profile at
+  3/4/5/6-mers, the fragment-length profile, the end GC and CpG-end
+  fraction, the end GC per chromosome) and measures each the way the
+  motif block was measured: added to the base matrix, on the benchmark's
+  own protocol, with the family's own values permuted among the samples
+  as its control.
+  **The lift rises monotonically with the k-mer length** -- nothing at
+  3-mers, +0.0098 at 4-mers, +0.0288 at 5-mers, +0.0404 at 6-mers --
+  while the end GC (+0.0001), the per-chromosome GC (-0.0023) and the
+  fragment-length profile (+0.0026) carry nothing: the carrier is finer
+  end-sequence composition, not GC, not nucleosome length, not
+  chromosome.
+  The 6-mer end profile reads **0.9238** against the subset base's
+  **0.8834**; the permuted control falls to **0.8388** (the width alone
+  lowers the AUC, the same dilution the 256 noise columns show), the
+  shared foldwise label null reads **0.5223 +/- 0.0103** for every arm,
+  and the true-confound control reads 0.500/0.4185, so no arm separates
+  the studies. The 4-mer row is the cross-check: the committed
+  representation recomputed from the same fragments gives +0.0098 here
+  against +0.0095 on the full 627-sample cohort.
+  **This is a 117-sample subset measurement** (120 balanced samples, three
+  of them without a base-matrix row), so no 6-mer number may be quoted as
+  a cohort number until the same families are run over all 627 samples
+  and re-measured on the cohort's protocol. The artifact is
+  `results/fragment_feature_families.json`; the analysis is
+  `docs/AI_LEVERAGE_PLAN.md` §4.2a.
+
 ### Changed
 
 - **The motif configuration's +0.0077 was a property of the cache, and on a

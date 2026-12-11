@@ -1,0 +1,639 @@
+{
+  "base": {
+    "label_null": {
+      "draws": 5,
+      "max_auc": 0.5356,
+      "mean_auc": 0.5223,
+      "per_draw_mean_auc": [
+        0.5256,
+        0.5356,
+        0.5138,
+        0.5289,
+        0.5074
+      ],
+      "std_auc": 0.0103
+    },
+    "mean_auc": 0.8834,
+    "per_seed_auc": [
+      0.9044,
+      0.8503,
+      0.8857,
+      0.9091,
+      0.8675
+    ],
+    "std_auc": 0.0222,
+    "true_confound": {
+      "cancer_cristiano_healthy_jiang": 0.5,
+      "cancer_jiang_healthy_cristiano": 0.4272
+    }
+  },
+  "chrom_gc_alignment": {
+    "canonical_contigs": [
+      "chr1",
+      "chr2",
+      "chr3",
+      "chr4",
+      "chr5",
+      "chr6",
+      "chr7",
+      "chr8",
+      "chr9",
+      "chr10",
+      "chr11",
+      "chr12",
+      "chr13",
+      "chr14",
+      "chr15",
+      "chr16",
+      "chr17",
+      "chr18",
+      "chr19",
+      "chr20",
+      "chr21",
+      "chr22",
+      "chrX",
+      "chrY",
+      "chrM"
+    ],
+    "n_filled_with_the_cohort_mean": 0,
+    "note": "the samples carry different subsets of the hg38 contigs (190-193 here, the unplaced scaffolds included), so the per-chromosome profile is aligned to the standard chromosomes, and a contig a sample lacks is filled with that contig's cohort mean rather than with zero -- a zero would make the absence of the contig a zero/non-zero pattern"
+  },
+  "families": {
+    "chrom_gc": {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.534,
+        "mean_auc": 0.5227,
+        "per_draw_mean_auc": [
+          0.5242,
+          0.534,
+          0.5147,
+          0.5323,
+          0.5085
+        ],
+        "std_auc": 0.0099
+      },
+      "mean_auc": 0.8811,
+      "n_features": 25,
+      "paired_vs_shuffled": {
+        "mean_delta": -0.00404,
+        "n_seeds": 5,
+        "p": 0.010744,
+        "t": -4.5095,
+        "wins": 0
+      },
+      "per_seed_auc": [
+        0.9018,
+        0.8456,
+        0.8851,
+        0.907,
+        0.8658
+      ],
+      "shuffled_mean_auc": 0.8851,
+      "shuffled_per_seed_auc": [
+        0.9076,
+        0.8468,
+        0.8895,
+        0.9129,
+        0.8687
+      ],
+      "std_auc": 0.0228,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.5,
+        "cancer_jiang_healthy_cristiano": 0.4148
+      }
+    },
+    "end_gc": {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5349,
+        "mean_auc": 0.5222,
+        "per_draw_mean_auc": [
+          0.5256,
+          0.5349,
+          0.5143,
+          0.529,
+          0.5074
+        ],
+        "std_auc": 0.01
+      },
+      "mean_auc": 0.8835,
+      "n_features": 2,
+      "paired_vs_shuffled": {
+        "mean_delta": -0.00122,
+        "n_seeds": 5,
+        "p": 0.096295,
+        "t": -2.1655,
+        "wins": 1
+      },
+      "per_seed_auc": [
+        0.9041,
+        0.8506,
+        0.8857,
+        0.9102,
+        0.867
+      ],
+      "shuffled_mean_auc": 0.8847,
+      "shuffled_per_seed_auc": [
+        0.905,
+        0.8503,
+        0.8868,
+        0.9114,
+        0.8702
+      ],
+      "std_auc": 0.0223,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.5,
+        "cancer_jiang_healthy_cristiano": 0.4272
+      }
+    },
+    "length": {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5361,
+        "mean_auc": 0.523,
+        "per_draw_mean_auc": [
+          0.5258,
+          0.5361,
+          0.5141,
+          0.5286,
+          0.5104
+        ],
+        "std_auc": 0.0095
+      },
+      "mean_auc": 0.886,
+      "n_features": 24,
+      "paired_vs_shuffled": {
+        "mean_delta": 0.00542,
+        "n_seeds": 5,
+        "p": 0.004921,
+        "t": 5.6221,
+        "wins": 5
+      },
+      "per_seed_auc": [
+        0.9064,
+        0.8541,
+        0.8889,
+        0.9123,
+        0.8684
+      ],
+      "shuffled_mean_auc": 0.8806,
+      "shuffled_per_seed_auc": [
+        0.9035,
+        0.8459,
+        0.8848,
+        0.9053,
+        0.8635
+      ],
+      "std_auc": 0.0221,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.5,
+        "cancer_jiang_healthy_cristiano": 0.4469
+      }
+    },
+    "motif3": {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.534,
+        "mean_auc": 0.5229,
+        "per_draw_mean_auc": [
+          0.5285,
+          0.5285,
+          0.5148,
+          0.534,
+          0.5086
+        ],
+        "std_auc": 0.0096
+      },
+      "mean_auc": 0.8851,
+      "n_features": 64,
+      "paired_vs_shuffled": {
+        "mean_delta": 0.00138,
+        "n_seeds": 5,
+        "p": 0.56043,
+        "t": 0.6342,
+        "wins": 3
+      },
+      "per_seed_auc": [
+        0.9085,
+        0.8535,
+        0.8836,
+        0.9076,
+        0.8725
+      ],
+      "shuffled_mean_auc": 0.8838,
+      "shuffled_per_seed_auc": [
+        0.9026,
+        0.8506,
+        0.886,
+        0.9126,
+        0.867
+      ],
+      "std_auc": 0.021,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.5,
+        "cancer_jiang_healthy_cristiano": 0.416
+      }
+    },
+    "motif4": {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5367,
+        "mean_auc": 0.5228,
+        "per_draw_mean_auc": [
+          0.5323,
+          0.5193,
+          0.5154,
+          0.5367,
+          0.5102
+        ],
+        "std_auc": 0.0101
+      },
+      "mean_auc": 0.8932,
+      "n_features": 256,
+      "paired_vs_shuffled": {
+        "mean_delta": 0.01166,
+        "n_seeds": 5,
+        "p": 0.058313,
+        "t": 2.6279,
+        "wins": 4
+      },
+      "per_seed_auc": [
+        0.9164,
+        0.8673,
+        0.8895,
+        0.9105,
+        0.8822
+      ],
+      "shuffled_mean_auc": 0.8815,
+      "shuffled_per_seed_auc": [
+        0.9023,
+        0.8497,
+        0.8842,
+        0.9123,
+        0.8591
+      ],
+      "std_auc": 0.0181,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.5,
+        "cancer_jiang_healthy_cristiano": 0.4309
+      }
+    },
+    "motif5": {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5364,
+        "mean_auc": 0.5212,
+        "per_draw_mean_auc": [
+          0.5362,
+          0.5107,
+          0.5153,
+          0.5364,
+          0.5074
+        ],
+        "std_auc": 0.0126
+      },
+      "mean_auc": 0.9122,
+      "n_features": 1024,
+      "paired_vs_shuffled": {
+        "mean_delta": 0.04644,
+        "n_seeds": 5,
+        "p": 0.000105,
+        "t": 15.3588,
+        "wins": 5
+      },
+      "per_seed_auc": [
+        0.9304,
+        0.8965,
+        0.9082,
+        0.9272,
+        0.8985
+      ],
+      "shuffled_mean_auc": 0.8657,
+      "shuffled_per_seed_auc": [
+        0.8854,
+        0.8456,
+        0.8596,
+        0.8918,
+        0.8462
+      ],
+      "std_auc": 0.0142,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.5,
+        "cancer_jiang_healthy_cristiano": 0.4321
+      }
+    },
+    "motif6": {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5398,
+        "mean_auc": 0.5225,
+        "per_draw_mean_auc": [
+          0.5312,
+          0.513,
+          0.5166,
+          0.5398,
+          0.5121
+        ],
+        "std_auc": 0.011
+      },
+      "mean_auc": 0.9238,
+      "n_features": 4096,
+      "paired_vs_shuffled": {
+        "mean_delta": 0.08502,
+        "n_seeds": 5,
+        "p": 2e-05,
+        "t": 23.2828,
+        "wins": 5
+      },
+      "per_seed_auc": [
+        0.9374,
+        0.9135,
+        0.9251,
+        0.9298,
+        0.9132
+      ],
+      "shuffled_mean_auc": 0.8388,
+      "shuffled_per_seed_auc": [
+        0.8506,
+        0.819,
+        0.8345,
+        0.8538,
+        0.836
+      ],
+      "std_auc": 0.0094,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.5,
+        "cancer_jiang_healthy_cristiano": 0.4185
+      }
+    }
+  },
+  "generated_at": "2026-12-11T16:52:56+0800",
+  "question": "Which fragment-derived feature family carries the signal the motif block carries, and is there a third candidate representation?",
+  "schema_version": "1.0",
+  "subset": {
+    "dropped_no_base_row": [
+      "CGPLH35",
+      "CGPLH63",
+      "CGPLH77"
+    ],
+    "measured_samples": [
+      "C309",
+      "C310",
+      "C311",
+      "C312",
+      "C313",
+      "C314",
+      "C315",
+      "C316",
+      "C325",
+      "C326",
+      "C327",
+      "C329",
+      "C330",
+      "C331",
+      "C332",
+      "C333",
+      "C343",
+      "C345",
+      "C346",
+      "C348",
+      "C351",
+      "C352",
+      "C353",
+      "C354",
+      "C355",
+      "C356",
+      "C357",
+      "C358",
+      "C359",
+      "C360",
+      "CGCRC292",
+      "CGCRC296",
+      "CGCRC311",
+      "CGCRC316",
+      "CGH15",
+      "CGPLBR23",
+      "CGPLBR32",
+      "CGPLBR49",
+      "CGPLBR56",
+      "CGPLBR68",
+      "CGPLBR88",
+      "CGPLBR93",
+      "CGPLH190",
+      "CGPLH319",
+      "CGPLH329",
+      "CGPLH336",
+      "CGPLH339",
+      "CGPLH346",
+      "CGPLH356",
+      "CGPLH362",
+      "CGPLH365",
+      "CGPLH386",
+      "CGPLH394",
+      "CGPLH401_Rep",
+      "CGPLH404",
+      "CGPLH405",
+      "CGPLH416",
+      "CGPLH422",
+      "CGPLH425",
+      "CGPLH460",
+      "CGPLH474",
+      "CGPLH479",
+      "CGPLH480",
+      "CGPLH493",
+      "CGPLH509",
+      "CGPLH510",
+      "CGPLH517",
+      "CGPLH644",
+      "CGPLLU13_D5",
+      "CGPLLU165",
+      "CGPLLU245_D-32",
+      "CGPLLU245_D0",
+      "CGPLLU246_D0",
+      "CGPLLU266_D328",
+      "CGPLLU269_D9",
+      "CGPLLU88_D0",
+      "CGPLOV12",
+      "CGPLOV13",
+      "CGPLPA131",
+      "CGPLPA137",
+      "CGPLPA15",
+      "CGPLPA165",
+      "CGPLPA58",
+      "CGPLPA95",
+      "CGST114",
+      "CGST39",
+      "CGST47",
+      "H196",
+      "H206",
+      "H214",
+      "H220",
+      "H228",
+      "H234",
+      "H247",
+      "H250",
+      "H256",
+      "H264",
+      "H266",
+      "H267",
+      "H283",
+      "H288",
+      "H292",
+      "H301",
+      "H323",
+      "H342",
+      "H352",
+      "H390",
+      "H419",
+      "H424",
+      "H433",
+      "H435",
+      "H436",
+      "HOT393",
+      "HOT403",
+      "HOT410",
+      "HOT417",
+      "HOT422"
+    ],
+    "n_dropped_no_base_row": 3,
+    "n_measured": 117,
+    "n_samples": 120,
+    "protocol": {
+      "arm": "lr",
+      "control": "the family's own values permuted among the measured samples",
+      "pca_components": 200,
+      "seeds": [
+        42,
+        13,
+        7,
+        99,
+        1234
+      ]
+    },
+    "samples": [
+      "C309",
+      "C310",
+      "C311",
+      "C312",
+      "C313",
+      "C314",
+      "C315",
+      "C316",
+      "C325",
+      "C326",
+      "C327",
+      "C329",
+      "C330",
+      "C331",
+      "C332",
+      "C333",
+      "C343",
+      "C345",
+      "C346",
+      "C348",
+      "C351",
+      "C352",
+      "C353",
+      "C354",
+      "C355",
+      "C356",
+      "C357",
+      "C358",
+      "C359",
+      "C360",
+      "CGCRC292",
+      "CGCRC296",
+      "CGCRC311",
+      "CGCRC316",
+      "CGH15",
+      "CGPLBR23",
+      "CGPLBR32",
+      "CGPLBR49",
+      "CGPLBR56",
+      "CGPLBR68",
+      "CGPLBR88",
+      "CGPLBR93",
+      "CGPLH190",
+      "CGPLH319",
+      "CGPLH329",
+      "CGPLH336",
+      "CGPLH339",
+      "CGPLH346",
+      "CGPLH35",
+      "CGPLH356",
+      "CGPLH362",
+      "CGPLH365",
+      "CGPLH386",
+      "CGPLH394",
+      "CGPLH401_Rep",
+      "CGPLH404",
+      "CGPLH405",
+      "CGPLH416",
+      "CGPLH422",
+      "CGPLH425",
+      "CGPLH460",
+      "CGPLH474",
+      "CGPLH479",
+      "CGPLH480",
+      "CGPLH493",
+      "CGPLH509",
+      "CGPLH510",
+      "CGPLH517",
+      "CGPLH63",
+      "CGPLH644",
+      "CGPLH77",
+      "CGPLLU13_D5",
+      "CGPLLU165",
+      "CGPLLU245_D-32",
+      "CGPLLU245_D0",
+      "CGPLLU246_D0",
+      "CGPLLU266_D328",
+      "CGPLLU269_D9",
+      "CGPLLU88_D0",
+      "CGPLOV12",
+      "CGPLOV13",
+      "CGPLPA131",
+      "CGPLPA137",
+      "CGPLPA15",
+      "CGPLPA165",
+      "CGPLPA58",
+      "CGPLPA95",
+      "CGST114",
+      "CGST39",
+      "CGST47",
+      "H196",
+      "H206",
+      "H214",
+      "H220",
+      "H228",
+      "H234",
+      "H247",
+      "H250",
+      "H256",
+      "H264",
+      "H266",
+      "H267",
+      "H283",
+      "H288",
+      "H292",
+      "H301",
+      "H323",
+      "H342",
+      "H352",
+      "H390",
+      "H419",
+      "H424",
+      "H433",
+      "H435",
+      "H436",
+      "HOT393",
+      "HOT403",
+      "HOT410",
+      "HOT417",
+      "HOT422"
+    ],
+    "seed": 20261211
+  },
+  "wall_seconds": 426.8
+}
