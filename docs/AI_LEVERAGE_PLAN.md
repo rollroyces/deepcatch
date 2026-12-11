@@ -140,9 +140,13 @@ Three things follow:
    lever. The **322 samples from publications 1, 7 and 9** already in the
    feature cache were tried as extra representation data and as extra
    training data: both cost the benchmark (§4.3). The **4-mer end-motif
-   block**'s +0.0077 over the headline is a property of the partial motif
-   cache rather than of the motifs (§4.2), so it is not a lever until that
-   cache is complete. A convolutional network over a 631-bin profile with 500
+   block**'s committed +0.0077 over the headline was a property of the
+   partial motif cache rather than of the motifs (§4.2); on a **complete**
+   cache the same configuration reads 0.9779 ± 0.0017 against the base's
+   0.9684 ± 0.0027, with the shuffled, depth, noise-column, solver and
+   true-confound controls all clean -- so the block is now a candidate
+   representation, and whether it becomes the headline is the author's
+   decision rather than a measurement problem. A convolutional network over a 631-bin profile with 500
    training samples has nothing a linear model cannot use; the same network
    over a richer representation, fitted on more data, is a different
    proposition -- and the one representation that is richer and available is
@@ -158,59 +162,90 @@ Three things follow:
    respectable 0.9460 ± 0.0063 that is partly a study detector.
 
 
-### 4.2 The motif configuration -- and why its lift is not what the documents say
+### 4.2 The motif configuration -- measured on a complete cache, and what the +0.0077 was
 
 The repository holds a second tumour-naive benchmark: the GC-corrected
 5-channel profile **plus** the 256-dimensional 4-mer end-motif block, at
 **0.9761 ± 0.0030** against the headline's 0.9684 ± 0.0027. It reads as "the end-motif
 representation adds +0.0077", and that is how the documents describe it.
 Re-measured on the same protocol, the per-seed AUCs reproduce the committed
-artifact exactly, and the gap over the headline is consistent: **+0.0077**,
-positive on 5 of 5 seeds (paired t = 10.77, p = 0.00042).
+artifact exactly.
 
-Four controls bound what that gap is and is not.
+The motif cache has since been completed -- all 627 samples of the cohort,
+twice: once with the legacy sampling and once with a genome-wide one -- and
+the configuration was measured again at four corners of the design. The
+result is that **the committed number was a property of the cache rather
+than a stable measurement of the assay**, and that the cache's state and
+the assay's own signal are separable.
 
-* **Shuffled motifs.** The motif vectors were permuted among the samples
-  that have one -- the availability pattern survives, the content does not.
-  The AUC stays where it was: **0.9760 ± 0.0034** (pooled 0.9795) against the
-  real block's 0.9761 ± 0.0030 (0.9797). Which sample carries which vector does
-  not matter, so the lift is not a per-sample end-motif signal.
-* **Random content in the same positions.** 256 columns, zero for exactly the
-  same 529 samples and random for the same 98, on the base matrix: **0.9664 ± 0.0034**
-  (pooled 0.9704) -- no lift at all, and below the base. So the zero-fill
-  *structure* does not carry it either.
-* **256 dense noise columns** on the base matrix: **0.9651 ± 0.0021** (pooled
-  0.9697). More columns alone do not move the benchmark.
-* **The PCA solver's seed** is not the mechanism: the base configuration moves
-  only between 0.9685 ± 0.0017 and 0.9678 ± 0.0010 across three solver seeds, against the
-  0.0077 the two configurations differ by.
+| Configuration (the same protocol throughout) | vectors | AUC |
+|---|---|---|
+| the base, no motif block | 0 | 0.9684 ± 0.0027 |
+| the committed configuration (legacy sampling) | 98 of 627 | 0.9761 ± 0.0030 |
+| the same, genome-wide sampling | 98 of 627 | 0.9779 ± 0.0017 |
+| legacy sampling | 627 of 627 | 0.9775 ± 0.0016 |
+| **genome-wide sampling** | **627 of 627** | **0.9779 ± 0.0017** |
 
-Two further measurements say it is neither a label proxy nor a memorisation
-signature: the availability bit alone reads AUC
-0.522
-as a cancer score, and the out-of-fold AUC inside the 98 samples that carry a
-vector (0.9746) is
-*lower* than inside the other 529
-(0.9811).
+**The number moves with the cache.** The same configuration reads 0.9761,
+then 0.9880 at an intermediate cache of 480 vectors, then 0.9779 when the
+cache is complete. A benchmark whose number depends on how much of the
+cache exists is not a benchmark.
 
-So the lift needs the **real 4-mer profiles**, but not their assignment, and
-it is not the zero-fill pattern, not the column count and not the solver.
-**The mechanism is not identified.** Two consequences follow. The repository
-must not describe the motif block as a representation that adds signal, and
-the 0.9761 figure must not become the headline on the strength of a
-representation argument -- it would move 29 documents and the manuscript for a
-reason nobody can name. The deeper cause is a *partial cache*: only 98 of the
-627 samples have a motif vector today, and the configuration's advantage
-depends on that state, so it is not a stable benchmark. A complete motif cache
-is a data-completion task; until it exists, the motif configuration's number
-is a property of the cache rather than of the assay.
+**And the reason is measured, not guessed.** The samples that have no motif
+vector are **not a random subset**: the FinaleDB sample ids sort by class,
+so the samples that had not been fetched yet were systematically the cancer
+ones. At an intermediate cache of 480 vectors the samples without a vector
+were **100% cancer in both studies** (58 of 58 in Cristiano, 89 of 89 in
+Jiang), and the availability bit read AUC 0.2975 as a score -- a class
+proxy. The decisive control fills those rows with the mean of the rows
+that have one, which removes the zero/non-zero pattern while keeping the
+content: the arm falls from 0.9880 to **0.9684**, the base exactly. So the
+lift at intermediate coverage was the cache's own state.
+
+**On a complete cache the lift is per-sample again, and the controls are
+clean.** With every sample carrying a vector:
+
+* the motif configuration reads **0.9779 ± 0.0017** against the base's
+  0.9684 ± 0.0027;
+* permuting the vectors among the samples falls back to the base:
+  **0.9658 ± 0.0031** -- so on a complete cache the lift *is* a per-sample
+  signal, and it is the assignment that carries it;
+* 256 dense noise columns on the base matrix read 0.9652 ± 0.0024, so it
+  is not the column count (the committed feature control reads
+  0.9651 ± 0.0021 for the same control with its own draw);
+* the PCA solver's seed moves nothing (0.9778 ± 0.0029);
+* the true-confound control (cancer = one study, healthy = the other)
+  reads 0.467-0.474 for every configuration, so no arm is separating the
+  studies;
+* the library's depth does not carry it either: the per-sample fragment
+  count on the base matrix reads **0.9683 ± 0.0027**, the base to three
+  decimals, and the depths in this cohort span 1.3 million to 148 million
+  records.
+
+**What this does and does not license.** The motif block may be a candidate
+representation: on a complete cache it reads +0.0095 over the base with
+the shuffled, noise, seed and true-confound controls all clean. But the
+*committed* 0.9761 must not be quoted as "the end-motif representation adds
++0.0077" -- it was measured on 98 of 627 samples and it was not a stable
+number, and the documents that say so have to change. Two questions stay
+open, and they are the reason the configuration is not the headline yet.
+The depth one is now closed: the per-sample fragment count on the base
+matrix reads **0.9683 ± 0.0027**, the base to three decimals (and the
+depth alone reads AUC 0.5006 as a score), so the lift is **not** a depth
+proxy -- and the library depths in this cohort span 1.3 million to 148
+million records, so the control is not a narrow one. The open one is what
+the signal *is*: both samplings (a chromosome-1-local one and a genome-wide
+one) give the same +0.0095, so it is a property of the sample's end-motif
+composition rather than of one region, but nothing here says which
+nuclease or which tumour process produces it.
 
 The measurements are in `results/cross_study_model_design_motifs.json`,
 `results/cross_study_model_design_motif_control.json`,
 `results/cross_study_model_design_sparse_control.json`,
 `results/cross_study_model_design_feature_control.json`,
-`results/cross_study_model_design_pca_seed1000.json` and
-`results/cross_study_model_design_pca_seed2000.json`.
+`results/cross_study_model_design_pca_seed1000.json`,
+`results/cross_study_model_design_pca_seed2000.json` and
+`results/cross_study_motif_cache_complete.json`.
 
 ### 4.3 The extra cohort: more data makes the benchmark worse
 
@@ -380,21 +415,26 @@ measurement in this repository can close it.
    study separation that the true-confound control catches. The reading is
    that the AUC on this cohort is limited by the features, not by the
    classifier, so the next lever is the representation, not the model class.
-   The two candidate levers that sat on disk were both measured and neither
-   is one. The **4-mer end-motif block**'s +0.0077 over the headline is a
-   property of the partial motif cache rather than of the motifs (§4.2), and
-   the **322 samples from publications 1, 7 and 9** cost the benchmark
-   whether they join the representation or the training set (§4.3). What
-   remains is therefore a data task and not a modelling one: **complete the
-   motif cache**. The motif profile separates cancer from healthy plasma on
-   an independent cohort at AUC 0.8207 (permutation p = 0.00005,
-   `results/external_cohort_zenodo_endmotif.json`), so the signal is real;
-   the cross-study configuration's number is confounded by having 98 of 627
-   vectors. The fragments are public on FinaleDB's S3 and the repository
-   already has the extraction scripts, so the measurement can be repeated on
-   a complete cache -- and only then does the motif block become a candidate
-   headline. *Cost: the comparisons are done; the fetch and the
-   re-measurement are days.*
+   One candidate lever that sat on disk was measured and the other was
+   measured again. The **322 samples from publications 1, 7 and 9** cost the
+   benchmark whether they join the representation or the training set
+   (§4.3). The **4-mer end-motif block**'s committed +0.0077 over the
+   headline was a property of a partial cache rather than of the motifs
+   (§4.2), so the cache was **completed** -- 627 of 627 samples, from the
+   public FinaleDB fragment records, with every vector's provenance
+   recorded -- and the configuration measured again on the same protocol:
+   **0.9779 ± 0.0017** against the base's 0.9684 ± 0.0027, with the
+   shuffled-motif control (0.9658), the library-depth control (0.9683), the
+   noise-column control (0.9652), the PCA-seed control (0.9778) and the
+   true-confound control (0.467-0.474) all clean. The motif profile also
+   separates cancer from healthy plasma on an independent cohort at AUC
+   0.8207 (permutation p = 0.00005,
+   `results/external_cohort_zenodo_endmotif.json`), so the signal is real
+   on both cohorts. The motif block is therefore a **candidate
+   representation**; making it the headline would move 29 documents and the
+   manuscript, and that is the author's decision, not a measurement one.
+   *Cost: the comparisons are done; the cache is built and the measurement
+   is in `results/cross_study_motif_cache_complete.json`.*
 2. **Promote the structure channel into the fusion layer -- done, and the
    answer is that the fusion layer can carry it but the headline cohort
    cannot use it.** The channel is now a component
@@ -483,6 +523,7 @@ test_availability_claims.py` requires every arm's evidence cell to name a
 | `scripts/cross_study_model_design.py` (content control) | measured: the motif configuration's lift does not come from the motif values | `results/cross_study_model_design_motif_control.json` |
 | `scripts/cross_study_model_design.py` (shape control) | measured: 256 noise columns on the base matrix do not reproduce the gap | `results/cross_study_model_design_feature_control.json` |
 | `scripts/cross_study_model_design.py` (structure control) | measured: random content in the same zero-filled positions does not reproduce it either | `results/cross_study_model_design_sparse_control.json` |
+| `scripts/cross_study_motif_cache_complete.py` | measured: the motif configuration's lift was a property of the cache; on a complete cache it is a per-sample signal with every control clean | `results/cross_study_motif_cache_complete.json` |
 | `scripts/cross_study_extra_cohort.py` | measured: the 322 extra samples cost the benchmark | `results/cross_study_extra_cohort.json` |
 | `src/methylation/structure_channel.py` (fusion wiring) | measured: the fusion layer carries the channel, and the benchmark cohort cannot host it | `results/structure_channel_fusion.json` |
 

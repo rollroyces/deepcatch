@@ -10,6 +10,82 @@ The work that has not been released yet goes here.
 
 ### Changed
 
+- **The motif configuration's +0.0077 was a property of the cache, and on a
+  complete cache it is a different number.** The repository's second
+  tumour-naive benchmark -- the GC-corrected 5-channel profile plus the
+  256-dim 4-mer end-motif block -- reads 0.9761 against the headline's
+  0.9684, and the documents described that gap as "the end-motif
+  representation adds +0.0077". The motif cache has now been completed --
+  all 627 samples of the cohort, twice: the legacy sampling and a
+  genome-wide one -- and the configuration was measured again at the four
+  corners of the design (coverage x sampling) with the same protocol and
+  the same gates.
+  **The number moves with the cache**: 0.9761 at 98 vectors, 0.9880 at
+  480, 0.9779 at 627. And the reason is measured rather than guessed: the
+  samples without a motif vector are **not a random subset**, because the
+  FinaleDB sample ids sort by class, so at an intermediate cache the
+  samples still missing were **100% cancer in both studies** (58 of 58 in
+  Cristiano, 89 of 89 in Jiang) and the availability bit read AUC 0.2975
+  as a score. The decisive control fills those rows with the mean of the
+  rows that have one -- removing the zero/non-zero pattern and keeping the
+  content -- and the arm falls from 0.9880 to **0.9684**, the base
+  exactly. So the lift at intermediate coverage was the cache's own state.
+  **On a complete cache the lift is per-sample again**, with every control
+  clean: the configuration reads **0.9779 +/- 0.0017** against the base's
+  0.9684 +/- 0.0027; permuting the vectors among the samples falls back to
+  the base (0.9658 +/- 0.0031); 256 dense noise columns read 0.9652 +/-
+  0.0024; the PCA solver's seed moves nothing (0.9778 +/- 0.0029); and the
+  true-confound control reads 0.467-0.474 for every configuration; and the
+  library's depth is not the carrier either -- the per-sample fragment
+  count on the base matrix reads 0.9683 +/- 0.0027, the base to three
+  decimals, while the depths in this cohort span 1.3 million to 148
+  million records.
+  What this does and does not license: the motif block may be a candidate
+  representation -- +0.0095 over the base on a complete cache, with the
+  controls clean -- but the committed **0.9761 must not be quoted as a
+  representation gain**, because it was measured on 98 of 627 samples and it
+  was not a stable number. The artifact is
+  `results/cross_study_motif_cache_complete.json`; the analysis is
+  `docs/AI_LEVERAGE_PLAN.md` §4.2.
+
+- **The motif cache can be completed -- and the committed motif vectors are
+  not what they were taken to be.** The repository's second tumour-naive
+  benchmark (the GC-corrected profile plus a 256-dim 4-mer end-motif
+  block) reads 0.9761 against the headline's 0.9684, and four controls say
+  the lift is not a motif signal: permuting the vectors among the samples
+  that carry one keeps the number (0.9760), random content in the same
+  zero-filled positions does not (0.9664), 256 dense noise columns do not
+  (0.9651), and the PCA solver's seed does not. The cause was a partial
+  cache -- 98 of 627 samples -- and there is a second cause underneath it.
+  Every committed vector carries `n_motifs` of about 4,000,000, which is
+  exactly the `--max-frags 2000000` cap of the sibling pipeline's
+  extractor, on FinaleDB fragment records that are **sorted by position**:
+  the committed vectors are a **chromosome-1-local** 4-mer profile, not a
+  genome-wide one. The two confounds -- how many samples carry a vector,
+  and how much of the genome a vector covers -- are separable, and nothing
+  in the repository had separated them.
+  `scripts/fetch_motif_cache.py` builds the cache and records where every
+  vector came from (the SRA run id, the source URL, the sha256 of the
+  downloaded bytes, the number of records read and the number of fragments
+  and ends in each vector). It downloads the public fragment records once
+  and computes **two** samples per file in the same pass: the legacy
+  prefix (the first two million fragments, which is what the committed
+  cache holds) and a genome-wide systematic sample (every sixteenth
+  record). The legacy sample **reproduces the repository's own vectors**
+  -- `n_ends` 3,999,999 exactly, the frequencies equal to 4.6e-10 -- so
+  the extraction here is the extraction the committed cache was built
+  with, and the genome-wide sample differs from it by up to 0.0034 per
+  bin.
+  `scripts/cross_study_motif_cache_complete.py` then measures the four
+  corners of the design (coverage x sampling) on the benchmark's own
+  protocol, with the controls re-run. It reproduces both committed
+  numbers first as gates: the base at 0.9684 +/- 0.0027 and the committed
+  motif configuration at 0.9761 +/- 0.0030. The cache is being completed
+  on the NAS share (627 samples, about 136 GB of public fragment records);
+  the measurement and its conclusion land in the next commit.
+  Everything this job produces -- the fragment files, the motif cache and
+  the manifest -- is written to the share, not to the local disk.
+
 - **The methylation structure channel is now inside the fusion layer, and the
   controls say exactly what it adds.** The channel that had been a result is
   now a component: `src/methylation/structure_channel.py::structure_channel_scores`
