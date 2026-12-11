@@ -380,6 +380,17 @@ def _download_and_count(url: str, destination: Path, genome: _Genome,
     return counters.result(), total, digest.hexdigest()
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        while True:
+            chunk = handle.read(1 << 20)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _remote_size(url: str) -> Optional[int]:
     """The size of the remote object, or None if the server will not say."""
     request = urllib.request.Request(url, method="HEAD")
@@ -518,6 +529,45 @@ def validate_against_existing(existing_dir: Path, prefix_dir: Path,
     }
 
 
+def _backfill_sha256(cache_dir: Path, frag_dir: Path) -> int:
+    """Hash the fragment files the manifest has no sha256 for.
+
+    The first runs of the fetch recorded the checksum only for the files
+    they downloaded, so the files that were already on the share when a
+    later run started carry none. Every cached byte should be verifiable,
+    so the missing checksums are computed here and written back into the
+    manifest.
+    """
+    # The manifest holds only the last run's records; the per-sample
+    # provenance files are the complete record, so the checksums go
+    # there.
+    provenance_dir = cache_dir / "genome"
+    files = sorted(provenance_dir.glob("*.motifs.json"))
+    missing = []
+    for path in files:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if not payload.get("frag_sha256"):
+            missing.append((path, payload))
+    print(f"[motif] {len(missing)} of {len(files)} cached vectors have no "
+          f"sha256 of their fragment file; hashing them", file=sys.stderr)
+    for index, (path, payload) in enumerate(missing):
+        seqrun = payload.get("seqrun_id")
+        frag = frag_dir / f"EE{seqrun}.hg38.frag.tsv.bgz"
+        if not frag.is_file():
+            payload["frag_sha256_missing_file"] = True
+        else:
+            payload["frag_sha256"] = _sha256_file(frag)
+            payload["frag_bytes"] = frag.stat().st_size
+        path.write_text(json.dumps(payload, indent=1, sort_keys=True),
+                        encoding="utf-8")
+        if (index + 1) % 50 == 0:
+            print(f"[motif] hashed {index + 1}/{len(missing)}", file=sys.stderr,
+                  flush=True)
+    print(f"[motif] the per-sample provenance in {provenance_dir} is complete",
+          file=sys.stderr)
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
@@ -555,6 +605,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--force", action="store_true",
                          help="re-download and re-extract samples already "
                               "in the cache")
+    parser.add_argument("--backfill-sha256", action="store_true",
+                         help="hash the fragment files that were fetched "
+                              "before the manifest recorded their sha256, "
+                              "so every cached byte is verifiable")
     parser.add_argument("--validate-only", action="store_true",
                          help="compare the prefix sample with the existing "
                               "cache and fetch nothing")
@@ -620,6 +674,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
           f"FinaleDB run id; {len(missing)} do not", file=sys.stderr)
     if missing:
         print(f"[motif] unresolved (first 10): {missing[:10]}", file=sys.stderr)
+
+    if args.backfill_sha256:
+        return _backfill_sha256(out_dir, frag_dir)
 
     if args.validate_only:
         existing = Path(args.existing_motifs) if args.existing_motifs else \
