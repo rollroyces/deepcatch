@@ -224,6 +224,16 @@ class _Genome:
             raw = raw.replace(b"\r", b"").replace(b"\n", b"")
         return raw[:length]
 
+    def chromosome_bytes(self, chrom: str) -> bytes:
+        """The chromosome's bases, without the line breaks.
+
+        The counting loop wants the bases as bytes: it reads six of them
+        per fragment end, and decoding them to a string for every one of
+        the hundred million ends in a sample is the single most expensive
+        thing the extractor does.
+        """
+        return self._chrom_sequence(chrom)
+
     def sequence(self, chrom: str, start: int, end: int) -> str:
         if chrom != self._chrom:
             self._seq = self._chrom_sequence(chrom)
