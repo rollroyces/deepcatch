@@ -10,6 +10,38 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The in-domain lift of the motif families was a fit to the training
+  cohort, not a better representation.** §4.2b measured the 6-mer end
+  profile *alone* against the GC-corrected 5-channel profile *alone*:
+  **0.9917** against the base's **0.9684** (+0.0233, paired p = 0.0002,
+  5/5 seeds), higher than the two of them together (0.9875), because the
+  63,246 base dimensions crowd out the family's directions in the same
+  200-component PCA. The same holds for every length of the word -- the
+  4-mer alone reads 0.9860 against the 0.9788 it reads when the base is
+  added to it, and the 5-mer alone 0.9896 against 0.9835.
+  **And none of it transfers.** On the repository's own leave-one-study-out
+  benchmark, with the same harmonization, the same seeded PCA and the
+  same classifier and only the representation swapped, the families read
+  **0.5460** (6-mer) and **0.5776** (4-mer) on the held-out publication
+  against a permuted family at 0.53 and a permuted-label null at 0.52 --
+  indistinguishable from their own controls -- while the base they beat
+  in-domain transfers at **0.9361** (and 0.6805 in the other direction,
+  where the families read 0.5781 and 0.5857).
+  The per-cancer breakdown on the held-out publication agrees (LUAD
+  0.6881 and PAAD 0.5884 with the family, against 0.7301 and 0.8412),
+  and the family's in-domain per-cancer table even reads CRC **1.0000**,
+  the signature of a representation that has memorised the cohort.
+  **So there is no third representation.** The GC-corrected 5-channel
+  profile stays the one, and the in-domain lift of the motif block and of
+  the longer end-motif words may not be quoted as representation gains.
+  What survives is the identity of the carrier: the signal is finer
+  end-sequence composition, not GC, not fragment length, not the
+  chromosome. The artifacts are
+  `results/fragment_representation_role.json` (the in-domain role),
+  `results/fragment_family_transfer.json` and
+  `results/fragment_family_transfer_motif4.json` (the transfer); the
+  analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2b and §4.2c.
+
 - **The 6-mer end profile replaces the 5-channel profile -- it does not
   add to it.** §4.2a measured the 6-mer end profile *added to* the
   GC-corrected 5-channel profile, because that is how the committed
@@ -45,6 +77,10 @@ The work that has not been released yet goes here.
   when the base is added to it, and the 5-mer alone reads 0.9896 against
   0.9835 -- so the configuration this repository has quoted as "the
   profile plus the 4-mer block" was being diluted by the profile.
+  **Superseded in the entry above**: the transfer measurement that
+  followed shows that none of this survives leaving the training cohort,
+  so "replaces" was too strong a word -- the family replaces the base
+  *inside* the cohort and nothing outside it.
   The artifacts are `results/fragment_representation_role.json` (the
   6-mer), `results/fragment_representation_role_motif5.json` and
   `results/fragment_representation_role_motif4.json`; the analysis is

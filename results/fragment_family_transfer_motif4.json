@@ -1,0 +1,2978 @@
+{
+  "config": {
+    "classifier": "LogisticRegression(max_iter=2000)",
+    "family": "motif4",
+    "harmonization_modes": [
+      "self_zscore",
+      "train_global"
+    ],
+    "n_features": 256,
+    "n_samples": 627,
+    "pca_n": 200,
+    "protocol": "the repository's own leave-one-study-out benchmark (scripts/cross_study_loso.py) and per-cancer table, with the representation swapped",
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ]
+  },
+  "generated_at": "2026-12-12T17:13:38+0800",
+  "in_domain": [
+    {
+      "cv_auc_mean": 0.969,
+      "cv_auc_std": 0.0021,
+      "n": 506,
+      "n_cancer": 274,
+      "n_healthy": 232,
+      "per_seed_auc": [
+        0.9726,
+        0.9692,
+        0.9691,
+        0.9674,
+        0.9666
+      ],
+      "representation": "base",
+      "study": "cristiano"
+    },
+    {
+      "cv_auc_mean": 0.9789,
+      "cv_auc_std": 0.0027,
+      "n": 121,
+      "n_cancer": 89,
+      "n_healthy": 32,
+      "per_seed_auc": [
+        0.9803,
+        0.974,
+        0.981,
+        0.9782,
+        0.981
+      ],
+      "representation": "base",
+      "study": "jiang"
+    },
+    {
+      "cv_auc_mean": 0.9811,
+      "cv_auc_std": 0.0045,
+      "n": 506,
+      "n_cancer": 274,
+      "n_healthy": 232,
+      "per_seed_auc": [
+        0.987,
+        0.9772,
+        0.9826,
+        0.9749,
+        0.984
+      ],
+      "representation": "motif4",
+      "study": "cristiano"
+    },
+    {
+      "cv_auc_mean": 0.9998,
+      "cv_auc_std": 0.0003,
+      "n": 121,
+      "n_cancer": 89,
+      "n_healthy": 32,
+      "per_seed_auc": [
+        0.9996,
+        1.0,
+        1.0,
+        1.0,
+        0.9993
+      ],
+      "representation": "motif4",
+      "study": "jiang"
+    },
+    {
+      "cv_auc_mean": 0.4677,
+      "cv_auc_std": 0.0158,
+      "n": 506,
+      "n_cancer": 274,
+      "n_healthy": 232,
+      "per_seed_auc": [
+        0.4896,
+        0.4728,
+        0.4742,
+        0.4592,
+        0.4426
+      ],
+      "representation": "motif4_permuted",
+      "study": "cristiano"
+    },
+    {
+      "cv_auc_mean": 0.343,
+      "cv_auc_std": 0.0267,
+      "n": 121,
+      "n_cancer": 89,
+      "n_healthy": 32,
+      "per_seed_auc": [
+        0.3385,
+        0.2967,
+        0.3645,
+        0.3736,
+        0.342
+      ],
+      "representation": "motif4_permuted",
+      "study": "jiang"
+    },
+    {
+      "cv_auc_mean": 0.4652,
+      "cv_auc_std": 0.0092,
+      "n": 506,
+      "n_cancer": 300,
+      "n_healthy": 206,
+      "per_seed_auc": [
+        0.4576,
+        0.4782,
+        0.4746,
+        0.4587,
+        0.4569
+      ],
+      "representation": "motif4_label_null",
+      "study": "cristiano"
+    },
+    {
+      "cv_auc_mean": 0.5576,
+      "cv_auc_std": 0.015,
+      "n": 121,
+      "n_cancer": 63,
+      "n_healthy": 58,
+      "per_seed_auc": [
+        0.5547,
+        0.5865,
+        0.5432,
+        0.5539,
+        0.5495
+      ],
+      "representation": "motif4_label_null",
+      "study": "jiang"
+    }
+  ],
+  "loso": [
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.9361,
+          "ci_hi": 0.9813,
+          "ci_lo": 0.8909,
+          "n_neg": 32,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.9361,
+        "ci_hi": 0.9813,
+        "ci_lo": 0.8909,
+        "n_neg": 32,
+        "n_pos": 89
+      },
+      "representation": "base",
+      "sens_at_spec": {
+        "0.95": 0.7753,
+        "0.98": 0.5056,
+        "0.99": 0.5056,
+        "0.995": 0.5056,
+        "0.999": 0.5056
+      },
+      "test_cancer": 89,
+      "test_healthy": 32,
+      "test_study": "jiang",
+      "train_cancer": 274,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 232,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.5776,
+          "ci_hi": 0.6798,
+          "ci_lo": 0.4753,
+          "n_neg": 32,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5776,
+        "ci_hi": 0.6798,
+        "ci_lo": 0.4753,
+        "n_neg": 32,
+        "n_pos": 89
+      },
+      "representation": "motif4",
+      "sens_at_spec": {
+        "0.95": 0.2472,
+        "0.98": 0.1124,
+        "0.99": 0.1124,
+        "0.995": 0.1124,
+        "0.999": 0.1124
+      },
+      "test_cancer": 89,
+      "test_healthy": 32,
+      "test_study": "jiang",
+      "train_cancer": 274,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 232,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.5302,
+          "ci_hi": 0.6478,
+          "ci_lo": 0.4126,
+          "n_neg": 32,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5302,
+        "ci_hi": 0.6478,
+        "ci_lo": 0.4126,
+        "n_neg": 32,
+        "n_pos": 89
+      },
+      "representation": "motif4_permuted",
+      "sens_at_spec": {
+        "0.95": 0.1236,
+        "0.98": 0.0225,
+        "0.99": 0.0225,
+        "0.995": 0.0225,
+        "0.999": 0.0225
+      },
+      "test_cancer": 89,
+      "test_healthy": 32,
+      "test_study": "jiang",
+      "train_cancer": 274,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 232,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.415,
+          "ci_hi": 0.5102,
+          "ci_lo": 0.3197,
+          "n_neg": 58,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5164,
+        "ci_hi": 0.6208,
+        "ci_lo": 0.4121,
+        "n_neg": 58,
+        "n_pos": 63
+      },
+      "representation": "motif4_label_null",
+      "sens_at_spec": {
+        "0.95": 0.0159,
+        "0.98": 0.0159,
+        "0.99": 0.0,
+        "0.995": 0.0,
+        "0.999": 0.0
+      },
+      "test_cancer": 63,
+      "test_healthy": 58,
+      "test_study": "jiang",
+      "train_cancer": 300,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 206,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.928,
+          "ci_hi": 0.9754,
+          "ci_lo": 0.8806,
+          "n_neg": 32,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.928,
+        "ci_hi": 0.9754,
+        "ci_lo": 0.8806,
+        "n_neg": 32,
+        "n_pos": 89
+      },
+      "representation": "base",
+      "sens_at_spec": {
+        "0.95": 0.7416,
+        "0.98": 0.5169,
+        "0.99": 0.5169,
+        "0.995": 0.5169,
+        "0.999": 0.5169
+      },
+      "test_cancer": 89,
+      "test_healthy": 32,
+      "test_study": "jiang",
+      "train_cancer": 274,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 232,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.5151,
+          "ci_hi": 0.6156,
+          "ci_lo": 0.4146,
+          "n_neg": 32,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5151,
+        "ci_hi": 0.6156,
+        "ci_lo": 0.4146,
+        "n_neg": 32,
+        "n_pos": 89
+      },
+      "representation": "motif4",
+      "sens_at_spec": {
+        "0.95": 0.2697,
+        "0.98": 0.0449,
+        "0.99": 0.0449,
+        "0.995": 0.0449,
+        "0.999": 0.0449
+      },
+      "test_cancer": 89,
+      "test_healthy": 32,
+      "test_study": "jiang",
+      "train_cancer": 274,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 232,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.5102,
+          "ci_hi": 0.6277,
+          "ci_lo": 0.3927,
+          "n_neg": 32,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5102,
+        "ci_hi": 0.6277,
+        "ci_lo": 0.3927,
+        "n_neg": 32,
+        "n_pos": 89
+      },
+      "representation": "motif4_permuted",
+      "sens_at_spec": {
+        "0.95": 0.0674,
+        "0.98": 0.0562,
+        "0.99": 0.0562,
+        "0.995": 0.0562,
+        "0.999": 0.0562
+      },
+      "test_cancer": 89,
+      "test_healthy": 32,
+      "test_study": "jiang",
+      "train_cancer": 274,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 232,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 121,
+      "n_train": 506,
+      "pca_n_components": 200,
+      "per_cancer_ovr_on_test": {
+        "HCC_J": {
+          "auc": 0.419,
+          "ci_hi": 0.5155,
+          "ci_lo": 0.3225,
+          "n_neg": 58,
+          "n_pos": 89
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5613,
+        "ci_hi": 0.6648,
+        "ci_lo": 0.4578,
+        "n_neg": 58,
+        "n_pos": 63
+      },
+      "representation": "motif4_label_null",
+      "sens_at_spec": {
+        "0.95": 0.0317,
+        "0.98": 0.0317,
+        "0.99": 0.0,
+        "0.995": 0.0,
+        "0.999": 0.0
+      },
+      "test_cancer": 63,
+      "test_healthy": 58,
+      "test_study": "jiang",
+      "train_cancer": 300,
+      "train_disease_types": [
+        "BRCA",
+        "CRC",
+        "LUAD",
+        "OTHER_C",
+        "OV",
+        "PAAD"
+      ],
+      "train_healthy": 206,
+      "train_study": "cristiano"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.6051,
+          "ci_hi": 0.6883,
+          "ci_lo": 0.5219,
+          "n_neg": 232,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.6078,
+          "ci_hi": 0.7496,
+          "ci_lo": 0.4659,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.7301,
+          "ci_hi": 0.7961,
+          "ci_lo": 0.6642,
+          "n_neg": 232,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.4393,
+          "ci_hi": 0.5796,
+          "ci_lo": 0.2991,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.6421,
+          "ci_hi": 0.769,
+          "ci_lo": 0.5152,
+          "n_neg": 232,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.8412,
+          "ci_hi": 0.8965,
+          "ci_lo": 0.7859,
+          "n_neg": 232,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.6805,
+        "ci_hi": 0.7267,
+        "ci_lo": 0.6344,
+        "n_neg": 232,
+        "n_pos": 274
+      },
+      "representation": "base",
+      "sens_at_spec": {
+        "0.95": 0.2555,
+        "0.98": 0.1861,
+        "0.99": 0.1825,
+        "0.995": 0.1752,
+        "0.999": 0.1314
+      },
+      "test_cancer": 274,
+      "test_healthy": 232,
+      "test_study": "cristiano",
+      "train_cancer": 89,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 32,
+      "train_study": "jiang"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.4214,
+          "ci_hi": 0.5045,
+          "ci_lo": 0.3383,
+          "n_neg": 232,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.8467,
+          "ci_hi": 0.9163,
+          "ci_lo": 0.7772,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.6978,
+          "ci_hi": 0.7621,
+          "ci_lo": 0.6334,
+          "n_neg": 232,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.4668,
+          "ci_hi": 0.6194,
+          "ci_lo": 0.3142,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.4681,
+          "ci_hi": 0.5757,
+          "ci_lo": 0.3605,
+          "n_neg": 232,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.5792,
+          "ci_hi": 0.6689,
+          "ci_lo": 0.4895,
+          "n_neg": 232,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5868,
+        "ci_hi": 0.6361,
+        "ci_lo": 0.5375,
+        "n_neg": 232,
+        "n_pos": 274
+      },
+      "representation": "motif4",
+      "sens_at_spec": {
+        "0.95": 0.1533,
+        "0.98": 0.1022,
+        "0.99": 0.062,
+        "0.995": 0.0438,
+        "0.999": 0.0438
+      },
+      "test_cancer": 274,
+      "test_healthy": 232,
+      "test_study": "cristiano",
+      "train_cancer": 89,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 32,
+      "train_study": "jiang"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.5388,
+          "ci_hi": 0.6236,
+          "ci_lo": 0.454,
+          "n_neg": 232,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.4743,
+          "ci_hi": 0.5771,
+          "ci_lo": 0.3715,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.5195,
+          "ci_hi": 0.5925,
+          "ci_lo": 0.4466,
+          "n_neg": 232,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.4168,
+          "ci_hi": 0.5239,
+          "ci_lo": 0.3097,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.4435,
+          "ci_hi": 0.5515,
+          "ci_lo": 0.3355,
+          "n_neg": 232,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.4813,
+          "ci_hi": 0.5569,
+          "ci_lo": 0.4058,
+          "n_neg": 232,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.4925,
+        "ci_hi": 0.5436,
+        "ci_lo": 0.4415,
+        "n_neg": 232,
+        "n_pos": 274
+      },
+      "representation": "motif4_permuted",
+      "sens_at_spec": {
+        "0.95": 0.0365,
+        "0.98": 0.0328,
+        "0.99": 0.0328,
+        "0.995": 0.0219,
+        "0.999": 0.0219
+      },
+      "test_cancer": 274,
+      "test_healthy": 232,
+      "test_study": "cristiano",
+      "train_cancer": 89,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 32,
+      "train_study": "jiang"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "self_zscore",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.4679,
+          "ci_hi": 0.5627,
+          "ci_lo": 0.373,
+          "n_neg": 206,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.5086,
+          "ci_hi": 0.6402,
+          "ci_lo": 0.3771,
+          "n_neg": 206,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.6838,
+          "ci_hi": 0.7521,
+          "ci_lo": 0.6156,
+          "n_neg": 206,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.6195,
+          "ci_hi": 0.7656,
+          "ci_lo": 0.4734,
+          "n_neg": 206,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.6942,
+          "ci_hi": 0.7758,
+          "ci_lo": 0.6125,
+          "n_neg": 206,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.4346,
+          "ci_hi": 0.5184,
+          "ci_lo": 0.3508,
+          "n_neg": 206,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.4835,
+        "ci_hi": 0.5348,
+        "ci_lo": 0.4322,
+        "n_neg": 206,
+        "n_pos": 300
+      },
+      "representation": "motif4_label_null",
+      "sens_at_spec": {
+        "0.95": 0.06,
+        "0.98": 0.05,
+        "0.99": 0.03,
+        "0.995": 0.0133,
+        "0.999": 0.01
+      },
+      "test_cancer": 300,
+      "test_healthy": 206,
+      "test_study": "cristiano",
+      "train_cancer": 63,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 58,
+      "train_study": "jiang"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.5678,
+          "ci_hi": 0.6505,
+          "ci_lo": 0.4851,
+          "n_neg": 232,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.6414,
+          "ci_hi": 0.7717,
+          "ci_lo": 0.5112,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.705,
+          "ci_hi": 0.7731,
+          "ci_lo": 0.637,
+          "n_neg": 232,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.4215,
+          "ci_hi": 0.5575,
+          "ci_lo": 0.2854,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.6219,
+          "ci_hi": 0.7484,
+          "ci_lo": 0.4955,
+          "n_neg": 232,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.8397,
+          "ci_hi": 0.8952,
+          "ci_lo": 0.7841,
+          "n_neg": 232,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.6653,
+        "ci_hi": 0.7121,
+        "ci_lo": 0.6185,
+        "n_neg": 232,
+        "n_pos": 274
+      },
+      "representation": "base",
+      "sens_at_spec": {
+        "0.95": 0.2044,
+        "0.98": 0.1679,
+        "0.99": 0.1533,
+        "0.995": 0.1496,
+        "0.999": 0.1204
+      },
+      "test_cancer": 274,
+      "test_healthy": 232,
+      "test_study": "cristiano",
+      "train_cancer": 89,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 32,
+      "train_study": "jiang"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.4072,
+          "ci_hi": 0.4899,
+          "ci_lo": 0.3245,
+          "n_neg": 232,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.8611,
+          "ci_hi": 0.9259,
+          "ci_lo": 0.7964,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.6988,
+          "ci_hi": 0.7642,
+          "ci_lo": 0.6334,
+          "n_neg": 232,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.4376,
+          "ci_hi": 0.5958,
+          "ci_lo": 0.2793,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.5197,
+          "ci_hi": 0.6235,
+          "ci_lo": 0.4159,
+          "n_neg": 232,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.5677,
+          "ci_hi": 0.6565,
+          "ci_lo": 0.479,
+          "n_neg": 232,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.5857,
+        "ci_hi": 0.6351,
+        "ci_lo": 0.5363,
+        "n_neg": 232,
+        "n_pos": 274
+      },
+      "representation": "motif4",
+      "sens_at_spec": {
+        "0.95": 0.1642,
+        "0.98": 0.0949,
+        "0.99": 0.0401,
+        "0.995": 0.0,
+        "0.999": 0.0
+      },
+      "test_cancer": 274,
+      "test_healthy": 232,
+      "test_study": "cristiano",
+      "train_cancer": 89,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 32,
+      "train_study": "jiang"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.5246,
+          "ci_hi": 0.6131,
+          "ci_lo": 0.4362,
+          "n_neg": 232,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.4545,
+          "ci_hi": 0.5622,
+          "ci_lo": 0.3468,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.5129,
+          "ci_hi": 0.5855,
+          "ci_lo": 0.4403,
+          "n_neg": 232,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.4179,
+          "ci_hi": 0.5263,
+          "ci_lo": 0.3096,
+          "n_neg": 232,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.4443,
+          "ci_hi": 0.5621,
+          "ci_lo": 0.3265,
+          "n_neg": 232,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.4988,
+          "ci_hi": 0.5744,
+          "ci_lo": 0.4232,
+          "n_neg": 232,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.4899,
+        "ci_hi": 0.5409,
+        "ci_lo": 0.439,
+        "n_neg": 232,
+        "n_pos": 274
+      },
+      "representation": "motif4_permuted",
+      "sens_at_spec": {
+        "0.95": 0.0438,
+        "0.98": 0.0219,
+        "0.99": 0.0146,
+        "0.995": 0.0146,
+        "0.999": 0.0036
+      },
+      "test_cancer": 274,
+      "test_healthy": 232,
+      "test_study": "cristiano",
+      "train_cancer": 89,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 32,
+      "train_study": "jiang"
+    },
+    {
+      "family": "motif4",
+      "harmonization": "train_global",
+      "n_test": 506,
+      "n_train": 121,
+      "pca_n_components": 121,
+      "per_cancer_ovr_on_test": {
+        "BRCA": {
+          "auc": 0.5356,
+          "ci_hi": 0.629,
+          "ci_lo": 0.4423,
+          "n_neg": 206,
+          "n_pos": 53
+        },
+        "CRC": {
+          "auc": 0.5142,
+          "ci_hi": 0.6348,
+          "ci_lo": 0.3936,
+          "n_neg": 206,
+          "n_pos": 27
+        },
+        "LUAD": {
+          "auc": 0.7086,
+          "ci_hi": 0.7735,
+          "ci_lo": 0.6438,
+          "n_neg": 206,
+          "n_pos": 79
+        },
+        "OTHER_C": {
+          "auc": 0.625,
+          "ci_hi": 0.7738,
+          "ci_lo": 0.4763,
+          "n_neg": 206,
+          "n_pos": 27
+        },
+        "OV": {
+          "auc": 0.7713,
+          "ci_hi": 0.8387,
+          "ci_lo": 0.704,
+          "n_neg": 206,
+          "n_pos": 28
+        },
+        "PAAD": {
+          "auc": 0.5761,
+          "ci_hi": 0.655,
+          "ci_lo": 0.4972,
+          "n_neg": 206,
+          "n_pos": 60
+        }
+      },
+      "pooled_test_auc": {
+        "auc": 0.4977,
+        "ci_hi": 0.5488,
+        "ci_lo": 0.4465,
+        "n_neg": 206,
+        "n_pos": 300
+      },
+      "representation": "motif4_label_null",
+      "sens_at_spec": {
+        "0.95": 0.0833,
+        "0.98": 0.0367,
+        "0.99": 0.0367,
+        "0.995": 0.0133,
+        "0.999": 0.0133
+      },
+      "test_cancer": 300,
+      "test_healthy": 206,
+      "test_study": "cristiano",
+      "train_cancer": 63,
+      "train_disease_types": [
+        "HCC_J"
+      ],
+      "train_healthy": 58,
+      "train_study": "jiang"
+    }
+  ],
+  "per_cancer_pooled": {
+    "base": {
+      "artifact": "results/per_cancer_sens_at_spec.json",
+      "note": "the base's pooled per-cancer table is committed in results/per_cancer_sens_at_spec.json; it is not recomputed here (PCA on 63,246 dimensions, hours of compute for a number that already exists)",
+      "with_motifs_artifact": "results/cross_study_finallydb_with_motifs_per_cancer.json"
+    },
+    "motif4": {
+      "BRCA": {
+        "auc_mean": 0.9926958261863923,
+        "auc_std": 0.0010889649488130724,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9302325581395349,
+              "operating_threshold": 0.32443129163702344,
+              "sensitivity": 0.9811320754716981,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.7777777777777778,
+              "operating_threshold": 0.5882000558374496,
+              "sensitivity": 0.9245283018867925,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.9782724329324699,
+              "ci95_lo": 0.6909090909090909,
+              "operating_threshold": 0.808495712767684,
+              "sensitivity": 0.8113207547169812,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.9942109777015437,
+            "ci_hi": 1.0,
+            "ci_lo": 0.9884192784087532,
+            "se": 0.0029550029176427105
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9401059469125,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 53,
+              "operating_threshold": 0.32443129163702344,
+              "sensitivity": 0.9811320754716981,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.9979538978404887,
+              "ci95_lo": 0.8511027059330962,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 53,
+              "operating_threshold": 0.5882000558374496,
+              "sensitivity": 0.9245283018867925,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.9180330589683452,
+              "ci95_lo": 0.7046084504656172,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 53,
+              "operating_threshold": 0.808495712767684,
+              "sensitivity": 0.8113207547169812,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 53,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.9922813036020584,
+          0.9922813036020584,
+          0.9934962835906231,
+          0.9911377930245855,
+          0.9942824471126358
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9401059469125,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 53,
+            "operating_threshold": 0.32443129163702344,
+            "sensitivity": 0.9811320754716981,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.9979538978404887,
+            "ci95_lo": 0.8511027059330962,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 53,
+            "operating_threshold": 0.5882000558374496,
+            "sensitivity": 0.9245283018867925,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.9180330589683452,
+            "ci95_lo": 0.7046084504656172,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 53,
+            "operating_threshold": 0.808495712767684,
+            "sensitivity": 0.8113207547169812,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "CRC": {
+        "auc_mean": 1.0,
+        "auc_std": 0.0,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 1.0,
+              "operating_threshold": 0.7483633186031182,
+              "sensitivity": 1.0,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 1.0,
+              "operating_threshold": 0.7483633186031182,
+              "sensitivity": 1.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 1.0,
+              "operating_threshold": 0.7483633186031182,
+              "sensitivity": 1.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 1.0,
+            "ci_hi": 1.0,
+            "ci_lo": 1.0,
+            "se": 0.0
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9637043706566657,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.7483633186031182,
+              "sensitivity": 1.0,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9637043706566657,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.7483633186031182,
+              "sensitivity": 1.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9637043706566657,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.7483633186031182,
+              "sensitivity": 1.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 27,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9637043706566657,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.7483633186031182,
+            "sensitivity": 1.0,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9637043706566657,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.7483633186031182,
+            "sensitivity": 1.0,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9637043706566657,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.7483633186031182,
+            "sensitivity": 1.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "HCC_J": {
+        "auc_mean": 0.9213823629553965,
+        "auc_std": 0.008153424336177413,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.9480848265658391,
+              "ci95_lo": 0.8095238095238095,
+              "operating_threshold": 0.21476621817853903,
+              "sensitivity": 0.8876404494382022,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.9375192901234568,
+              "ci95_lo": 0.6383798351299936,
+              "operating_threshold": 0.3019025580214187,
+              "sensitivity": 0.8651685393258427,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.9247610513739545,
+              "ci95_lo": 0.3653125,
+              "operating_threshold": 0.5733226827546951,
+              "sensitivity": 0.7191011235955056,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.9314351378958121,
+            "ci_hi": 0.9754515556746726,
+            "ci_lo": 0.8874187201169517,
+            "se": 0.022457768676392174
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.9541224274627504,
+              "ci95_lo": 0.821158471413654,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 89,
+              "operating_threshold": 0.21476621817853903,
+              "sensitivity": 0.8876404494382022,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.936913299207487,
+              "ci95_lo": 0.7934237794441984,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 89,
+              "operating_threshold": 0.3019025580214187,
+              "sensitivity": 0.8651685393258427,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.8129154590140878,
+              "ci95_lo": 0.6252867881769234,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 89,
+              "operating_threshold": 0.5733226827546951,
+              "sensitivity": 0.7191011235955056,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 89,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.9206247871978209,
+          0.9159856996935648,
+          0.932967313585291,
+          0.9098995573714675,
+          0.927434456928839
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.9541224274627504,
+            "ci95_lo": 0.821158471413654,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 89,
+            "operating_threshold": 0.21476621817853903,
+            "sensitivity": 0.8876404494382022,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.936913299207487,
+            "ci95_lo": 0.7934237794441984,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 89,
+            "operating_threshold": 0.3019025580214187,
+            "sensitivity": 0.8651685393258427,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.8129154590140878,
+            "ci95_lo": 0.6252867881769234,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 89,
+            "operating_threshold": 0.5733226827546951,
+            "sensitivity": 0.7191011235955056,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "LUAD": {
+        "auc_mean": 0.986066359800537,
+        "auc_std": 0.0011234945623020416,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9277064780862581,
+              "operating_threshold": 0.27191599091108803,
+              "sensitivity": 0.9746835443037974,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.9887640449438202,
+              "ci95_lo": 0.7259801606046292,
+              "operating_threshold": 0.6594050722299165,
+              "sensitivity": 0.9367088607594937,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.9746914556962025,
+              "ci95_lo": 0.4166432584269663,
+              "operating_threshold": 0.8619759810306278,
+              "sensitivity": 0.759493670886076,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.9871499808208669,
+            "ci_hi": 0.999539374082333,
+            "ci_lo": 0.9747605875594009,
+            "se": 0.006321235165131603
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9378955796470495,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 79,
+              "operating_threshold": 0.27191599091108803,
+              "sensitivity": 0.9746835443037974,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.9917924042591924,
+              "ci95_lo": 0.881625317259795,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 79,
+              "operating_threshold": 0.6594050722299165,
+              "sensitivity": 0.9367088607594937,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.8543620200169746,
+              "ci95_lo": 0.6646253217551774,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 79,
+              "operating_threshold": 0.8619759810306278,
+              "sensitivity": 0.759493670886076,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 79,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.987197928653625,
+          0.9868143459915611,
+          0.986814345991561,
+          0.9842731108553895,
+          0.9852320675105485
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9378955796470495,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 79,
+            "operating_threshold": 0.27191599091108803,
+            "sensitivity": 0.9746835443037974,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.9917924042591924,
+            "ci95_lo": 0.881625317259795,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 79,
+            "operating_threshold": 0.6594050722299165,
+            "sensitivity": 0.9367088607594937,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.8543620200169746,
+            "ci95_lo": 0.6646253217551774,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 79,
+            "operating_threshold": 0.8619759810306278,
+            "sensitivity": 0.759493670886076,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "OTHER_C": {
+        "auc_mean": 0.9886644219977553,
+        "auc_std": 0.008547168240541778,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.875,
+              "operating_threshold": 0.16737211534441682,
+              "sensitivity": 0.9629629629629629,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.8398333333333333,
+              "operating_threshold": 0.16737211534441682,
+              "sensitivity": 0.9629629629629629,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.8,
+              "operating_threshold": 0.3930104162384479,
+              "sensitivity": 0.9259259259259259,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.9959315375982043,
+            "ci_hi": 1.0,
+            "ci_lo": 0.9892868571641196,
+            "se": 0.0033902053744339702
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.8830618314151802,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.16737211534441682,
+              "sensitivity": 0.9629629629629629,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.8830618314151802,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.16737211534441682,
+              "sensitivity": 0.9629629629629629,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.8208275744319637,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.3930104162384479,
+              "sensitivity": 0.9259259259259259,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 27,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.997334455667789,
+          0.98989898989899,
+          0.9980359147025815,
+          0.9762906846240178,
+          0.9817620650953983
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.8830618314151802,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.16737211534441682,
+            "sensitivity": 0.9629629629629629,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.8830618314151802,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.16737211534441682,
+            "sensitivity": 0.9629629629629629,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.8208275744319637,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.3930104162384479,
+            "sensitivity": 0.9259259259259259,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "OV": {
+        "auc_mean": 0.9991612554112553,
+        "auc_std": 0.0008658008658008567,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 1.0,
+              "operating_threshold": 0.41990203440023566,
+              "sensitivity": 1.0,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 1.0,
+              "operating_threshold": 0.41990203440023566,
+              "sensitivity": 1.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9564723320158103,
+              "operating_threshold": 0.41990203440023566,
+              "sensitivity": 1.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.9998647186147186,
+            "ci_hi": 1.0,
+            "ci_lo": 0.999489744636269,
+            "se": 0.000191316769801555
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9650006431332133,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 28,
+              "operating_threshold": 0.41990203440023566,
+              "sensitivity": 1.0,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9650006431332133,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 28,
+              "operating_threshold": 0.41990203440023566,
+              "sensitivity": 1.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 1.0,
+              "ci95_lo": 0.9650006431332133,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 28,
+              "operating_threshold": 0.41990203440023566,
+              "sensitivity": 1.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 28,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.9998647186147186,
+          0.997564935064935,
+          0.998917748917749,
+          0.9997294372294372,
+          0.9997294372294372
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9650006431332133,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 28,
+            "operating_threshold": 0.41990203440023566,
+            "sensitivity": 1.0,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9650006431332133,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 28,
+            "operating_threshold": 0.41990203440023566,
+            "sensitivity": 1.0,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 1.0,
+            "ci95_lo": 0.9650006431332133,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 28,
+            "operating_threshold": 0.41990203440023566,
+            "sensitivity": 1.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "PAAD": {
+        "auc_mean": 0.9609090909090909,
+        "auc_std": 0.011239317162558571,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.9615566037735849,
+              "ci95_lo": 0.7999324324324325,
+              "operating_threshold": 0.243595540204242,
+              "sensitivity": 0.8833333333333333,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.9464520676691729,
+              "ci95_lo": 0.7068711967545639,
+              "operating_threshold": 0.41426854851873446,
+              "sensitivity": 0.85,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.9215686274509803,
+              "ci95_lo": 0.2741095430107527,
+              "operating_threshold": 0.8552276747943461,
+              "sensitivity": 0.7333333333333333,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.9698232323232323,
+            "ci_hi": 0.9903722663178987,
+            "ci_lo": 0.949274198328566,
+            "se": 0.010484393670880948
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.9660984164580527,
+              "ci95_lo": 0.8005682502086139,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 60,
+              "operating_threshold": 0.243595540204242,
+              "sensitivity": 0.8833333333333333,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.941681251713793,
+              "ci95_lo": 0.7583187482862069,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 60,
+              "operating_threshold": 0.41426854851873446,
+              "sensitivity": 0.85,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.846071576281273,
+              "ci95_lo": 0.6205950903853935,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 60,
+              "operating_threshold": 0.8552276747943461,
+              "sensitivity": 0.7333333333333333,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 60,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.9727272727272727,
+          0.9652777777777777,
+          0.9688762626262626,
+          0.9411616161616161,
+          0.9565025252525252
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.9660984164580527,
+            "ci95_lo": 0.8005682502086139,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 60,
+            "operating_threshold": 0.243595540204242,
+            "sensitivity": 0.8833333333333333,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.941681251713793,
+            "ci95_lo": 0.7583187482862069,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 60,
+            "operating_threshold": 0.41426854851873446,
+            "sensitivity": 0.85,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.846071576281273,
+            "ci95_lo": 0.6205950903853935,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 60,
+            "operating_threshold": 0.8552276747943461,
+            "sensitivity": 0.7333333333333333,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      }
+    },
+    "motif4_permuted": {
+      "BRCA": {
+        "auc_mean": 0.4320182961692396,
+        "auc_std": 0.025548306245971285,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.0980882352941176,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.4619757780597615,
+              "sensitivity": 0.03773584905660377,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.07547169811320754,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.6149542756329155,
+              "sensitivity": 0.018867924528301886,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.043478260869565216,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.9995972698484981,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.4160234419668382,
+            "ci_hi": 0.5045631859471987,
+            "ci_lo": 0.3274836979864777,
+            "se": 0.045174168851443576
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.07876197761580189,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 53,
+              "operating_threshold": 0.4619757780597615,
+              "sensitivity": 0.03773584905660377,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.03735815079754767,
+              "ci95_lo": 0.0003776982590560987,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 53,
+              "operating_threshold": 0.6149542756329155,
+              "sensitivity": 0.018867924528301886,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 53,
+              "operating_threshold": 0.9995972698484981,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 53,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.4643367638650657,
+          0.3991566609491138,
+          0.4200971983990852,
+          0.4168096054888508,
+          0.4596912521440823
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.07876197761580189,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 53,
+            "operating_threshold": 0.4619757780597615,
+            "sensitivity": 0.03773584905660377,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.03735815079754767,
+            "ci95_lo": 0.0003776982590560987,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 53,
+            "operating_threshold": 0.6149542756329155,
+            "sensitivity": 0.018867924528301886,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 53,
+            "operating_threshold": 0.9995972698484981,
+            "sensitivity": 0.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "CRC": {
+        "auc_mean": 0.43094837261503927,
+        "auc_std": 0.04295398818757043,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.8732855237092154,
+              "sensitivity": 0.0,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.8732855237092154,
+              "sensitivity": 0.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.8732855237092154,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.4144219977553311,
+            "ci_hi": 0.5108413869086521,
+            "ci_lo": 0.31800260860201013,
+            "se": 0.04919446985447939
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.8732855237092154,
+              "sensitivity": 0.0,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.8732855237092154,
+              "sensitivity": 0.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.8732855237092154,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 27,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.47629068462401797,
+          0.45258136924803594,
+          0.38608305274971944,
+          0.37275533108866443,
+          0.46703142536475867
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.8732855237092154,
+            "sensitivity": 0.0,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.8732855237092154,
+            "sensitivity": 0.0,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.8732855237092154,
+            "sensitivity": 0.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "HCC_J": {
+        "auc_mean": 0.6268471229145387,
+        "auc_std": 0.015236816725607678,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.34446428571428567,
+              "ci95_lo": 0.09522556390977444,
+              "operating_threshold": 0.5326918813667515,
+              "sensitivity": 0.1797752808988764,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.20883458646616537,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.8496774322530367,
+              "sensitivity": 0.02247191011235955,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.16250726744186048,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.8496774322530367,
+              "sensitivity": 0.02247191011235955,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.6624106230847805,
+            "ci_hi": 0.7351316823879509,
+            "ci_lo": 0.5896895637816101,
+            "se": 0.03710326305829334
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.2582343832120048,
+              "ci95_lo": 0.10131617858574798,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 89,
+              "operating_threshold": 0.5326918813667515,
+              "sensitivity": 0.1797752808988764,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.046981158731208485,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 89,
+              "operating_threshold": 0.8496774322530367,
+              "sensitivity": 0.02247191011235955,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.046981158731208485,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 89,
+              "operating_threshold": 0.8496774322530367,
+              "sensitivity": 0.02247191011235955,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 89,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.6368743615934628,
+          0.6112955396663262,
+          0.6118913857677903,
+          0.6232124616956077,
+          0.6509618658495062
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.2582343832120048,
+            "ci95_lo": 0.10131617858574798,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 89,
+            "operating_threshold": 0.5326918813667515,
+            "sensitivity": 0.1797752808988764,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.046981158731208485,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 89,
+            "operating_threshold": 0.8496774322530367,
+            "sensitivity": 0.02247191011235955,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.046981158731208485,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 89,
+            "operating_threshold": 0.8496774322530367,
+            "sensitivity": 0.02247191011235955,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "LUAD": {
+        "auc_mean": 0.5191599539700805,
+        "auc_std": 0.009282413126761684,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.13889767932489452,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.5519517402484284,
+              "sensitivity": 0.06329113924050633,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.05884103641456581,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.9364005639964337,
+              "sensitivity": 0.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.9364005639964337,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.516637897967012,
+            "ci_hi": 0.5909284660937888,
+            "ci_lo": 0.4423473298402352,
+            "se": 0.03790404758085929
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.11318801805532004,
+              "ci95_lo": 0.013394260425692625,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 79,
+              "operating_threshold": 0.5519517402484284,
+              "sensitivity": 0.06329113924050633,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 79,
+              "operating_threshold": 0.9364005639964337,
+              "sensitivity": 0.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 79,
+              "operating_threshold": 0.9364005639964337,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 79,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.5023973916378979,
+          0.523590333716916,
+          0.5169735327963176,
+          0.5232546988876102,
+          0.529583812811661
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.11318801805532004,
+            "ci95_lo": 0.013394260425692625,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 79,
+            "operating_threshold": 0.5519517402484284,
+            "sensitivity": 0.06329113924050633,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 79,
+            "operating_threshold": 0.9364005639964337,
+            "sensitivity": 0.0,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 79,
+            "operating_threshold": 0.9364005639964337,
+            "sensitivity": 0.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "OTHER_C": {
+        "auc_mean": 0.5882996632996633,
+        "auc_std": 0.026675608179831698,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.13043478260869565,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.5589682491621946,
+              "sensitivity": 0.037037037037037035,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.11773618538324412,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.5589682491621946,
+              "sensitivity": 0.037037037037037035,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.10526315789473684,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.9999999999999959,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.5819304152637486,
+            "ci_hi": 0.6759953205242764,
+            "ci_lo": 0.48786551000322076,
+            "se": 0.047993180488263947
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.07333266638037136,
+              "ci95_lo": 0.0007414076937027059,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.5589682491621946,
+              "sensitivity": 0.037037037037037035,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.07333266638037136,
+              "ci95_lo": 0.0007414076937027059,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.5589682491621946,
+              "sensitivity": 0.037037037037037035,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 27,
+              "operating_threshold": 0.9999999999999959,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 27,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.5377384960718294,
+          0.587962962962963,
+          0.595679012345679,
+          0.6101290684624019,
+          0.6099887766554433
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.07333266638037136,
+            "ci95_lo": 0.0007414076937027059,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.5589682491621946,
+            "sensitivity": 0.037037037037037035,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.07333266638037136,
+            "ci95_lo": 0.0007414076937027059,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.5589682491621946,
+            "sensitivity": 0.037037037037037035,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 27,
+            "operating_threshold": 0.9999999999999959,
+            "sensitivity": 0.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "OV": {
+        "auc_mean": 0.6667207792207793,
+        "auc_std": 0.011111074508944413,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.14285714285714285,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.5393935262772087,
+              "sensitivity": 0.03571428571428571,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.07142857142857142,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.9273404718408494,
+              "sensitivity": 0.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.9273404718408494,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.673430735930736,
+            "ci_hi": 0.7640328396819682,
+            "ci_lo": 0.5828286321795038,
+            "se": 0.04622641255956234
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.0707136425810724,
+              "ci95_lo": 0.0007149288474990259,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 28,
+              "operating_threshold": 0.5393935262772087,
+              "sensitivity": 0.03571428571428571,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 28,
+              "operating_threshold": 0.9273404718408494,
+              "sensitivity": 0.0,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 28,
+              "operating_threshold": 0.9273404718408494,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 28,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.6705898268398269,
+          0.6693722943722944,
+          0.6815476190476191,
+          0.64745670995671,
+          0.6646374458874459
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.0707136425810724,
+            "ci95_lo": 0.0007149288474990259,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 28,
+            "operating_threshold": 0.5393935262772087,
+            "sensitivity": 0.03571428571428571,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 28,
+            "operating_threshold": 0.9273404718408494,
+            "sensitivity": 0.0,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 28,
+            "operating_threshold": 0.9273404718408494,
+            "sensitivity": 0.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      },
+      "PAAD": {
+        "auc_mean": 0.5232070707070707,
+        "auc_std": 0.009300131706058017,
+        "bootstrap_ci": {
+          "method": "percentile",
+          "n_bootstrap": 1000,
+          "per_specificity": [
+            {
+              "ci95_hi": 0.12073363828289933,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.47127954277155704,
+              "sensitivity": 0.03333333333333333,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.0535957792207792,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.595921502824755,
+              "sensitivity": 0.016666666666666666,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.035136452241715355,
+              "ci95_lo": 0.0,
+              "operating_threshold": 0.9999228895514986,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ],
+          "seed": 2026
+        },
+        "delong_ci": {
+          "auc": {
+            "auc": 0.522979797979798,
+            "ci_hi": 0.6015924288398827,
+            "ci_lo": 0.44436716711971325,
+            "se": 0.04010922214906556
+          },
+          "per_specificity": [
+            {
+              "ci95_hi": 0.06960665554099285,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 60,
+              "operating_threshold": 0.47127954277155704,
+              "sensitivity": 0.03333333333333333,
+              "specificity": 0.95
+            },
+            {
+              "ci95_hi": 0.03299969987116712,
+              "ci95_lo": 0.0003336334621662114,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 60,
+              "operating_threshold": 0.595921502824755,
+              "sensitivity": 0.016666666666666666,
+              "specificity": 0.98
+            },
+            {
+              "ci95_hi": 0.0,
+              "ci95_lo": 0.0,
+              "ci_unreliable": false,
+              "n_neg": 264,
+              "n_pos": 60,
+              "operating_threshold": 0.9999228895514986,
+              "sensitivity": 0.0,
+              "specificity": 0.99
+            }
+          ]
+        },
+        "n_cancer": 60,
+        "n_healthy": 264,
+        "per_seed_auc": [
+          0.520959595959596,
+          0.5102272727272728,
+          0.5343434343434343,
+          0.5172979797979798,
+          0.5332070707070707
+        ],
+        "per_specificity": [
+          {
+            "ci95_hi": 0.06960665554099285,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 60,
+            "operating_threshold": 0.47127954277155704,
+            "sensitivity": 0.03333333333333333,
+            "specificity": 0.95
+          },
+          {
+            "ci95_hi": 0.03299969987116712,
+            "ci95_lo": 0.0003336334621662114,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 60,
+            "operating_threshold": 0.595921502824755,
+            "sensitivity": 0.016666666666666666,
+            "specificity": 0.98
+          },
+          {
+            "ci95_hi": 0.0,
+            "ci95_lo": 0.0,
+            "ci_unreliable": false,
+            "n_neg": 264,
+            "n_pos": 60,
+            "operating_threshold": 0.9999228895514986,
+            "sensitivity": 0.0,
+            "specificity": 0.99
+          }
+        ],
+        "primary_ci": "delong",
+        "skipped": false
+      }
+    }
+  },
+  "question": "Does the 6-mer end profile transfer to an unseen study and to an unseen cancer type, or does it only fit the training cohort?",
+  "representations": {
+    "base": "the GC-corrected 5-channel profile",
+    "motif4": "the motif4 end profile, alone",
+    "motif4_label_null": "the shared permuted-label null",
+    "motif4_permuted": "the family's own values permuted among the samples"
+  },
+  "schema_version": "1.0",
+  "wall_seconds": 159.8,
+  "within_study_cross_type": [
+    {
+      "BRCA": {
+        "auc": 0.9862,
+        "ci_hi": 1.0,
+        "ci_lo": 0.9688,
+        "n_neg": 232,
+        "n_pos": 53,
+        "n_train": 453
+      },
+      "CRC": {
+        "auc": 0.8922,
+        "ci_hi": 0.9791,
+        "ci_lo": 0.8053,
+        "n_neg": 232,
+        "n_pos": 27,
+        "n_train": 479
+      },
+      "LUAD": {
+        "auc": 0.9869,
+        "ci_hi": 1.0,
+        "ci_lo": 0.9699,
+        "n_neg": 232,
+        "n_pos": 79,
+        "n_train": 427
+      },
+      "OTHER_C": {
+        "auc": 0.9563,
+        "ci_hi": 1.0,
+        "ci_lo": 0.9096,
+        "n_neg": 232,
+        "n_pos": 27,
+        "n_train": 479
+      },
+      "OV": {
+        "auc": 1.0,
+        "ci_hi": 1.0,
+        "ci_lo": 1.0,
+        "n_neg": 232,
+        "n_pos": 28,
+        "n_train": 478
+      },
+      "PAAD": {
+        "auc": 0.857,
+        "ci_hi": 0.9299,
+        "ci_lo": 0.784,
+        "n_neg": 232,
+        "n_pos": 60,
+        "n_train": 446
+      },
+      "representation": "base"
+    },
+    {
+      "HCC_J": {
+        "reason": "training set is single-class (this study has fewer than two cancer types)",
+        "skipped": true
+      },
+      "representation": "base"
+    },
+    {
+      "BRCA": {
+        "auc": 0.9947,
+        "ci_hi": 1.0,
+        "ci_lo": 0.9883,
+        "n_neg": 232,
+        "n_pos": 53,
+        "n_train": 453
+      },
+      "CRC": {
+        "auc": 0.9968,
+        "ci_hi": 1.0,
+        "ci_lo": 0.9928,
+        "n_neg": 232,
+        "n_pos": 27,
+        "n_train": 479
+      },
+      "LUAD": {
+        "auc": 0.9807,
+        "ci_hi": 0.9929,
+        "ci_lo": 0.9685,
+        "n_neg": 232,
+        "n_pos": 79,
+        "n_train": 427
+      },
+      "OTHER_C": {
+        "auc": 0.8962,
+        "ci_hi": 0.997,
+        "ci_lo": 0.7955,
+        "n_neg": 232,
+        "n_pos": 27,
+        "n_train": 479
+      },
+      "OV": {
+        "auc": 0.9775,
+        "ci_hi": 1.0,
+        "ci_lo": 0.953,
+        "n_neg": 232,
+        "n_pos": 28,
+        "n_train": 478
+      },
+      "PAAD": {
+        "auc": 0.8836,
+        "ci_hi": 0.9421,
+        "ci_lo": 0.8252,
+        "n_neg": 232,
+        "n_pos": 60,
+        "n_train": 446
+      },
+      "representation": "motif4"
+    },
+    {
+      "HCC_J": {
+        "reason": "training set is single-class (this study has fewer than two cancer types)",
+        "skipped": true
+      },
+      "representation": "motif4"
+    },
+    {
+      "BRCA": {
+        "auc": 0.6011,
+        "ci_hi": 0.6888,
+        "ci_lo": 0.5134,
+        "n_neg": 232,
+        "n_pos": 53,
+        "n_train": 453
+      },
+      "CRC": {
+        "auc": 0.5904,
+        "ci_hi": 0.7211,
+        "ci_lo": 0.4596,
+        "n_neg": 232,
+        "n_pos": 27,
+        "n_train": 479
+      },
+      "LUAD": {
+        "auc": 0.5733,
+        "ci_hi": 0.6465,
+        "ci_lo": 0.5,
+        "n_neg": 232,
+        "n_pos": 79,
+        "n_train": 427
+      },
+      "OTHER_C": {
+        "auc": 0.5693,
+        "ci_hi": 0.7106,
+        "ci_lo": 0.428,
+        "n_neg": 232,
+        "n_pos": 27,
+        "n_train": 479
+      },
+      "OV": {
+        "auc": 0.6676,
+        "ci_hi": 0.7765,
+        "ci_lo": 0.5588,
+        "n_neg": 232,
+        "n_pos": 28,
+        "n_train": 478
+      },
+      "PAAD": {
+        "auc": 0.6635,
+        "ci_hi": 0.7484,
+        "ci_lo": 0.5786,
+        "n_neg": 232,
+        "n_pos": 60,
+        "n_train": 446
+      },
+      "representation": "motif4_permuted"
+    },
+    {
+      "HCC_J": {
+        "reason": "training set is single-class (this study has fewer than two cancer types)",
+        "skipped": true
+      },
+      "representation": "motif4_permuted"
+    },
+    {
+      "BRCA": {
+        "auc": 0.5815,
+        "ci_hi": 0.6667,
+        "ci_lo": 0.4963,
+        "n_neg": 206,
+        "n_pos": 53,
+        "n_train": 427
+      },
+      "CRC": {
+        "auc": 0.6845,
+        "ci_hi": 0.7813,
+        "ci_lo": 0.5876,
+        "n_neg": 206,
+        "n_pos": 27,
+        "n_train": 453
+      },
+      "LUAD": {
+        "auc": 0.6433,
+        "ci_hi": 0.7158,
+        "ci_lo": 0.5708,
+        "n_neg": 206,
+        "n_pos": 79,
+        "n_train": 401
+      },
+      "OTHER_C": {
+        "auc": 0.487,
+        "ci_hi": 0.629,
+        "ci_lo": 0.3449,
+        "n_neg": 206,
+        "n_pos": 27,
+        "n_train": 453
+      },
+      "OV": {
+        "auc": 0.6462,
+        "ci_hi": 0.7453,
+        "ci_lo": 0.547,
+        "n_neg": 206,
+        "n_pos": 28,
+        "n_train": 452
+      },
+      "PAAD": {
+        "auc": 0.4156,
+        "ci_hi": 0.4912,
+        "ci_lo": 0.34,
+        "n_neg": 206,
+        "n_pos": 60,
+        "n_train": 420
+      },
+      "representation": "motif4_label_null"
+    },
+    {
+      "HCC_J": {
+        "reason": "training set is single-class (this study has fewer than two cancer types)",
+        "skipped": true
+      },
+      "representation": "motif4_label_null"
+    }
+  ]
+}
