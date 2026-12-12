@@ -440,7 +440,7 @@ v2.2.0 之后的生物医学评审关闭了 9 类问题；`test/test_biomedical_
 env -u PYTHONPATH ./.venv/bin/python -m pytest \
     test/ src/foundation/test_integration.py \
     -m "not slow" --tb=line -q
-# → 934 passed, 19 skipped, 13 deselected (slow real-data smoke)
+# → 936 passed, 19 skipped, 13 deselected (slow real-data smoke)
 #   没有 torch 时（即只装 runtime + dev），深度学习模块会被跳过：
 #   688 passed, 54 skipped, 2 deselected。
 
@@ -469,7 +469,7 @@ env -u PYTHONPATH ./.venv/bin/python scripts/foundation_real_smoke.py \
 | `test/test_ultrasensitive/` | 8 | ✅ 全部通过 |
 | `test/test_methylation/` | 6 | ✅ 全部通过 |
 | 完整 `src/` 发现 | 收集 228 | ✅ 跑 217，11 个按 slow 排除 |
-| **合并快速路径门禁** | **收集 966** | **934 通过 + 19 跳过 + 13 排除** |
+| **合并快速路径门禁** | **收集 968** | **936 通过 + 19 跳过 + 13 排除** |
 
 那 13 个被排除的测试是慢速的真实数据基础模型冒烟和按研究 harmonization 检查；它们在专门的 GitHub Actions 工作流（`foundation-real-smoke`、`validate.yml`）里用真实数据集运行。
 
