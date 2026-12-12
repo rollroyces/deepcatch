@@ -103,6 +103,10 @@ _AI_ARM_NUMBERS = {
         ("0.5460", "0.5781"),
     "results/fragment_family_transfer_motif4.json":
         ("0.5776", "0.5857"),
+    "results/fragment_motif_attribution.json":
+        ("0.514547",),
+    "results/fragment_signal_mechanism.json":
+        ("0.4697", "0.9999"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")

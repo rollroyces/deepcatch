@@ -1,0 +1,93 @@
+{
+  "arms": {
+    "base": {
+      "mean_auc": 0.9683,
+      "per_seed_auc": [
+        0.9684,
+        0.9719,
+        0.9698,
+        0.9635,
+        0.9678
+      ]
+    },
+    "family": {
+      "mean_auc": 0.9917,
+      "per_seed_auc": [
+        0.9928,
+        0.9891,
+        0.9924,
+        0.9917,
+        0.9926
+      ]
+    },
+    "legacy_base": {
+      "mean_auc": 0.977
+    }
+  },
+  "config": {
+    "family": "motif6",
+    "gc_reference": "/tmp/hg38_100kb_gc_exact.npy",
+    "gc_reference_bins": 30894,
+    "gc_reference_distinct_values": 14150,
+    "n_samples": 627,
+    "pca_n": 200,
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ]
+  },
+  "gc_axis": {
+    "coordinate_auc_as_a_score": 0.4697,
+    "corr_with_corrected_base_score": -0.1116,
+    "corr_with_family_score": -0.0559,
+    "corr_with_legacy_base_score": -0.0777
+  },
+  "generated_at": "2026-12-12T20:47:07+0800",
+  "per_study": {
+    "cristiano": {
+      "base": 0.9697,
+      "family": 0.9863,
+      "family_minus_base": 0.0166,
+      "legacy_base": 0.9704
+    },
+    "jiang": {
+      "base": 0.9656,
+      "family": 0.9999,
+      "family_minus_base": 0.0343,
+      "legacy_base": 0.9789
+    },
+    "pooled": {
+      "base": 0.9683,
+      "family": 0.9917,
+      "family_minus_base": 0.0234,
+      "legacy_base": 0.977
+    }
+  },
+  "question": "What is the end-motif family's in-domain signal, and how much of it sits in the cohort's confounded subset?",
+  "read_length": {
+    "groups": {
+      "100": {
+        "base_auc_within": 0.974,
+        "family_auc_within": 0.9929,
+        "n_cancer": 274,
+        "n_control": 232,
+        "n_samples": 506
+      },
+      "75": {
+        "base_auc_within": 0.9558,
+        "family_auc_within": 1.0,
+        "n_cancer": 89,
+        "n_control": 32,
+        "n_samples": 121
+      }
+    },
+    "instruments": [
+      "HiSeq 2000"
+    ]
+  },
+  "schema_version": "1.0",
+  "wall_seconds": 276.3
+}
