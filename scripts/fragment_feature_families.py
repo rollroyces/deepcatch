@@ -492,6 +492,21 @@ def _true_confound(X: np.ndarray, y: np.ndarray, st: np.ndarray,
     return out
 
 
+def load_family(out_dir: Path, sample: str, family: str
+                ) -> Optional[np.ndarray]:
+    """One family's vector for one sample, or None if it is not there.
+
+    The family is matched by its suffix rather than by "the file name
+    without the sample's prefix": two samples of this cohort carry a dot
+    in their name (CGPLLU14_D0.33, CGPLLU86_D0.5), and the prefix rule
+    reads one sample's files as another's.
+    """
+    path = out_dir / f"{sample}.{family}.npy"
+    if not path.is_file():
+        return None
+    return np.load(path).astype(np.float64)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
@@ -631,12 +646,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # without the sample's prefix": two samples of this cohort carry
         # a dot in their name (CGPLLU14_D0.33, CGPLLU86_D0.5), and the
         # prefix rule reads one sample's files as another's.
-        for family_path in sorted(out_dir.glob(f"{sample}.*.npy")):
-            stem = family_path.name[: -len(".npy")]
-            for family in FAMILY_NAMES:
-                if stem.endswith("." + family):
-                    block[family] = np.load(family_path).astype(np.float64)
-                    break
+        for family in FAMILY_NAMES:
+            vector = load_family(out_dir, sample, family)
+            if vector is not None:
+                block[family] = vector
         families[sample] = block
 
     # The rows of the base matrix and the rows of the family matrix
