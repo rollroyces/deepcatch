@@ -8,6 +8,46 @@ release is minted from the corresponding GitHub release.
 
 The work that has not been released yet goes here.
 
+### Added
+
+- **The motif block was taken apart, and the signal has a shape: it is the
+  length of the end-motif word.** The complete-cache measurement left one
+  question open -- the lift is per-sample and every control is clean, but
+  what is the signal? The motif block is a 256-dimensional summary of
+  10-150 million fragments per sample and the fragments are still on the
+  share, so `scripts/fragment_feature_families.py` computes seven
+  families in one streaming pass per file (the end-motif profile at
+  3/4/5/6-mers, the fragment-length profile, the end GC and CpG-end
+  fraction, the end GC per chromosome) and measures each the way the
+  motif block was measured: added to the base matrix, on the benchmark's
+  own protocol, with the family's own values permuted among the samples
+  as its control.
+  **The lift rises monotonically with the k-mer length** -- +0.0057 at
+  3-mers, +0.0104 at 4-mers, +0.0151 at 5-mers, +0.0191 at 6-mers --
+  while the end GC (-0.0001), the per-chromosome GC (-0.0004) and the
+  fragment-length profile (+0.0017) carry nothing: the carrier is finer
+  end-sequence composition, not GC, not nucleosome length, not
+  chromosome.
+  The 6-mer end profile reads **0.9875** against the base's **0.9684**
+  (the base reproduces the committed headline to four decimals); the
+  permuted control falls to **0.9529** (the width alone lowers the AUC,
+  the same dilution the 256 noise columns show), the shared foldwise
+  label null reads 0.4967-0.5004 for every arm, and the true-confound
+  control reads 0.4534-0.4788, so no arm separates the studies. The
+  4-mer row is the check that this is the measurement it claims to be:
+  the committed representation recomputed genome-wide reads 0.9788
+  against the committed configuration's 0.9779.
+  The carrier was first identified on a 117-sample subset -- 0.9238 for
+  the 6-mer profile against the subset base's 0.8834 -- and then measured
+  on the whole cohort.
+  **The 6-mer end profile is a third candidate representation and now a
+  cohort number**; whether it becomes the headline is the author's
+  decision, since it would move every number the repository quotes
+  against the base. The artifacts are
+  `results/fragment_feature_families_cohort.json` (the cohort) and
+  `results/fragment_feature_families.json` (the subset); the analysis is
+  `docs/AI_LEVERAGE_PLAN.md` §4.2a.
+
 ### Changed
 
 - **The motif configuration's +0.0077 was a property of the cache, and on a

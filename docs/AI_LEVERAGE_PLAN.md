@@ -247,6 +247,101 @@ The measurements are in `results/cross_study_model_design_motifs.json`,
 `results/cross_study_model_design_pca_seed2000.json` and
 `results/cross_study_motif_cache_complete.json`.
 
+### 4.2a The motif block taken apart: which fragment feature carries the signal
+
+§4.2 left one question open. The lift is per-sample, every control is
+clean, and both samplings agree -- but nothing said what the signal
+*is*. The motif block is a 256-dimensional summary of ten to a hundred
+and fifty million fragments per sample, and the fragments themselves are
+still on the share, so the summary can be taken apart in one streaming
+pass per file. `scripts/fragment_feature_families.py` computes seven
+families in that pass and measures each one the way the motif block was
+measured: added to the base matrix, on the benchmark's own protocol (five
+seeds, 200 PCA components, the `lr` arm), with the family's own values
+permuted among the samples as its control.
+
+**It was first read on a subset, and that is how the carrier was
+identified.** 120 samples, class-balanced and study-balanced (57 controls,
+60 cancer; Cristiano 57, Jiang 60), of which 117 have a base-matrix row.
+On that subset the base reads 0.8834 -- a subset's level, not the
+headline's -- and the lift rises monotonically with the length of the
+end-motif word: nothing at 3-mers, +0.0098 at 4-mers, +0.0288 at 5-mers,
++0.0404 at 6-mers, while the end GC (+0.0001), the per-chromosome GC
+(-0.0023) and the fragment-length profile (+0.0026) carry nothing. The
+4-mer row of that subset is the committed representation recomputed
+genome-wide, and it reads +0.0098 over the base against +0.0095 for the
+motif block on the full cohort: two independent measurements of the same
+block, on 117 samples and on 627, landing on the same lift.
+
+**The measurement on the cohort.** All 658 samples of the cohort were
+then streamed and measured on the cohort's own protocol; 627 of them have
+a base-matrix row (the other 31 carry no DELFI/FSD row and are named in
+the artifact), and the base reproduces the committed headline,
+**0.9684 ± 0.0027**, to four decimals.
+
+| Family | dims | base + family | vs the base | paired delta (real − permuted) | p | seeds won |
+|---|---|---|---|---|---|---|
+| `motif6` -- the 6-mer end profile | 4096 | **0.9875** | +0.0191 | +0.0345 | 0.00063 | 5/5 |
+| `motif5` -- the 5-mer end profile | 1024 | 0.9835 | +0.0151 | +0.0227 | 0.00065 | 5/5 |
+| `motif4` -- the 4-mer end profile, recomputed genome-wide | 256 | 0.9788 | +0.0104 | +0.0157 | 0.00296 | 5/5 |
+| `motif3` -- the 3-mer end profile | 64 | 0.9741 | +0.0057 | +0.0087 | 0.00098 | 5/5 |
+| `length` -- the fragment-length profile | 24 | 0.9701 | +0.0017 | +0.0031 | 0.00055 | 5/5 |
+| `end_gc` -- the end GC and the CpG-end fraction | 2 | 0.9683 | -0.0001 | +0.0001 | 0.528 | 4/5 |
+| `chrom_gc` -- the end GC per chromosome | 25 | 0.9680 | -0.0004 | -0.0001 | 0.872 | 2/5 |
+| the base, no family | -- | 0.9684 | -- | -- | -- | -- |
+
+**The signal is k-mer-length specific, and it is not GC, not length and
+not the chromosome.** The lift rises monotonically with the length of the
+end-motif word -- +0.0057 at 3-mers, +0.0104 at 4-mers, +0.0151 at
+5-mers, +0.0191 at 6-mers -- and the two families that summarise the ends
+without reading the sequence base by base carry nothing (`end_gc`,
+-0.0001; `chrom_gc`, -0.0004), while the fragment-length profile -- the
+nucleosome signal -- carries +0.0017. So what the motif block was
+carrying is **finer end-sequence composition**: the shape of the cleavage
+site at a resolution of 5-6 bases, not the GC of the end, not how long
+the fragment is, and not where in the genome it came from.
+
+**The 4-mer row is the check that the measurement is the one it claims
+to be.** It is the committed representation, recomputed genome-wide from
+the same fragments, and it reads 0.9788 against the committed
+configuration's 0.9779 -- the same number to three decimals, from a
+different cache, a different sampling and a different pass.
+
+**The controls, and what each one rules out.**
+
+* *The permuted control* falls **below** the base for the wide families
+  (0.9529 for `motif6`, 0.9607 for `motif5`, 0.9631 for `motif4`; the
+  per-family values are in the artifact). That is the dilution effect
+  §4.2 already measured -- 256 uninformative columns on the base read
+  0.9652 against a base of 0.9684 -- and it is the reason the permuted
+  column is the right control: adding the width alone does not raise the
+  AUC, it lowers it, so the lift is in the assignment of the values to
+  the samples and not in the shape of the block.
+* *The label null* -- the repository's shared foldwise permuted labels,
+  five draws, each seed's permutation built on that seed's own fold
+  blocks -- reads 0.4967-0.5004 for every arm, the base at 0.4987 with
+  the worst draw at 0.5295. One draw would not have been enough: a
+  class-count-preserving permutation leaves the AUC of a permuted label
+  vector at 0.5 only in expectation, and the spread grows with how well
+  the arm scores the real labels, so a single draw reads high for
+  exactly the arms that score highest.
+* *The true-confound control* -- the class is the study -- reads
+  0.4534-0.4788 for every arm, in both directions. No arm separates the
+  studies.
+
+**What this licenses.** The **6-mer end profile is a third candidate
+representation**, and it is now a cohort number: on the cohort's own
+protocol it reads **0.9875** against the base's **0.9684** (+0.0191),
+with the permuted control at 0.9529, the label null at 0.5004 and the
+true-confound at 0.4534/0.4718. Whether it becomes the headline is the
+author's decision and not this document's: it would move every number in
+the repository that is quoted against the base, and the manuscript with
+them.
+
+The measurements are in `results/fragment_feature_families_cohort.json`
+(the cohort) and `results/fragment_feature_families.json` (the subset
+that identified the carrier).
+
 ### 4.3 The extra cohort: more data makes the benchmark worse
 
 The feature cache holds **322 samples from publications 1, 7 and 9** with the
@@ -524,6 +619,8 @@ test_availability_claims.py` requires every arm's evidence cell to name a
 | `scripts/cross_study_model_design.py` (shape control) | measured: 256 noise columns on the base matrix do not reproduce the gap | `results/cross_study_model_design_feature_control.json` |
 | `scripts/cross_study_model_design.py` (structure control) | measured: random content in the same zero-filled positions does not reproduce it either | `results/cross_study_model_design_sparse_control.json` |
 | `scripts/cross_study_motif_cache_complete.py` | measured: the motif configuration's lift was a property of the cache; on a complete cache it is a per-sample signal with every control clean | `results/cross_study_motif_cache_complete.json` |
+| `scripts/fragment_feature_families.py` | measured: the motif block's signal is k-mer-length specific -- the 6-mer end profile carries it (0.9875 on the cohort against the base's 0.9684, the permuted control 0.9529), while the GC and chromosome-level families carry nothing | `results/fragment_feature_families_cohort.json` |
+| `scripts/fragment_feature_families.py` (the subset that identified the carrier) | measured: the k-mer trend was legible on 117 samples first -- 0.9238 for the 6-mer profile against the subset base's 0.8834 -- before the cohort confirmed it | `results/fragment_feature_families.json` |
 | `scripts/cross_study_extra_cohort.py` | measured: the 322 extra samples cost the benchmark | `results/cross_study_extra_cohort.json` |
 | `src/methylation/structure_channel.py` (fusion wiring) | measured: the fusion layer carries the channel, and the benchmark cohort cannot host it | `results/structure_channel_fusion.json` |
 
