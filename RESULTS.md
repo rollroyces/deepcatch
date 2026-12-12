@@ -403,6 +403,43 @@ in-domain role of a family), `results/fragment_family_transfer.json` (the
 6-mer's transfer) and `results/fragment_family_transfer_motif4.json` (the
 4-mer's); the analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2b and §4.2c.
 
+### What the signal is, and what the cohort's own structure says
+
+The family does not transfer, so the in-domain lift is not a better
+representation; it is something about this cohort. It was measured
+rather than guessed.
+
+**Spread over the block, not concentrated in a motif.** The 4,096 6-mers
+are scored individually against the class, and the top ten hold a share
+the permuted-label null also produces -- there is no signature motif in
+the block. What there is, is a weak class-correlated difference in every
+6-mer: the mean |correlation| is 0.109767 against the null's 0.032022, and
+the strongest single 6-mer reaches **0.514547** against the null's
+0.192816. And the two studies' strongest 6-mers share nothing
+(Cristiano's AGGCAA against Jiang's AGATAG) -- a signal that points at
+different motifs in different studies is not biology.
+
+**The candidates, each ruled out by a measurement.** The GC axis (the
+per-sample coordinate reads **0.4697** as a score, measured with both the
+per-chromosome reference the repository falls back to and the exact
+per-100kb-bin reference built from the genome; the headline reads 0.9683
+with the exact one against the committed 0.9684, so it does not lean on
+the reference's granularity), the depth and coverage (the number of
+observed 6-mers reads 0.5000), the GC and CpG composition (the groups'
+mean strengths are flat), the study (the true-confound control reads
+0.4534/0.4823) and the read length (the family's separation survives
+inside every read-length group).
+
+**What the cohort's own structure says.** FinaleDB's sample ids show that
+Jiang's controls are a different sample series ("CN") from its cancers
+("HN", "HOTN"), and the family separates those two series perfectly
+(**0.9999** inside Jiang against 0.9863 inside Cristiano), so two thirds
+of its pooled lift (+0.0234 pooled, +0.0166 in Cristiano, +0.0343 in
+Jiang) sits in the study whose class is aligned with its sample series.
+The base does not lean on that subset (0.9683 pooled, 0.9697 and 0.9656
+per study) -- the headline is safe, and the motif block's in-domain lift
+may not be quoted as a representation gain.
+
 ### Negative results (documented honestly)
 
 Three feature engineering attempts at adding biological signal:

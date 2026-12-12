@@ -10,6 +10,44 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The end-motif family's in-domain signal was identified -- and it is not
+  biology.** The 6-mer family reads 0.9917 on the cohort's own protocol
+  against the GC-corrected 5-channel profile's 0.9684, and the pattern
+  repeats for every length of the word, so it looked like a third
+  candidate representation. It is not: the family does not transfer
+  (0.5460 for the 6-mer and 0.5776 for the 4-mer on an unseen study,
+  against their own permuted controls, where the base transfers at
+  0.9361), and the in-domain lift was a fit to the training cohort.
+  **What carries it was measured rather than guessed.** The signal is
+  spread over the 4,096 6-mers, not concentrated in a motif: the top
+  ten hold a share the permuted-label null also produces, the strongest
+  single 6-mer reaches **0.514547** against the null's 0.192816, and the
+  two studies' strongest 6-mers share nothing (Cristiano's AGGCAA against
+  Jiang's AGATAG) -- a signal that points at different motifs in
+  different studies is not biology.
+  The candidates are one by one ruled out: the GC axis (the
+  per-sample coordinate reads **0.4697** as a score, measured with both
+  the per-chromosome reference the repository falls back to and the exact
+  per-100kb-bin reference built from the genome -- and the headline
+  reads 0.9683 with the exact one against the committed 0.9684, so it
+  does not lean on the reference's granularity), the depth and coverage
+  (the number of observed 6-mers reads 0.5000), the GC and CpG
+  composition (the groups' mean strengths are flat), the study (the
+  true-confound control reads 0.4534/0.4823) and the read length (the
+  family's separation survives inside every read-length group).
+  **FinaleDB's sample ids also say something about the cohort**: Jiang's
+  controls are a different sample series ("CN") from its cancers ("HN",
+  "HOTN"), and the family separates those two series perfectly
+  (**0.9999** inside Jiang against 0.9863 inside Cristiano), so two
+  thirds of its pooled lift sits in the study whose class is aligned
+  with its sample series. The base does not lean on that subset
+  (0.9683 pooled, 0.9697 and 0.9656 per study), so the headline is
+  safe -- but the motif block's in-domain lift may not be quoted as a
+  representation gain. The artifacts are
+  `results/fragment_motif_attribution.json` and
+  `results/fragment_signal_mechanism.json`; the analysis is
+  `docs/AI_LEVERAGE_PLAN.md` §4.2d.
+
 - **The in-domain lift of the motif families was a fit to the training
   cohort, not a better representation.** §4.2b measured the 6-mer end
   profile *alone* against the GC-corrected 5-channel profile *alone*:
