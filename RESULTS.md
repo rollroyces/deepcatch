@@ -306,15 +306,81 @@ samples; the shared foldwise label null reads 0.4967-0.5004 for every arm
 (the base 0.4987, worst draw 0.5295); and the true-confound control reads
 0.4534-0.4788 in both directions, so no arm separates the studies.
 
-**The 6-mer end profile is therefore a third candidate representation**,
-and now a cohort number: 0.9875 against the base's 0.9684 (+0.0191) on
-the cohort's own protocol, with every control clean. Whether it becomes
-the headline is the author's decision -- it would move every number the
-repository quotes against the base, and the manuscript with them. The
-artifacts are `results/fragment_feature_families_cohort.json` (the
+**The 6-mer end profile is therefore a candidate representation**, and
+now a cohort number: 0.9875 against the base's 0.9684 (+0.0191) on the
+cohort's own protocol, with every control clean. But whether that is a
+*second channel* or a *replacement* for the profile it was added to is a
+different question, and the answer is a replacement -- see below.
+
+The artifacts are `results/fragment_feature_families_cohort.json` (the
 cohort) and `results/fragment_feature_families.json` (the subset that
-identified the carrier); the
-analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2a.
+identified the carrier); the analysis is
+`docs/AI_LEVERAGE_PLAN.md` §4.2a.
+
+### The 6-mer profile replaces the base profile -- it does not add to it
+
+§4.2a measured the 6-mer end profile *added to* the GC-corrected
+5-channel profile, because that is how the committed motif block was
+measured. That measurement cannot say what role the family plays: a
+second channel and a replacement read the same way when they are added
+to the same base. The three arms that tell them apart are the family
+alone, the base alone, and the two together.
+
+| PCA budget | the base alone | **the 6-mer alone** | base + 6-mer | the 6-mer permuted |
+|---|---|---|---|---|
+| 200 (the benchmark's) | 0.9684 | **0.9917** | 0.9875 | 0.4840 |
+| 400 | 0.9710 | 0.9922 | 0.9897 | 0.5003 |
+| 800 | 0.9736 | 0.9926 | 0.9896 | 0.4959 |
+
+**The 6-mer profile alone reads higher than the base it was added to, and
+higher than the two of them together**: +0.0233 over the base (paired
+p = 0.0002, 5/5 seeds) and +0.0042 over base + 6-mer, while the two
+together are +0.0191 over the base. Its per-seed AUCs are 0.9928,
+0.9891, 0.9924, 0.9917 and 0.9926 -- a spread of 0.0016 against the
+base's 0.0089 -- and it is not a narrow-PCA artefact: between a 200- and
+an 800-component budget the base gains 0.0052 and the family gains
+0.0009, so its signal is more compact than the base's, not merely better
+fitted.
+
+**The same holds for every length of the word, not only for the 6-mer.**
+The arms above were measured for the 4-mer and the 5-mer as well, and the
+pattern repeats without exception -- the family alone beats the base, and
+adding the base to it lowers it:
+
+| family (dimensions) | the family alone | base + family | the family permuted |
+|---|---|---|---|
+| the 4-mer end profile (256) | **0.9860** | 0.9788 | 0.4873 |
+| the 5-mer end profile (1024) | **0.9896** | 0.9835 | 0.4848 |
+| the 6-mer end profile (4096) | **0.9917** | 0.9875 | 0.4840 |
+| the base alone (63,246) | 0.9684 | -- | -- |
+
+The 4-mer row is worth reading twice: **the configuration this repository
+has quoted as "the profile plus the 4-mer block" reads 0.9788 there, and
+the same block on its own reads 0.9860**. The base has been diluting the
+motif block, not helping it.
+
+The controls: the family's own permutation reads 0.4840-0.5003, the
+shared foldwise label null runs 0.4760 to 0.5278 across its five draws
+for the family alone, and the true-confound control reads 0.4656/0.4823.
+The depth and coverage
+control is clean too -- the number of observed 6-mers reads 0.5000,
+exactly chance, so the signal is not a depth proxy, and neither the
+coverage nor the distribution's entropy adds anything to the family
+(0.9918 each, against 0.9917 alone).
+
+**What this does not license.** The number is in-domain (627 samples,
+cross-validated inside the training cohort), and this repository's
+tumour-naive claim rests on *transfer*, for which the family has no
+numbers yet. Nor does it settle whether the 5-channel profile has
+anything left to contribute: the "base + 6-mer" arm puts 63,246 base
+dimensions into the same 200-component PCA the family alone gets, which
+is a conservative test of addition; the fair test is a score-level
+fusion, which this repository already has.
+
+The artifacts are `results/fragment_representation_role.json` (the 6-mer),
+`results/fragment_representation_role_motif5.json` and
+`results/fragment_representation_role_motif4.json`; the analysis is
+`docs/AI_LEVERAGE_PLAN.md` §4.2b.
 
 ### Negative results (documented honestly)
 

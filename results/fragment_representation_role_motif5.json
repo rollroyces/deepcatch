@@ -1,0 +1,694 @@
+{
+  "arms": [
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5295,
+        "mean_auc": 0.4987,
+        "per_draw_mean_auc": [
+          0.4975,
+          0.4875,
+          0.4837,
+          0.4951,
+          0.5295
+        ],
+        "std_auc": 0.0162
+      },
+      "mean_auc": 0.9684,
+      "n_features": 63246,
+      "name": "base",
+      "note": "",
+      "pca_budget": 200,
+      "pca_components_used": 200,
+      "per_seed_auc": [
+        0.9685,
+        0.972,
+        0.9701,
+        0.9638,
+        0.9678
+      ],
+      "std_auc": 0.0027,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.4605,
+        "cancer_jiang_healthy_cristiano": 0.4747
+      }
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5292,
+        "mean_auc": 0.5028,
+        "per_draw_mean_auc": [
+          0.503,
+          0.4918,
+          0.5069,
+          0.483,
+          0.5292
+        ],
+        "std_auc": 0.0157
+      },
+      "mean_auc": 0.9896,
+      "n_features": 1024,
+      "name": "motif5",
+      "note": "",
+      "pca_budget": 200,
+      "pca_components_used": 200,
+      "per_seed_auc": [
+        0.9899,
+        0.9857,
+        0.9901,
+        0.9903,
+        0.9918
+      ],
+      "std_auc": 0.002,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.4622,
+        "cancer_jiang_healthy_cristiano": 0.4701
+      }
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5301,
+        "mean_auc": 0.4978,
+        "per_draw_mean_auc": [
+          0.4968,
+          0.4875,
+          0.4851,
+          0.4896,
+          0.5301
+        ],
+        "std_auc": 0.0166
+      },
+      "mean_auc": 0.9835,
+      "n_features": 64270,
+      "name": "base_motif5",
+      "note": "",
+      "pca_budget": 200,
+      "pca_components_used": 200,
+      "per_seed_auc": [
+        0.9823,
+        0.9816,
+        0.9844,
+        0.986,
+        0.9831
+      ],
+      "std_auc": 0.0016,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.4741,
+        "cancer_jiang_healthy_cristiano": 0.4741
+      }
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.528,
+        "mean_auc": 0.5092,
+        "per_draw_mean_auc": [
+          0.4994,
+          0.5165,
+          0.4992,
+          0.528,
+          0.503
+        ],
+        "std_auc": 0.0113
+      },
+      "mean_auc": 0.4848,
+      "n_features": 1024,
+      "name": "motif5_permuted",
+      "note": "the family's own values permuted among the samples: the same width and the same marginal distribution, assigned to the wrong samples",
+      "pca_budget": 200,
+      "pca_components_used": 200,
+      "per_seed_auc": [
+        0.4839,
+        0.4617,
+        0.4951,
+        0.4983,
+        0.4851
+      ],
+      "std_auc": 0.0128,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.4654,
+        "cancer_jiang_healthy_cristiano": 0.4744
+      }
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5292,
+        "mean_auc": 0.5028,
+        "per_draw_mean_auc": [
+          0.5031,
+          0.4918,
+          0.5069,
+          0.483,
+          0.5292
+        ],
+        "std_auc": 0.0157
+      },
+      "mean_auc": 0.9896,
+      "n_features": 1025,
+      "name": "motif5_plus_support",
+      "note": "",
+      "pca_budget": 200,
+      "pca_components_used": 200,
+      "per_seed_auc": [
+        0.9899,
+        0.9857,
+        0.9901,
+        0.9903,
+        0.9918
+      ],
+      "std_auc": 0.002,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.4622,
+        "cancer_jiang_healthy_cristiano": 0.4728
+      }
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5285,
+        "mean_auc": 0.5031,
+        "per_draw_mean_auc": [
+          0.505,
+          0.4918,
+          0.5065,
+          0.4836,
+          0.5285
+        ],
+        "std_auc": 0.0153
+      },
+      "mean_auc": 0.9896,
+      "n_features": 1025,
+      "name": "motif5_plus_entropy",
+      "note": "",
+      "pca_budget": 200,
+      "pca_components_used": 200,
+      "per_seed_auc": [
+        0.99,
+        0.9858,
+        0.99,
+        0.9904,
+        0.9919
+      ],
+      "std_auc": 0.002,
+      "true_confound": {
+        "cancer_cristiano_healthy_jiang": 0.46,
+        "cancer_jiang_healthy_cristiano": 0.4605
+      }
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5279,
+        "mean_auc": 0.4989,
+        "per_draw_mean_auc": [
+          0.4981,
+          0.4803,
+          0.4922,
+          0.4959,
+          0.5279
+        ],
+        "std_auc": 0.0158
+      },
+      "mean_auc": 0.971,
+      "n_features": 63246,
+      "name": "base",
+      "note": "",
+      "pca_budget": 400,
+      "pca_components_used": 400,
+      "per_seed_auc": [
+        0.9729,
+        0.9698,
+        0.9706,
+        0.9694,
+        0.9722
+      ],
+      "std_auc": 0.0014,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5357,
+        "mean_auc": 0.5064,
+        "per_draw_mean_auc": [
+          0.5035,
+          0.4933,
+          0.5084,
+          0.4912,
+          0.5357
+        ],
+        "std_auc": 0.016
+      },
+      "mean_auc": 0.9899,
+      "n_features": 1024,
+      "name": "motif5",
+      "note": "",
+      "pca_budget": 400,
+      "pca_components_used": 400,
+      "per_seed_auc": [
+        0.9901,
+        0.9866,
+        0.9903,
+        0.9906,
+        0.9921
+      ],
+      "std_auc": 0.0018,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5412,
+        "mean_auc": 0.5035,
+        "per_draw_mean_auc": [
+          0.5024,
+          0.4831,
+          0.4984,
+          0.4926,
+          0.5412
+        ],
+        "std_auc": 0.0199
+      },
+      "mean_auc": 0.9848,
+      "n_features": 64270,
+      "name": "base_motif5",
+      "note": "",
+      "pca_budget": 400,
+      "pca_components_used": 400,
+      "per_seed_auc": [
+        0.9855,
+        0.9816,
+        0.9822,
+        0.9876,
+        0.9873
+      ],
+      "std_auc": 0.0025,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5201,
+        "mean_auc": 0.5047,
+        "per_draw_mean_auc": [
+          0.4953,
+          0.518,
+          0.493,
+          0.5201,
+          0.4972
+        ],
+        "std_auc": 0.0118
+      },
+      "mean_auc": 0.488,
+      "n_features": 1024,
+      "name": "motif5_permuted",
+      "note": "the family's own values permuted among the samples: the same width and the same marginal distribution, assigned to the wrong samples",
+      "pca_budget": 400,
+      "pca_components_used": 400,
+      "per_seed_auc": [
+        0.4836,
+        0.4535,
+        0.4965,
+        0.5115,
+        0.4948
+      ],
+      "std_auc": 0.0194,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5357,
+        "mean_auc": 0.5064,
+        "per_draw_mean_auc": [
+          0.5035,
+          0.4934,
+          0.5084,
+          0.4912,
+          0.5357
+        ],
+        "std_auc": 0.0159
+      },
+      "mean_auc": 0.9899,
+      "n_features": 1025,
+      "name": "motif5_plus_support",
+      "note": "",
+      "pca_budget": 400,
+      "pca_components_used": 400,
+      "per_seed_auc": [
+        0.9901,
+        0.9866,
+        0.9903,
+        0.9906,
+        0.9921
+      ],
+      "std_auc": 0.0018,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.535,
+        "mean_auc": 0.5069,
+        "per_draw_mean_auc": [
+          0.506,
+          0.4934,
+          0.5092,
+          0.4909,
+          0.535
+        ],
+        "std_auc": 0.0157
+      },
+      "mean_auc": 0.9899,
+      "n_features": 1025,
+      "name": "motif5_plus_entropy",
+      "note": "",
+      "pca_budget": 400,
+      "pca_components_used": 400,
+      "per_seed_auc": [
+        0.99,
+        0.9865,
+        0.9903,
+        0.9907,
+        0.9921
+      ],
+      "std_auc": 0.0019,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5239,
+        "mean_auc": 0.4962,
+        "per_draw_mean_auc": [
+          0.5001,
+          0.4866,
+          0.4863,
+          0.4843,
+          0.5239
+        ],
+        "std_auc": 0.0149
+      },
+      "mean_auc": 0.9736,
+      "n_features": 63246,
+      "name": "base",
+      "note": "",
+      "pca_budget": 800,
+      "pca_components_used": 626,
+      "per_seed_auc": [
+        0.9766,
+        0.9721,
+        0.9742,
+        0.9713,
+        0.974
+      ],
+      "std_auc": 0.0018,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5364,
+        "mean_auc": 0.5068,
+        "per_draw_mean_auc": [
+          0.5015,
+          0.494,
+          0.5087,
+          0.4932,
+          0.5364
+        ],
+        "std_auc": 0.0159
+      },
+      "mean_auc": 0.99,
+      "n_features": 1024,
+      "name": "motif5",
+      "note": "",
+      "pca_budget": 800,
+      "pca_components_used": 626,
+      "per_seed_auc": [
+        0.9902,
+        0.9868,
+        0.9904,
+        0.9907,
+        0.9921
+      ],
+      "std_auc": 0.0018,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5345,
+        "mean_auc": 0.499,
+        "per_draw_mean_auc": [
+          0.5,
+          0.488,
+          0.4893,
+          0.4832,
+          0.5345
+        ],
+        "std_auc": 0.0186
+      },
+      "mean_auc": 0.9845,
+      "n_features": 64270,
+      "name": "base_motif5",
+      "note": "",
+      "pca_budget": 800,
+      "pca_components_used": 626,
+      "per_seed_auc": [
+        0.9856,
+        0.9829,
+        0.9805,
+        0.9864,
+        0.9871
+      ],
+      "std_auc": 0.0025,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5206,
+        "mean_auc": 0.5048,
+        "per_draw_mean_auc": [
+          0.4963,
+          0.5165,
+          0.4926,
+          0.5206,
+          0.4978
+        ],
+        "std_auc": 0.0115
+      },
+      "mean_auc": 0.4884,
+      "n_features": 1024,
+      "name": "motif5_permuted",
+      "note": "the family's own values permuted among the samples: the same width and the same marginal distribution, assigned to the wrong samples",
+      "pca_budget": 800,
+      "pca_components_used": 626,
+      "per_seed_auc": [
+        0.4814,
+        0.4589,
+        0.4991,
+        0.5117,
+        0.4911
+      ],
+      "std_auc": 0.0178,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5364,
+        "mean_auc": 0.5068,
+        "per_draw_mean_auc": [
+          0.5015,
+          0.494,
+          0.5087,
+          0.4932,
+          0.5364
+        ],
+        "std_auc": 0.0159
+      },
+      "mean_auc": 0.99,
+      "n_features": 1025,
+      "name": "motif5_plus_support",
+      "note": "",
+      "pca_budget": 800,
+      "pca_components_used": 626,
+      "per_seed_auc": [
+        0.9902,
+        0.9868,
+        0.9904,
+        0.9907,
+        0.9921
+      ],
+      "std_auc": 0.0018,
+      "true_confound": {}
+    },
+    {
+      "label_null": {
+        "draws": 5,
+        "max_auc": 0.5362,
+        "mean_auc": 0.5073,
+        "per_draw_mean_auc": [
+          0.5042,
+          0.4941,
+          0.5093,
+          0.4929,
+          0.5362
+        ],
+        "std_auc": 0.0157
+      },
+      "mean_auc": 0.99,
+      "n_features": 1025,
+      "name": "motif5_plus_entropy",
+      "note": "",
+      "pca_budget": 800,
+      "pca_components_used": 626,
+      "per_seed_auc": [
+        0.9902,
+        0.9867,
+        0.9903,
+        0.9907,
+        0.9921
+      ],
+      "std_auc": 0.0018,
+      "true_confound": {}
+    }
+  ],
+  "cohort": {
+    "arm": "lr",
+    "control": "the family's own values permuted among the samples",
+    "n_samples": 627,
+    "n_without_the_family_vector": 0,
+    "pca_budgets": [
+      200,
+      400,
+      800
+    ],
+    "samples_without_the_family_vector": [],
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ]
+  },
+  "comparisons": [
+    {
+      "base_alone": 0.9684,
+      "both": 0.9835,
+      "both_minus_base": 0.0151,
+      "both_minus_family_alone": -0.0061,
+      "both_vs_base_paired": {
+        "mean_delta": 0.01504,
+        "n_seeds": 5,
+        "p": 0.001795,
+        "t": 7.3823,
+        "wins": 5
+      },
+      "family_alone": 0.9896,
+      "family_alone_minus_base": 0.0212,
+      "family_alone_vs_base_paired": {
+        "mean_delta": 0.02112,
+        "n_seeds": 5,
+        "p": 0.000617,
+        "t": 9.7613,
+        "wins": 5
+      },
+      "family_alone_vs_permuted_paired": {
+        "mean_delta": 0.50474,
+        "n_seeds": 5,
+        "p": 0.0,
+        "t": 89.6792,
+        "wins": 5
+      },
+      "family_permuted": 0.4848,
+      "pca_budget": 200
+    },
+    {
+      "base_alone": 0.971,
+      "both": 0.9848,
+      "both_minus_base": 0.0138,
+      "both_minus_family_alone": -0.0051,
+      "both_vs_base_paired": {
+        "mean_delta": 0.01386,
+        "n_seeds": 5,
+        "p": 0.000378,
+        "t": 11.077,
+        "wins": 5
+      },
+      "family_alone": 0.9899,
+      "family_alone_minus_base": 0.0189,
+      "family_alone_vs_base_paired": {
+        "mean_delta": 0.01896,
+        "n_seeds": 5,
+        "p": 2.3e-05,
+        "t": 22.4919,
+        "wins": 5
+      },
+      "family_alone_vs_permuted_paired": {
+        "mean_delta": 0.50196,
+        "n_seeds": 5,
+        "p": 1e-06,
+        "t": 56.0999,
+        "wins": 5
+      },
+      "family_permuted": 0.488,
+      "pca_budget": 400
+    },
+    {
+      "base_alone": 0.9736,
+      "both": 0.9845,
+      "both_minus_base": 0.0109,
+      "both_minus_family_alone": -0.0055,
+      "both_vs_base_paired": {
+        "mean_delta": 0.01086,
+        "n_seeds": 5,
+        "p": 0.002117,
+        "t": 7.0654,
+        "wins": 5
+      },
+      "family_alone": 0.99,
+      "family_alone_minus_base": 0.0164,
+      "family_alone_vs_base_paired": {
+        "mean_delta": 0.0164,
+        "n_seeds": 5,
+        "p": 0.000104,
+        "t": 15.4074,
+        "wins": 5
+      },
+      "family_alone_vs_permuted_paired": {
+        "mean_delta": 0.5016,
+        "n_seeds": 5,
+        "p": 0.0,
+        "t": 60.8114,
+        "wins": 5
+      },
+      "family_permuted": 0.4884,
+      "pca_budget": 800
+    }
+  ],
+  "depth_and_coverage": {
+    "entropy": {
+      "max": 6.6255,
+      "min": 6.3463,
+      "univariate_auc": 0.647,
+      "univariate_auc_from_the_other_side": 0.353
+    },
+    "support": {
+      "max": 1024.0,
+      "min": 1024.0,
+      "univariate_auc": 0.5,
+      "univariate_auc_from_the_other_side": 0.5
+    }
+  },
+  "generated_at": "2026-12-12T10:18:30+0800",
+  "question": "Does the 6-mer end profile replace the GC-corrected 5-channel profile, or does it add to it?",
+  "schema_version": "1.0",
+  "wall_seconds": 682.0
+}
