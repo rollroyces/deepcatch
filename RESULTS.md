@@ -306,15 +306,102 @@ samples; the shared foldwise label null reads 0.4967-0.5004 for every arm
 (the base 0.4987, worst draw 0.5295); and the true-confound control reads
 0.4534-0.4788 in both directions, so no arm separates the studies.
 
-**The 6-mer end profile is therefore a third candidate representation**,
-and now a cohort number: 0.9875 against the base's 0.9684 (+0.0191) on
-the cohort's own protocol, with every control clean. Whether it becomes
-the headline is the author's decision -- it would move every number the
-repository quotes against the base, and the manuscript with them. The
-artifacts are `results/fragment_feature_families_cohort.json` (the
+**The 6-mer end profile is therefore a candidate representation**, and
+now a cohort number: 0.9875 against the base's 0.9684 (+0.0191) on the
+cohort's own protocol, with every control clean. But whether that is a
+*second channel* or a *replacement* for the profile it was added to is a
+different question, and whether either of them is a better
+*representation* is a third question, which is the one that matters:
+below, the first is answered (a replacement) and the second (neither is:
+the family does not transfer).
+
+The artifacts are `results/fragment_feature_families_cohort.json` (the
 cohort) and `results/fragment_feature_families.json` (the subset that
-identified the carrier); the
-analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2a.
+identified the carrier); the analysis is
+`docs/AI_LEVERAGE_PLAN.md` §4.2a.
+
+### The family fits the training cohort better -- and it does not transfer
+
+§4.2a measured the 6-mer end profile *added to* the GC-corrected
+5-channel profile, because that is how the committed motif block was
+measured. That measurement cannot say what role the family plays: a
+second channel and a replacement read the same way when they are added
+to the same base. The three arms that tell them apart are the family
+alone, the base alone, and the two together.
+
+| PCA budget | the base alone | **the 6-mer alone** | base + 6-mer | the 6-mer permuted |
+|---|---|---|---|---|
+| 200 (the benchmark's) | 0.9684 | **0.9917** | 0.9875 | 0.4840 |
+| 400 | 0.9710 | 0.9922 | 0.9897 | 0.5003 |
+| 800 | 0.9736 | 0.9926 | 0.9896 | 0.4959 |
+
+**The 6-mer profile alone reads higher than the base it was added to, and
+higher than the two of them together**: +0.0233 over the base (paired
+p = 0.0002, 5/5 seeds) and +0.0042 over base + 6-mer, while the two
+together are +0.0191 over the base. Its per-seed AUCs are 0.9928,
+0.9891, 0.9924, 0.9917 and 0.9926 -- a spread of 0.0016 against the
+base's 0.0089 -- and it is not a narrow-PCA artefact: between a 200- and
+an 800-component budget the base gains 0.0052 and the family gains
+0.0009, so its signal is more compact than the base's, not merely better
+fitted.
+
+The same holds for every length of the word, not only for the 6-mer: the
+4-mer family alone reads 0.9860 against the 0.9788 it reads when the base
+is added to it, and the 5-mer alone reads 0.9896 against 0.9835. So the
+configuration this repository has quoted as "the profile plus the 4-mer
+block" was being diluted by the profile, not helped by it.
+
+The controls: the family's own permutation reads 0.4840-0.5003, the
+shared foldwise label null runs 0.4760 to 0.5278 across its five draws
+for the family alone, and the true-confound control reads 0.4656/0.4823.
+The depth and coverage
+control is clean too -- the number of observed 6-mers reads 0.5000,
+exactly chance, so the signal is not a depth proxy, and neither the
+coverage nor the distribution's entropy adds anything to the family
+(0.9918 each, against 0.9917 alone).
+
+### ... and on an unseen study it is at the null, so the base stays the representation
+
+All of the above is **in-domain** -- cross-validation inside the training
+cohort, over two studies the folds mix. This repository's tumour-naive
+claim rests on *transfer*, so the family was measured on the repository's
+own leave-one-study-out benchmark, with the same harmonization, the same
+seeded PCA and the same classifier, with the representation swapped.
+
+| direction | harmonization | the base | the 6-mer alone | the 4-mer alone | the family permuted | the label null |
+|---|---|---|---|---|---|---|
+| Cristiano -> Jiang | self_zscore | **0.9361** | 0.5460 | 0.5776 | 0.5302-0.5312 | 0.5164-0.5454 |
+| Cristiano -> Jiang | train_global | **0.9280** | 0.6074 | 0.5151 | 0.5102-0.5221 | 0.5402-0.5613 |
+| Jiang -> Cristiano | self_zscore | **0.6805** | 0.5781 | 0.5868 | 0.4925-0.5044 | 0.4835-0.5091 |
+| Jiang -> Cristiano | train_global | **0.6653** | 0.5799 | 0.5857 | 0.4899-0.5099 | 0.4977-0.5192 |
+
+**The families barely transfer, and they transfer no better than their own
+controls**: 0.52-0.61 in every direction, against a permuted family at
+0.49-0.53 and a permuted-label null at 0.48-0.56 -- while the base they
+beat in-domain transfers at 0.9361 and 0.6805. The per-cancer breakdown on
+the held-out publication agrees: with the family, LUAD reads 0.6881 and
+PAAD 0.5884 against the base's 0.7301 and 0.8412, and BRCA and OV are
+worse still (0.4088 and 0.4532 against 0.6051 and 0.6421).
+
+**So the +0.0233 was a fit to the training cohort, not a better
+representation.** The family's in-domain per-cancer table gives the
+mechanism away: CRC reads **1.0000** in cross-validation, which is the
+signature of a representation that has memorised the cohort rather than a
+measurement of a biological signal. The 4-mer block that the repository
+has quoted as a candidate representation since §4.2 does not transfer
+either.
+
+**What this licenses.** The identity of the carrier -- the signal is
+finer end-sequence composition, not GC, not fragment length, not the
+chromosome -- and the closing of the "third representation" question:
+**there is no third representation.** The GC-corrected 5-channel profile
+stays the representation, and the in-domain lift of the motif block and of
+the longer end-motif words may not be quoted as representation gains.
+
+The artifacts are `results/fragment_representation_role.json` (the
+in-domain role of a family), `results/fragment_family_transfer.json` (the
+6-mer's transfer) and `results/fragment_family_transfer_motif4.json` (the
+4-mer's); the analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2b and §4.2c.
 
 ### Negative results (documented honestly)
 
@@ -743,9 +830,9 @@ working tree is not this project's to modify.
 
 | Repo | Tests | CI |
 |---|---|---|
-| DeepCatch | **923** in `test/`, **43** in `src/foundation/test_integration.py`, **1151** across `pytest src test` | 10 jobs across 3 workflows green (8 of them in `validate.yml`) |
+| DeepCatch | **925** in `test/`, **43** in `src/foundation/test_integration.py`, **1153** across `pytest src test` | 10 jobs across 3 workflows green (8 of them in `validate.yml`) |
 | Pipeline | **126** unit tests across 21 test files, at its HEAD `eb1529e` | 4 jobs green |
-| Combined | **1151** in DeepCatch + **126** in the pipeline | **14 jobs green** |
+| Combined | **1153** in DeepCatch + **126** in the pipeline | **14 jobs green** |
 
 The DL module tests (foundation, GNN, tissue deconv, priming) are
 *smoke tests* — they verify the models train and produce non-trivial
@@ -754,10 +841,10 @@ performance benchmarks. See Section 11 for the distinction.
 
 Note on test counting: three numbers are in play, each with its own
 scope, and all three are current as of 2026-11-24. `pytest test/`
-collects **923** (the standalone test files); `pytest src/` collects
+collects **925** (the standalone test files); `pytest src/` collects
 **228** (it also finds the embedded `test_*.py` files inside
 `src/foundation/`, `src/methylation_gnn/`, and the other modules);
-`pytest src test` collects **1151**, which is the number the README badge
+`pytest src test` collects **1153**, which is the number the README badge
 states. The CI core job runs `pytest test/` plus the module paths it
 names, and the deep-learning job runs the torch modules separately, so
 the two jobs together account for the 1151.

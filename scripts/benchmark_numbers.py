@@ -657,7 +657,8 @@ QUOTED_SPECIAL = [
 # guard fails if one of them stops quoting it.
 _LOSO_DOCS = [
     "NEXT_STEPS.md", "README.md", "README.zh-CN.md", "REVIEWERS.md",
-    "TEAM.md", "docs/ARXIV_ABSTRACT.md", "docs/CROSS_STUDY_BENCHMARK.md",
+    "TEAM.md", "docs/AI_LEVERAGE_PLAN.md", "docs/ARXIV_ABSTRACT.md",
+    "docs/CROSS_STUDY_BENCHMARK.md",
     "docs/CROSS_STUDY_LOSO.md",
     "docs/JOURNAL_SUBMISSION.md", "docs/PREPRINT_ABSTRACT.md",
     "docs/site/index.html", "paper.md",
@@ -668,7 +669,8 @@ for _doc in _LOSO_DOCS:
     QUOTED_SPECIAL.append(
         ("cross_study_loso.json", "loso jiang -> cristiano", _doc))
 _LOSO_DOCS_CRISTIANO = [
-    "NEXT_STEPS.md", "REVIEWERS.md", "TEAM.md", "docs/CROSS_STUDY_LOSO.md",
+    "NEXT_STEPS.md", "REVIEWERS.md", "TEAM.md", "docs/AI_LEVERAGE_PLAN.md",
+    "docs/CROSS_STUDY_LOSO.md",
     "docs/site/index.html", "paper/METHODS_PAPER.md", "paper/README.md",
     "paper/REPRODUCE.md", "results/README.md",
 ]
