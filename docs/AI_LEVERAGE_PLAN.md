@@ -453,6 +453,95 @@ in-domain role of a family), `results/fragment_family_transfer.json` (the
 6-mer's transfer) and `results/fragment_family_transfer_motif4.json` (the
 4-mer's).
 
+### 4.2e Is the flagship number a sequencing-depth artefact? -- measured, and it is not
+
+A cheap assay runs shallow. So before the representation work matters for
+a product, the headline has to survive being cheap -- and the repository's
+own external validation says something uncomfortable about this. On
+publication 7 the model's AUC is 0.9444, and **regressing the score on the
+sequencing depth drops it to 0.7436**, while the depth on its own barely
+separates the classes there (0.5342). That is a model whose separation runs
+*along* the depth axis, and a shallow assay would take that separation with
+it.
+
+So the question was put to the flagship cohort itself, and it was put three
+ways, because "is it a depth artefact?" has three different answers
+depending on which reading you take
+(`scripts/fragment_depth_invariance.py`).
+
+**The conservative reading -- take the depth out of the score.** Regress the
+score on the depth and score what is left. The base falls from **0.9684**
+to 0.9612, and with the depth axis regressed out of the *features* -- per
+study, fitted on the train folds only, the same discipline the GC
+correction uses, so the model never sees the depth at all -- the headline
+reads **0.9668** against the base's 0.9684. **The separation is not the
+depth.** The score barely tracks the depth to begin with (correlation
+-0.0785, and -0.0408 after the orthogonalisation), and the depth alone
+reads 0.5018 as a score, with a median of 39,503,181 fragments in the
+cancers against 37,946,867 in the controls -- a 4% difference that
+separates nothing.
+
+**The reading that decides the product -- can a model trained deep score a
+shallow sample?** The cohort was split *within* each study and *within* each
+class, so both halves contain both studies and both classes, and "deep"
+cannot be confounded with either. A model trained on the deep half and scored
+on the shallow half reads **0.9097**. That looks like a depth penalty, so it
+was controlled: a **random** split of the same size, with the rows chosen
+without looking at the depth, reads **0.9464**. **The depth-specific part
+of the drop is 0.0367; the rest is the cost of halving the training set.**
+And a model trained and scored entirely inside the shallow half reads
+0.9241 -- so a screen trained at the depth it will run at is not in trouble.
+
+*Why the split is stratified by the class as well as the study, and why that
+was not obvious.* Splitting on the depth alone lets the class balance drift
+between the two halves, because the cancers happen to be the deeper
+libraries: on this cohort the unstratified deep half came out 62.7% cancer
+against the cohort's 57.9%. The random-split control is stratified by the
+label, so an unstratified depth arm and a stratified control do not have the
+same test-set composition, and the difference between them is not
+attributable to the depth alone. Measured, the unstratified split reads
+0.8897 and overstates the depth-specific part of the drop as 0.0567; the
+stratified split reads 0.9097 and the depth-specific part is 0.0367. The
+committed numbers are the stratified ones, and
+`scripts/check_depth_split_balance.py` measures both.
+
+**And the separation does not need the deep samples at all.** Splitting the
+cohort into four depth strata and scoring inside each, the AUC is flat:
+**0.9722** in the shallowest quartile (median depth 30,090,606), 0.9709,
+0.9769 and 0.9686 in the deepest (median 48,914,848). The shallowest
+samples separate as well as the deepest ones.
+
+**What this licenses.** The flagship number is not a sequencing-depth
+artefact, and the assay can run shallow -- the honest caveat is that a
+model *trained* deep transfers to shallow samples worse than a random split
+of the same size would, so the product has to be trained at the depth it
+runs at. The external publication-7 depth control stands unchanged and is a
+different cohort with a different answer; the two are not in conflict,
+because one is a depth-trained model on shallow data and the other is the
+model in the training cohort itself.
+
+**And the cost, in reads, computed rather than estimated.** A companion
+script (`scripts/sequencing_cost_model.py`) turns the assay specification
+into arithmetic: the cohort's *measured* depth is 2.1x genome coverage
+(median 38,774,835 fragments of a median 167 bases), which is 77,549,670
+reads and 11.632 Gb, so the benchmark's own depth sits inside the
+published price band of $500-1,500 for 50M-100M reads. The panel arm is
+priced at both depths the repository has actually measured, not the range
+it quotes, and its width is derived from the repository's own measured
+panel geometry -- 199 loci (the cohort's median tumour-informed panel) at
+9,000 bp of capture per locus, 1,791,000 bp in total, with the capture
+width stated as an input so a reader can change it: at 5,000x the panel
+needs 107,245,509 reads -- 1.383x the whole-genome benchmark -- and at
+50,000x it needs 1,072,455,090, which is **13.829x** the benchmark's. Tens
+of thousands of times deep over a small target buys far more depth per
+locus than a genome-wide assay does, so the two designs are not
+interchangeable, and **the whole-genome arm is already
+the cheap one**.
+
+The measurements are in `results/fragment_depth_invariance.json` (the three
+readings and their controls) and `results/sequencing_cost_model.json` (the
+read arithmetic).
+
 ### 4.3 The extra cohort: more data makes the benchmark worse
 
 The feature cache holds **322 samples from publications 1, 7 and 9** with the
@@ -736,4 +825,7 @@ test_availability_claims.py` requires every arm's evidence cell to name a
 | `scripts/fragment_feature_families.py` (the subset that identified the carrier) | measured: the k-mer trend was legible on 117 samples first -- 0.9238 for the 6-mer profile against the subset base's 0.8834 -- before the cohort confirmed it | `results/fragment_feature_families.json` |
 | `scripts/cross_study_extra_cohort.py` | measured: the 322 extra samples cost the benchmark | `results/cross_study_extra_cohort.json` |
 | `src/methylation/structure_channel.py` (fusion wiring) | measured: the fusion layer carries the channel, and the benchmark cohort cannot host it | `results/structure_channel_fusion.json` |
+| `scripts/fragment_depth_invariance.py` | measured: the flagship number is not a sequencing-depth artefact -- the depth-orthogonalised headline is 0.9668 against the base's 0.9684, the shallowest depth quartile separates at 0.9722, and the depth-specific part of the deep-to-shallow transfer is 0.0367 against a size-matched random split's | `results/fragment_depth_invariance.json` |
+| `scripts/check_depth_split_balance.py` | measured: the depth split has to be stratified by the class as well as the study, because the cancers are the deeper libraries -- the unstratified split overstates the depth-specific part of the drop as 0.0567 against the stratified 0.0367 | `results/depth_split_balance_check.json` |
+| `scripts/sequencing_cost_model.py` | measured: the assay's cost in reads, computed from the cohort's measured depth (2.1x genome coverage, 77,549,670 reads) against the two panel depths the repository has measured (107,245,509 at 5,000x, 13.829x at 50,000x) | `results/sequencing_cost_model.json` |
 

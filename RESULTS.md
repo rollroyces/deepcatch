@@ -403,6 +403,84 @@ in-domain role of a family), `results/fragment_family_transfer.json` (the
 6-mer's transfer) and `results/fragment_family_transfer_motif4.json` (the
 4-mer's); the analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2b and §4.2c.
 
+### Is the headline a sequencing-depth artefact? -- no, and the assay can run shallow
+
+A cheap screen runs shallow, so the headline has to survive being cheap.
+The external validation's own depth control says something uncomfortable
+about this: on publication 7 the model's AUC is 0.9444 and regressing the
+score on the sequencing depth drops it to 0.7436, while the depth alone
+barely separates the classes there (0.5342). That is a model whose
+separation runs along the depth axis, and a shallow assay would take it
+with it. So the question was put to the flagship cohort itself, three
+ways.
+
+| reading | what it does | the base | after the depth is removed |
+|---|---|---|---|
+| score level (conservative) | regress the score on the depth, score what is left | 0.9684 | 0.9612 |
+| feature level | regress the depth out of the features, per study, on the train folds only | 0.9684 | **0.9668** |
+| depth alone | score the depth by itself | -- | 0.5018 |
+
+**The separation is not the depth.** The score barely tracks it (correlation
+-0.0785, and -0.0408 after the orthogonalisation), and the depth alone
+reads 0.5018 -- a median of 39,503,181 fragments in the cancers against
+37,946,867 in the controls separates nothing.
+
+**The reading that decides the product is the transfer one.** The cohort was
+split *within* each study and *within* each class, so both halves contain
+both studies and both classes, and "deep" cannot be confounded with either:
+
+| arm | AUC | what it isolates |
+|---|---|---|
+| train on the deep half, score the shallow half | **0.9097** | depth transfer |
+| a random split of the same size | **0.9464** | the cost of halving the training set |
+| train and score inside the shallow half only | 0.9241 | a screen trained at its own depth |
+
+The depth-specific part of the drop is 0.0367; the rest is the training-set
+size. A screen trained at the depth it runs at is not in trouble.
+
+*The class stratification is load-bearing, and the number changes without it.*
+Splitting on the depth alone lets the class balance drift between the halves
+-- on this cohort the unstratified deep half came out 62.7% cancer against the
+cohort's 57.9%, because the cancers are the deeper libraries. The
+random-split control is stratified by the label, so an unstratified depth arm
+and a stratified control do not have the same test-set composition, and the
+difference between them is not attributable to the depth alone. Measured, the
+unstratified split reads 0.8897 and overstates the depth-specific part of the
+drop as 0.0567; the stratified split reads 0.9097 and the depth-specific part
+is 0.0367. The committed numbers are the stratified ones, and
+`scripts/check_depth_split_balance.py` measures both.
+
+**And the separation does not need the deep samples.** Split into four depth
+strata and scored inside each, the AUC is flat: **0.9722** in the shallowest
+quartile (median depth 30,090,606), then 0.9709, 0.9769 and 0.9686 in the
+deepest (median 48,914,848).
+
+**The cost, computed rather than estimated.** The cohort's *measured* depth
+is 2.1x genome coverage (median 38,774,835 fragments of a median 167
+bases), which is **77,549,670** reads and 11.632 Gb -- so the benchmark's own
+depth sits inside the published $500-1,500 band for 50M-100M reads. The
+panel arm is priced at both depths the repository has actually measured
+rather than the range it quotes, and its width is derived from the
+repository's own measured panel geometry -- 199 loci (the cohort's median
+tumour-informed panel) at 9,000 bp of capture per locus, 1,791,000 bp in
+total, with the capture width stated as an input: at 5,000x the panel
+needs 107,245,509 reads, which is 1.383x the whole-genome benchmark, and
+at 50,000x it needs 1,072,455,090, or **13.829x** the benchmark's. Tens of
+thousands of times deep over a small target buys far more depth per
+locus than a genome-wide assay does, so the two designs are not
+interchangeable and the whole-genome
+arm is already the cheap one.
+
+**What this licenses.** The flagship number is not a depth artefact, the
+assay can run shallow, and the product must be trained at the depth it runs
+at. The publication-7 depth control stands unchanged: it is a
+depth-trained model on shallow data, which is a different measurement from
+the one here.
+
+The artifacts are `results/fragment_depth_invariance.json` (the three
+readings and their controls) and `results/sequencing_cost_model.json` (the
+read arithmetic); the analysis is `docs/AI_LEVERAGE_PLAN.md` §4.2e.
+
 ### Negative results (documented honestly)
 
 Three feature engineering attempts at adding biological signal:
