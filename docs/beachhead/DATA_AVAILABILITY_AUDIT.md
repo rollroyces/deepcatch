@@ -154,6 +154,19 @@ sample in the repository.
 None carries LI-RADS, AFP, nodule size or an indeterminate-nodule
 designation, and none is a patient with an indeterminate nodule.
 
+**A trap for anyone writing new code against the FinaleDB API.** The
+seqrun endpoint caps its page size at **50 rows regardless of the
+`page_size` parameter** -- asking for 1,000 returns 50, with
+`total: 2579`. Code that advances the offset by the requested page size
+instead of by the number of rows returned skips every other page and
+sees 1,300 records; publication 6 then looks like 119 samples (46 liver
+cancer, 40 hepatitis B, 17 healthy, 16 cirrhosis) instead of 225, and
+the hepatitis-B and cirrhosis controls look like 56 instead of 103.
+The repository's `scripts/fetch_external_cohort.py::fetch_seqruns`
+advances by `len(results)` and stops against the response's `total`, so
+it is correct -- but the trap is invisible, and it was found here only
+because two independent counts of the same cohort disagreed.
+
 **The nearest existing result:** `results/prof_jiang_4mer_analysis/part4_hbv_hcc_results.txt:5,15`
 — HBV versus HCC, n = 17 versus 34, **AUC 0.9048** (elastic-net LR,
 5-fold CV; sens@95% = 0.382). This is the only place in the repository

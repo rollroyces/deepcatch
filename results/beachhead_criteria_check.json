@@ -112,13 +112,162 @@
     "published_ppv": 0.126,
     "source": "CLiMB (HelioLiver Dx, prospective, 1268 evaluable)"
   },
-  "generated_at": "2026-12-13T22:00:13+0800",
+  "generated_at": "2026-12-13T22:38:39+0800",
   "prevalence": {
     "general_cirrhosis_surveillance": 0.0363,
     "lr3_malignancy": 0.2407,
     "source": "13 HCC among 54 LR-3 observations (Catalano et al., J Nucl Med 2026;67(4):521-527)"
   },
+  "prevalence_table": [
+    {
+      "npv_at_sens_0.90_spec_0.75": 0.9594,
+      "npv_at_sens_0.90_spec_0.95": 0.9677,
+      "population": "LR-3 (24.1%)",
+      "ppv_at_sens_0.90_spec_0.75": 0.533,
+      "ppv_at_sens_0.90_spec_0.95": 0.8509,
+      "prevalence": 0.2407
+    },
+    {
+      "npv_at_sens_0.90_spec_0.75": 0.9677,
+      "npv_at_sens_0.90_spec_0.95": 0.9744,
+      "population": "20%",
+      "ppv_at_sens_0.90_spec_0.75": 0.4737,
+      "ppv_at_sens_0.90_spec_0.95": 0.8182,
+      "prevalence": 0.2
+    },
+    {
+      "npv_at_sens_0.90_spec_0.75": 0.9854,
+      "npv_at_sens_0.90_spec_0.95": 0.9884,
+      "population": "10%",
+      "ppv_at_sens_0.90_spec_0.75": 0.2857,
+      "ppv_at_sens_0.90_spec_0.95": 0.6667,
+      "prevalence": 0.1
+    },
+    {
+      "npv_at_sens_0.90_spec_0.75": 0.995,
+      "npv_at_sens_0.90_spec_0.95": 0.9961,
+      "population": "CLiMB (3.6%)",
+      "ppv_at_sens_0.90_spec_0.75": 0.1193,
+      "ppv_at_sens_0.90_spec_0.95": 0.4039,
+      "prevalence": 0.0363
+    }
+  ],
   "question": "Can the beachhead's stated success criteria hold simultaneously in the population it targets?",
+  "sample_size": {
+    "auc_comparisons": [
+      {
+        "auc_1": 0.9,
+        "auc_2": 0.8,
+        "n_per_arm": 61,
+        "total": 122
+      },
+      {
+        "auc_1": 0.88,
+        "auc_2": 0.8,
+        "n_per_arm": 98,
+        "total": 196
+      },
+      {
+        "auc_1": 0.92,
+        "auc_2": 0.85,
+        "n_per_arm": 109,
+        "total": 218
+      },
+      {
+        "auc_1": 0.9,
+        "auc_2": 0.85,
+        "n_per_arm": 224,
+        "total": 448
+      }
+    ],
+    "case_arm_requirements": {
+      "sensitivity_0.90_lower_bound_above_0.75": {
+        "n_hcc": 11,
+        "reading": "the test's sensitivity is not more than five points below the comparator's (non-inferiority)"
+      },
+      "sensitivity_0.90_lower_bound_above_0.80": {
+        "n_hcc": 25,
+        "reading": "the test's sensitivity at 90% specificity is demonstrably better than the comparator's pooled sensitivity"
+      }
+    },
+    "comparator": {
+      "name": "LI-RADS (pooled, meta-analysis)",
+      "sensitivity": 0.8,
+      "specificity": 0.89
+    },
+    "control_arm_requirements": {
+      "specificity_0.75_lower_bound_above_0.70": {
+        "n_controls": 203,
+        "reading": "against nodule-bearing controls, which is the expensive arm"
+      },
+      "specificity_0.75_lower_bound_above_0.70_two_sample": {
+        "n_controls": 1251,
+        "reading": "the same floor, but against an OBSERVED comparator rate rather than a fixed bound"
+      }
+    },
+    "pilot_scenarios": [
+      {
+        "arm": "LR-3 + selected LR-4",
+        "enough_for_auc_arm": false,
+        "enough_for_sensitivity_requirement": true,
+        "hcc": 53,
+        "malignancy_rate": 0.4,
+        "nodule_bearing_controls": 80,
+        "sensitivity_ci_half_width_at_0.90": 0.0808,
+        "total": 133
+      },
+      {
+        "arm": "LR-3 + selected LR-4",
+        "enough_for_auc_arm": true,
+        "enough_for_sensitivity_requirement": true,
+        "hcc": 80,
+        "malignancy_rate": 0.4,
+        "nodule_bearing_controls": 120,
+        "sensitivity_ci_half_width_at_0.90": 0.0657,
+        "total": 200
+      },
+      {
+        "arm": "LR-3 + selected LR-4",
+        "enough_for_auc_arm": true,
+        "enough_for_sensitivity_requirement": true,
+        "hcc": 107,
+        "malignancy_rate": 0.4,
+        "nodule_bearing_controls": 160,
+        "sensitivity_ci_half_width_at_0.90": 0.0568,
+        "total": 267
+      },
+      {
+        "arm": "LR-3 only",
+        "enough_for_auc_arm": false,
+        "enough_for_sensitivity_requirement": true,
+        "hcc": 38,
+        "malignancy_rate": 0.2407,
+        "nodule_bearing_controls": 120,
+        "sensitivity_ci_half_width_at_0.90": 0.0954,
+        "total": 158
+      }
+    ],
+    "precision": [
+      {
+        "analysis": "AUC, 89 cases vs 264 healthy",
+        "auc_ci_half_width": 0.1096,
+        "n_neg": 264,
+        "n_pos": 89
+      },
+      {
+        "analysis": "AUC, 89 cases vs 103 liver-disease",
+        "auc_ci_half_width": 0.1294,
+        "n_neg": 103,
+        "n_pos": 89
+      },
+      {
+        "analysis": "AUC, 89 cases vs 367 controls",
+        "auc_ci_half_width": 0.1057,
+        "n_neg": 367,
+        "n_pos": 89
+      }
+    ]
+  },
   "schema_version": "1.0",
   "verdict": "the stated criteria cannot all hold at the LR-3 malignancy prevalence",
   "wall_seconds": 0.0,

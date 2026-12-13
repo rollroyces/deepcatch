@@ -236,10 +236,13 @@ EXTRA_DOCS_ENTRIES = [
     # named for fails the copy check.
     (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
         "docs/beachhead/AUDIT_SUMMARY.md",
+        "docs/beachhead/protocol/TPP.md",
+        "docs/beachhead/protocol/SAP.md",
     ]),
     (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
         "docs/beachhead/AUDIT_SUMMARY.md",
         "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
+        "docs/beachhead/protocol/RETROSPECTIVE_TIER1.md",
     ]),
     (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
         "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",

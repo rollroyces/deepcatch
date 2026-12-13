@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -99,6 +100,59 @@ def sensitivity_for_npv(specificity: float, prevalence: float,
                   / (target * prevalence))
 
 
+def n_for_one_sided_lower_bound(point_estimate: float, bound: float,
+                                alpha: float = 0.05) -> int:
+    """Cases needed for a one-sided CI's lower bound to clear a bound.
+
+    The requirement is stated as "the 95% lower confidence bound on the
+    sensitivity is above X", which is a one-sample proportion interval and
+    not a two-group test.
+    """
+    z = 1.6448536269514722  # one-sided 95%
+    if point_estimate <= bound:
+        return 0
+    n = (z ** 2 * point_estimate * (1 - point_estimate)
+         / (point_estimate - bound) ** 2)
+    return math.ceil(n)
+
+
+def n_for_specificity_floor(point_estimate: float, bound: float,
+                            alpha: float = 0.05) -> int:
+    """Controls needed for a one-sided CI's lower bound to clear a bound."""
+    return n_for_one_sided_lower_bound(point_estimate, bound)
+
+
+def n_for_two_proportion_difference(p1: float, p2: float, alpha: float = 0.05,
+                                     power: float = 0.80) -> int:
+    """Per-arm n for a two-sided test of two independent proportions."""
+    z_a = 1.959963985
+    z_b = 0.8416212336
+    p_bar = (p1 + p2) / 2.0
+    num = (z_a * math.sqrt(2 * p_bar * (1 - p_bar))
+           + z_b * math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2
+    return math.ceil(num / (p1 - p2) ** 2)
+
+
+def hanley_mcneil_se(auc: float, n_pos: int, n_neg: int) -> float:
+    """The standard error of an AUC, for the sample-size of a DeLong test."""
+    q1 = auc / (2 - auc)
+    q2 = 2 * auc * auc / (1 + auc)
+    var = (auc * (1 - auc)
+           + (n_pos - 1) * (q1 - auc * auc)
+           + (n_neg - 1) * (q2 - auc * auc)) / (n_pos * n_neg)
+    return math.sqrt(max(var, 1e-12))
+
+
+def n_for_auc_comparison(auc_1: float, auc_2: float, alpha: float = 0.05,
+                         power: float = 0.80) -> int:
+    """Cases per arm for a DeLong comparison of two AUCs."""
+    z_a = 1.959963985
+    z_b = 0.8416212336
+    se = math.sqrt(hanley_mcneil_se(auc_1, 50, 50)
+                   + hanley_mcneil_se(auc_2, 50, 50))
+    return math.ceil(((z_a + z_b) * se / (auc_1 - auc_2)) ** 2)
+
+
 def _arm(name: str, sensitivity: float, specificity: float,
          prevalence: float, note: str) -> Dict[str, object]:
     return {
@@ -163,6 +217,98 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
              "rather than an LR-3-enriched population"),
     ]
 
+    # -- the prevalence table the SAP quotes -------------------------------
+    prevalence_table = []
+    for prevalence, label in ((LR3_PREVALENCE, "LR-3 (24.1%)"),
+                               (0.20, "20%"),
+                               (0.10, "10%"),
+                               (CLIMB["prevalence"], "CLiMB (3.6%)")):
+        prevalence_table.append({
+            "population": label,
+            "prevalence": round(prevalence, 4),
+            "npv_at_sens_0.90_spec_0.75": round(
+                npv(0.90, 0.75, prevalence), 4),
+            "ppv_at_sens_0.90_spec_0.75": round(
+                ppv(0.90, 0.75, prevalence), 4),
+            "npv_at_sens_0.90_spec_0.95": round(
+                npv(0.90, 0.95, prevalence), 4),
+            "ppv_at_sens_0.90_spec_0.95": round(
+                ppv(0.90, 0.95, prevalence), 4),
+        })
+
+    # -- the sample-size scenarios the SAP quotes --------------------------
+    # The comparator is LI-RADS, whose pooled sensitivity is 0.80 and
+    # pooled specificity 0.89 (Arian et al., Cureus 2023;15(3):e36082).
+    # Three requirements, stated separately because they cost different
+    # arms: the CASE arm, the CONTROL arm, and the two-sample
+    # comparison against an observed comparator rate.
+    comparator_sensitivity = 0.80
+    comparator_specificity = 0.89
+    case_requirements = {
+        "sensitivity_0.90_lower_bound_above_0.80": {
+            "n_hcc": n_for_one_sided_lower_bound(0.90, comparator_sensitivity),
+            "reading": "the test's sensitivity at 90% specificity is "
+                       "demonstrably better than the comparator's pooled "
+                       "sensitivity",
+        },
+        "sensitivity_0.90_lower_bound_above_0.75": {
+            "n_hcc": n_for_one_sided_lower_bound(
+                0.90, comparator_sensitivity - 0.05),
+            "reading": "the test's sensitivity is not more than five "
+                       "points below the comparator's (non-inferiority)",
+        },
+    }
+    control_requirements = {
+        "specificity_0.75_lower_bound_above_0.70": {
+            "n_controls": n_for_specificity_floor(0.75, 0.70),
+            "reading": "against nodule-bearing controls, which is the "
+                       "expensive arm",
+        },
+        "specificity_0.75_lower_bound_above_0.70_two_sample": {
+            "n_controls": n_for_two_proportion_difference(0.75, 0.70),
+            "reading": "the same floor, but against an OBSERVED "
+                       "comparator rate rather than a fixed bound",
+        },
+    }
+    auc_comparisons = []
+    for a1, a2 in ((0.90, 0.80), (0.88, 0.80), (0.92, 0.85), (0.90, 0.85)):
+        n_arm = n_for_auc_comparison(a1, a2)
+        auc_comparisons.append({
+            "auc_1": a1, "auc_2": a2, "n_per_arm": n_arm, "total": 2 * n_arm,
+        })
+
+    pilot = []
+    for n_controls, rate, label in ((80, 0.40, "LR-3 + selected LR-4"),
+                                     (120, 0.40, "LR-3 + selected LR-4"),
+                                     (160, 0.40, "LR-3 + selected LR-4"),
+                                     (120, LR3_PREVALENCE, "LR-3 only")):
+        n_hcc = int(round(n_controls * rate / (1 - rate)))
+        pilot.append({
+            "arm": label,
+            "nodule_bearing_controls": n_controls,
+            "malignancy_rate": round(rate, 4),
+            "hcc": n_hcc,
+            "total": n_controls + n_hcc,
+            "enough_for_auc_arm": bool(
+                n_hcc >= n_for_auc_comparison(0.90, 0.80)),
+            "enough_for_sensitivity_requirement": bool(
+                n_hcc >= case_requirements[
+                    "sensitivity_0.90_lower_bound_above_0.75"]["n_hcc"]),
+            "sensitivity_ci_half_width_at_0.90": round(
+                1.959963985 * math.sqrt(0.9 * 0.1 / n_hcc), 4) if n_hcc else None,
+        })
+
+    precision = []
+    for n_pos, n_neg, label in ((89, 264, "AUC, 89 cases vs 264 healthy"),
+                                 (89, 103, "AUC, 89 cases vs 103 liver-disease"),
+                                 (89, 367, "AUC, 89 cases vs 367 controls")):
+        se = math.sqrt(0.7043 * (1 - 0.7043) / min(n_pos, n_neg)
+                       + 0.7043 * (1 - 0.7043) / max(n_pos, n_neg))
+        precision.append({
+            "analysis": label, "n_pos": n_pos, "n_neg": n_neg,
+            "auc_ci_half_width": round(1.959963985 * se, 4),
+        })
+
     payload = {
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -194,6 +340,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         },
         "criteria_satisfiable_at_the_beachhead_prevalence": bool(
             stated["meets_npv_target"]),
+        "prevalence_table": prevalence_table,
+        "sample_size": {
+            "case_arm_requirements": case_requirements,
+            "control_arm_requirements": control_requirements,
+            "comparator": {
+                "name": "LI-RADS (pooled, meta-analysis)",
+                "sensitivity": comparator_sensitivity,
+                "specificity": comparator_specificity,
+            },
+            "auc_comparisons": auc_comparisons,
+            "pilot_scenarios": pilot,
+            "precision": precision,
+        },
         "by_prevalence": satisfiable_at,
         "formula_validation": {
             "source": CLIMB["name"],

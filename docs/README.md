@@ -38,6 +38,18 @@ that scoped it, and they are the working documents for the protocol.
   what data exists, what does not, and the two-tier protocol the
   audit implies
 
+### The protocol set (work package 2)
+
+- **[beachhead/protocol/TPP.md](beachhead/protocol/TPP.md)** — the
+  target product profile: the problem, the product, the performance
+  targets, and what the product is not
+- **[beachhead/protocol/RETROSPECTIVE_TIER1.md](beachhead/protocol/RETROSPECTIVE_TIER1.md)** —
+  the tier that can be run on public data today
+- **[beachhead/protocol/PROSPECTIVE_TIER2.md](beachhead/protocol/PROSPECTIVE_TIER2.md)** —
+  the tier that can actually answer the question
+- **[beachhead/protocol/SAP.md](beachhead/protocol/SAP.md)** — the
+  statistical analysis plan and the sample-size scenarios
+
 ## Design + planning
 
 - **[V3_DESIGN.md](V3_DESIGN.md)** — next-generation model design (GPU-accelerated, MPS)

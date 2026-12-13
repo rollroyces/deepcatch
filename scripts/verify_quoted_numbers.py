@@ -342,6 +342,70 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else:
             checked += 1
 
+    # -- the sample-size scenarios the SAP quotes --------------------------
+    ss = criteria["sample_size"]
+    case_reqs = ss["case_arm_requirements"]
+    ctrl_reqs = ss["control_arm_requirements"]
+    size_checks = {
+        "25": case_reqs["sensitivity_0.90_lower_bound_above_0.80"]["n_hcc"],
+        "11": case_reqs["sensitivity_0.90_lower_bound_above_0.75"]["n_hcc"],
+        "203": ctrl_reqs["specificity_0.75_lower_bound_above_0.70"]
+        ["n_controls"],
+        "1,251": ctrl_reqs["specificity_0.75_lower_bound_above_0.70_two_sample"]
+        ["n_controls"],
+        "61": next(r["n_per_arm"] for r in ss["auc_comparisons"]
+                   if r["auc_1"] == 0.9 and r["auc_2"] == 0.8),
+        "98": next(r["n_per_arm"] for r in ss["auc_comparisons"]
+                   if r["auc_1"] == 0.88 and r["auc_2"] == 0.8),
+    }
+    for text, value in size_checks.items():
+        want = int(text.replace(",", ""))
+        if int(value) != want:
+            problems.append(
+                f"the sample-size scenarios: the artifact holds {value!r}, "
+                f"the documents state {text!r}")
+        else:
+            checked += 1
+
+    # -- the pilot scenarios and the precision the pilot buys --------------
+    pilot = ss["pilot_scenarios"]
+    # Two pilot rows share a control count (the LR-3-only arm and the
+    # enriched arm), so the rows are keyed by both.
+    by_controls = {(r["nodule_bearing_controls"], r["malignancy_rate"]): r
+                   for r in pilot}
+    pilot_checks = {
+        "53": by_controls[(80, 0.4)]["hcc"],
+        "80": by_controls[(120, 0.4)]["hcc"],
+        "107": by_controls[(160, 0.4)]["hcc"],
+        "0.066": by_controls[(120, 0.4)]["sensitivity_ci_half_width_at_0.90"],
+        "0.057": by_controls[(160, 0.4)]["sensitivity_ci_half_width_at_0.90"],
+        "0.081": by_controls[(80, 0.4)]["sensitivity_ci_half_width_at_0.90"],
+        "38": by_controls[(120, 0.2407)]["hcc"],
+    }
+    for text, value in pilot_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the pilot scenarios: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    precision = {r["analysis"]: r for r in ss["precision"]}
+    prec_checks = {
+        "0.110": precision["AUC, 89 cases vs 264 healthy"]["auc_ci_half_width"],
+        "0.129": precision["AUC, 89 cases vs 103 liver-disease"]
+        ["auc_ci_half_width"],
+        "0.106": precision["AUC, 89 cases vs 367 controls"]["auc_ci_half_width"],
+    }
+    for text, value in prec_checks.items():
+        if abs(round(float(value), 3) - float(text)) > 1e-9:
+            problems.append(
+                f"the precision table: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
     # -- the derived numbers, recomputed from the artifacts -----------------
     depth = artifacts[DEPTH_ARTIFACT]
     cost = artifacts[COST_ARTIFACT]
