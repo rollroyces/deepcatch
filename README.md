@@ -23,6 +23,26 @@
 
 ---
 
+## What this is working on now: the LR-3 indeterminate liver nodule
+
+The pooled AUC above is a *within-cohort* number, and the leave-one-study-out number is 0.6805. A benchmark that cannot transfer is not a product. So the project now has one beachhead rather than a general-purpose claim:
+
+> **A patient with an indeterminate liver nodule (LI-RADS 3, and a selected LR-4) has plasma drawn twice, 6–12 weeks apart. The two cfDNA fragmentomics profiles are read together with the imaging and the serology to estimate the risk of HCC within 12 months — and the answer is which of three things to do now: investigate at once, re-image in three months, or go back to six-monthly surveillance.**
+
+Every blood competitor answers "does this high-risk person have HCC?" — a low-prevalence question. Every imaging competitor answers at a single time point. **Longitudinal × blood × an already-imaged indeterminate nodule is empty**, and that is where the difference is.
+
+**What is measured, and what is not.** The retrospective tier is done: against hepatitis-B and cirrhosis plasma the fragmentomics signal separates HCC at **0.9894** (CI 0.9825–0.9963) — *better* than against healthy volunteers (0.9715) — so the headline is not a healthy-control artefact ([`docs/beachhead/TIER1.md`](docs/beachhead/TIER1.md)). The confounders are measured on the real specimens too, including one nobody expected: **the GC correction costs 0.0086 AUC rather than gaining it** (0.9684 with, 0.9770 without), so part of the headline's accuracy sits on the GC-confounded channel and this cohort cannot say what that channel is ([`results/beachhead_confound_stress.json`](results/beachhead_confound_stress.json)).
+
+**And what does not exist yet, stated plainly:**
+
+- **No paired specimens.** No cohort available to this repository contains a patient with two blood draws, so there is **no measured longitudinal performance** and none is claimed. The longitudinal score's schema, its six arms and its calibration exist and are exercised on a synthetic cohort, which is labelled `simulation` everywhere ([`docs/beachhead/LONGITUDINAL_SCHEMA.md`](docs/beachhead/LONGITUDINAL_SCHEMA.md)).
+- **No nodule-bearing controls.** The 103 hepatitis-B and cirrhosis samples are a *better* control set for the liver question, not the beachhead's primary control set: they carry no LI-RADS category, no AFP, no nodule size and no 12-month outcome. The comparison the product makes — against imaging, against GALAD — is impossible until those arrive with the specimens.
+- **No medical-device status, no prospective validation, no clinical performance claim of any kind.**
+
+The protocol set that says what a locked answer would require — target product profile, retrospective and prospective protocols, statistical analysis plan, sample-size arithmetic — is in [`docs/beachhead/protocol/`](docs/beachhead/protocol/).
+
+---
+
 ## 🤝 Seeking wet-lab collaborators for external cohort validation
 
 **This project has the analysis pipeline; it does not have the clinical plasma.** Everything published here runs on public data (FinaleDB, TCGA, GEO) and therefore cannot say anything about performance as a *clinical assay*. If you run cfDNA sequencing and have a cohort with cancer/control labels, **you are exactly the collaborator this project needs** — and the analysis side is already built, validated and open source.
@@ -44,11 +64,12 @@ What is already in place, so a collaboration starts from a working baseline rath
 
 Scope that would be useful, in order of what unblocks the most:
 
-1. **Plasma with a tumour-burden axis** — ctDNA concentration / tumour fraction per sample, or stage. This is what makes a cohort informative; a binary label in a low-burden population is not.
-2. **Unpaired plasma, cancer + non-cancer** (any tumour type) — enough to run the same external-validation protocol as the public cohort.
-3. **Serial draws** (the same patient over time) — this is what the longitudinal Stage-2 tracker cannot be evaluated on at all right now.
-4. **Stage I vs late-stage labels** — the stage breakdown is implemented and waiting for data.
-5. **Matched tumour tissue** — enables tumour-specific fragmentomics instead of tumour-agnostic ones.
+1. **The beachhead's own cohort** — patients with an **indeterminate liver nodule** (LI-RADS 3, and a selected LR-4), **two plasma draws 6–12 weeks apart**, the clinical layer attached (**LI-RADS category, AFP, AFP-L3%, DCP, nodule size, Child-Pugh, aetiology**) and a **12-month outcome** (HCC or not). This is the cohort the LR-3 product needs and the one no public dataset provides; the ingestion contract is in [`docs/beachhead/LONGITUDINAL_SCHEMA.md`](docs/beachhead/LONGITUDINAL_SCHEMA.md) §2, and the analysis code is in [`src/beachhead/`](src/beachhead/).
+2. **Plasma with a tumour-burden axis** — ctDNA concentration / tumour fraction per sample, or stage. This is what makes a cohort informative; a binary label in a low-burden population is not.
+3. **Unpaired plasma, cancer + non-cancer** (any tumour type) — enough to run the same external-validation protocol as the public cohort.
+4. **Serial draws** (the same patient over time) — this is what the longitudinal Stage-2 tracker cannot be evaluated on at all right now.
+5. **Stage I vs late-stage labels** — the stage breakdown is implemented and waiting for data.
+6. **Matched tumour tissue** — enables tumour-specific fragmentomics instead of tumour-agnostic ones.
 
 Everything is MIT-licensed and every number in the repository traces to a committed JSON artifact, so a collaborator can audit the analysis end to end before deciding anything. See [`TEAM.md`](TEAM.md) §2 for the contribution model, [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to set the project up, run the tests and bring a cohort in, and [`docs/PRODUCTION_ROADMAP.md`](docs/PRODUCTION_ROADMAP.md) for the validation plan.
 
