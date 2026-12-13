@@ -51,6 +51,9 @@ CRITERIA_ARTIFACT = "results/beachhead_criteria_check.json"
 COST_ARTIFACT = "results/sequencing_cost_model.json"
 EXTERNAL_ARTIFACT = "results/external_validation_finaledb.json"
 BALANCE_ARTIFACT = "results/depth_split_balance_check.json"
+ARMS_ARTIFACT = "results/beachhead_arms.json"
+LONGITUDINAL_ARTIFACT = "results/beachhead_longitudinal_simulation.json"
+CONFOUND_ARTIFACT = "results/beachhead_confound_stress.json"
 
 # The documents the numbers were quoted into.
 DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "RESULTS.md", "results/README.md",
@@ -249,7 +252,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     matcher_quotes = matcher.quotes
     artifacts: Dict[str, Any] = {}
     for name in (DEPTH_ARTIFACT, COST_ARTIFACT, EXTERNAL_ARTIFACT,
-                 BALANCE_ARTIFACT, CRITERIA_ARTIFACT):
+                 BALANCE_ARTIFACT, CRITERIA_ARTIFACT, ARMS_ARTIFACT,
+                 LONGITUDINAL_ARTIFACT, CONFOUND_ARTIFACT):
         path = _REPO / name
         if not path.is_file():
             print(f"missing artifact: {name}", file=sys.stderr)
@@ -320,6 +324,36 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         f"{other_written!r} -- the same figure "
                         f"({other_label}), rendered differently")
                     break
+
+    # -- the beachhead evaluator's own numbers -----------------------------
+    arms = artifacts[ARMS_ARTIFACT]
+    arm = arms["evaluations"]["hcc_vs_healthy"]["arms"]["cfDNA"]
+    arms_checks = {
+        "0.9581": arms["evaluations"]["hcc_vs_jiang_healthy_only"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9894": arms["evaluations"]["hcc_vs_liver_disease"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9765": arms["evaluations"]["hcc_vs_all_controls"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9821": arms["evaluations"]["hcc_vs_liver_disease"]
+        ["arms"]["cfDNA"]["calibration"]["slope"],
+        "0.9715": arm["auc"],
+        "0.9421": arm["sensitivity_at_specificity"]["0.9"],
+        "0.865": arm["sensitivity_at_specificity"]["0.95"],
+        "0.6997": arm["sensitivity_at_specificity"]["0.99"],
+        "0.613": arm["calibration"]["slope"],
+        "0.0622": arm["calibration"]["brier"],
+        "0.2407": arms["protocol"]["prevalence"],
+        "0.9684": arms["cohorts"]["benchmark"]["auc"],
+    }
+    for text, value in arms_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the beachhead evaluator: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
 
     # -- the beachhead criteria check --------------------------------------
     criteria = artifacts[CRITERIA_ARTIFACT]
@@ -402,6 +436,47 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if abs(round(float(value), 3) - float(text)) > 1e-9:
             problems.append(
                 f"the precision table: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    # -- the longitudinal arms and the confounders --------------------------
+    # These two artifacts hold their figures rounded to four decimals, so
+    # they are checked the way the beachhead evaluator's own numbers are
+    # checked -- by rounding the artifact's value to the precision the
+    # documents write -- rather than by the QUOTED list's exact rendering.
+    longitudinal = artifacts[LONGITUDINAL_ARTIFACT]
+    longitudinal_checks = {
+        "0.7209": longitudinal["headline"]
+        ["delta_scenario_longitudinal_delta_auc"],
+        "0.5443": longitudinal["headline"]["null_cfdna_single_auc"],
+        "0.7718": longitudinal["headline"]
+        ["delta_scenario_longitudinal_delta_raw_auc"],
+        "0.5728": longitudinal["headline"]["null_longitudinal_delta_auc"],
+        "0.8111": longitudinal["headline"]["liras_afp_auc"],
+        "0.7684": longitudinal["headline"]["galad_auc"],
+        "0.2407": longitudinal["headline"]["prevalence"],
+    }
+    for text, value in longitudinal_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the longitudinal arms: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    confound = artifacts[CONFOUND_ARTIFACT]
+    confound_checks = {
+        "0.9684": confound["headline"]["auc_with_gc_correction"],
+        "0.9770": confound["headline"]["auc_without_gc_correction"],
+        "-0.0086": confound["headline"]["gc_delta_auc"],
+    }
+    for text, value in confound_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the confounders: the artifact holds {value!r}, the "
                 f"documents state {text!r}")
         else:
             checked += 1

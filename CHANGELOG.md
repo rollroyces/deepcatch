@@ -10,6 +10,98 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The first three-arm measurement of the beachhead, and it answers the
+  question the audit raised.** The retrospective tier measures whether
+  the fragmentomics signal that separates HCC from healthy people also
+  separates HCC from liver-disease patients -- the control type the
+  LR-3 beachhead actually needs. **Against hepatitis-B and cirrhosis
+  plasma the AUC is 0.9894, against healthy controls 0.9715**: the
+  signal is *better* against liver-disease patients, so the headline is
+  **not** a healthy-control artefact. And because every HCC sample is
+  Jiang while the healthy controls are 232 Cristiano and 32 Jiang, the
+  study-matched healthy contrast (HCC against the Jiang healthy controls
+  only) reads **0.9581** -- so the mixed contrast is the *easier* one.
+  **The control cohort is complete** -- all 103 hepatitis-B and cirrhosis
+  samples -- and the calibration slope against it is **0.9821**, against
+  0.613 against healthy controls: the same model and the same folds are
+  over-confident against healthy volunteers and nearly calibrated against
+  liver-disease patients. What this does NOT establish is the beachhead's
+  claim, because these controls are not nodule-bearing: the primary
+  control set still does not exist. See `docs/beachhead/TIER1.md`.
+
+- **The beachhead's standard evaluator, and the three defects its first
+  version had.** `src/beachhead/evaluator.py` scores every arm the same
+  way and reports the AUC with a DeLong CI, the sensitivity at fixed
+  specificities, the PPV and NPV **at a stated prevalence**, the
+  calibration, the decision curve's net benefit and the subgroup AUCs.
+  The prevalence is an input, never an assumption in the code, because
+  the same scores give a PPV of 0.12 in a general cirrhosis population
+  and 0.53 in an LR-3-enriched one. Every result carries an
+  `evidence` label -- `measured` or `simulation` -- so a dilution
+  curve's numbers cannot be quoted as a measurement.
+  `scripts/beachhead_evaluate.py` **reproduces the committed headline
+  (0.9684) or it refuses to report anything else**, which is what makes
+  it usable as a comparator: the evaluator reads 0.9715 (CI
+  0.9604-0.9826) with sensitivity 0.9421 at 90% specificity, and its
+  calibration slope is **0.613** -- the scores are over-confident, which
+  matters as much as the ranking.
+  Two defects were found while building it and are recorded in
+  `docs/beachhead/AUDIT_SUMMARY.md` §4a: **five of the seven modules in
+  `validation/` cannot be imported** (`calibration`, `decision_curve`,
+  `permutation_test`, `nested_cv` and `stratified` all need the
+  `validation_framework` module, which is not in the repository), so the
+  evaluator implements its own calibration and decision curve; and a
+  **specificity filter reading the ROC's wrong axis** -- the ROC's first
+  axis is the false positive rate, so "specificity at least s" is
+  `fpr <= 1 - s`, and the wrong filter reported a sensitivity of 1.000
+  at every target because the ROC reaches `tpr = 1` while `fpr` is still
+  0.72. The fixed values (0.9421 / 0.8650 / 0.6997 at specificities
+  0.90 / 0.95 / 0.99) agree with a brute-force computation over every
+  threshold. The PPV and NPV are stated at the LR-3 malignancy
+  prevalence of 0.2407, not at the cohort's own class balance.
+  The third defect surfaced while the longitudinal arms were being built:
+  **an operating point above every score divided by zero** (the
+  threshold predicts nothing, so the PPV's numerator and denominator are
+  both zero). The fix guards the denominator and writes an undefined
+  quantity as `null` rather than as `NaN`, which is not valid JSON and
+  which would read as a number if it did parse.
+
+- **The longitudinal score's schema, its six arms, and the confounders
+  measured on the real specimens.** `src/beachhead/longitudinal.py` declares
+  what one draw contributes (seven interpretable summary features, because
+  a difference taken over 63,246 numbers is neither interpretable nor
+  stable), what the clinical layer has to contribute (LI-RADS, AFP,
+  AFP-L3%, DCP, age, sex, nodule size, Child-Pugh, aetiology -- none of
+  which exists in any cohort this repository can read), and how the two
+  draws are compared. **A missing clinical input fails closed**: an arm
+  that is given neither AFP-L3% nor DCP raises instead of quietly
+  becoming "cfDNA-only" and being reported as GALAD.
+  The comparison between two draws is taken in **calibrated** space --
+  each draw is z-scored against the reference distribution of its own
+  library-prep batch, where the reference is a pooled QC plasma rather
+  than the batch's own patients, because a retrospective cohort that runs
+  its cases and its controls in different batches would otherwise have the
+  calibration take the signal away with the batch.
+  **Every longitudinal number in this repository is a simulation**, and the
+  artifact says so: no cohort available here contains a patient with two
+  draws. In the synthetic cohort, where the signal is planted in the
+  delta, the calibrated delta arm reads **0.7209** where the single-sample
+  arm reads **0.5443**, and the uncalibrated delta arm's **0.7718** is the
+  same signal plus the batch confound the calibration removes.
+  `scripts/beachhead_confound_stress.py` measures the confounders that
+  *can* be measured on the real specimens, and the GC one has a sign
+  nobody expected: **the GC correction costs accuracy rather than gaining
+  it -- 0.9684 with the correction against 0.9770 without** -- so part of
+  the headline's accuracy sits on the GC-confounded coverage channel, and
+  this cohort cannot say whether that channel carries biology, a library
+  artefact or a label proxy. The liver-disease controls score *below* the
+  healthy ones (0.3560) while HCC scores above both, so the score is
+  monotone in liver severity. **The nodule size, LI-RADS, AFP and
+  Child-Pugh cannot be measured at all** -- no cohort here carries them --
+  and that is the gap that matters: the comparison the product makes
+  against imaging and GALAD is impossible until they arrive with the
+  specimens.
+
 - **The project's direction is now the LR-3 / LR-4 indeterminate liver
   nodule beachhead, and it has been audited before it is built.** The
   audit is in `docs/beachhead/`. Three findings set the shape of

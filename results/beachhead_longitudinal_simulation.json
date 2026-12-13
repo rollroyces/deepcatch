@@ -1,0 +1,2403 @@
+{
+  "arms": {
+    "cfdna_single": "the baseline cfDNA draw only, reference-normalised",
+    "combined_clinical_cfdna": "the clinical arm and the baseline cfDNA draw together",
+    "galad": "the published GALAD score (Luo et al., J Hepatol 2019): Z = -10.08 + 1.67 x gender + 0.09 x age + 0.04 x AFP-L3 + 2.34 x log10(AFP) + 1.33 x log10(DCP)",
+    "liras_afp": "the clinical baseline: LI-RADS category, log AFP and nodule size",
+    "longitudinal_delta": "the baseline cfDNA draw and the reference-normalised change between the two draws",
+    "longitudinal_delta_raw": "the same change taken on the RAW features, with no reference normalisation -- the control for the arm above, because the difference between the two is the normalisation's contribution"
+  },
+  "evidence": "simulation",
+  "generated_at": "2026-12-14T00:58:03+0800",
+  "headline": {
+    "baseline_scenario_cfdna_single_auc": 0.7515,
+    "delta_scenario_cfdna_single_auc": 0.5443,
+    "delta_scenario_longitudinal_delta_auc": 0.7209,
+    "delta_scenario_longitudinal_delta_raw_auc": 0.7718,
+    "galad_auc": 0.7684,
+    "liras_afp_auc": 0.8111,
+    "n_patients": 600,
+    "null_cfdna_single_auc": 0.5443,
+    "null_longitudinal_delta_auc": 0.5728,
+    "null_longitudinal_delta_raw_auc": 0.5737,
+    "prevalence": 0.2407
+  },
+  "paired_specimens_available_in_any_real_cohort": 0,
+  "protocol": {
+    "evidence": "simulation",
+    "folds": 5,
+    "prevalence": 0.2407,
+    "reference_normalisation": "per fold, the mean and standard deviation of the TRAINING patients' raw baseline draws; both draws of every patient are z-scored against it, and the delta is the difference of the two z-scores",
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ],
+    "threshold_policy": "the lowest threshold reaching 90% sensitivity on the training rows, then applied to the held-out rows"
+  },
+  "reading": {
+    "no_signal": "the negative control: with no planted cfDNA signal every arm must come out near 0.5, and one that does not is a broken harness rather than a finding",
+    "signal_in_baseline": "the signal is present at the first draw, so the longitudinal arm has nothing to add and should not",
+    "signal_in_delta": "the signal appears between the two draws -- the beachhead's hypothesis. The longitudinal arm's advantage HERE is a property of the generator, which plants the signal in the delta; it is not evidence that the hypothesis is true."
+  },
+  "scenarios": [
+    {
+      "arms": {
+        "cfdna_single": {
+          "description": "the baseline cfDNA draw only, reference-normalised",
+          "mean_auc": 0.5431,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.8216896276417718,
+            "ppv": 0.25422040762909903,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8680555555555556,
+            "specificity": 0.19274583273256288,
+            "threshold": 0.185931
+          },
+          "per_seed_auc": {
+            "1234": 0.5314,
+            "13": 0.5398,
+            "42": 0.5667,
+            "7": 0.5361,
+            "99": 0.5414
+          },
+          "pooled_auc": 0.5443,
+          "std_auc": 0.0123,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.185931,
+            "13": 0.181054,
+            "42": 0.186759,
+            "7": 0.181842,
+            "99": 0.186794
+          }
+        },
+        "combined_clinical_cfdna": {
+          "description": "the clinical arm and the baseline cfDNA draw together",
+          "mean_auc": 0.8119,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9286196086861196,
+            "ppv": 0.3586674780047538,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8782275556445307,
+            "specificity": 0.5021929824561404,
+            "threshold": 0.114998
+          },
+          "per_seed_auc": {
+            "1234": 0.8102,
+            "13": 0.8136,
+            "42": 0.812,
+            "7": 0.8129,
+            "99": 0.811
+          },
+          "pooled_auc": 0.8129,
+          "std_auc": 0.0012,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.117349,
+            "13": 0.116395,
+            "42": 0.114998,
+            "7": 0.109942,
+            "99": 0.111922
+          }
+        },
+        "galad": {
+          "description": "the published GALAD score (Luo et al., J Hepatol 2019): Z = -10.08 + 1.67 x gender + 0.09 x age + 0.04 x AFP-L3 + 2.34 x log10(AFP) + 1.33 x log10(DCP)",
+          "mean_auc": 0.7679,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9227160884099576,
+            "ppv": 0.3271764261407375,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8888888888888888,
+            "specificity": 0.42053212617799074,
+            "threshold": 0.126109
+          },
+          "per_seed_auc": {
+            "1234": 0.7668,
+            "13": 0.7689,
+            "42": 0.769,
+            "7": 0.7685,
+            "99": 0.7662
+          },
+          "pooled_auc": 0.7684,
+          "std_auc": 0.0011,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.126898,
+            "13": 0.122308,
+            "42": 0.126185,
+            "7": 0.126109,
+            "99": 0.123631
+          }
+        },
+        "liras_afp": {
+          "description": "the clinical baseline: LI-RADS category, log AFP and nodule size",
+          "mean_auc": 0.8103,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9392241856751326,
+            "ppv": 0.3533566038242611,
+            "prevalence": 0.2407,
+            "sensitivity": 0.9027777777777778,
+            "specificity": 0.47628479234642945,
+            "threshold": 0.11192
+          },
+          "per_seed_auc": {
+            "1234": 0.8068,
+            "13": 0.8128,
+            "42": 0.8078,
+            "7": 0.8134,
+            "99": 0.8105
+          },
+          "pooled_auc": 0.8111,
+          "std_auc": 0.0026,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.11775,
+            "13": 0.115589,
+            "42": 0.110445,
+            "7": 0.104068,
+            "99": 0.11192
+          }
+        },
+        "longitudinal_delta": {
+          "description": "the baseline cfDNA draw and the reference-normalised change between the two draws",
+          "mean_auc": 0.5704,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.8281096814897546,
+            "ppv": 0.2546842231715229,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8793811156254163,
+            "specificity": 0.1842105263157895,
+            "threshold": 0.152059
+          },
+          "per_seed_auc": {
+            "1234": 0.5725,
+            "13": 0.569,
+            "42": 0.5852,
+            "7": 0.5586,
+            "99": 0.5668
+          },
+          "pooled_auc": 0.5728,
+          "std_auc": 0.0087,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.152059,
+            "13": 0.152734,
+            "42": 0.149831,
+            "7": 0.142578,
+            "99": 0.156588
+          }
+        },
+        "longitudinal_delta_raw": {
+          "description": "the same change taken on the RAW features, with no reference normalisation -- the control for the arm above, because the difference between the two is the normalisation's contribution",
+          "mean_auc": 0.5717,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.8235228357764851,
+            "ppv": 0.2547939821054,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8680555555555556,
+            "specificity": 0.1951825236891964,
+            "threshold": 0.153226
+          },
+          "per_seed_auc": {
+            "1234": 0.5613,
+            "13": 0.5709,
+            "42": 0.5922,
+            "7": 0.5618,
+            "99": 0.5721
+          },
+          "pooled_auc": 0.5737,
+          "std_auc": 0.0112,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.153226,
+            "13": 0.152028,
+            "42": 0.159277,
+            "7": 0.147867,
+            "99": 0.158451
+          }
+        }
+      },
+      "evaluator": {
+        "arms": {
+          "cfdna_single": {
+            "auc": 0.5443165204678363,
+            "auc_ci95": [
+              0.4921691230607506,
+              0.596463917874922
+            ],
+            "calibration": {
+              "brier": 0.1835622210387074,
+              "ece": 0.02618064824920411,
+              "intercept": -0.686548494522686,
+              "slope": 0.3996559761223239
+            },
+            "decision_curve": {
+              "0.1": -0.4011866666666666,
+              "0.2": -0.3290245833333333,
+              "0.3": -0.08084404761904762,
+              "0.5": -0.0025310000000000003,
+              "0.7": 0.0,
+              "0.8": 0.0
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "cfdna_single",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": null,
+                "ppv": 0.2407,
+                "prevalence": 0.2407,
+                "sensitivity": 1.0,
+                "specificity": 0.0,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7986577349232628,
+                "ppv": 0.2549384405720575,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7777777777777778,
+                "specificity": 0.2794318645629274,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7602928179026527,
+                "ppv": 0.24635839243788357,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1527777777777778,
+                "specificity": 0.8518436108572512,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7583977996813098,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9950819981120711,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.758898534335792,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9978070175438597,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.758898534335792,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9978070175438597,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.1111111111111111,
+              "0.95": 0.034722222222222224,
+              "0.99": 0.0
+            },
+            "subgroups": {}
+          },
+          "combined_clinical_cfdna": {
+            "auc": 0.8128807261208577,
+            "auc_ci95": [
+              0.7719836824711385,
+              0.853777769770577
+            ],
+            "calibration": {
+              "brier": 0.1359069990147363,
+              "ece": 0.03429525911964054,
+              "intercept": -0.058298913838497605,
+              "slope": 0.9335124920878841
+            },
+            "decision_curve": {
+              "0.1": -0.1491827777777777,
+              "0.2": -0.02739520833333331,
+              "0.3": 0.02302642857142856,
+              "0.5": 0.024934333333333336,
+              "0.7": -0.00817166666666666,
+              "0.8": -0.0003100000000000047
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "combined_clinical_cfdna",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9284025992891518,
+                "ppv": 0.33183256099879066,
+                "prevalence": 0.2407,
+                "sensitivity": 0.8958333333333334,
+                "specificity": 0.42818411265473977,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8970262184084244,
+                "ppv": 0.4534252678719625,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7403180613323447,
+                "specificity": 0.7171052631578947,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.882039993959548,
+                "ppv": 0.5605612188041944,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6458333333333334,
+                "specificity": 0.8395061188289415,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8331793537035325,
+                "ppv": 0.664969813368308,
+                "prevalence": 0.2407,
+                "sensitivity": 0.4097222222222222,
+                "specificity": 0.9345613669941718,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7916568268425751,
+                "ppv": 0.6750015473915375,
+                "prevalence": 0.2407,
+                "sensitivity": 0.19444444444444445,
+                "specificity": 0.9703219915305177,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7798595140925862,
+                "ppv": 0.8091746103861713,
+                "prevalence": 0.2407,
+                "sensitivity": 0.11733796390045283,
+                "specificity": 0.9912280701754386,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.5555555555555556,
+              "0.95": 0.3333333333333333,
+              "0.99": 0.1388888888888889
+            },
+            "subgroups": {}
+          },
+          "galad": {
+            "auc": 0.7683966861598441,
+            "auc_ci95": [
+              0.72377944821743,
+              0.8130139241022583
+            ],
+            "calibration": {
+              "brier": 0.14910114110325104,
+              "ece": 0.026462564435306507,
+              "intercept": -0.011604658875435069,
+              "slope": 0.9881647278752391
+            },
+            "decision_curve": {
+              "0.1": -0.21422777777777774,
+              "0.2": -0.10931354166666665,
+              "0.3": -0.03550333333333333,
+              "0.5": 0.016787000000000003,
+              "0.7": -0.0027583333333333314,
+              "0.8": 0.005
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "galad",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9289348108934325,
+                "ppv": 0.29990914942901786,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9236111111111112,
+                "specificity": 0.31653461181663545,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.888456079875015,
+                "ppv": 0.37486059399824917,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7638888888888888,
+                "specificity": 0.5961687063708749,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8581312703694014,
+                "ppv": 0.4660658083012571,
+                "prevalence": 0.2407,
+                "sensitivity": 0.5902777777777778,
+                "specificity": 0.7856321690716586,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8132648752195412,
+                "ppv": 0.6608669154291923,
+                "prevalence": 0.2407,
+                "sensitivity": 0.3125,
+                "specificity": 0.9491642937512533,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7695774202634021,
+                "ppv": 0.6555818198385647,
+                "prevalence": 0.2407,
+                "sensitivity": 0.06583901199875945,
+                "specificity": 0.9890350877192983,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.762746130114812,
+                "ppv": 0.7585366829217052,
+                "prevalence": 0.2407,
+                "sensitivity": 0.020833333333333332,
+                "specificity": 0.9978976935281002,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.4166666666666667,
+              "0.95": 0.2916666666666667,
+              "0.99": 0.041666666666666664
+            },
+            "subgroups": {}
+          },
+          "liras_afp": {
+            "auc": 0.8111446150097466,
+            "auc_ci95": [
+              0.7690133251597036,
+              0.8532759048597895
+            ],
+            "calibration": {
+              "brier": 0.13544028152459373,
+              "ece": 0.03293186815065959,
+              "intercept": -0.019114265824688764,
+              "slope": 0.9787479476881952
+            },
+            "decision_curve": {
+              "0.1": -0.15824388888888882,
+              "0.2": -0.0303045833333333,
+              "0.3": 0.025116666666666676,
+              "0.5": 0.02240333333333333,
+              "0.7": -0.00817166666666666,
+              "0.8": 0.02666666666666667
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "liras_afp",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.939530119953012,
+                "ppv": 0.3301574970945782,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9166666666666666,
+                "specificity": 0.4104431809472205,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9027894938789797,
+                "ppv": 0.450551358363399,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7601415369421068,
+                "specificity": 0.706140350877193,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8784465022622876,
+                "ppv": 0.5609213515870619,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6319444444444444,
+                "specificity": 0.843187045476705,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8346310917601151,
+                "ppv": 0.6672139154056731,
+                "prevalence": 0.2407,
+                "sensitivity": 0.4160961131726022,
+                "specificity": 0.9342105263157895,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7915307899556394,
+                "ppv": 0.6819815743201675,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1928573420485762,
+                "specificity": 0.9714912280701754,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7800361886427439,
+                "ppv": 0.9791210838538899,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1111111111111111,
+                "specificity": 0.9992489104346436,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.5486111111111112,
+              "0.95": 0.3402777777777778,
+              "0.99": 0.14583333333333334
+            },
+            "subgroups": {}
+          },
+          "longitudinal_delta": {
+            "auc": 0.572779605263158,
+            "auc_ci95": [
+              0.5192905431471005,
+              0.6262686673792154
+            ],
+            "calibration": {
+              "brier": 0.1822824016439118,
+              "ece": 0.026308090345276824,
+              "intercept": -0.5652377294721965,
+              "slope": 0.49576211481766114
+            },
+            "decision_curve": {
+              "0.1": -0.38368888888888875,
+              "0.2": -0.2634337499999999,
+              "0.3": -0.09437380952380953,
+              "0.5": -0.007593,
+              "0.7": 0.0,
+              "0.8": 0.0
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "longitudinal_delta",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.840150177292983,
+                "ppv": 0.2433184604563562,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9791666666666666,
+                "specificity": 0.034710927419696176,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8115510051727776,
+                "ppv": 0.2717223993109424,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7083333333333334,
+                "specificity": 0.39817270303587327,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7798422547963303,
+                "ppv": 0.3143961344742528,
+                "prevalence": 0.2407,
+                "sensitivity": 0.2847222222222222,
+                "specificity": 0.8031750658395413,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7593315809015276,
+                "ppv": 0.24543875768936835,
+                "prevalence": 0.2407,
+                "sensitivity": 0.00675059994621148,
+                "specificity": 0.993421052631579,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.758898534335792,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9978070175438597,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.758898534335792,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9978070175438597,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.14583333333333334,
+              "0.95": 0.06944444444444445,
+              "0.99": 0.020833333333333332
+            },
+            "subgroups": {}
+          },
+          "longitudinal_delta_raw": {
+            "auc": 0.5737390350877194,
+            "auc_ci95": [
+              0.5202761063805066,
+              0.6272019637949322
+            ],
+            "calibration": {
+              "brier": 0.1815904000797291,
+              "ece": 0.03957229764464434,
+              "intercept": -0.5255439517788568,
+              "slope": 0.5297867117168704
+            },
+            "decision_curve": {
+              "0.1": -0.3752522222222222,
+              "0.2": -0.25877291666666663,
+              "0.3": -0.11635047619047618,
+              "0.5": -0.003457333333333334,
+              "0.7": 0.0,
+              "0.8": 0.0
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "longitudinal_delta_raw",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8766474298351893,
+                "ppv": 0.24567260838735613,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9791666666666666,
+                "specificity": 0.04693515041976276,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8115545794313994,
+                "ppv": 0.2729196363448084,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7013888888888888,
+                "specificity": 0.40766253290698506,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7762323557010018,
+                "ppv": 0.2927280211945154,
+                "prevalence": 0.2407,
+                "sensitivity": 0.2986111111111111,
+                "specificity": 0.7712870217855178,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7627581491879832,
+                "ppv": 0.49140151355866074,
+                "prevalence": 0.2407,
+                "sensitivity": 0.027777777777777776,
+                "specificity": 0.9908862153327569,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7605713160818117,
+                "ppv": 1.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.006944444444444444,
+                "specificity": 1.0,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7605713160818117,
+                "ppv": 1.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.006944444444444444,
+                "specificity": 1.0,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.14583333333333334,
+              "0.95": 0.09027777777777778,
+              "0.99": 0.027777777777777776
+            },
+            "subgroups": {}
+          }
+        },
+        "baseline": "cfdna_single",
+        "comparisons": {
+          "cfdna_single vs combined_clinical_cfdna": {
+            "ci95_lower": 0.20704287461267734,
+            "ci95_upper": 0.3300855366933655,
+            "delta_auc": 0.2685642056530214,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "cfdna_single vs galad": {
+            "ci95_lower": 0.15660061094884276,
+            "ci95_upper": 0.2915597204351729,
+            "delta_auc": 0.22408016569200784,
+            "p_value": 7.59170504238682e-11,
+            "significant": true
+          },
+          "cfdna_single vs liras_afp": {
+            "ci95_lower": 0.19841796111507431,
+            "ci95_upper": 0.3352382279687462,
+            "delta_auc": 0.26682809454191025,
+            "p_value": 2.0872192862952943e-14,
+            "significant": true
+          },
+          "cfdna_single vs longitudinal_delta": {
+            "ci95_lower": -0.016101588189149973,
+            "ci95_upper": 0.07302775777979331,
+            "delta_auc": 0.02846308479532167,
+            "p_value": 0.21063814199456043,
+            "significant": false
+          },
+          "cfdna_single vs longitudinal_delta_raw": {
+            "ci95_lower": -0.017069471494349293,
+            "ci95_upper": 0.07591450073411549,
+            "delta_auc": 0.0294225146198831,
+            "p_value": 0.21484012917620277,
+            "significant": false
+          }
+        },
+        "evidence": "simulation",
+        "prevalence": 0.2407
+      },
+      "n_cases": 144,
+      "n_controls": 456,
+      "n_patients": 600,
+      "scenario": "no_signal"
+    },
+    {
+      "arms": {
+        "cfdna_single": {
+          "description": "the baseline cfDNA draw only, reference-normalised",
+          "mean_auc": 0.75,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9244971392071581,
+            "ppv": 0.3501424626189204,
+            "prevalence": 0.2407,
+            "sensitivity": 0.875,
+            "specificity": 0.48519338112623006,
+            "threshold": 0.147066
+          },
+          "per_seed_auc": {
+            "1234": 0.7483,
+            "13": 0.7518,
+            "42": 0.7592,
+            "7": 0.7475,
+            "99": 0.7432
+          },
+          "pooled_auc": 0.7515,
+          "std_auc": 0.0053,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.147357,
+            "13": 0.147066,
+            "42": 0.144238,
+            "7": 0.138028,
+            "99": 0.147592
+          }
+        },
+        "combined_clinical_cfdna": {
+          "description": "the clinical arm and the baseline cfDNA draw together",
+          "mean_auc": 0.8578,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9383277220009715,
+            "ppv": 0.43077451059202776,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8680555555555556,
+            "specificity": 0.6363826873628048,
+            "threshold": 0.130317
+          },
+          "per_seed_auc": {
+            "1234": 0.8547,
+            "13": 0.8624,
+            "42": 0.8591,
+            "7": 0.8552,
+            "99": 0.8577
+          },
+          "pooled_auc": 0.8591,
+          "std_auc": 0.0028,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.130317,
+            "13": 0.129756,
+            "42": 0.127612,
+            "7": 0.13305,
+            "99": 0.133076
+          }
+        },
+        "galad": {
+          "description": "the published GALAD score (Luo et al., J Hepatol 2019): Z = -10.08 + 1.67 x gender + 0.09 x age + 0.04 x AFP-L3 + 2.34 x log10(AFP) + 1.33 x log10(DCP)",
+          "mean_auc": 0.7679,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9227160884099576,
+            "ppv": 0.3271764261407375,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8888888888888888,
+            "specificity": 0.42053212617799074,
+            "threshold": 0.126109
+          },
+          "per_seed_auc": {
+            "1234": 0.7668,
+            "13": 0.7689,
+            "42": 0.769,
+            "7": 0.7685,
+            "99": 0.7662
+          },
+          "pooled_auc": 0.7684,
+          "std_auc": 0.0011,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.126898,
+            "13": 0.122308,
+            "42": 0.126185,
+            "7": 0.126109,
+            "99": 0.123631
+          }
+        },
+        "liras_afp": {
+          "description": "the clinical baseline: LI-RADS category, log AFP and nodule size",
+          "mean_auc": 0.8103,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9392241856751326,
+            "ppv": 0.3533566038242611,
+            "prevalence": 0.2407,
+            "sensitivity": 0.9027777777777778,
+            "specificity": 0.47628479234642945,
+            "threshold": 0.11192
+          },
+          "per_seed_auc": {
+            "1234": 0.8068,
+            "13": 0.8128,
+            "42": 0.8078,
+            "7": 0.8134,
+            "99": 0.8105
+          },
+          "pooled_auc": 0.8111,
+          "std_auc": 0.0026,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.11775,
+            "13": 0.115589,
+            "42": 0.110445,
+            "7": 0.104068,
+            "99": 0.11192
+          }
+        },
+        "longitudinal_delta": {
+          "description": "the baseline cfDNA draw and the reference-normalised change between the two draws",
+          "mean_auc": 0.8032,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9300594242668248,
+            "ppv": 0.38273597258399794,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8680555555555556,
+            "specificity": 0.5562055192515927,
+            "threshold": 0.137349
+          },
+          "per_seed_auc": {
+            "1234": 0.8014,
+            "13": 0.8054,
+            "42": 0.8122,
+            "7": 0.7965,
+            "99": 0.8007
+          },
+          "pooled_auc": 0.8053,
+          "std_auc": 0.0053,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.143617,
+            "13": 0.134452,
+            "42": 0.134743,
+            "7": 0.141725,
+            "99": 0.137349
+          }
+        },
+        "longitudinal_delta_raw": {
+          "description": "the same change taken on the RAW features, with no reference normalisation -- the control for the arm above, because the difference between the two is the normalisation's contribution",
+          "mean_auc": 0.8285,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9474355829438731,
+            "ppv": 0.41917999848008647,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8936850359000169,
+            "specificity": 0.6074561403508771,
+            "threshold": 0.138186
+          },
+          "per_seed_auc": {
+            "1234": 0.8265,
+            "13": 0.83,
+            "42": 0.8368,
+            "7": 0.8223,
+            "99": 0.827
+          },
+          "pooled_auc": 0.8296,
+          "std_auc": 0.0048,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.138186,
+            "13": 0.133788,
+            "42": 0.140963,
+            "7": 0.141214,
+            "99": 0.133561
+          }
+        }
+      },
+      "evaluator": {
+        "arms": {
+          "cfdna_single": {
+            "auc": 0.7514772173489279,
+            "auc_ci95": [
+              0.709405666981212,
+              0.7935487677166438
+            ],
+            "calibration": {
+              "brier": 0.15824910706301748,
+              "ece": 0.04068223668759347,
+              "intercept": -0.08843830908590239,
+              "slope": 0.9142804274855564
+            },
+            "decision_curve": {
+              "0.1": -0.2334955555555555,
+              "0.2": -0.08391874999999999,
+              "0.3": -0.05968380952380953,
+              "0.5": -0.019201333333333334,
+              "0.7": 0.0065633333333333325,
+              "0.8": -0.00432166666666667
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "cfdna_single",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9682345523273576,
+                "ppv": 0.2964016182778031,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9722222222222222,
+                "specificity": 0.2684020237866096,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8969310199926341,
+                "ppv": 0.3964954998414141,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7726434690460722,
+                "specificity": 0.6271929824561404,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8420722527471537,
+                "ppv": 0.43025173162333175,
+                "prevalence": 0.2407,
+                "sensitivity": 0.543307148464584,
+                "specificity": 0.7719298245614035,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7904797234663666,
+                "ppv": 0.5260673734141215,
+                "prevalence": 0.2407,
+                "sensitivity": 0.2152777777777778,
+                "specificity": 0.9385195366539405,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7714751985185354,
+                "ppv": 0.8343025519348926,
+                "prevalence": 0.2407,
+                "sensitivity": 0.06966428992152451,
+                "specificity": 0.9956140350877193,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7649759297871446,
+                "ppv": 0.7171311817109554,
+                "prevalence": 0.2407,
+                "sensitivity": 0.03507647907110762,
+                "specificity": 0.9956140350877193,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.22916666666666666,
+              "0.95": 0.1736111111111111,
+              "0.99": 0.08333333333333333
+            },
+            "subgroups": {}
+          },
+          "combined_clinical_cfdna": {
+            "auc": 0.8591313352826511,
+            "auc_ci95": [
+              0.8250742988442165,
+              0.8931883717210857
+            ],
+            "calibration": {
+              "brier": 0.11994599300638584,
+              "ece": 0.025092332512667806,
+              "intercept": -0.05293497853780732,
+              "slope": 0.9394413503812595
+            },
+            "decision_curve": {
+              "0.1": -0.05674333333333331,
+              "0.2": 0.006502500000000022,
+              "0.3": 0.03316761904761906,
+              "0.5": 0.036476999999999996,
+              "0.7": 0.046253333333333334,
+              "0.8": 0.02635666666666666
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "combined_clinical_cfdna",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9586822820736951,
+                "ppv": 0.4005716698419867,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9236111111111112,
+                "specificity": 0.5618640664744414,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9184526432189618,
+                "ppv": 0.49485460924080926,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7916666666666666,
+                "specificity": 0.7438208239809327,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8924873412363654,
+                "ppv": 0.5751224496742311,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6805555555555556,
+                "specificity": 0.8406214989416833,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8537890731530436,
+                "ppv": 0.6804274707618289,
+                "prevalence": 0.2407,
+                "sensitivity": 0.5,
+                "specificity": 0.9255576120971903,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8227920039757388,
+                "ppv": 0.8573099929373339,
+                "prevalence": 0.2407,
+                "sensitivity": 0.3325115844849975,
+                "specificity": 0.9824561403508771,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8002196543022813,
+                "ppv": 0.8879810039252343,
+                "prevalence": 0.2407,
+                "sensitivity": 0.2193534439249391,
+                "specificity": 0.9912280701754386,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.5833333333333334,
+              "0.95": 0.4583333333333333,
+              "0.99": 0.2361111111111111
+            },
+            "subgroups": {}
+          },
+          "galad": {
+            "auc": 0.7683966861598441,
+            "auc_ci95": [
+              0.72377944821743,
+              0.8130139241022583
+            ],
+            "calibration": {
+              "brier": 0.14910114110325104,
+              "ece": 0.026462564435306507,
+              "intercept": -0.011604658875435069,
+              "slope": 0.9881647278752391
+            },
+            "decision_curve": {
+              "0.1": -0.21422777777777774,
+              "0.2": -0.10931354166666665,
+              "0.3": -0.03550333333333333,
+              "0.5": 0.016787000000000003,
+              "0.7": -0.0027583333333333314,
+              "0.8": 0.005
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "galad",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9289348108934325,
+                "ppv": 0.29990914942901786,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9236111111111112,
+                "specificity": 0.31653461181663545,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.888456079875015,
+                "ppv": 0.37486059399824917,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7638888888888888,
+                "specificity": 0.5961687063708749,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8581312703694014,
+                "ppv": 0.4660658083012571,
+                "prevalence": 0.2407,
+                "sensitivity": 0.5902777777777778,
+                "specificity": 0.7856321690716586,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8132648752195412,
+                "ppv": 0.6608669154291923,
+                "prevalence": 0.2407,
+                "sensitivity": 0.3125,
+                "specificity": 0.9491642937512533,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7695774202634021,
+                "ppv": 0.6555818198385647,
+                "prevalence": 0.2407,
+                "sensitivity": 0.06583901199875945,
+                "specificity": 0.9890350877192983,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.762746130114812,
+                "ppv": 0.7585366829217052,
+                "prevalence": 0.2407,
+                "sensitivity": 0.020833333333333332,
+                "specificity": 0.9978976935281002,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.4166666666666667,
+              "0.95": 0.2916666666666667,
+              "0.99": 0.041666666666666664
+            },
+            "subgroups": {}
+          },
+          "liras_afp": {
+            "auc": 0.8111446150097466,
+            "auc_ci95": [
+              0.7690133251597036,
+              0.8532759048597895
+            ],
+            "calibration": {
+              "brier": 0.13544028152459373,
+              "ece": 0.03293186815065959,
+              "intercept": -0.019114265824688764,
+              "slope": 0.9787479476881952
+            },
+            "decision_curve": {
+              "0.1": -0.15824388888888882,
+              "0.2": -0.0303045833333333,
+              "0.3": 0.025116666666666676,
+              "0.5": 0.02240333333333333,
+              "0.7": -0.00817166666666666,
+              "0.8": 0.02666666666666667
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "liras_afp",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.939530119953012,
+                "ppv": 0.3301574970945782,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9166666666666666,
+                "specificity": 0.4104431809472205,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9027894938789797,
+                "ppv": 0.450551358363399,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7601415369421068,
+                "specificity": 0.706140350877193,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8784465022622876,
+                "ppv": 0.5609213515870619,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6319444444444444,
+                "specificity": 0.843187045476705,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8346310917601151,
+                "ppv": 0.6672139154056731,
+                "prevalence": 0.2407,
+                "sensitivity": 0.4160961131726022,
+                "specificity": 0.9342105263157895,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7915307899556394,
+                "ppv": 0.6819815743201675,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1928573420485762,
+                "specificity": 0.9714912280701754,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7800361886427439,
+                "ppv": 0.9791210838538899,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1111111111111111,
+                "specificity": 0.9992489104346436,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.5486111111111112,
+              "0.95": 0.3402777777777778,
+              "0.99": 0.14583333333333334
+            },
+            "subgroups": {}
+          },
+          "longitudinal_delta": {
+            "auc": 0.805281432748538,
+            "auc_ci95": [
+              0.7669889099417304,
+              0.8435739555553456
+            ],
+            "calibration": {
+              "brier": 0.14273622885800108,
+              "ece": 0.042895646358825264,
+              "intercept": -0.09264986566665347,
+              "slope": 0.9045369769957408
+            },
+            "decision_curve": {
+              "0.1": -0.12626722222222217,
+              "0.2": -0.04112333333333329,
+              "0.3": -0.020220952380952395,
+              "0.5": -0.0061159999999999826,
+              "0.7": 0.002035000000000009,
+              "0.8": 0.025
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "longitudinal_delta",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9643460792592664,
+                "ppv": 0.3530491911480488,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9475674833309572,
+                "specificity": 0.44956140350877194,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9072259151224714,
+                "ppv": 0.4421090203358324,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7777777777777778,
+                "specificity": 0.6888726538216087,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8750078858690329,
+                "ppv": 0.49240800349817543,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6442494219060202,
+                "specificity": 0.7894736842105263,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8183187543660929,
+                "ppv": 0.590485792501146,
+                "prevalence": 0.2407,
+                "sensitivity": 0.3541666666666667,
+                "specificity": 0.9221372218492043,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7875434751367533,
+                "ppv": 0.7178396446839297,
+                "prevalence": 0.2407,
+                "sensitivity": 0.16666666666666666,
+                "specificity": 0.9792327020505681,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7816582889694413,
+                "ppv": 1.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.11883531917260969,
+                "specificity": 1.0,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.4027777777777778,
+              "0.95": 0.2152777777777778,
+              "0.99": 0.14583333333333334
+            },
+            "subgroups": {}
+          },
+          "longitudinal_delta_raw": {
+            "auc": 0.8295717592592592,
+            "auc_ci95": [
+              0.7924513305176226,
+              0.8666921880008958
+            ],
+            "calibration": {
+              "brier": 0.13148780256317874,
+              "ece": 0.025664922105060186,
+              "intercept": -0.06062161204004761,
+              "slope": 0.9352422344478052
+            },
+            "decision_curve": {
+              "0.1": -0.10033277777777772,
+              "0.2": -0.025304583333333297,
+              "0.3": -0.0025659523809524187,
+              "0.5": 0.026538999999999993,
+              "0.7": 0.020368333333333342,
+              "0.8": 0.02067833333333333
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "longitudinal_delta_raw",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9537669595499586,
+                "ppv": 0.3691060910128004,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9236111111111112,
+                "specificity": 0.49955430027664927,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9112218124311798,
+                "ppv": 0.45788810489383136,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7829746296424636,
+                "specificity": 0.706140350877193,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8815426535649888,
+                "ppv": 0.5146148233936221,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6597222222222222,
+                "specificity": 0.8027449998325187,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8394986559497093,
+                "ppv": 0.6712570775737217,
+                "prevalence": 0.2407,
+                "sensitivity": 0.4378916128484085,
+                "specificity": 0.9320175438596491,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8030196245391813,
+                "ppv": 0.7795018029923616,
+                "prevalence": 0.2407,
+                "sensitivity": 0.24305555555555555,
+                "specificity": 0.9782050357375401,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7861698571012344,
+                "ppv": 0.9133065534677738,
+                "prevalence": 0.2407,
+                "sensitivity": 0.14575812322726384,
+                "specificity": 0.9956140350877193,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.5347222222222222,
+              "0.95": 0.3819444444444444,
+              "0.99": 0.19444444444444445
+            },
+            "subgroups": {}
+          }
+        },
+        "baseline": "cfdna_single",
+        "comparisons": {
+          "cfdna_single vs combined_clinical_cfdna": {
+            "ci95_lower": 0.072224917486146,
+            "ci95_upper": 0.14308331838130028,
+            "delta_auc": 0.10765411793372315,
+            "p_value": 2.592962289327261e-09,
+            "significant": true
+          },
+          "cfdna_single vs galad": {
+            "ci95_lower": -0.044679119947711586,
+            "ci95_upper": 0.07851805756954403,
+            "delta_auc": 0.016919468810916216,
+            "p_value": 0.5903360071032739,
+            "significant": false
+          },
+          "cfdna_single vs liras_afp": {
+            "ci95_lower": 0.001827271050461439,
+            "ci95_upper": 0.11750752427117583,
+            "delta_auc": 0.05966739766081863,
+            "p_value": 0.043188473007224726,
+            "significant": true
+          },
+          "cfdna_single vs longitudinal_delta": {
+            "ci95_lower": 0.020758023842421224,
+            "ci95_upper": 0.08685040695679899,
+            "delta_auc": 0.05380421539961011,
+            "p_value": 0.0014172297399748235,
+            "significant": true
+          },
+          "cfdna_single vs longitudinal_delta_raw": {
+            "ci95_lower": 0.041109050179355205,
+            "ci95_upper": 0.11508003364130734,
+            "delta_auc": 0.07809454191033127,
+            "p_value": 3.496649427092713e-05,
+            "significant": true
+          }
+        },
+        "evidence": "simulation",
+        "prevalence": 0.2407
+      },
+      "n_cases": 144,
+      "n_controls": 456,
+      "n_patients": 600,
+      "scenario": "signal_in_baseline"
+    },
+    {
+      "arms": {
+        "cfdna_single": {
+          "description": "the baseline cfDNA draw only, reference-normalised",
+          "mean_auc": 0.5431,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.8216896276417718,
+            "ppv": 0.25422040762909903,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8680555555555556,
+            "specificity": 0.19274583273256288,
+            "threshold": 0.185931
+          },
+          "per_seed_auc": {
+            "1234": 0.5314,
+            "13": 0.5398,
+            "42": 0.5667,
+            "7": 0.5361,
+            "99": 0.5414
+          },
+          "pooled_auc": 0.5443,
+          "std_auc": 0.0123,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.185931,
+            "13": 0.181054,
+            "42": 0.186759,
+            "7": 0.181842,
+            "99": 0.186794
+          }
+        },
+        "combined_clinical_cfdna": {
+          "description": "the clinical arm and the baseline cfDNA draw together",
+          "mean_auc": 0.8119,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9286196086861196,
+            "ppv": 0.3586674780047538,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8782275556445307,
+            "specificity": 0.5021929824561404,
+            "threshold": 0.114998
+          },
+          "per_seed_auc": {
+            "1234": 0.8102,
+            "13": 0.8136,
+            "42": 0.812,
+            "7": 0.8129,
+            "99": 0.811
+          },
+          "pooled_auc": 0.8129,
+          "std_auc": 0.0012,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.117349,
+            "13": 0.116395,
+            "42": 0.114998,
+            "7": 0.109942,
+            "99": 0.111922
+          }
+        },
+        "galad": {
+          "description": "the published GALAD score (Luo et al., J Hepatol 2019): Z = -10.08 + 1.67 x gender + 0.09 x age + 0.04 x AFP-L3 + 2.34 x log10(AFP) + 1.33 x log10(DCP)",
+          "mean_auc": 0.7679,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9227160884099576,
+            "ppv": 0.3271764261407375,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8888888888888888,
+            "specificity": 0.42053212617799074,
+            "threshold": 0.126109
+          },
+          "per_seed_auc": {
+            "1234": 0.7668,
+            "13": 0.7689,
+            "42": 0.769,
+            "7": 0.7685,
+            "99": 0.7662
+          },
+          "pooled_auc": 0.7684,
+          "std_auc": 0.0011,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.126898,
+            "13": 0.122308,
+            "42": 0.126185,
+            "7": 0.126109,
+            "99": 0.123631
+          }
+        },
+        "liras_afp": {
+          "description": "the clinical baseline: LI-RADS category, log AFP and nodule size",
+          "mean_auc": 0.8103,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9392241856751326,
+            "ppv": 0.3533566038242611,
+            "prevalence": 0.2407,
+            "sensitivity": 0.9027777777777778,
+            "specificity": 0.47628479234642945,
+            "threshold": 0.11192
+          },
+          "per_seed_auc": {
+            "1234": 0.8068,
+            "13": 0.8128,
+            "42": 0.8078,
+            "7": 0.8134,
+            "99": 0.8105
+          },
+          "pooled_auc": 0.8111,
+          "std_auc": 0.0026,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.11775,
+            "13": 0.115589,
+            "42": 0.110445,
+            "7": 0.104068,
+            "99": 0.11192
+          }
+        },
+        "longitudinal_delta": {
+          "description": "the baseline cfDNA draw and the reference-normalised change between the two draws",
+          "mean_auc": 0.7171,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9009152975580351,
+            "ppv": 0.30750310581865314,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8680555555555556,
+            "specificity": 0.38030422571608796,
+            "threshold": 0.134145
+          },
+          "per_seed_auc": {
+            "1234": 0.7121,
+            "13": 0.7191,
+            "42": 0.7306,
+            "7": 0.7118,
+            "99": 0.7117
+          },
+          "pooled_auc": 0.7209,
+          "std_auc": 0.0073,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.135425,
+            "13": 0.138392,
+            "42": 0.128348,
+            "7": 0.131329,
+            "99": 0.134145
+          }
+        },
+        "longitudinal_delta_raw": {
+          "description": "the same change taken on the RAW features, with no reference normalisation -- the control for the arm above, because the difference between the two is the normalisation's contribution",
+          "mean_auc": 0.7684,
+          "operating_point_at_the_fitted_threshold": {
+            "fitted_on": "the training rows of each fold, at 90% sensitivity",
+            "npv": 0.9212678089655659,
+            "ppv": 0.33217095845251987,
+            "prevalence": 0.2407,
+            "sensitivity": 0.8819444444444444,
+            "specificity": 0.4379077974529915,
+            "threshold": 0.127336
+          },
+          "per_seed_auc": {
+            "1234": 0.7635,
+            "13": 0.7681,
+            "42": 0.7811,
+            "7": 0.7623,
+            "99": 0.7671
+          },
+          "pooled_auc": 0.7718,
+          "std_auc": 0.0067,
+          "threshold_at_90_sensitivity_on_train": {
+            "1234": 0.129693,
+            "13": 0.125961,
+            "42": 0.130554,
+            "7": 0.125418,
+            "99": 0.127336
+          }
+        }
+      },
+      "evaluator": {
+        "arms": {
+          "cfdna_single": {
+            "auc": 0.5443165204678363,
+            "auc_ci95": [
+              0.4921691230607506,
+              0.596463917874922
+            ],
+            "calibration": {
+              "brier": 0.1835622210387074,
+              "ece": 0.02618064824920411,
+              "intercept": -0.686548494522686,
+              "slope": 0.3996559761223239
+            },
+            "decision_curve": {
+              "0.1": -0.4011866666666666,
+              "0.2": -0.3290245833333333,
+              "0.3": -0.08084404761904762,
+              "0.5": -0.0025310000000000003,
+              "0.7": 0.0,
+              "0.8": 0.0
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "cfdna_single",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": null,
+                "ppv": 0.2407,
+                "prevalence": 0.2407,
+                "sensitivity": 1.0,
+                "specificity": 0.0,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7986577349232628,
+                "ppv": 0.2549384405720575,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7777777777777778,
+                "specificity": 0.2794318645629274,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7602928179026527,
+                "ppv": 0.24635839243788357,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1527777777777778,
+                "specificity": 0.8518436108572512,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7583977996813098,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9950819981120711,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.758898534335792,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9978070175438597,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.758898534335792,
+                "ppv": 0.0,
+                "prevalence": 0.2407,
+                "sensitivity": 0.0,
+                "specificity": 0.9978070175438597,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.1111111111111111,
+              "0.95": 0.034722222222222224,
+              "0.99": 0.0
+            },
+            "subgroups": {}
+          },
+          "combined_clinical_cfdna": {
+            "auc": 0.8128807261208577,
+            "auc_ci95": [
+              0.7719836824711385,
+              0.853777769770577
+            ],
+            "calibration": {
+              "brier": 0.1359069990147363,
+              "ece": 0.03429525911964054,
+              "intercept": -0.058298913838497605,
+              "slope": 0.9335124920878841
+            },
+            "decision_curve": {
+              "0.1": -0.1491827777777777,
+              "0.2": -0.02739520833333331,
+              "0.3": 0.02302642857142856,
+              "0.5": 0.024934333333333336,
+              "0.7": -0.00817166666666666,
+              "0.8": -0.0003100000000000047
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "combined_clinical_cfdna",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9284025992891518,
+                "ppv": 0.33183256099879066,
+                "prevalence": 0.2407,
+                "sensitivity": 0.8958333333333334,
+                "specificity": 0.42818411265473977,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8970262184084244,
+                "ppv": 0.4534252678719625,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7403180613323447,
+                "specificity": 0.7171052631578947,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.882039993959548,
+                "ppv": 0.5605612188041944,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6458333333333334,
+                "specificity": 0.8395061188289415,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8331793537035325,
+                "ppv": 0.664969813368308,
+                "prevalence": 0.2407,
+                "sensitivity": 0.4097222222222222,
+                "specificity": 0.9345613669941718,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7916568268425751,
+                "ppv": 0.6750015473915375,
+                "prevalence": 0.2407,
+                "sensitivity": 0.19444444444444445,
+                "specificity": 0.9703219915305177,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7798595140925862,
+                "ppv": 0.8091746103861713,
+                "prevalence": 0.2407,
+                "sensitivity": 0.11733796390045283,
+                "specificity": 0.9912280701754386,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.5555555555555556,
+              "0.95": 0.3333333333333333,
+              "0.99": 0.1388888888888889
+            },
+            "subgroups": {}
+          },
+          "galad": {
+            "auc": 0.7683966861598441,
+            "auc_ci95": [
+              0.72377944821743,
+              0.8130139241022583
+            ],
+            "calibration": {
+              "brier": 0.14910114110325104,
+              "ece": 0.026462564435306507,
+              "intercept": -0.011604658875435069,
+              "slope": 0.9881647278752391
+            },
+            "decision_curve": {
+              "0.1": -0.21422777777777774,
+              "0.2": -0.10931354166666665,
+              "0.3": -0.03550333333333333,
+              "0.5": 0.016787000000000003,
+              "0.7": -0.0027583333333333314,
+              "0.8": 0.005
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "galad",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9289348108934325,
+                "ppv": 0.29990914942901786,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9236111111111112,
+                "specificity": 0.31653461181663545,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.888456079875015,
+                "ppv": 0.37486059399824917,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7638888888888888,
+                "specificity": 0.5961687063708749,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8581312703694014,
+                "ppv": 0.4660658083012571,
+                "prevalence": 0.2407,
+                "sensitivity": 0.5902777777777778,
+                "specificity": 0.7856321690716586,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8132648752195412,
+                "ppv": 0.6608669154291923,
+                "prevalence": 0.2407,
+                "sensitivity": 0.3125,
+                "specificity": 0.9491642937512533,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7695774202634021,
+                "ppv": 0.6555818198385647,
+                "prevalence": 0.2407,
+                "sensitivity": 0.06583901199875945,
+                "specificity": 0.9890350877192983,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.762746130114812,
+                "ppv": 0.7585366829217052,
+                "prevalence": 0.2407,
+                "sensitivity": 0.020833333333333332,
+                "specificity": 0.9978976935281002,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.4166666666666667,
+              "0.95": 0.2916666666666667,
+              "0.99": 0.041666666666666664
+            },
+            "subgroups": {}
+          },
+          "liras_afp": {
+            "auc": 0.8111446150097466,
+            "auc_ci95": [
+              0.7690133251597036,
+              0.8532759048597895
+            ],
+            "calibration": {
+              "brier": 0.13544028152459373,
+              "ece": 0.03293186815065959,
+              "intercept": -0.019114265824688764,
+              "slope": 0.9787479476881952
+            },
+            "decision_curve": {
+              "0.1": -0.15824388888888882,
+              "0.2": -0.0303045833333333,
+              "0.3": 0.025116666666666676,
+              "0.5": 0.02240333333333333,
+              "0.7": -0.00817166666666666,
+              "0.8": 0.02666666666666667
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "liras_afp",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.939530119953012,
+                "ppv": 0.3301574970945782,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9166666666666666,
+                "specificity": 0.4104431809472205,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9027894938789797,
+                "ppv": 0.450551358363399,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7601415369421068,
+                "specificity": 0.706140350877193,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8784465022622876,
+                "ppv": 0.5609213515870619,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6319444444444444,
+                "specificity": 0.843187045476705,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8346310917601151,
+                "ppv": 0.6672139154056731,
+                "prevalence": 0.2407,
+                "sensitivity": 0.4160961131726022,
+                "specificity": 0.9342105263157895,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7915307899556394,
+                "ppv": 0.6819815743201675,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1928573420485762,
+                "specificity": 0.9714912280701754,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7800361886427439,
+                "ppv": 0.9791210838538899,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1111111111111111,
+                "specificity": 0.9992489104346436,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.5486111111111112,
+              "0.95": 0.3402777777777778,
+              "0.99": 0.14583333333333334
+            },
+            "subgroups": {}
+          },
+          "longitudinal_delta": {
+            "auc": 0.7208516081871346,
+            "auc_ci95": [
+              0.6742024094023524,
+              0.7675008069719167
+            ],
+            "calibration": {
+              "brier": 0.16171140469927975,
+              "ece": 0.04423589425159976,
+              "intercept": -0.16876923988757328,
+              "slope": 0.8358680400271306
+            },
+            "decision_curve": {
+              "0.1": -0.248235,
+              "0.2": -0.12188374999999996,
+              "0.3": -0.0809545238095238,
+              "0.5": -0.003151000000000001,
+              "0.7": 0.0015633333333333332,
+              "0.8": -0.005988333333333336
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "longitudinal_delta",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9164370920248334,
+                "ppv": 0.28592521390466663,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9224130884140401,
+                "specificity": 0.26973684210526316,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8883868162132146,
+                "ppv": 0.3652591881609252,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7722873539055132,
+                "specificity": 0.5745614035087719,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8299882789707717,
+                "ppv": 0.3967429090230493,
+                "prevalence": 0.2407,
+                "sensitivity": 0.5138888888888888,
+                "specificity": 0.752300471334049,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7927151098917352,
+                "ppv": 0.5946430300718601,
+                "prevalence": 0.2407,
+                "sensitivity": 0.213113248718722,
+                "specificity": 0.9539473684210527,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7678880058129719,
+                "ppv": 0.785432839164876,
+                "prevalence": 0.2407,
+                "sensitivity": 0.050646362983002964,
+                "specificity": 0.9956140350877193,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7637171498327189,
+                "ppv": 0.6717124683785767,
+                "prevalence": 0.2407,
+                "sensitivity": 0.02830945338681196,
+                "specificity": 0.9956140350877193,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.3125,
+              "0.95": 0.2152777777777778,
+              "0.99": 0.08333333333333333
+            },
+            "subgroups": {}
+          },
+          "longitudinal_delta_raw": {
+            "auc": 0.7718384502923976,
+            "auc_ci95": [
+              0.7270446029137059,
+              0.8166322976710894
+            ],
+            "calibration": {
+              "brier": 0.14893676399541875,
+              "ece": 0.02370831996915108,
+              "intercept": -0.1037156985172085,
+              "slope": 0.8928948748539759
+            },
+            "decision_curve": {
+              "0.1": -0.19199055555555553,
+              "0.2": -0.09332520833333327,
+              "0.3": -0.019797380952380955,
+              "0.5": 0.004996333333333339,
+              "0.7": 0.0013566666666666692,
+              "0.8": 0.0036724999999999987
+            },
+            "evidence": "simulation",
+            "n_neg": 456,
+            "n_pos": 144,
+            "name": "longitudinal_delta_raw",
+            "operating_points": [
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.9320643575744697,
+                "ppv": 0.31308011362908233,
+                "prevalence": 0.2407,
+                "sensitivity": 0.9166666666666666,
+                "specificity": 0.36243460613484957,
+                "threshold": 0.1
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8966721694233093,
+                "ppv": 0.3881325990454854,
+                "prevalence": 0.2407,
+                "sensitivity": 0.7777777777777778,
+                "specificity": 0.6113171164218837,
+                "threshold": 0.2
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.869920779646246,
+                "ppv": 0.4925623974840169,
+                "prevalence": 0.2407,
+                "sensitivity": 0.6245022730730088,
+                "specificity": 0.7960526315789473,
+                "threshold": 0.3
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.8102385909922022,
+                "ppv": 0.6173051510949921,
+                "prevalence": 0.2407,
+                "sensitivity": 0.3055555555555556,
+                "specificity": 0.9399510261310261,
+                "threshold": 0.5
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7778276678907494,
+                "ppv": 0.7231394883820319,
+                "prevalence": 0.2407,
+                "sensitivity": 0.1111111111111111,
+                "specificity": 0.9865147463275971,
+                "threshold": 0.7
+              },
+              {
+                "n_neg": 456,
+                "n_pos": 144,
+                "npv": 0.7677231816556316,
+                "ppv": 0.8732830668577016,
+                "prevalence": 0.2407,
+                "sensitivity": 0.04767523612912898,
+                "specificity": 0.9978070175438597,
+                "threshold": 0.8
+              }
+            ],
+            "sensitivity_at_specificity": {
+              "0.9": 0.4652777777777778,
+              "0.95": 0.20833333333333334,
+              "0.99": 0.1111111111111111
+            },
+            "subgroups": {}
+          }
+        },
+        "baseline": "cfdna_single",
+        "comparisons": {
+          "cfdna_single vs combined_clinical_cfdna": {
+            "ci95_lower": 0.20704287461267734,
+            "ci95_upper": 0.3300855366933655,
+            "delta_auc": 0.2685642056530214,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "cfdna_single vs galad": {
+            "ci95_lower": 0.15660061094884276,
+            "ci95_upper": 0.2915597204351729,
+            "delta_auc": 0.22408016569200784,
+            "p_value": 7.59170504238682e-11,
+            "significant": true
+          },
+          "cfdna_single vs liras_afp": {
+            "ci95_lower": 0.19841796111507431,
+            "ci95_upper": 0.3352382279687462,
+            "delta_auc": 0.26682809454191025,
+            "p_value": 2.0872192862952943e-14,
+            "significant": true
+          },
+          "cfdna_single vs longitudinal_delta": {
+            "ci95_lower": 0.11794230808597475,
+            "ci95_upper": 0.23512786735262178,
+            "delta_auc": 0.17653508771929827,
+            "p_value": 3.522070857187032e-09,
+            "significant": true
+          },
+          "cfdna_single vs longitudinal_delta_raw": {
+            "ci95_lower": 0.16836580911151022,
+            "ci95_upper": 0.2866780505376124,
+            "delta_auc": 0.22752192982456132,
+            "p_value": 4.75175454539567e-14,
+            "significant": true
+          }
+        },
+        "evidence": "simulation",
+        "prevalence": 0.2407
+      },
+      "n_cases": 144,
+      "n_controls": 456,
+      "n_patients": 600,
+      "scenario": "signal_in_delta"
+    }
+  ],
+  "schema_version": "1.0",
+  "wall_seconds": 2.8,
+  "what_this_is": "the five arms of the beachhead's longitudinal score, run on a SYNTHETIC cohort, to show that the harness builds the arms, scores them on the same folds, and responds correctly to a planted signal",
+  "what_this_is_not": "a measurement of anything. No cohort available to this repository contains a patient with two draws, so there is no measured longitudinal performance to report and none is reported here. The arms' behaviour is a property of the generator."
+}

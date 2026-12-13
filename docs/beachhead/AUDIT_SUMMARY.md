@@ -184,6 +184,36 @@ beachhead. Items 1–12 are done (see §2); the rest are not.
 
 ---
 
+## 4a. Two more defects the audit's own work exposed
+
+**Five of the seven modules in `validation/` cannot be imported.**
+`validation/calibration.py`, `validation/decision_curve.py`,
+`validation/permutation_test.py`, `validation/nested_cv.py` and
+`validation/stratified.py` all import `validation_framework`, and that
+module is **not in the repository** — the same missing module that
+makes `run_bioinfo_validation.py` unrunnable (item 18 below).
+`validation/delong_test.py`, `validation/power_analysis.py` and
+`validation/confounders.py` do import cleanly. The consequence is that
+the statistical toolkit the repository appears to have is partly
+unusable, and anything that needed calibration or a decision curve had
+to reimplement it. **The beachhead's evaluator implements its own
+calibration slope/intercept, Brier, ECE and decision-curve net benefit
+for exactly this reason**, and says so in the code.
+
+**A specificity filter that reads the ROC's wrong axis.** The
+evaluator's first version filtered the ROC on `fpr <= specificity` and
+reported a sensitivity of 1.000 at every target. The ROC's first axis
+is the **false positive rate**, so the condition "specificity at least
+s" is `fpr <= 1 - s`. The wrong filter was not obviously wrong in
+review: the ROC reaches `tpr = 1` while `fpr` is still 0.72, so the
+last point passing the filter had a true specificity of 0.28. It was
+caught by computing the same quantity by brute force over every
+threshold, and the fixed values (0.9421 / 0.8650 / 0.6997 at
+specificities 0.90 / 0.95 / 0.99) now agree with that independent
+computation to four decimals.
+
+---
+
 ## 5. The module inventory
 
 | package | class | one-line reason |

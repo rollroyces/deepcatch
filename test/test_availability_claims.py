@@ -109,6 +109,12 @@ _AI_ARM_NUMBERS = {
         ("0.0367", "0.0567"),
     "results/sequencing_cost_model.json":
         ("77,549,670", "13.829"),
+    "results/beachhead_arms.json":
+        ("0.9684", "0.9715", "0.2407", "0.9894", "0.9581"),
+    "results/beachhead_longitudinal_simulation.json":
+        ("0.7209", "0.5443", "0.7718"),
+    "results/beachhead_confound_stress.json":
+        ("0.9684", "0.9770", "0.3560"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")

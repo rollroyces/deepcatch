@@ -1,0 +1,547 @@
+{
+  "cohorts": {
+    "benchmark": {
+      "auc": 0.9684,
+      "auc_std": 0.0027,
+      "contrast": "HCC versus healthy",
+      "n": 627,
+      "n_cancer": 363,
+      "n_healthy": 264,
+      "reproduces_the_committed_headline": true
+    },
+    "liver-disease": {
+      "auc_healthy_controls_only": 0.9684,
+      "auc_std": 0.0027,
+      "contrast": "HCC versus hepatitis B and cirrhosis",
+      "n": 103,
+      "n_liver_disease_controls": 103,
+      "note": "this AUC is against HEALTHY controls only: the liver-disease arm is scored below, on the liver-disease controls"
+    }
+  },
+  "evaluations": {
+    "hcc_vs_all_controls": {
+      "arms": {
+        "cfDNA": {
+          "auc": 0.9765277246079823,
+          "auc_ci95": [
+            0.9670813033783259,
+            0.9859741458376388
+          ],
+          "calibration": {
+            "brier": 0.05381283720812289,
+            "ece": 0.030358729719978425,
+            "intercept": -0.30359454748110987,
+            "slope": 0.6632845148495595
+          },
+          "decision_curve": {
+            "0.1": 0.3830150684931507,
+            "0.2": 0.4091731164383562,
+            "0.3": 0.41750802348336596,
+            "0.5": 0.4185665753424658,
+            "0.7": 0.38553698630136984,
+            "0.8": 0.3625280821917808
+          },
+          "evidence": "measured",
+          "n_neg": 367,
+          "n_pos": 363,
+          "name": "cfDNA",
+          "operating_points": [
+            {
+              "n_neg": 367,
+              "n_pos": 363,
+              "npv": 0.9886722171744912,
+              "ppv": 0.5645145045827269,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9724517906336089,
+              "specificity": 0.7621904121174528,
+              "threshold": 0.1
+            },
+            {
+              "n_neg": 367,
+              "n_pos": 363,
+              "npv": 0.9860421581395692,
+              "ppv": 0.6785835673265876,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9617946939155092,
+              "specificity": 0.8555858310626703,
+              "threshold": 0.2
+            },
+            {
+              "n_neg": 367,
+              "n_pos": 363,
+              "npv": 0.9836999007498785,
+              "ppv": 0.7438253848661132,
+              "prevalence": 0.2407,
+              "sensitivity": 0.953168044077135,
+              "specificity": 0.8959367797838773,
+              "threshold": 0.3
+            },
+            {
+              "n_neg": 367,
+              "n_pos": 363,
+              "npv": 0.9807522881014784,
+              "ppv": 0.8200207901570792,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9421487603305785,
+              "specificity": 0.934448950555775,
+              "threshold": 0.5
+            },
+            {
+              "n_neg": 367,
+              "n_pos": 363,
+              "npv": 0.968804680399394,
+              "ppv": 0.8537800147110154,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9034060594559689,
+              "specificity": 0.9509536784741144,
+              "threshold": 0.7
+            },
+            {
+              "n_neg": 367,
+              "n_pos": 363,
+              "npv": 0.9574362837465169,
+              "ppv": 0.8798325210018985,
+              "prevalence": 0.2407,
+              "sensitivity": 0.8650137741046832,
+              "specificity": 0.9625482036680628,
+              "threshold": 0.8
+            }
+          ],
+          "sensitivity_at_specificity": {
+            "0.9": 0.953168044077135,
+            "0.95": 0.90633608815427,
+            "0.99": 0.7162534435261708
+          },
+          "subgroups": {}
+        }
+      },
+      "baseline": "cfDNA",
+      "comparisons": {},
+      "evidence": "measured",
+      "prevalence": 0.2407
+    },
+    "hcc_vs_healthy": {
+      "arms": {
+        "cfDNA": {
+          "auc": 0.9715022122046915,
+          "auc_ci95": [
+            0.9604111700321997,
+            0.9825932543771833
+          ],
+          "calibration": {
+            "brier": 0.06218945063656408,
+            "ece": 0.0365530162545296,
+            "intercept": -0.16863268642417098,
+            "slope": 0.61296003555555
+          },
+          "decision_curve": {
+            "0.1": 0.4580446570972887,
+            "0.2": 0.4779035087719299,
+            "0.3": 0.48609387104123947,
+            "0.5": 0.48732631578947366,
+            "0.7": 0.44887081339712914,
+            "0.8": 0.42208213716108456
+          },
+          "evidence": "measured",
+          "n_neg": 264,
+          "n_pos": 363,
+          "name": "cfDNA",
+          "operating_points": [
+            {
+              "n_neg": 264,
+              "n_pos": 363,
+              "npv": 0.9877605207656223,
+              "ppv": 0.5107997645427472,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9724517906336089,
+              "specificity": 0.704765749081147,
+              "threshold": 0.1
+            },
+            {
+              "n_neg": 264,
+              "n_pos": 363,
+              "npv": 0.985142238596065,
+              "ppv": 0.6075214282943805,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9617946939155092,
+              "specificity": 0.803030303030303,
+              "threshold": 0.2
+            },
+            {
+              "n_neg": 264,
+              "n_pos": 363,
+              "npv": 0.9829393808011614,
+              "ppv": 0.6762375304098317,
+              "prevalence": 0.2407,
+              "sensitivity": 0.953168044077135,
+              "specificity": 0.8553363567450113,
+              "threshold": 0.3
+            },
+            {
+              "n_neg": 264,
+              "n_pos": 363,
+              "npv": 0.9802213883784191,
+              "ppv": 0.7662176306693333,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9421487603305785,
+              "specificity": 0.9088741092953387,
+              "threshold": 0.5
+            },
+            {
+              "n_neg": 264,
+              "n_pos": 363,
+              "npv": 0.9681844456434173,
+              "ppv": 0.8077022576652925,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9034060594559689,
+              "specificity": 0.9318181818181819,
+              "threshold": 0.7
+            },
+            {
+              "n_neg": 264,
+              "n_pos": 363,
+              "npv": 0.9568085270418939,
+              "ppv": 0.8404301919258572,
+              "prevalence": 0.2407,
+              "sensitivity": 0.8650137741046832,
+              "specificity": 0.9479363285840117,
+              "threshold": 0.8
+            }
+          ],
+          "sensitivity_at_specificity": {
+            "0.9": 0.9421487603305785,
+            "0.95": 0.8650137741046832,
+            "0.99": 0.699724517906336
+          },
+          "subgroups": {}
+        }
+      },
+      "baseline": "cfDNA",
+      "comparisons": {},
+      "evidence": "measured",
+      "prevalence": 0.2407
+    },
+    "hcc_vs_jiang_healthy_only": {
+      "arms": {
+        "cfDNA": {
+          "auc": 0.9580750688705234,
+          "auc_ci95": [
+            0.9372613042371791,
+            0.9788888335038677
+          ],
+          "calibration": {
+            "brier": 0.059958191785015345,
+            "ece": 0.06457757493872948,
+            "intercept": 1.455343010098421,
+            "slope": 0.5264467399293088
+          },
+          "decision_curve": {
+            "0.1": 0.8573611814345992,
+            "0.2": 0.8499044303797468,
+            "0.3": 0.856726582278481,
+            "0.5": 0.8427554430379747,
+            "0.7": 0.7958101265822785,
+            "0.8": 0.7661025316455696
+          },
+          "evidence": "measured",
+          "n_neg": 32,
+          "n_pos": 363,
+          "name": "cfDNA",
+          "operating_points": [
+            {
+              "n_neg": 32,
+              "n_pos": 363,
+              "npv": 0.9815548490663755,
+              "ppv": 0.3654420359687216,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9724517906336089,
+              "specificity": 0.4647168555919866,
+              "threshold": 0.1
+            },
+            {
+              "n_neg": 32,
+              "n_pos": 363,
+              "npv": 0.9793321178110689,
+              "ppv": 0.41087872250416907,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9625522424802556,
+              "specificity": 0.5625,
+              "threshold": 0.2
+            },
+            {
+              "n_neg": 32,
+              "n_pos": 363,
+              "npv": 0.9817605703719741,
+              "ppv": 0.5803262434441457,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9542139680211371,
+              "specificity": 0.78125,
+              "threshold": 0.3
+            },
+            {
+              "n_neg": 32,
+              "n_pos": 363,
+              "npv": 0.9730422519071406,
+              "ppv": 0.6109898083482183,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9289911317004721,
+              "specificity": 0.8125,
+              "threshold": 0.5
+            },
+            {
+              "n_neg": 32,
+              "n_pos": 363,
+              "npv": 0.9649799254098599,
+              "ppv": 0.6469979428735004,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9034060594559689,
+              "specificity": 0.84375,
+              "threshold": 0.7
+            },
+            {
+              "n_neg": 32,
+              "n_pos": 363,
+              "npv": 0.95620148933708,
+              "ppv": 0.7461014755073209,
+              "prevalence": 0.2407,
+              "sensitivity": 0.8690530895230799,
+              "specificity": 0.90625,
+              "threshold": 0.8
+            }
+          ],
+          "sensitivity_at_specificity": {
+            "0.9": 0.8925619834710744,
+            "0.95": 0.8457300275482094,
+            "0.99": 0.8457300275482094
+          },
+          "subgroups": {}
+        }
+      },
+      "baseline": "cfDNA",
+      "comparisons": {},
+      "evidence": "measured",
+      "prevalence": 0.2407
+    },
+    "hcc_vs_liver_disease": {
+      "arms": {
+        "cfDNA": {
+          "auc": 0.9894086496028245,
+          "auc_ci95": [
+            0.9825434234648671,
+            0.9962738757407819
+          ],
+          "calibration": {
+            "brier": 0.0422714632544135,
+            "ece": 0.05912061138994132,
+            "intercept": 1.905967952362216,
+            "slope": 0.9821373194703729
+          },
+          "decision_curve": {
+            "0.1": 0.7412167381974248,
+            "0.2": 0.7468902896995708,
+            "0.3": 0.7424892703862661,
+            "0.5": 0.7339055793991416,
+            "0.7": 0.7017167381974249,
+            "0.8": 0.6738197424892703
+          },
+          "evidence": "measured",
+          "n_neg": 103,
+          "n_pos": 363,
+          "name": "cfDNA",
+          "operating_points": [
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.9904874245820827,
+              "ppv": 0.7726633068289724,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9724517906336089,
+              "specificity": 0.9092994290730552,
+              "threshold": 0.1
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.9880288334872966,
+              "ppv": 0.9691504694632381,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9621498931714034,
+              "specificity": 0.9902912621359223,
+              "threshold": 0.2
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.9729873611140843,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9124215764341399,
+              "specificity": 1.0,
+              "threshold": 0.3
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.9048440264463249,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.6682586230727918,
+              "specificity": 1.0,
+              "threshold": 0.5
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.8456208284692913,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.42409566971144375,
+              "specificity": 1.0,
+              "threshold": 0.7
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.8188242806318081,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.30201419303076954,
+              "specificity": 1.0,
+              "threshold": 0.8
+            }
+          ],
+          "sensitivity_at_specificity": {
+            "0.9": 0.9724517906336089,
+            "0.95": 0.9669421487603306,
+            "0.99": 0.9669421487603306
+          },
+          "subgroups": {}
+        }
+      },
+      "baseline": "cfDNA",
+      "comparisons": {},
+      "evidence": "measured",
+      "prevalence": 0.2407
+    },
+    "hcc_vs_liver_disease_single_model": {
+      "arms": {
+        "cfDNA": {
+          "auc": 1.0,
+          "auc_ci95": [
+            1.0,
+            1.0
+          ],
+          "calibration": {
+            "brier": 0.041647888978231025,
+            "ece": 0.06585220566107455,
+            "intercept": 21.342607805782237,
+            "slope": 2.284217519238876
+          },
+          "decision_curve": {
+            "0.1": 0.7575107296137339,
+            "0.2": 0.7489270386266095,
+            "0.3": 0.7424892703862661,
+            "0.5": 0.7339055793991416,
+            "0.7": 0.7017167381974249,
+            "0.8": 0.6738197424892703
+          },
+          "evidence": "measured",
+          "n_neg": 103,
+          "n_pos": 363,
+          "name": "cfDNA",
+          "operating_points": [
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.9713240241378309,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.9068696177918742,
+              "specificity": 1.0,
+              "threshold": 0.1
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.9439063684112294,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.812534242444935,
+              "specificity": 1.0,
+              "threshold": 0.2
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.9179940625878072,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.7181988670979957,
+              "specificity": 1.0,
+              "threshold": 0.3
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.8702154087741562,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.5295281164041175,
+              "specificity": 1.0,
+              "threshold": 0.5
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.8271641607392697,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.3408573657102391,
+              "specificity": 1.0,
+              "threshold": 0.7
+            },
+            {
+              "n_neg": 103,
+              "n_pos": 363,
+              "npv": 0.8071973496696498,
+              "ppv": 1.0,
+              "prevalence": 0.2407,
+              "sensitivity": 0.24652199036329983,
+              "specificity": 1.0,
+              "threshold": 0.8
+            }
+          ],
+          "sensitivity_at_specificity": {
+            "0.9": 1.0,
+            "0.95": 1.0,
+            "0.99": 1.0
+          },
+          "subgroups": {}
+        }
+      },
+      "baseline": "cfDNA",
+      "comparisons": {},
+      "evidence": "measured",
+      "prevalence": 0.2407
+    }
+  },
+  "generated_at": "2026-12-14T01:23:54+0800",
+  "protocol": {
+    "evidence": "measured",
+    "gc_correction": "per fold, fitted on the train rows",
+    "harmonization": "per-study z-score, fitted on the train folds",
+    "note": "the depth-orthogonalised arm is reported by scripts/fragment_depth_invariance.py, which is where it was measured",
+    "pca_n": 200,
+    "prevalence": 0.2407,
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ]
+  },
+  "question": "Do the beachhead's arms separate the classes, and by how much, at a stated prevalence?",
+  "schema_version": "1.0",
+  "wall_seconds": 80.9
+}

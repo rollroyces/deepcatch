@@ -38,6 +38,18 @@ that scoped it, and they are the working documents for the protocol.
   what data exists, what does not, and the two-tier protocol the
   audit implies
 
+### The first result
+
+- **[beachhead/TIER1.md](beachhead/TIER1.md)** — the
+  first three-arm measurement: against hepatitis-B and cirrhosis plasma
+  the fragmentomics signal separates HCC at 0.9894, **higher** than
+  against healthy controls (0.9715), so the headline is not a
+  healthy-control artefact — and the study-matched healthy contrast
+  (0.9581) shows the mixed contrast is the easier one. **The control
+  cohort is complete** (all 103 hepatitis-B and cirrhosis samples); what
+  it does not settle is the beachhead's own claim, because these
+  controls carry no nodule, no LI-RADS category and no 12-month outcome.
+
 ### The protocol set (work package 2)
 
 - **[beachhead/protocol/TPP.md](beachhead/protocol/TPP.md)** — the

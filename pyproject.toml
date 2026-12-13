@@ -98,6 +98,7 @@ packages = [
     "src",
     "api",
     "model",
+    "src.beachhead",
     "src.fragmentomics",
     "src.preprocessing",
     "src.foundation",

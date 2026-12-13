@@ -236,6 +236,11 @@ EXTRA_DOCS_ENTRIES = [
     # named for fails the copy check.
     (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
         "docs/beachhead/AUDIT_SUMMARY.md",
+        "docs/beachhead/TIER1.md",
+        # The confound measurement quotes the corrected headline beside the
+        # uncorrected one, and the difference between them is the GC
+        # axis's contribution.
+        "docs/beachhead/LONGITUDINAL_SCHEMA.md",
         "docs/beachhead/protocol/TPP.md",
         "docs/beachhead/protocol/SAP.md",
     ]),
@@ -351,6 +356,10 @@ EXTRA_DOCS_ENTRIES = [
         "docs/CROSS_PLATFORM_BENCHMARK.md",
         "docs/HARMONIZATION.md",
         "docs/site/index.html",
+        # The beachhead's confound measurement quotes the uncorrected
+        # headline beside the corrected one: the GC correction's delta IS
+        # the difference between these two figures.
+        "docs/beachhead/LONGITUDINAL_SCHEMA.md",
         "paper/README.md",
         "paper/REPRODUCE.md",
     ]),
@@ -597,6 +606,10 @@ EXCUSED_COPIES = {
         "review/agent_review_2026-08-10.md":
             "a dated review record listing the OLD README's 0.982, not "
             "the late-fusion AUC",
+        "docs/beachhead/TIER1.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
     },
     ("fusion_ablation_isotonic.json", "naive_average"): {
         "docs/PUBLIC_DATA_SOURCES.md":

@@ -1,0 +1,85 @@
+{
+  "confounders": {
+    "batch_and_study": {
+      "between_study_variance": {
+        "between_study_variance_share": 0.1324034615653178,
+        "median_between_study_variance_share": 0.1788858035790876,
+        "n_samples": 627,
+        "n_studies": 2
+      },
+      "reading": "the between-study share of the variance is the size of the batch effect in the representation; the study-matched contrast in the other artifact is the size of the study effect in the headline",
+      "status": "measured",
+      "study_matched_contrast_is_measured_in": "results/beachhead_arms.json, arm hcc_vs_jiang_healthy_only"
+    },
+    "gc_content": {
+      "auc_with_gc_correction": 0.9684,
+      "auc_without_gc_correction": 0.977,
+      "delta_auc": -0.0086,
+      "reading": "the delta is what the GC axis was worth on this cohort, and its SIGN is the finding: a negative delta means the correction LOWERS the score, so part of the headline's accuracy sits on the GC-confounded coverage channel. That channel may be carrying a real biological signal, a library artefact, or a label proxy -- this cohort cannot say which, and the uncorrected number is the one the repository has been quoting beside the corrected one",
+      "status": "measured",
+      "uncorrected_arm_reproduces": "results/cross_study_finallydb.json, pooled.harmonized.auc_mean"
+    },
+    "liver_severity": {
+      "auc_hcc_vs_liver_disease": 0.9894086496028244,
+      "auc_healthy_vs_liver_disease": 0.35602383053839365,
+      "n_healthy": 264,
+      "n_liver_disease": 103,
+      "question": "do the scores separate HEALTHY controls from hepatitis-B and cirrhosis controls?",
+      "reading": "a high number here means the representation reads liver disease as well as cancer, so a score in an LR-3 population has to be read against the patient's liver disease, not on its own",
+      "status": "measured"
+    },
+    "nodule_size": {
+      "also_missing": [
+        "LI-RADS category",
+        "AFP",
+        "AFP-L3%",
+        "des-gamma-carboxy prothrombin",
+        "Child-Pugh class",
+        "aetiology",
+        "the 12-month outcome"
+      ],
+      "ingestion_contract": "docs/beachhead/LONGITUDINAL_SCHEMA.md",
+      "reading": "these are not small omissions: the whole comparison the product makes -- against imaging and against GALAD -- is impossible until they arrive with the specimens",
+      "reason": "no cohort this repository can read carries a nodule diameter, and the nodules themselves are the population the product runs in",
+      "status": "not_measurable"
+    },
+    "sequencing_depth": {
+      "correlation_score_with_depth": -0.0785,
+      "deep_to_shallow_transfer_auc": 0.9097,
+      "depth_orthogonalised_auc": 0.9668,
+      "depth_specific_drop": 0.0367,
+      "headline_auc": 0.9684,
+      "note": "quoted from the artifact that measured it, not recomputed here",
+      "source": "results/fragment_depth_invariance.json",
+      "status": "measured"
+    }
+  },
+  "evidence": "measured",
+  "generated_at": "2026-12-14T01:25:56+0800",
+  "headline": {
+    "auc_hcc_vs_liver_disease": 0.9894086496028244,
+    "auc_healthy_vs_liver_disease": 0.35602383053839365,
+    "auc_with_gc_correction": 0.9684,
+    "auc_without_gc_correction": 0.977,
+    "between_study_variance_share": 0.1324034615653178,
+    "deep_to_shallow_transfer_auc": 0.9097,
+    "depth_orthogonalised_auc": 0.9668,
+    "gc_delta_auc": -0.0086,
+    "n_liver_disease_samples": 103
+  },
+  "protocol": {
+    "harmonization": "per-study z-score, fitted on the train folds",
+    "note": "the GC arms differ ONLY in the GC correction; the folds, the seeds, the harmonisation and the model are the same, so the difference is the GC axis",
+    "pca_n": 200,
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ]
+  },
+  "question": "which of the named confounders move the score, and by how much?",
+  "schema_version": "1.0",
+  "wall_seconds": 111.2
+}
