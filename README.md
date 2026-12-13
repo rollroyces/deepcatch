@@ -116,12 +116,12 @@ Real `uvicorn api.main:app` server on `127.0.0.1:8000`. The recording shows Swag
 |---|---:|---:|---|
 | **Baseline** (5-channel, no GC, no motifs) | 0.9770 ± 0.0013 | 0.785 | legacy number; GC-noise-inflated |
 | **+ GC / mappability correction** (`--gc-correction`, default) | **0.9684 ± 0.0027** | 0.700 | honest baseline; removes known batch proxy |
-| **+ 4-mer end motifs** (`--include-motifs`) | **0.9761 ± 0.0030** | — | +0.0077 over the GC-corrected baseline; the lift is larger once the GC-axis proxy is removed |
+| **+ 4-mer end motifs** (`--include-motifs`) | **0.9761 ± 0.0030** | — | **superseded**: measured on a 98-of-627 motif cache, and the lift is not a representation gain -- permuting the motif vectors among the samples that have one keeps it (0.9658), so the carrier is not the motif values. On a complete cache the configuration reads 0.9779. See [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
 | **Shuffled-label null control** | **0.4460** | 0.0 | batch-and-fold-identity null floor (<0.55 = pass) |
 | **True-confound control** (cancer=A, healthy=B, harmonized) | **0.484** | — | collapses to chance — signal IS cancer-vs-healthy |
 | **True-confound, no harmonization** | 0.999 | — | batch-effect ceiling (negative control) |
-| **External validation** (train 6+8 → test held-out pub 7, WGS) | **0.9444** [0.8731, 1.0] | 0.8731 | n=31, never trained on — [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) |
-| *External, second WGS publication* (train 6+8 → test pub 1) | *0.708* [0.5148, 0.9012] | 0.5148 | n=52, 43 cancer / 9 controls, 13 tumour types |
+| **External validation** (train 6+8 → test held-out pub 7, WGS) | **0.9444** [0.8731, 1.0] | — | n=31, never trained on; the bracket is the DeLong CI of the AUC, not a sensitivity — [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) |
+| *External, second WGS publication* (train 6+8 → test pub 1) | *0.708* [0.5148, 0.9012] | — | n=52, 43 cancer / 9 controls, 13 tumour types; the bracket is the DeLong CI of the AUC, not a sensitivity |
 | *External, whole-exome publication* (train 6+8 → test pub 9) | *0.6938 / 0.7127* | — | case-only cohort; assay shift (WES≠WGS) blunts the transfer |
 
 All numbers from [`results/cross_study_finallydb*.json`](results/) and reproducible from [`scripts/cross_study_finallydb.py`](scripts/cross_study_finallydb.py). See also: [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md), [`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md), [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md).

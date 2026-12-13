@@ -96,6 +96,8 @@ deepcatch-decisioncurve = "src.fragmentomics.decision_curve_cli:main"
 [tool.setuptools]
 packages = [
     "src",
+    "api",
+    "model",
     "src.fragmentomics",
     "src.preprocessing",
     "src.foundation",
@@ -119,6 +121,10 @@ include-package-data = true
 [tool.setuptools.package-data]
 "src.fragmentomics" = ["*.npy"]
 "validation" = ["**/*.csv", "**/*.tsv", "**/*.json"]
+# The API's tokenizer and checkpoint travel with the package: without
+# them an installed distribution has no trained model and the service
+# refuses to answer (which is correct, but useless).
+"model" = ["*.json", "*.pt"]
 
 [tool.pytest.ini_options]
 addopts = "-q --no-header"

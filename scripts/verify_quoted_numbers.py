@@ -47,6 +47,7 @@ _HERE = Path(__file__).resolve().parent
 _REPO = _HERE.parent
 
 DEPTH_ARTIFACT = "results/fragment_depth_invariance.json"
+CRITERIA_ARTIFACT = "results/beachhead_criteria_check.json"
 COST_ARTIFACT = "results/sequencing_cost_model.json"
 EXTERNAL_ARTIFACT = "results/external_validation_finaledb.json"
 BALANCE_ARTIFACT = "results/depth_split_balance_check.json"
@@ -248,7 +249,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     matcher_quotes = matcher.quotes
     artifacts: Dict[str, Any] = {}
     for name in (DEPTH_ARTIFACT, COST_ARTIFACT, EXTERNAL_ARTIFACT,
-                 BALANCE_ARTIFACT):
+                 BALANCE_ARTIFACT, CRITERIA_ARTIFACT):
         path = _REPO / name
         if not path.is_file():
             print(f"missing artifact: {name}", file=sys.stderr)
@@ -319,6 +320,27 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         f"{other_written!r} -- the same figure "
                         f"({other_label}), rendered differently")
                     break
+
+    # -- the beachhead criteria check --------------------------------------
+    criteria = artifacts[CRITERIA_ARTIFACT]
+    checks = {
+        "1.24": criteria["what_the_criteria_require"]
+        ["specificity_needed_at_sens_0.90"],
+        "0.9232": criteria["what_the_criteria_require"]
+        ["sensitivity_needed_at_spec_0.95"],
+        "0.9393": criteria["what_the_criteria_require"]
+        ["sensitivity_needed_at_spec_0.75"],
+        "0.2407": criteria["prevalence"]["lr3_malignancy"],
+        "0.0363": criteria["prevalence"]["general_cirrhosis_surveillance"],
+    }
+    for text, value in checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the beachhead criteria: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
 
     # -- the derived numbers, recomputed from the artifacts -----------------
     depth = artifacts[DEPTH_ARTIFACT]

@@ -120,12 +120,12 @@
 |---|---:|---:|---|
 | **基线**（5 通道，无 GC，无基序） | 0.9770 ± 0.0013 | 0.785 | 旧数字；被 GC 噪声抬高 |
 | **+ GC / mappability 校正**（`--gc-correction`，默认） | **0.9684 ± 0.0027** | 0.700 | 诚实的基线；移除已知的批次代理 |
-| **+ 4-mer 末端基序**（`--include-motifs`） | **0.9761 ± 0.0030** | — | 比 GC 校正基线高 +0.0077；去掉 GC 轴代理后提升更大 |
+| **+ 4-mer 末端基序**（`--include-motifs`） | **0.9761 ± 0.0030** | — | **已被取代（superseded）**：该数字测自只有 98/627 样本带基序向量的缓存，而且这并不是一个表征增益——把基序向量在有向量的样本之间置换后仍为 0.9658，说明携带者不是基序值本身。完整缓存上该配置读作 0.9779。见 [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
 | **置换标签零假设对照** | **0.4460** | 0.0 | 批次与折身份的零假设地板（<0.55 为通过） |
 | **真实混杂对照**（癌症=A、健康=B，已 harmonize） | **0.484** | — | 塌缩到随机——信号确实是癌症 vs 健康 |
 | **真实混杂，不做 harmonization** | 0.999 | — | 批次效应上限（负对照） |
-| **外部验证**（训练 6+8 → 测试留出出版物 7，WGS） | **0.9444** [0.8731, 1.0] | 0.8731 | n=31，从未训练过——[`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) |
-| *外部，第二个 WGS 出版物*（训练 6+8 → 测试出版物 1） | *0.708* [0.5148, 0.9012] | 0.5148 | n=52，43 癌症 / 9 对照，13 种癌 |
+| **外部验证**（训练 6+8 → 测试留出出版物 7，WGS） | **0.9444** [0.8731, 1.0] | — | n=31，从未训练过；方括号内是 AUC 的 DeLong 置信区间，不是敏感度——[`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) |
+| *外部，第二个 WGS 出版物*（训练 6+8 → 测试出版物 1） | *0.708* [0.5148, 0.9012] | — | n=52，43 癌症 / 9 对照，13 种癌；方括号内是 AUC 的 DeLong 置信区间，不是敏感度 |
 | *外部，全外显子出版物*（训练 6+8 → 测试出版物 9） | *0.6938 / 0.7127* | — | 仅癌症队列；检测平台迁移（WES≠WGS）削弱了迁移 |
 
 全部数字来自 [`results/cross_study_finallydb*.json`](results/)，可由 [`scripts/cross_study_finallydb.py`](scripts/cross_study_finallydb.py) 复现。另见：[`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md)、[`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md)、[`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md)。
@@ -142,7 +142,7 @@
 
 ![Detection AUC against ctDNA tumour fraction](results/real_tcga_performance.png)
 
-**图 2——开放数据队列上的跨研究片段组学通道**（FinaleDB 出版物 6+8，有特征的样本 n=627，已做 GC 校正）。(a) 合并的 out-of-fold AUC，逐种子画出：GC 校正后的 harmonise 流水线（0.9684）对照同一条流水线不做 GC 校正的结果（0.9567）；点是各个种子，柱子是其均值。(b) 三个固定特异度水平上的合并敏感度。(c) 同样三条曲线，按最大的五种癌症拆开。
+**图 2——开放数据队列上的跨研究片段组学通道**（FinaleDB 出版物 6+8，有特征的样本 n=627，已做 GC 校正）。(a) 合并的 out-of-fold AUC，逐种子画出：GC 校正后的 harmonise 流水线（0.9684）对照同一条流水线**不做逐出版物 z-score harmonisation**的结果（0.9567）；点是各个种子，柱子是其均值。(b) 三个固定特异度水平上的合并敏感度。(c) 同样三条曲线，按最大的五种癌症拆开。
 
 ![Cross-study fragmentomics performance on the open-data cohort](docs/figures/paper_crossstudy.png)
 

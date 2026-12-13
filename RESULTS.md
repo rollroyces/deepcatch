@@ -908,7 +908,7 @@ working tree is not this project's to modify.
 
 | Repo | Tests | CI |
 |---|---|---|
-| DeepCatch | **925** in `test/`, **43** in `src/foundation/test_integration.py`, **1153** across `pytest src test` | 10 jobs across 3 workflows green (8 of them in `validate.yml`) |
+| DeepCatch | **925** in `test/`, **43** in `src/foundation/test_integration.py`, **1153** across `pytest src test` | 11 jobs across 3 workflows green (9 of them in `validate.yml`) |
 | Pipeline | **126** unit tests across 21 test files, at its HEAD `eb1529e` | 4 jobs green |
 | Combined | **1153** in DeepCatch + **126** in the pipeline | **14 jobs green** |
 

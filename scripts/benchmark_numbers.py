@@ -225,6 +225,31 @@ QUOTED_NUMBERS.append((
 # the deprecated v1.0 draft, the dated status note) are excluded, because
 # naming them would require them to keep quoting figures forever.
 EXTRA_DOCS_ENTRIES = [
+    # The beachhead documents quote the same measured figures as the
+    # rest of the repository -- the headline, the liver contrast, the
+    # liver sensitivity, the panel detector -- so they are held to the
+    # artifacts like every other document that names a figure, and a
+    # regeneration that moves one of them cannot leave these documents
+    # quietly stale. The list is exactly the figures each document
+    # quotes: a document named for a figure it does not quote fails the
+    # presence check, and a document that quotes a figure it is not
+    # named for fails the copy check.
+    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
+        "docs/beachhead/AUDIT_SUMMARY.md",
+    ]),
+    (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
+        "docs/beachhead/AUDIT_SUMMARY.md",
+        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
+    ]),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
+        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
+    ]),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'sens_at_99')), [
+        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
+    ]),
+    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), [
+        "docs/beachhead/COMPETITOR_MATRIX.md",
+    ]),
     (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), [
         "docs/FRAGMA_ABLATION_PLAN.md",
     ]),

@@ -1,6 +1,13 @@
 name: DeepCatch Validation
 
-on: [push, workflow_dispatch]
+# `pull_request` is here because the point of this workflow is to let
+# an outside collaborator's branch be checked before it is reviewed or
+# merged. With `push` alone, a fork's pull request is never tested --
+# the workflow only ran on branches in this repository.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 jobs:
   # ── Core tests (no torch) ──────────────────────────────────────────────
@@ -280,3 +287,35 @@ jobs:
           retention-days: 2
           name: deepcatch-results
           path: results/
+
+  # ── Install and API contract ───────────────────────────────────────────
+  # The audit found three things this job exists to prevent:
+  #   1. CI never installed the project, so a broken pyproject.toml
+  #      could not fail CI. Every other job installed an ad-hoc list
+  #      of packages instead.
+  #   2. The API was never exercised by CI at all -- fastapi, pydantic
+  #      and uvicorn appeared in no job -- so the packaging of `api/`
+  #      and `model/` was untested.
+  #   3. `api/test_billing.py` collected 11 tests that no job ever ran,
+  #      because pyproject's testpaths is ["test"] and no job named
+  #      `api/`.
+  install-and-api:
+    name: Install the distribution and check the API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      # The install itself is the test: a distribution that cannot be
+      # installed, or that installs without `api` and `model`, fails here.
+      - run: pip install -q -e ".[dev,api]"
+      - name: The installed distribution exposes the API and the model
+        run: |
+          python -c "import api.main, model.tokenizer; \
+            print('api and model import from the installed package')"
+      - name: The API's own tests
+        run: python -m pytest api/ -q --no-header
+      - name: The documented contract still holds
+        run: python -m pytest test/test_api_contract_matches_the_guide.py \
+          -q --no-header

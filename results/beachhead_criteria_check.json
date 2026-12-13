@@ -1,0 +1,132 @@
+{
+  "arms": [
+    {
+      "arm": "the stated criteria",
+      "meets_npv_target": false,
+      "note": "sensitivity >= 0.90, specificity >= 0.75, NPV >= 0.975, at the published LR-3 malignancy prevalence",
+      "npv": 0.9594,
+      "ppv": 0.533,
+      "prevalence": 0.2407,
+      "sensitivity": 0.9,
+      "specificity": 0.75
+    },
+    {
+      "arm": "at spec 0.95, sens 0.90",
+      "note": "",
+      "npv": 0.9677,
+      "ppv": 0.8509,
+      "prevalence": 0.2407,
+      "sensitivity": 0.9,
+      "specificity": 0.95
+    },
+    {
+      "arm": "the PSMA PET/MRI LR-3 result",
+      "note": "the imaging incumbent on the same task, from its own counts",
+      "npv": 0.975,
+      "ppv": 0.8571,
+      "prevalence": 0.2407,
+      "sensitivity": 0.9231,
+      "specificity": 0.9512
+    },
+    {
+      "arm": "the CLiMB result",
+      "note": "a prospective trial of a marketed test, in general cirrhosis rather than an LR-3-enriched population",
+      "npv": 0.9781,
+      "ppv": 0.1267,
+      "prevalence": 0.0363,
+      "sensitivity": 0.478,
+      "specificity": 0.876
+    }
+  ],
+  "by_prevalence": [
+    {
+      "arm": "prevalence 24%",
+      "meets_npv_target": false,
+      "note": "",
+      "npv": 0.9594,
+      "ppv": 0.5334,
+      "prevalence": 0.241,
+      "sensitivity": 0.9,
+      "specificity": 0.75
+    },
+    {
+      "arm": "prevalence 20%",
+      "meets_npv_target": false,
+      "note": "",
+      "npv": 0.9677,
+      "ppv": 0.4737,
+      "prevalence": 0.2,
+      "sensitivity": 0.9,
+      "specificity": 0.75
+    },
+    {
+      "arm": "prevalence 15%",
+      "meets_npv_target": true,
+      "note": "",
+      "npv": 0.977,
+      "ppv": 0.3885,
+      "prevalence": 0.15,
+      "sensitivity": 0.9,
+      "specificity": 0.75
+    },
+    {
+      "arm": "prevalence 10%",
+      "meets_npv_target": true,
+      "note": "",
+      "npv": 0.9854,
+      "ppv": 0.2857,
+      "prevalence": 0.1,
+      "sensitivity": 0.9,
+      "specificity": 0.75
+    },
+    {
+      "arm": "prevalence 5%",
+      "meets_npv_target": true,
+      "note": "",
+      "npv": 0.993,
+      "ppv": 0.1593,
+      "prevalence": 0.05,
+      "sensitivity": 0.9,
+      "specificity": 0.75
+    },
+    {
+      "arm": "prevalence 4%",
+      "meets_npv_target": true,
+      "note": "",
+      "npv": 0.995,
+      "ppv": 0.1185,
+      "prevalence": 0.036,
+      "sensitivity": 0.9,
+      "specificity": 0.75
+    }
+  ],
+  "criteria": {
+    "npv": 0.975,
+    "sensitivity": 0.9,
+    "specificity": 0.75
+  },
+  "criteria_satisfiable_at_the_beachhead_prevalence": false,
+  "formula_validation": {
+    "agrees": true,
+    "computed_ppv": 0.1267,
+    "published_ppv": 0.126,
+    "source": "CLiMB (HelioLiver Dx, prospective, 1268 evaluable)"
+  },
+  "generated_at": "2026-12-13T22:00:13+0800",
+  "prevalence": {
+    "general_cirrhosis_surveillance": 0.0363,
+    "lr3_malignancy": 0.2407,
+    "source": "13 HCC among 54 LR-3 observations (Catalano et al., J Nucl Med 2026;67(4):521-527)"
+  },
+  "question": "Can the beachhead's stated success criteria hold simultaneously in the population it targets?",
+  "schema_version": "1.0",
+  "verdict": "the stated criteria cannot all hold at the LR-3 malignancy prevalence",
+  "wall_seconds": 0.0,
+  "what_the_criteria_require": {
+    "max_npv_at_sens_0.90_and_perfect_specificity": 0.9693,
+    "sensitivity_needed_at_spec_0.75": 0.9393,
+    "sensitivity_needed_at_spec_0.95": 0.9232,
+    "specificity_needed_at_sens_0.90": 1.2366,
+    "specificity_needed_is_feasible": false
+  }
+}

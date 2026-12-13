@@ -23,6 +23,21 @@ This directory holds the canonical docs for the DeepCatch project:
 - **[ARXIV_ABSTRACT.md](ARXIV_ABSTRACT.md)** — the paste-ready abstract for arXiv's metadata field (1,906 characters, against arXiv's 1,920), generated from the same manuscript; the paper itself keeps its full abstract
 - **[PATH_TO_IMPACT.md](PATH_TO_IMPACT.md)** — companion-piece narrative
 
+## The LR-3 / LR-4 beachhead
+
+The project's current direction: longitudinal cfDNA fragmentomics triage
+of LI-RADS indeterminate liver nodules. These documents are the audit
+that scoped it, and they are the working documents for the protocol.
+
+- **[beachhead/AUDIT_SUMMARY.md](beachhead/AUDIT_SUMMARY.md)** — the
+  audit's findings, the decisions it forces, and the hardening backlog
+- **[beachhead/COMPETITOR_MATRIX.md](beachhead/COMPETITOR_MATRIX.md)** —
+  the competitive field, the LR-3 malignancy prevalence, and why the
+  stated success criteria are not jointly satisfiable
+- **[beachhead/DATA_AVAILABILITY_AUDIT.md](beachhead/DATA_AVAILABILITY_AUDIT.md)** —
+  what data exists, what does not, and the two-tier protocol the
+  audit implies
+
 ## Design + planning
 
 - **[V3_DESIGN.md](V3_DESIGN.md)** — next-generation model design (GPU-accelerated, MPS)

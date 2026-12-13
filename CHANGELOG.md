@@ -10,6 +10,75 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The project's direction is now the LR-3 / LR-4 indeterminate liver
+  nodule beachhead, and it has been audited before it is built.** The
+  audit is in `docs/beachhead/`. Three findings set the shape of
+  everything that follows.
+  **The clinical layer does not exist yet.** There is no LI-RADS,
+  LR-3, LR-4, GALAD, AFP, nodule-size, Child-Pugh or 12-month-outcome
+  field anywhere in the repository -- only literature prose.
+  `src/clinical/` is real (3,110 LOC) but fuses **gastric** markers
+  (pepsinogen I/II, gastrin-17, *H. pylori* IgG), and `src/longitudinal/`
+  is real but is a simulator end to end. Both are marked
+  CORE / REBUILD-REQUIRED rather than archived, because they are the
+  only code of their kind here.
+  **The benchmark's controls cannot answer the question.** All 264 are
+  `Healthy`; there is not one benign liver nodule, FNH, haemangioma,
+  adenoma or cirrhotic patient in the cohort. The one liver contrast
+  that exists -- HCC_J at 0.7043 +/- 0.0139, sens@95% spec 0.3596 --
+  is the weakest of the six cancers in the same table (LUAD 0.9825, OV
+  0.9930) and is batch-confounded: all 89 HCC samples come from one
+  study.
+  **The stated success criteria are not jointly satisfiable.** At the
+  published LR-3 malignancy prevalence of 24.1% (13 HCC of 54 LR-3
+  observations), sensitivity >=90%, specificity >=75% and NPV >=97.5%
+  cannot all hold: at 90% sensitivity, NPV >=97.5% would need a
+  specificity of 1.24. `scripts/check_beachhead_criteria.py` computes
+  this and validates its own formula against the one published operating
+  point carrying all three numbers (the CLiMB trial's PPV of 12.6%).
+  The audit also produced a competitor matrix (no blood-based test was
+  found that triages LR-3 nodules) and a data-availability audit: the
+  **103 hepatitis-B and cirrhosis plasma samples FinaleDB publication 6
+  already carries** are public, S3-verified and fetchable today, and
+  they are the first liver-disease control set this project could ever
+  have used.
+
+### Fixed
+
+- **The API served a cancer verdict from random weights.** With the
+  checkpoint absent it answered `200 OK` with `"prediction": "cancer"`
+  and `/health` certified `status="healthy"`. The model state is now
+  explicit (`trained` / `untrained` / `absent` / `mismatched` /
+  `error`), `/predict` returns **503** when no trained checkpoint is
+  loaded, the classical-only path returns no verdict, and `/health`
+  reports the checkpoint's path and sha256 with `status: "degraded"`
+  when the service cannot answer.
+- **The API read any file path it was given.** A FASTA at an arbitrary
+  path was read and turned into a verdict. Paths are now confined to
+  `DEEPCATCH_DATA_ROOT` with a size limit, and the request model was
+  merged into one so the error names the real problem instead of the
+  wrong field.
+- **The API's CORS was `allow_origins=["*"]` with credentials**, so any
+  web page could drive a local instance. It is now an explicit origin
+  list from `DEEPCATCH_CORS_ORIGINS`, defaulting to localhost.
+- **The REST API was not installable.** `pip install -e .` left
+  `import api.main` failing, because `api/` and `model/` were not
+  packaged. Both are now, with the tokenizer and checkpoint as package
+  data, and a clean wheel installs and serves the model.
+- **Every API response now carries a version and its limitations.**
+- **CI never installed the project and never tested the API**, and a
+  collaborator's pull request was never tested at all. There is now an
+  `install-and-api` job and a `pull_request` trigger.
+- **The README still asserted the +0.0077 motif representation gain
+  that the repository had already retracted**, and its "Pooled
+  sens@99% spec" column held DeLong CI lower bounds rather than
+  sensitivities for both external-validation rows. Both rows are fixed
+  in the English and the Chinese README, and the Chinese README's
+  description of the 0.9567 figure (it is the no-harmonisation run,
+  not the no-GC run) is corrected.
+
+### Added
+
 - **The headline is not a sequencing-depth artefact, and the assay can
   run shallow.** The external validation's own depth control says
   something uncomfortable -- on publication 7 the model's AUC is 0.9444
