@@ -40,6 +40,22 @@ that scoped it, and they are the working documents for the protocol.
 
 ### The first result
 
+### The collaborator package (work package 5)
+
+- **[beachhead/COLLABORATOR_PITCH.md](beachhead/COLLABORATOR_PITCH.md)** — the
+  one-page pitch: the clinical question, what we propose, why us, what we
+  ask for, and what we will not claim
+- **[beachhead/COHORT_INTAKE_CHECKLIST.md](beachhead/COHORT_INTAKE_CHECKLIST.md)** —
+  what a cohort has to hand over: the population, the samples, every
+  clinical field (no imputation), the governance, and what is *not* needed
+- **[beachhead/FEDERATED_EVALUATION_SPEC.md](beachhead/FEDERATED_EVALUATION_SPEC.md)** —
+  how a collaborator's cohort is scored so the number is comparable and
+  no patient-level data leaves the institution
+- **[beachhead/DAY90_DECISION_MEMO.md](beachhead/DAY90_DECISION_MEMO.md)** —
+  the 90-day memo: what was measured, the three findings that changed the
+  plan, the gap that decides everything, and the go / no-go criteria
+  fixed in advance
+
 - **[beachhead/TIER1.md](beachhead/TIER1.md)** — the
   first three-arm measurement: against hepatitis-B and cirrhosis plasma
   the fragmentomics signal separates HCC at 0.9894, **higher** than

@@ -236,6 +236,7 @@ EXTRA_DOCS_ENTRIES = [
     # named for fails the copy check.
     (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
         "docs/beachhead/AUDIT_SUMMARY.md",
+        "docs/beachhead/DAY90_DECISION_MEMO.md",
         "docs/beachhead/TIER1.md",
         # The confound measurement quotes the corrected headline beside the
         # uncorrected one, and the difference between them is the GC
@@ -607,6 +608,14 @@ EXCUSED_COPIES = {
             "a dated review record listing the OLD README's 0.982, not "
             "the late-fusion AUC",
         "docs/beachhead/TIER1.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/COLLABORATOR_PITCH.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/DAY90_DECISION_MEMO.md":
             "the LOWER BOUND of the liver-disease contrast's confidence "
             "interval (0.9825-0.9963), which happens to share its digits "
             "with the fusion artifact's AUC; not a quote of it",
