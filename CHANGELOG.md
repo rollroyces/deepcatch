@@ -10,6 +10,44 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **A unified stage-stratified evaluation gate, so the ultra-early claim
+  has one axis instead of four documents.** The Stage I number was
+  previously spread across `ULTRA_EARLY_READINESS.md` §1.3 and three
+  per-cohort result files, each with its own bucket convention
+  (Stage I vs LATE, stage 0-3, tumour fraction), so no reader could see
+  one comparable figure. `src/stage_benchmark.py` and
+  `scripts/stage_benchmark.py` now score any cohort with a `stage`
+  column and emit, per cohort: an ordinal breakdown (stage 0 / I / II /
+  III / IV / UNKNOWN, each evaluated against the cohort's full healthy
+  arm so rows are comparable), a **mandatory** `stage_label_coverage`
+  block that reports what fraction of the cancer arm actually carries a
+  resolvable stage and which raw tokens failed to parse, a Spearman
+  `monotonicity` statistic against ordinal stage (a positive rho means
+  the model reads tumour burden, which is a limitation for early
+  detection, not a strength), and a `headline` carrying Stage I sens at
+  the canonical specificity with its CI. Verdicts are **CI-based** — a
+  row is `separated` only when the AUC CI excludes 0.5, so a point
+  estimate alone can never become a result. Stage coercion is exact-token
+  rather than prefix-based (a prefix parser reads `III` as `II`, and an
+  early-bucket misclassification is the one error this gate cannot
+  tolerate), keeps stage 0 as its own bucket rather than folding it into
+  Stage I, and maps unparseable tokens to `UNKNOWN` while recording them
+  — stricter than `_coerce_stage`, which maps them to `LATE` so a parse
+  failure cannot inflate an early claim. The aggregate command combines
+  cohort artifacts into one table plus one sentence and deliberately
+  **does not pool** sensitivity across cohorts, since a sample-weighted
+  mean over heterogeneous assays reads precise and means nothing. One
+  boundary defect in the shared math is repaired here rather than
+  upstream: at sensitivity exactly 0 or 1 the DeLong placement variance
+  collapses and reports a zero-width interval (`[0.000, 0.000]`), which
+  claims certainty about a proportion estimated from a handful of
+  samples, so the exact Clopper-Pearson interval is substituted and the
+  block's `ci_method` field names which interval was used. 45 tests;
+  synthetic fixture reproduces a burden reader (Stage I at chance,
+  advanced stages separated) so the failure mode is demonstrated on
+  every smoke run. No cohort has been scored through the gate yet — the
+  per-cohort artifacts and the aggregate are the next action. See
+  `docs/STAGE_BENCHMARK.md` and `USAGE.md` §3.6.
 - **The in-domain lift of the motif families was a fit to the training
   cohort, not a better representation.** §4.2b measured the 6-mer end
   profile *alone* against the GC-corrected 5-channel profile *alone*:
