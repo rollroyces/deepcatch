@@ -633,6 +633,10 @@ EXCUSED_COPIES = {
             "the LOWER BOUND of the liver-disease contrast's confidence "
             "interval (0.9825-0.9963), which happens to share its digits "
             "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/GC_ARM_DECISION.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
     },
     ("fusion_ablation_isotonic.json", "naive_average"): {
         "docs/PUBLIC_DATA_SOURCES.md":

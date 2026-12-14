@@ -61,18 +61,40 @@ from src.beachhead.pipeline import cross_validated_scores  # noqa: E402
 SEEDS = (42, 13, 7, 99, 1234)
 PCA_N = 200
 
-# The headline the evaluator must reproduce before it is allowed to
-# report anything else.
-COMMITTED_HEADLINE = 0.9684
+# The headline each representation must reproduce before the evaluator is
+# allowed to report anything else, and the committed artifact that
+# measures it.
+COMMITTED_HEADLINES = {
+    "gc-corrected": (0.9684, "results/cross_study_finallydb_gc_corrected.json"),
+    "per-sample-normalised": (0.9770, "results/cross_study_finallydb.json"),
+}
 HEADLINE_TOLERANCE = 0.0015
 
 
-def _load_benchmark() -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict]:
-    """The 627-sample cross-study cohort: HCC versus healthy."""
+def _load_benchmark(representation: str = "gc-corrected"
+                    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict]:
+    """The 627-sample cross-study cohort: HCC versus healthy.
+
+    ``representation`` picks the coverage channel:
+
+    * ``gc-corrected`` -- the repository's default: the GC-vs-coverage
+      curve is subtracted from the per-bin coverage and the sample's own
+      median normalisation is NOT applied;
+    * ``per-sample-normalised`` -- the channel as the DELFI loader builds
+      it, ``counts / median(counts)``.
+
+    The two are different representations, not two settings of one, and
+    `docs/beachhead/GC_ARM_DECISION.md` measures the difference: they read
+    0.9684 and 0.9770 in cohort, and they transfer differently. The
+    repository's own transfer measurements (the leave-one-study-out and the
+    external validation) are on the per-sample-normalised arm; its in-cohort
+    headline is on the corrected one.
+    """
     from _paths import FEATURES_DIR, LABELS_TSV
     from cross_study_finallydb import (apply_cell_line_filter,
                                         load_labels_multiclass)
-    from load5_gc_corrected import load5_gc_corrected_cv
+    from load5_gc_corrected import (load5_gc_corrected,
+                                     load5_gc_corrected_cv)
     from load5_with_motifs import _motif_block
 
     labels, studies, disease_class, publication = load_labels_multiclass(
@@ -81,10 +103,14 @@ def _load_benchmark() -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict]:
     _, order = _motif_block(labels, str(FEATURES_DIR), "zero_fill")
     position = {s: i for i, s in enumerate(order)}
 
-    X, y_all, st_all = load5_gc_corrected_cv(labels, studies,
-                                             str(FEATURES_DIR), seeds=SEEDS)
+    if representation == "per-sample-normalised":
+        X_all, y_all, st_all = load5_gc_corrected(
+            labels, studies, str(FEATURES_DIR), gc_corrected=False)
+    else:
+        X_all, y_all, st_all = load5_gc_corrected_cv(
+            labels, studies, str(FEATURES_DIR), seeds=SEEDS)
     rows = np.asarray([position[s] for s in order])
-    X, y, st = X[rows], y_all[rows], st_all[rows]
+    X, y, st = X_all[rows], y_all[rows], st_all[rows]
     depths = _depths(str(FEATURES_DIR), order)
     return X, y, st, depths, list(order)
 
@@ -99,10 +125,19 @@ def _depths(features_dir: str, samples: Sequence[str]) -> Dict[str, float]:
     return out
 
 
-def _load_liver_disease() -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict]:
-    """The liver-disease control cohort, fetched from the public S3."""
+def _load_liver_disease(representation: str = "gc-corrected"
+                         ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict]:
+    """The liver-disease control cohort, fetched from the public S3.
+
+    The cohort is loaded through the SAME representation as the benchmark
+    cohort it will be scored against: a control set loaded through the
+    other channel is not a harder control set, it is a different
+    measurement, and the contrast it produces says nothing about the
+    contrast it is named after.
+    """
     from _paths import FEATURES_DIR
-    from load5_gc_corrected import load5_gc_corrected_cv
+    from load5_gc_corrected import (load5_gc_corrected,
+                                     load5_gc_corrected_cv)
 
     # The path comes from the environment, like every other path in this
     # repository: a mount path belongs to the machine it was mounted on.
@@ -133,8 +168,12 @@ def _load_liver_disease() -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict]:
     studies = {s: "jiang" for s in samples}
     # The features are read from the cohort's OWN directory, not from the
     # benchmark's cache: these samples are not in the benchmark.
-    X, y, st = load5_gc_corrected_cv(labels, studies,
-                                     str(features_dir), seeds=SEEDS)
+    if representation == "per-sample-normalised":
+        X, y, st = load5_gc_corrected(labels, studies,
+                                      str(features_dir), gc_corrected=False)
+    else:
+        X, y, st = load5_gc_corrected_cv(labels, studies,
+                                         str(features_dir), seeds=SEEDS)
     depths = _depths(str(features_dir), samples)
     return X, y, st, depths, list(samples)
 
@@ -149,12 +188,16 @@ def main() -> int:
     parser.add_argument("--prevalence", type=float, default=0.2407,
                         help="the population the PPV and NPV are stated "
                              "for (the LR-3 malignancy rate)")
+    parser.add_argument("--representation", default="gc-corrected",
+                        choices=("gc-corrected", "per-sample-normalised"),
+                        help="which coverage channel the arms are scored on "
+                             "(docs/beachhead/GC_ARM_DECISION.md)")
     parser.add_argument("--out", default=str(
         _REPO_ROOT / "results" / "beachhead_arms.json"))
     args = parser.parse_args()
 
     started = time.time()
-    Xb, yb, stb, depthb, names_b = _load_benchmark()
+    Xb, yb, stb, depthb, names_b = _load_benchmark(args.representation)
     print(f"[beachhead] benchmark cohort: {len(yb)} samples "
           f"({int((yb == 1).sum())} cancer / {int((yb == 0).sum())} healthy)",
           flush=True)
@@ -162,16 +205,19 @@ def main() -> int:
     bench = cross_validated_scores(
         Xb, yb, stb, seeds=SEEDS, pca_n=PCA_N,
         depth=np.asarray([depthb.get(s, 0.0) for s in names_b]))
+    committed, committed_artifact = COMMITTED_HEADLINES[args.representation]
     print(f"[beachhead] benchmark headline: {bench['mean_auc']:.4f} "
-          f"(committed {COMMITTED_HEADLINE})", flush=True)
-    if abs(bench["mean_auc"] - COMMITTED_HEADLINE) > HEADLINE_TOLERANCE:
+          f"(committed {committed} in {committed_artifact})", flush=True)
+    if abs(bench["mean_auc"] - committed) > HEADLINE_TOLERANCE:
         print("[beachhead] the evaluator does not reproduce the committed "
-              "headline, so it is not allowed to report anything else",
-              file=sys.stderr)
+              "headline for this representation, so it is not allowed to "
+              "report anything else", file=sys.stderr)
         return 1
 
     cohorts: Dict[str, object] = {"benchmark": {
         "contrast": "HCC versus healthy",
+        "representation": args.representation,
+        "committed_headline_artifact": committed_artifact,
         "n": int(len(yb)),
         "n_cancer": int((yb == 1).sum()),
         "n_healthy": int((yb == 0).sum()),
@@ -187,7 +233,8 @@ def main() -> int:
 
     if args.cohort in ("liver-disease", "both"):
         try:
-            Xl, yl, stl, depthl, names_l = _load_liver_disease()
+            Xl, yl, stl, depthl, names_l = _load_liver_disease(
+                args.representation)
         except SystemExit as exc:
             if args.cohort == "liver-disease":
                 raise
@@ -287,6 +334,7 @@ def main() -> int:
         "protocol": {
             "seeds": list(SEEDS),
             "pca_n": PCA_N,
+            "representation": args.representation,
             "harmonization": "per-study z-score, fitted on the train "
                              "folds",
             "gc_correction": "per fold, fitted on the train rows",

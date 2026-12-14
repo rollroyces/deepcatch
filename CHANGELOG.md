@@ -64,6 +64,26 @@ The work that has not been released yet goes here.
   matrix's own copy of the channel and refuse to write if no candidate
   matches.
 
+- **The beachhead's own arms, re-measured on the recommended channel.**
+  `scripts/beachhead_evaluate.py` now takes
+  `--representation {gc-corrected,per-sample-normalised}`, and each arm is
+  checked against the committed artifact that measures it -- the
+  uncorrected arm against `results/cross_study_finallydb.json` (0.9770),
+  the corrected one against `results/cross_study_finallydb_gc_corrected.json`
+  (0.9684), so the evaluator refuses to report a number it cannot
+  reconcile with the artifact. **Both cohorts in a contrast are loaded
+  through the same channel**: a control set loaded through the other
+  channel is not a harder control set, it is a different measurement.
+  On the per-sample-normalised channel the beachhead's four contrasts read
+  **0.9813** (HCC vs healthy), **0.9819** (HCC vs the Jiang healthy
+  controls), **0.9590** (HCC vs hepatitis B and cirrhosis) and **0.9750**
+  (HCC vs every control) -- but the calibration slope against the
+  liver-disease controls is **0.509**, against the corrected arm's 0.9821.
+  **Neither arm dominates: the corrected channel fails the transfer (it
+  inverts on a held-out publication, which no recalibration can repair)
+  and the per-sample-normalised one fails the calibration, which is
+  exactly what the protocol's recalibration step exists to fix.**
+
 - **The beachhead's standard evaluator, and the three defects its first
   version had.** `src/beachhead/evaluator.py` scores every arm the same
   way and reports the AUC with a DeLong CI, the sensitivity at fixed

@@ -119,6 +119,8 @@ _AI_ARM_NUMBERS = {
         ("0.4506", "0.5098", "0.9684", "0.9770"),
     "results/gc_arm_external_transfer.json":
         ("0.9444", "0.2991", "0.7385", "0.5261"),
+    "results/beachhead_arms_per_sample_normalised.json":
+        ("0.9813", "0.9819", "0.9590", "0.9750", "0.509"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")

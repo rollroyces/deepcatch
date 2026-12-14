@@ -107,7 +107,7 @@ the point of writing them down before the data exist.
 
 | | decision | recommendation |
 |---|---|---|
-| -- | **which representation** | **the per-sample-normalised channel (0.9770 in cohort)** -- it reads higher, it is the arm the committed external validation was measured on, it is the arm that transfers, and the correction it replaces is a no-op on the axis it was built for. The headline and the artifacts that quote it have to be re-measured; see [`GC_ARM_DECISION.md`](GC_ARM_DECISION.md) |
+| -- | **which representation** | **the per-sample-normalised channel (0.9770 in cohort)** -- it reads higher, it is the arm the committed external validation was measured on, it is the arm that transfers, and the correction it replaces is a no-op on the axis it was built for. **But neither arm dominates**: the corrected channel fails the *transfer* (it inverts on a held-out publication, which no recalibration repairs) while the per-sample-normalised one fails the *calibration* (slope 0.5092 against 0.9821, which the protocol's recalibration step exists to fix). The beachhead's four contrasts on the recommended channel read 0.9813 / 0.9819 / 0.9590 / 0.9750, so its discrimination holds. The headline and the artifacts that quote it have to be re-measured; see [`GC_ARM_DECISION.md`](GC_ARM_DECISION.md) |
 | D1 | the success criteria | **prevalence-anchored**: sensitivity as a constraint, decision-curve net benefit as the primary endpoint, NPV reported at a named prevalence. The original triple (sens ≥ 90% / spec ≥ 75% / NPV ≥ 97.5%) is arithmetically impossible at 24% prevalence, and the retrospective tier shows it is *satisfiable* for this contrast once the prevalence is stated (sens 0.9532, spec 0.8959, NPV 0.9837 at threshold 0.30) — but only for a contrast whose controls are not nodule-bearing |
 | D1 | the LR-4 inclusion rule | LR-3 as the primary stratum with a **pre-written** rule for the selected LR-4s. The rule has to exist before enrolment, because the rule sets the malignancy prevalence and the prevalence sets every PPV and NPV |
 | D2 | the re-draw window | **6 weeks as the primary window, 12 weeks accepted as a pre-specified sensitivity analysis** — chosen before the dropout rate is known |
@@ -118,7 +118,10 @@ the point of writing them down before the data exist.
 ## 6. The next 30 days, in order
 
 1. **Re-measure the project's artifacts on the per-sample-normalised
-   channel** (no new specimens needed). The question is answered -- the
+   channel** (no new specimens needed). The beachhead's own arms are
+   already done (0.9813 / 0.9819 / 0.9590 / 0.9750, with the calibration
+   to be repaired); what is left is the motif block, the depth measurement
+   and the fragment-family transfer. The question is answered -- the
    per-sample-normalised arm is the one -- so what remains is the work:
    the headline, the motif block, the leave-one-study-out transfer, the
    fragment-family transfer, the depth measurement and the beachhead's

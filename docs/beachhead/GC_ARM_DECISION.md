@@ -114,6 +114,41 @@ publication's controls as more cancer-like than its cases.
    measured is the inversion itself, and that the depth-orthogonalised
    in-cohort arm does not change it.
 
+## 3b. The beachhead's own arms, re-measured on the per-sample-normalised channel
+
+`results/beachhead_arms_per_sample_normalised.json` — the same four
+contrasts, the same protocol, the same folds, **both cohorts loaded
+through the same channel** (a control set loaded through the other
+channel is not a harder control set; it is a different measurement):
+
+| contrast | per-sample-normalised | GC-corrected |
+|---|---|---|
+| HCC vs healthy | **0.9813** (0.9732–0.9894) | 0.9715 (0.9604–0.9826) |
+| HCC vs the Jiang healthy controls | **0.9819** (0.9685–0.9953) | 0.9581 (0.9373–0.9789) |
+| HCC vs hepatitis B and cirrhosis | 0.9590 (0.9404–0.9777) | **0.9894** (0.9825–0.9963) |
+| HCC vs every control | 0.9750 (0.9654–0.9846) | **0.9765** (0.9671–0.9860) |
+| held-out publication 7 | **0.9444** | 0.2991 (inverted) |
+
+**Neither arm dominates, and each fails a different contrast.** That is
+the whole finding, and it is why this is a decision with a caveat rather
+than a switch:
+
+* the **GC-corrected** channel fails the **transfer** — it inverts on a
+  publication it was never trained on, and an inversion is not something a
+  recalibration can repair;
+* the **per-sample-normalised** channel fails the **calibration** — its
+  discrimination is fine on all four contrasts (0.9590–0.9819), but the
+  calibration slope against the liver-disease controls is 0.509 against
+  the corrected arm's 0.9821, i.e. the scores are far too extreme. A
+  calibration defect is repairable, and the beachhead's protocol already
+  requires the threshold to be recalibrated in the population it will run
+  in (and the slope here is measured at the *cohort's* 58% prevalence, not
+  the target's 24%).
+
+So the two channels fail in different places, and the failure the
+per-sample-normalised channel has is the one the protocol already has a
+remedy for.
+
 ## 4. The recommendation
 
 **Stand on the per-sample-normalised channel (the uncorrected arm), and
@@ -121,14 +156,23 @@ re-measure the project's artifacts on it.** The argument:
 
 - it reads **higher** in cohort (0.9770 against 0.9684), not lower;
 - it is the arm the committed external validation was measured on, and it
-  is the arm that transfers (0.7385 pooled against 0.5261);
+  is the arm that transfers (0.9444 against 0.2991 on publication 7,
+  0.7385 against 0.5261 pooled);
 - the correction it replaces is a no-op on the axis it was built for, so
   nothing is lost by dropping it;
 - the per-sample normalisation is the standard DELFI CNV ratio, so the
-  feature is the interpretable one — a ratio, not a coverage profile.
+  feature is the interpretable one — a ratio, not a coverage profile;
+- **its failure mode is calibration, and the corrected arm's is an
+  inversion.** The per-sample-normalised channel separates every one of
+  the beachhead's four contrasts well (0.9590-0.9819) but is
+  over-confident (slope 0.5092 against the corrected arm's 0.9821), and
+  over-confidence is what the protocol's recalibration step exists to
+  fix. The corrected channel's inversion on a held-out publication is not
+  fixable that way.
 
 **What has to be re-measured before this can be acted on.** Every artifact
-that is currently on the corrected arm and is quoted in a document:
+that is currently on the corrected arm and is quoted in a document (the
+beachhead's own arms are already done — see §3b):
 
 | artifact | current | on the other arm |
 |---|---|---|
@@ -137,7 +181,7 @@ that is currently on the corrected arm and is quoted in a document:
 | the leave-one-study-out transfer | 0.6805 | to be measured |
 | the fragment-family transfer | 0.5460 / 0.5776 | to be measured |
 | the depth invariance | 0.9684 / 0.9668 | to be measured |
-| the beachhead's liver-disease contrast | 0.9894 | to be measured |
+| the beachhead's liver-disease contrast | 0.9894 | **0.9590** — measured; the discrimination holds, the calibration does not |
 | the external validation | 0.9444 / 0.708 / 0.7385 | **already on this arm** ✓ |
 
 The motif block is the interesting one: its in-cohort lift (+0.0077) was

@@ -56,6 +56,7 @@ LONGITUDINAL_ARTIFACT = "results/beachhead_longitudinal_simulation.json"
 CONFOUND_ARTIFACT = "results/beachhead_confound_stress.json"
 GC_ATTRIBUTION_ARTIFACT = "results/gc_axis_attribution.json"
 GC_TRANSFER_ARTIFACT = "results/gc_arm_external_transfer.json"
+PSN_ARMS_ARTIFACT = "results/beachhead_arms_per_sample_normalised.json"
 
 # The documents the numbers were quoted into.
 DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "RESULTS.md", "results/README.md",
@@ -256,7 +257,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for name in (DEPTH_ARTIFACT, COST_ARTIFACT, EXTERNAL_ARTIFACT,
                  BALANCE_ARTIFACT, CRITERIA_ARTIFACT, ARMS_ARTIFACT,
                  LONGITUDINAL_ARTIFACT, CONFOUND_ARTIFACT,
-                 GC_ATTRIBUTION_ARTIFACT, GC_TRANSFER_ARTIFACT):
+                 GC_ATTRIBUTION_ARTIFACT, GC_TRANSFER_ARTIFACT,
+                 PSN_ARMS_ARTIFACT):
         path = _REPO / name
         if not path.is_file():
             print(f"missing artifact: {name}", file=sys.stderr)
@@ -509,6 +511,28 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             problems.append(
                 f"the GC arm transfer: the artifact holds {value!r}, the "
                 f"documents state {text!r}")
+        else:
+            checked += 1
+
+    psn = artifacts[PSN_ARMS_ARTIFACT]
+    psn_checks = {
+        "0.9813": psn["evaluations"]["hcc_vs_healthy"]["arms"]["cfDNA"]
+        ["auc"],
+        "0.9819": psn["evaluations"]["hcc_vs_jiang_healthy_only"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9590": psn["evaluations"]["hcc_vs_liver_disease"]["arms"]
+        ["cfDNA"]["auc"],
+        "0.9750": psn["evaluations"]["hcc_vs_all_controls"]["arms"]
+        ["cfDNA"]["auc"],
+        "0.5092": psn["evaluations"]["hcc_vs_liver_disease"]["arms"]
+        ["cfDNA"]["calibration"]["slope"],
+    }
+    for text, value in psn_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the per-sample-normalised beachhead arms: the artifact "
+                f"holds {value!r}, the documents state {text!r}")
         else:
             checked += 1
 
