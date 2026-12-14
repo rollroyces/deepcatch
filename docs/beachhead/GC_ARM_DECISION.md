@@ -203,6 +203,29 @@ the first place, so the representation was never the cause of it: the
 motif family's failure to transfer is a real failure of that family, and
 switching channels does not change it.
 
+## 4b. What the switch actually involves
+
+It is not a number replacement, and it is worth knowing the size of it
+before it is decided. Measured:
+
+* **35 tracked documents** quote 0.9684, from the README and the Chinese
+  README through the manuscripts, the model card, the citation file and
+  the site;
+* **24 files** name `results/cross_study_finallydb_gc_corrected.json`,
+  and the figure guard's registrations are keyed to that file name;
+* the canonical artifacts would have to change **names**, not just
+  numbers: `cross_study_finallydb.json` (the per-sample-normalised
+  headline, 0.9770) would become the headline and the GC-corrected
+  artifact the variant, which means every pinned path in
+  `scripts/benchmark_numbers.py` and every registration in the guards
+  moves with them;
+* the arXiv bundle and the submission PDF are built from the
+  manuscripts, so they are rebuilt too.
+
+That is a review-sized change, and it belongs in front of a reviewer
+rather than in a commit that lands silently. The evidence is in this
+document; the switch itself has not been made.
+
 ## 5. What did not change
 
 - The **external validation artifact** is unchanged: the script now
