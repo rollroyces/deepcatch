@@ -298,6 +298,49 @@ Output:
 
 ---
 
+### 3.6 "What is my Stage I sensitivity?" (30 seconds, no data)
+
+The ultra-early question: how well does the score detect Stage I cancer
+at a screening-grade specificity? This needs a scores TSV with a
+`stage` column.
+
+```bash
+python scripts/stage_benchmark.py \
+    --scores-tsv results/my_cohort_scores.tsv \
+    --cohort-name my_cohort \
+    --out results/stage_benchmark_my_cohort.json
+```
+
+No data? Smoke-test the machinery:
+
+```bash
+python scripts/stage_benchmark.py --synthetic --n 400
+```
+
+**Reading the output**:
+- One row per stage (0, I, II, III, IV, UNKNOWN), each scored against
+  the cohort's full healthy arm, so rows are comparable.
+- `verdict` is CI-based: `separated` only when the AUC CI excludes 0.5;
+  a point estimate alone is never called a result.
+- `stage_label_coverage` is mandatory: a cohort under 5 Stage I samples
+  is flagged `insufficient_data`, not silently reported as a null.
+- `monotonicity.rho` above zero means the score tracks tumour burden —
+  a limitation for early detection, not a strength.
+
+Aggregate several cohorts into one table:
+
+```bash
+python scripts/stage_benchmark.py --aggregate results/stage_benchmark_*.json \
+    --out results/stage_benchmark_summary.json \
+    --out-md results/stage_benchmark_summary.md
+```
+
+The aggregate reports a range across cohorts and does **not** pool
+sensitivity — see [`docs/STAGE_BENCHMARK.md`](docs/STAGE_BENCHMARK.md)
+for why, and for the full artifact contract.
+
+---
+
 ## 4. CLI reference
 
 ### 4.1 Pipeline (`cfdna-fragmentomics-pipeline`)
