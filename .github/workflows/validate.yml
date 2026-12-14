@@ -317,5 +317,10 @@ jobs:
       - name: The API's own tests
         run: python -m pytest api/ -q --no-header
       - name: The documented contract still holds
-        run: python -m pytest test/test_api_contract_matches_the_guide.py \
-          -q --no-header
+        # A BLOCK scalar, not a folded plain scalar: YAML folds a plain
+        # multi-line scalar into one line, so the backslash would reach
+        # bash as an escaped space, the command would end there, and
+        # pytest would take "-q" for a file name.
+        run: |
+          python -m pytest test/test_api_contract_matches_the_guide.py \
+            -q --no-header
