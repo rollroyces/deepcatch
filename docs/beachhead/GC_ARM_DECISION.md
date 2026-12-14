@@ -174,21 +174,34 @@ re-measure the project's artifacts on it.** The argument:
 that is currently on the corrected arm and is quoted in a document (the
 beachhead's own arms are already done — see §3b):
 
-| artifact | current | on the other arm |
+| artifact | on the corrected arm | on the per-sample-normalised arm |
 |---|---|---|
-| the headline (GC-corrected) | 0.9684 | 0.9770 — already committed as `results/cross_study_finallydb.json` |
-| the motif block | 0.9779 | to be measured |
-| the leave-one-study-out transfer | 0.6805 | to be measured |
-| the fragment-family transfer | 0.5460 / 0.5776 | to be measured |
-| the depth invariance | 0.9684 / 0.9668 | to be measured |
-| the beachhead's liver-disease contrast | 0.9894 | **0.9590** — measured; the discrimination holds, the calibration does not |
+| the headline | 0.9684 | **0.9770** (already committed as `results/cross_study_finallydb.json`) |
+| the depth-orthogonalised headline | 0.9668 | **0.9774** — the signal does not move when the depth axis is removed |
+| the deep-to-shallow transfer | 0.9097 | **0.9432** |
+| the depth-specific part of the drop | 0.0367 | **0.0222** |
+| the motif block | 0.9779 | **0.9833** (pooled) |
+| the leave-one-study-out transfer | 0.6805 | **already on this arm** ✓ |
+| the fragment-family transfer | 0.5460 / 0.5776 | **already on this arm** ✓ |
+| the beachhead's liver-disease contrast | 0.9894 | **0.9590** — the discrimination holds, the calibration does not |
 | the external validation | 0.9444 / 0.708 / 0.7385 | **already on this arm** ✓ |
 
-The motif block is the interesting one: its in-cohort lift (+0.0077) was
-**not** a representation gain, and its transfer (0.5460) was a failure.
-If the transfer failure was partly the corrected arm's depth-carrying
-channel, re-measuring it on the per-sample-normalised channel could
-change that. That is a measurement worth making before anything else.
+**The depth measurement is the one that explains the rest.** On the
+per-sample-normalised channel the depth-orthogonalised headline is
+0.9774 — the signal does not move when the depth axis is removed at all,
+and the depth-specific part of the deep-to-shallow drop falls from 0.0367
+to 0.0222. **Dividing a library by its own median coverage removes the
+depth axis from the representation**, so the representation that transfers
+is the one that is depth-invariant by construction, and the one that
+inverts on a held-out publication is the one that carries the depth.
+
+**And the motif block is not rescued.** Its in-domain number is slightly
+higher on the per-sample-normalised channel (a pooled 0.9833 against
+0.9797), but
+its transfer failure was measured against a per-sample-normalised base in
+the first place, so the representation was never the cause of it: the
+motif family's failure to transfer is a real failure of that family, and
+switching channels does not change it.
 
 ## 5. What did not change
 

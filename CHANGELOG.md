@@ -84,6 +84,23 @@ The work that has not been released yet goes here.
   and the per-sample-normalised one fails the calibration, which is
   exactly what the protocol's recalibration step exists to fix.**
 
+- **The depth measurement on the recommended channel, and the motif block
+  on it too.** The depth invariance script and the model-design script
+  both take `--representation` now, and on the per-sample-normalised
+  channel the depth measurement reads a headline of **0.9770** with a
+  depth-orthogonalised headline of **0.9774** -- the signal does not move
+  when the depth axis is removed -- and a deep-to-shallow transfer of
+  **0.9432** with a depth-specific drop of **0.0222**, against the
+  corrected arm's 0.9097 and 0.0367. **Dividing a library by its own
+  median coverage removes the depth axis from the representation**, so
+  the channel that transfers is the one that is depth-invariant by
+  construction, and the channel that inverts on a held-out publication is
+  the one that carries the depth. The motif configuration reads a pooled
+  **0.9833** on the same channel against the corrected arm's 0.9797 -- and its
+  transfer failure is **not** a representation artefact, because its
+  transfer was measured against a per-sample-normalised base in the first
+  place.
+
 - **The beachhead's standard evaluator, and the three defects its first
   version had.** `src/beachhead/evaluator.py` scores every arm the same
   way and reports the AUC with a DeLong CI, the sensitivity at fixed

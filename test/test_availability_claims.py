@@ -121,6 +121,10 @@ _AI_ARM_NUMBERS = {
         ("0.9444", "0.2991", "0.7385", "0.5261"),
     "results/beachhead_arms_per_sample_normalised.json":
         ("0.9813", "0.9819", "0.9590", "0.9750", "0.509"),
+    "results/fragment_depth_invariance_per_sample_normalised.json":
+        ("0.9770", "0.9774", "0.9432", "0.0222"),
+    "results/cross_study_model_design_motifs_per_sample_normalised.json":
+        ("0.9833", "0.9797"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")

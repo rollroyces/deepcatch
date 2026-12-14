@@ -380,6 +380,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("--nas-root", default=(str(NAS_ROOT)
                                               if NAS_ROOT else None))
+    parser.add_argument("--representation",
+                        choices=("gc-corrected", "per-sample-normalised"),
+                        default="gc-corrected",
+                        help="which coverage channel the depth arms are "
+                             "measured on (docs/beachhead/GC_ARM_DECISION.md)")
     parser.add_argument("--out", default=str(
         _REPO / "results" / "fragment_depth_invariance.json"))
     args = parser.parse_args(argv)
@@ -389,10 +394,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                          "DEEPCATCH_NAS_ROOT")
 
     started = time.time()
+    representation = args.representation
     from _paths import FEATURES_DIR, LABELS_TSV
     from cross_study_finallydb import (apply_cell_line_filter,
                                         load_labels_multiclass)
-    from load5_gc_corrected import load5_gc_corrected_cv
+    from load5_gc_corrected import (load5_gc_corrected,
+                                     load5_gc_corrected_cv)
     from load5_with_motifs import _motif_block
 
     labels, studies, disease_class, publication = load_labels_multiclass(
@@ -401,9 +408,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     _, order = _motif_block(labels, str(FEATURES_DIR), "zero_fill")
     position = {s: i for i, s in enumerate(order)}
 
-    X, y_all, st_all = load5_gc_corrected_cv(labels, studies,
-                                             str(FEATURES_DIR),
-                                             seeds=SEEDS)
+    if representation == "per-sample-normalised":
+        X, y_all, st_all = load5_gc_corrected(labels, studies,
+                                              str(FEATURES_DIR),
+                                              gc_corrected=False)
+    else:
+        X, y_all, st_all = load5_gc_corrected_cv(labels, studies,
+                                                 str(FEATURES_DIR),
+                                                 seeds=SEEDS)
     depths = _depth_by_sample(Path(FEATURES_DIR), order)
     samples = [s for s in order if s in depths]
     rows = np.asarray([position[s] for s in samples])
@@ -451,6 +463,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     "artefact, and does it survive having the depth axis "
                     "regressed out of the features?",
         "config": {
+            "coverage_channel": representation,
             "n_samples": len(samples),
             "n_cancer": int((y == 1).sum()),
             "n_healthy": int((y == 0).sum()),

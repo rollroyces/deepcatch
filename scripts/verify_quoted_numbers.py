@@ -57,6 +57,8 @@ CONFOUND_ARTIFACT = "results/beachhead_confound_stress.json"
 GC_ATTRIBUTION_ARTIFACT = "results/gc_axis_attribution.json"
 GC_TRANSFER_ARTIFACT = "results/gc_arm_external_transfer.json"
 PSN_ARMS_ARTIFACT = "results/beachhead_arms_per_sample_normalised.json"
+PSN_DEPTH_ARTIFACT = "results/fragment_depth_invariance_per_sample_normalised.json"
+PSN_MOTIF_ARTIFACT = "results/cross_study_model_design_motifs_per_sample_normalised.json"
 
 # The documents the numbers were quoted into.
 DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "RESULTS.md", "results/README.md",
@@ -258,7 +260,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                  BALANCE_ARTIFACT, CRITERIA_ARTIFACT, ARMS_ARTIFACT,
                  LONGITUDINAL_ARTIFACT, CONFOUND_ARTIFACT,
                  GC_ATTRIBUTION_ARTIFACT, GC_TRANSFER_ARTIFACT,
-                 PSN_ARMS_ARTIFACT):
+                 PSN_ARMS_ARTIFACT, PSN_DEPTH_ARTIFACT,
+                 PSN_MOTIF_ARTIFACT):
         path = _REPO / name
         if not path.is_file():
             print(f"missing artifact: {name}", file=sys.stderr)
@@ -533,6 +536,39 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             problems.append(
                 f"the per-sample-normalised beachhead arms: the artifact "
                 f"holds {value!r}, the documents state {text!r}")
+        else:
+            checked += 1
+
+    psn_depth = artifacts[PSN_DEPTH_ARTIFACT]
+    psn_depth_checks = {
+        "0.9770": psn_depth["pooled"]["base"]["headline_auc_mean_per_seed"]
+        ["mean"],
+        "0.9774": psn_depth["pooled"]["base_depth_orthogonalised"]
+        ["headline_auc_mean_per_seed"]["mean"],
+        "0.9432": psn_depth["pooled"]["base"]["deep_to_shallow_transfer"]
+        ["mean_auc"],
+        "0.0222": psn_depth["pooled"]["base"]["deep_to_shallow_transfer"]
+        ["depth_specific_drop"],
+    }
+    for text, value in psn_depth_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the per-sample-normalised depth measurement: the artifact "
+                f"holds {value!r}, the documents state {text!r}")
+        else:
+            checked += 1
+
+    psn_motif = artifacts[PSN_MOTIF_ARTIFACT]
+    psn_motif_checks = {
+        "0.9833": psn_motif["pooled_score_auc"]["lr"],
+    }
+    for text, value in psn_motif_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the per-sample-normalised motif block: the artifact holds "
+                f"{value!r}, the documents state {text!r}")
         else:
             checked += 1
 
