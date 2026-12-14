@@ -154,19 +154,29 @@ radioactive.
 |---|---|---|
 | 1 | A cohort with nodule-bearing, non-HCC primary controls | **absent.** Zero LI-RADS, AFP, nodule-size or 12-month-outcome fields exist in the repository (`docs/beachhead/DATA_AVAILABILITY_AUDIT.md`). Needs the prospective protocol. |
 | 2 | Paired draws at baseline and 6-12 weeks in a liver cohort | **absent.** Serial draws exist in three cohorts (15 LUAD patients / 59 samples; 68 head-and-neck patients / 184 samples / 3 visits; 1 colorectal patient / 3 draws) and none is liver. The delta code does not exist either: `src/longitudinal/` is a simulator. |
-| 3 | A liver-disease control set | **arriving.** 103 hepatitis-B and cirrhosis plasma samples from FinaleDB publication 6, public and fetchable today. Not nodule-bearing, so a better control set, not the required one. |
+| 3 | A liver-disease control set | **arrived, and measured.** All 103 hepatitis-B and cirrhosis plasma samples from FinaleDB publication 6 were fetched, extracted and scored: the signal separates HCC at 0.9894 (CI 0.9825-0.9963) against them, better than against healthy volunteers (0.9715) -- so the headline is not a healthy-control artefact. Not nodule-bearing, so a better control set, not the required one. |
 | 4 | An honest estimate of the dilution curve | **absent.** The mutation-panel result is an in-silico spike-in; the fragmentomics dilution curve has not been measured. |
 | 5 | A locked, pre-registered analysis | **not yet written.** See `protocol/SAP.md`. |
 
 ## 6. The decisions this profile depends on
 
 1. **The success criteria are restated** as above (prevalence-anchored,
-   decision-curve primary, sensitivity as the binding constraint). This
-   needs the author's decision.
+   decision-curve primary, sensitivity as the binding constraint).
+   **LOCKED 2026-12-14.** The retrospective tier supports the restating:
+   at the LR-3 prevalence of 0.2407 the three targets are *simultaneously*
+   satisfiable for the contrast that cohort has (sensitivity 0.9532,
+   specificity 0.8959, NPV 0.9837 at threshold 0.30), which the original
+   triple could not be at any prevalence in the neighbourhood -- so the
+   criterion is now a statement about the population, not about the
+   cohort.
 2. **The protocol is two-tier**: a retrospective tier that quantifies
    the healthy-control bias, and a prospective tier that is the only
    thing that can answer the question.
 3. **The primary-control definition** (other nodule-bearing patients,
    matched on aetiology and on LR-3 versus LR-4; 12-month outcome by
-   histopathology or follow-up MRI) needs the author's decision before
-   the prospective protocol can be submitted anywhere.
+   histopathology or follow-up MRI). **LOCKED 2026-12-14** as a
+   *confirmed not-HCC* outcome established by histopathology, by the
+   published LR-3 comparator's reference standard (follow-up multiphasic
+   MRI within 12 months), or by the lesion resolving; a nodule that stays
+   indeterminate for 12 months is a non-case. What remains open is the
+   adjudicating reader's identity, which is the collaborator's to name.

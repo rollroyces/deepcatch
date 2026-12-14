@@ -235,6 +235,8 @@ EXTRA_DOCS_ENTRIES = [
     # presence check, and a document that quotes a figure it is not
     # named for fails the copy check.
     (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
+        "docs/README.md",
+        "docs/beachhead/GC_ARM_DECISION.md",
         "docs/beachhead/AUDIT_SUMMARY.md",
         "docs/beachhead/DAY90_DECISION_MEMO.md",
         "docs/beachhead/TIER1.md",
@@ -279,6 +281,7 @@ EXTRA_DOCS_ENTRIES = [
     # pairs are merged by union below, so a repeated key adds to
     # the protection instead of replacing it.
     (("external_validation_finaledb.json", ('per_publication_auc', '7', 'auc')), [
+        "docs/beachhead/GC_ARM_DECISION.md",
         "NEXT_STEPS.md",
         "REVIEWERS.md",
         "ULTRA_EARLY_READINESS.md",
@@ -293,6 +296,10 @@ EXTRA_DOCS_ENTRIES = [
         "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
     ]),
     (("external_validation_finaledb.json", ('pooled_external_auc_matched_publications_only', 'auc')), [
+        "docs/HARMONIZATION.md",
+        "docs/AI_LEVERAGE_PLAN.md",
+        "docs/beachhead/DAY90_DECISION_MEMO.md",
+        "docs/beachhead/GC_ARM_DECISION.md",
         "REVIEWERS.md",
         "TEAM.md",
         "docs/CADD_PER_SUBGROUP_LLR.md",
@@ -353,6 +360,7 @@ EXTRA_DOCS_ENTRIES = [
         "docs/HARMONIZATION.md",
     ]),
     (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), [
+        "docs/beachhead/GC_ARM_DECISION.md",
         "ZENODO_SETUP.md",
         "docs/CROSS_PLATFORM_BENCHMARK.md",
         "docs/HARMONIZATION.md",
@@ -509,6 +517,8 @@ EXTRA_DOCS_ENTRIES = [
     # regenerated artifact must not move the candidate's numbers without
     # anything noticing.
     (("external_validation_finaledb.json", ('per_publication_auc', '1', 'auc')), [
+        "docs/beachhead/DAY90_DECISION_MEMO.md",
+        "docs/beachhead/GC_ARM_DECISION.md",
         "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
     ]),
     (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'OV', 'auc_mean')), [
@@ -619,6 +629,10 @@ EXCUSED_COPIES = {
             "the LOWER BOUND of the liver-disease contrast's confidence "
             "interval (0.9825-0.9963), which happens to share its digits "
             "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/protocol/TPP.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
     },
     ("fusion_ablation_isotonic.json", "naive_average"): {
         "docs/PUBLIC_DATA_SOURCES.md":
@@ -706,6 +720,7 @@ QUOTED_SPECIAL = [
 # documents are the ones that actually quote the figure today; the
 # guard fails if one of them stops quoting it.
 _LOSO_DOCS = [
+    "docs/beachhead/GC_ARM_DECISION.md",
     "NEXT_STEPS.md", "README.md", "README.zh-CN.md", "REVIEWERS.md",
     "TEAM.md", "docs/AI_LEVERAGE_PLAN.md", "docs/ARXIV_ABSTRACT.md",
     "docs/CROSS_STUDY_BENCHMARK.md",

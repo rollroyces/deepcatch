@@ -54,6 +54,8 @@ BALANCE_ARTIFACT = "results/depth_split_balance_check.json"
 ARMS_ARTIFACT = "results/beachhead_arms.json"
 LONGITUDINAL_ARTIFACT = "results/beachhead_longitudinal_simulation.json"
 CONFOUND_ARTIFACT = "results/beachhead_confound_stress.json"
+GC_ATTRIBUTION_ARTIFACT = "results/gc_axis_attribution.json"
+GC_TRANSFER_ARTIFACT = "results/gc_arm_external_transfer.json"
 
 # The documents the numbers were quoted into.
 DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "RESULTS.md", "results/README.md",
@@ -253,7 +255,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     artifacts: Dict[str, Any] = {}
     for name in (DEPTH_ARTIFACT, COST_ARTIFACT, EXTERNAL_ARTIFACT,
                  BALANCE_ARTIFACT, CRITERIA_ARTIFACT, ARMS_ARTIFACT,
-                 LONGITUDINAL_ARTIFACT, CONFOUND_ARTIFACT):
+                 LONGITUDINAL_ARTIFACT, CONFOUND_ARTIFACT,
+                 GC_ATTRIBUTION_ARTIFACT, GC_TRANSFER_ARTIFACT):
         path = _REPO / name
         if not path.is_file():
             print(f"missing artifact: {name}", file=sys.stderr)
@@ -462,6 +465,49 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if abs(round(float(value), decimals) - float(text)) > 1e-9:
             problems.append(
                 f"the longitudinal arms: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    attribution = artifacts[GC_ATTRIBUTION_ARTIFACT]
+    attribution_checks = {
+        "0.4506": attribution["headline"]["gc_loading_auc_mixed"],
+        "0.5098": attribution["headline"]["gc_loading_auc_jiang_only"],
+        "0.5184": attribution["headline"]["gc_loading_auc_permuted_labels"],
+        "0.9684": attribution["headline"]["auc_corrected"],
+        "0.9770": attribution["headline"]["auc_uncorrected"],
+        "0.9618": attribution["headline"]["auc_corrected_plus_sample_median"],
+        "0.9668": attribution["headline"]["auc_corrected_depth_orthogonalised"],
+    }
+    for text, value in attribution_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the GC attribution: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    transfer = artifacts[GC_TRANSFER_ARTIFACT]
+    transfer_checks = {
+        "0.9444": transfer["arms"]["uncorrected"]["per_publication"]["7"]
+        ["auc"],
+        "0.708": transfer["arms"]["uncorrected"]["per_publication"]["1"]
+        ["auc"],
+        "0.7385": transfer["arms"]["uncorrected"]
+        ["pooled_over_publications_with_both_classes"]["auc"],
+        "0.2991": transfer["arms"]["gc_corrected"]["per_publication"]["7"]
+        ["auc"],
+        "0.7752": transfer["arms"]["gc_corrected"]["per_publication"]["1"]
+        ["auc"],
+        "0.5261": transfer["arms"]["gc_corrected"]
+        ["pooled_over_publications_with_both_classes"]["auc"],
+    }
+    for text, value in transfer_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the GC arm transfer: the artifact holds {value!r}, the "
                 f"documents state {text!r}")
         else:
             checked += 1

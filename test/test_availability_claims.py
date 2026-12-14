@@ -115,6 +115,10 @@ _AI_ARM_NUMBERS = {
         ("0.7209", "0.5443", "0.7718"),
     "results/beachhead_confound_stress.json":
         ("0.9684", "0.9770", "0.3560"),
+    "results/gc_axis_attribution.json":
+        ("0.4506", "0.5098", "0.9684", "0.9770"),
+    "results/gc_arm_external_transfer.json":
+        ("0.9444", "0.2991", "0.7385", "0.5261"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")
@@ -637,6 +641,15 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
     Dated records are exempt: the changelog, the audit reports and the
     generated run reports name the machine they were produced on, and
     that is the point of a record.
+
+    The committed **artifacts** are read too, not only the documents.
+    Fifteen of them carried the absolute paths of the machine that
+    produced them -- a home directory, a NAS mount, a session workspace
+    -- and a public repository's history cannot be taken back. The
+    artifacts now carry stable placeholders (``<sibling-pipeline>/``,
+    ``<repo>/``, ``<nas>/``) that say what the path WAS without saying
+    whose machine it was on, and ``scripts/scrub_artifact_paths.py``
+    rewrites them (asserting that no number moves).
     """
     exempt = {
         "CHANGELOG.md",
@@ -647,7 +660,8 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
         "results/CROSS_PLATFORM_HG19_REFS_READY.md",
     }
     offenders = {}
-    for name in _tracked("*.md", "*.tex", "*.cff", "*.yaml", "*.yml"):
+    for name in _tracked("*.md", "*.tex", "*.cff", "*.yaml", "*.yml",
+                         "*.json"):
         if name in exempt or name.startswith("review/"):
             continue
         path = _REPO_ROOT / name
@@ -657,7 +671,7 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
             continue
         hits = sorted({
             m.group(0) for m in re.finditer(
-                r"/(?:Users|home)/[A-Za-z0-9_.-]+", text)
+                r"/(?:Users|home|Volumes)/[A-Za-z0-9_.-]+", text)
         })
         if hits:
             offenders[name] = hits

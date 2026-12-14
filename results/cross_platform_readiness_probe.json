@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-11-25T11:59:52.109960+00:00",
-  "finaleme_home": "/Users/hermes/.hermes/.local/finaleme",
-  "finaleme_output_dir": "/Users/hermes/.hermes/.local/finaleme/output",
-  "features_dir": "/Users/hermes/cfdna-fragmentomics-pipeline/data/features",
+  "finaleme_home": "<local-toolchain>/.local/finaleme",
+  "finaleme_output_dir": "<local-toolchain>/.local/finaleme/output",
+  "features_dir": "<sibling-pipeline>/data/features",
   "checklist": [
     {
       "component": "Java runtime",
@@ -13,12 +13,12 @@
     {
       "component": "FinaleMe JAR",
       "present": true,
-      "detail": "/Users/hermes/.hermes/.local/finaleme/FinaleMe-0.58.1-jar-with-dependencies.jar (12.4 MB)"
+      "detail": "<local-toolchain>/.local/finaleme/FinaleMe-0.58.1-jar-with-dependencies.jar (12.4 MB)"
     },
     {
       "component": "Pretrained HMM models",
       "present": true,
-      "detail": "/Users/hermes/.hermes/.local/finaleme/models"
+      "detail": "<local-toolchain>/.local/finaleme/models"
     },
     {
       "component": "Reference files",
@@ -28,12 +28,12 @@
     {
       "component": "FinaleMe output",
       "present": false,
-      "detail": "/Users/hermes/.hermes/.local/finaleme/output exists but contains no FinaleMe output (BetaValues.tsv / *.decoded.bed.gz / *.cpg_features.hg19.bed.gz)."
+      "detail": "<local-toolchain>/.local/finaleme/output exists but contains no FinaleMe output (BetaValues.tsv / *.decoded.bed.gz / *.cpg_features.hg19.bed.gz)."
     },
     {
       "component": "FinaleDB features",
       "present": true,
-      "detail": "630 samples \u00d7 5 channels (3564 total .npy files) in /Users/hermes/cfdna-fragmentomics-pipeline/data/features"
+      "detail": "630 samples \u00d7 5 channels (3564 total .npy files) in <sibling-pipeline>/data/features"
     }
   ],
   "data_source": "fragmentomics_only",

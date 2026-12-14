@@ -16,11 +16,22 @@ another artifact is checked by `scripts/verify_quoted_numbers.py`.
 
 ## 1. The decisions this plan depends on
 
-| # | decision | effect if it is left open |
-|---|---|---|
-| D1 | how the success criteria are restated (prevalence-anchored, decision-curve primary, sensitivity as the binding constraint) | the primary endpoint is undefined |
-| D2 | the primary-control definition, and how "no HCC within 12 months" is established for a nodule-bearing control | the cohort is not enrollable and the outcome is not adjudicable |
-| D3 | pilot versus adequately powered cohort, and the LR-4 inclusion rule | the sample size and the prevalence are undefined |
+**All four were locked on 2026-12-14**, before the prospective cohort
+exists and before any of its outcome data are seen. The reasoning for
+each is in `PROSPECTIVE_TIER2.md` §2.1 (D1), §2.3 (D2) and §6 (D3).
+
+| # | decision | **locked as** | effect if it had been left open |
+|---|---|---|---|
+| D1 | how the success criteria are restated | **prevalence-anchored, decision-curve primary, sensitivity as the binding constraint** — the PPV and NPV are reported at a named population prevalence, never at the cohort's own class balance | the primary endpoint is undefined |
+| D1b | the LR-4 inclusion rule | **LR-3 is the primary stratum; LR-4 is admitted only under a rule fixed before enrolment** — the rule is the one in `PROSPECTIVE_TIER2.md` §6, and the malignancy rate it implies is the prevalence the criteria are stated at | the prevalence is undefined, and with it every prevalence-dependent number |
+| D2 | the primary-control definition, and how "no HCC within 12 months" is established for a nodule-bearing control | **a patient with an indeterminate nodule whose 12-month outcome is confirmed not-HCC**, established by histopathology, by the published LR-3 comparator's reference standard (follow-up multiphasic MRI within 12 months), or by the lesion resolving; a nodule that stays indeterminate for 12 months is a non-case | the cohort is not enrollable and the outcome is not adjudicable |
+| D3 | pilot versus adequately powered cohort | **pilot first** (120 nodule-bearing controls, 80 HCC), with the escalation rule fixed before the pilot is read out | the sample size is undefined, and a pilot read as a powered study produces an interval that cannot support the claim |
+
+Two things are **not** locked, and both are the collaborator's to decide
+rather than the analyst's: the governance route (an ethics approval and
+a data-use agreement) and the identity of the adjudicating reader. Neither
+of them can be pre-specified by this document, and neither of them can be
+back-filled afterwards.
 
 ## 2. Tier 1 — the retrospective analysis
 

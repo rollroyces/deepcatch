@@ -166781,9 +166781,9 @@
     "max": 45.0
   },
   "data_sources": {
-    "snv_file": "/Users/hermes/deepcatch/data/cadd/cadd_v1.6_gnomad_r3_snv.tsv.gz",
+    "snv_file": "<repo>/data/cadd/cadd_v1.6_gnomad_r3_snv.tsv.gz",
     "snv_size_bytes": 6353070984,
-    "indel_file": "/Users/hermes/deepcatch/data/cadd/cadd_v1.7_gnomad_r4_indel.tsv.gz",
+    "indel_file": "<repo>/data/cadd/cadd_v1.7_gnomad_r4_indel.tsv.gz",
     "indel_size_bytes": 1257151321,
     "snv_source_url": "https://krishna.gs.washington.edu/download/CADD/v1.6/GRCh38/gnomad.genomes.r3.0.snv.tsv.gz",
     "snv_description": "CADD v1.6 GRCh38 SNV scores for gnomAD genomes r3.0 observed variants (advertised 5.9 GB)",

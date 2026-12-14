@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-11-16T14:40:29.983122+00:00",
-  "labels_file": "/Users/hermes/cfdna-fragmentomics-pipeline/labels_multiclass.tsv",
-  "features_dir": "/Users/hermes/cfdna-fragmentomics-pipeline/data/features",
+  "labels_file": "<sibling-pipeline>/labels_multiclass.tsv",
+  "features_dir": "<sibling-pipeline>/data/features",
   "finaledb_api": {
     "endpoints": {
       "misc": {

@@ -100,7 +100,7 @@ Fixed in this work package, each with a check:
 | 11 | the Chinese README mis-described what 0.9567 is | the caption now says the value is the **no-harmonisation** run, which is what the artifact holds | — |
 | 12 | the stated criteria were not jointly satisfiable, and nothing said so | `scripts/check_beachhead_criteria.py` computes the requirement and validates its own formula against a published operating point | run |
 
-**Test counts are unchanged: 925 collected in `test/`, 1153 across
+**Test counts are unchanged: 926 collected in `test/`, 1154 across
 `pytest src test`, 11 in `api/`.** The new CI job runs the `api/` tests
 explicitly rather than adding them to `testpaths`, so the pinned counts
 do not move.

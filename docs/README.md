@@ -56,6 +56,11 @@ that scoped it, and they are the working documents for the protocol.
   plan, the gap that decides everything, and the go / no-go criteria
   fixed in advance
 
+- **[beachhead/GC_ARM_DECISION.md](beachhead/GC_ARM_DECISION.md)** —
+  which representation this project stands behind, 0.9684 or 0.9770: the
+  GC axis carries no class signal, the correction is a no-op after
+  harmonisation, and the arm it produces inverts on a held-out
+  publication
 - **[beachhead/TIER1.md](beachhead/TIER1.md)** — the
   first three-arm measurement: against hepatitis-B and cirrhosis plasma
   the fragmentomics signal separates HCC at 0.9894, **higher** than

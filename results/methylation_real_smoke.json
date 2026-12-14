@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "generated_at": "2026-11-15T18:55:28.813129+00:00",
   "source": {
-    "decoded_file": "/Users/hermes/.minimax/sessions/mvs_e28c55de4c1644eaa630bf6e9dc5aeb7/workspace/methylation_run/MBC_1330_1.decoded.txt.gz",
+    "decoded_file": "<workspace>/methylation_run/MBC_1330_1.decoded.txt.gz",
     "origin": "FinaleMe decode of real FinaleDB fragment data (see docs/METHYLATION_PIPELINE.md)",
     "synthetic_beta_used": false
   },

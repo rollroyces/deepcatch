@@ -1,5 +1,5 @@
 > **⚠️ 状态：仅供研究使用的软件基准。** 未经临床验证。不是医疗器械。未获 FDA 批准。不适用于生产环境。
-> 头条结果：在 FinaleDB 出版物 6+8（n=627）上，默认 GC 校正下跨研究 AUC 为 **0.9684 ± 0.0027**（旧版基线 0.9770 被约 0.009 的 GC 轴代理检测所抬高；两个数字都在下表中列出）。真实混杂（true-confound）对照塌缩到约 0.48——见 [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md)。
+> 头条结果：在 FinaleDB 出版物 6+8（n=627）上，默认 GC 校正下跨研究 AUC 为 **0.9684 ± 0.0027**。旧的无 GC 校正基线在队列内读出 **0.9770**，而两者的差值现在是**量测**出来的：它**不是** GC 轴代理检测（GC 轴对 class 没有信号），而是校正顺带丢掉的「每样本 median 正规化」——而且是**不校正**的那一臂能外推（在留出的出版物 7 上是 0.9444，校正臂是 0.2991，后者是**反转**）。见 [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md)；两个数字都在下表中列出。真实混杂（true-confound）对照塌缩到约 0.48——见 [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md)。
 > 逐出版物的就绪状态（FinaleDB API/S3）见 [`docs/PUBLICATION_READINESS.md`](docs/PUBLICATION_READINESS.md)。
 > 在从未训练过的公开出版物上的外部验证：**AUC 0.9444** [0.8731, 1.0]（FinaleDB 出版物 7，WGS，n=31），出版物 1 为 0.708（WGS，n=52），在同时含两类样本的出版物上合并为 0.7385。全基因组研究之间的迁移是真实存在的，但远不均匀。合并的 0.968 是**队列内**数字——留一研究外推给出 0.6805。见 [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md)。
 > **另外五个公开血浆队列**已用本仓库自己的协议、每个队列各配一个混杂对照完成评分：一个 ccRCC 队列（排序可以迁移）、一个带分级肿瘤负荷的结直肠队列（分数跟随肿瘤负荷）、一个遗传性癌症筛查队列（null 说的是数据、不是模型）、一个末端基序队列（研究结构压过了类别效应），以及一个治疗反应队列（队列的结构是采集中心、不是治疗反应）。见 [`docs/PUBLIC_DATA_SOURCES.md`](docs/PUBLIC_DATA_SOURCES.md) §6。
@@ -15,7 +15,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
-![Tests](https://img.shields.io/badge/Tests-1153%20collected-blue)()
+![Tests](https://img.shields.io/badge/Tests-1154%20collected-blue)()
 [![Real-data CI](https://img.shields.io/badge/Real_data_CI-see%20results%2F-lightgrey)](results/)
 [![Model Card](https://img.shields.io/badge/Model_Card-MODEL.md-blue)](MODEL.md)
 [![Docs](https://img.shields.io/badge/Docs-rollroyces.github.io-blue)](https://rollroyces.github.io/deepcatch/)
@@ -24,6 +24,28 @@
 **DeepCatch** 是一个用于从游离 DNA（cfDNA）做多癌种早期检测（MCED）的开源计算框架。它把肿瘤知情（tumor-informed）的突变 panel 与一个肿瘤盲（tumor-naive）的片段组学通道结合起来，用贝叶斯卡尔曼滤波做患者纵向追踪，并预测组织来源——整体是一个两阶段 CET（Capture → Enhance → Triage，捕获 → 增强 → 分诊）流水线。
 
 **论文：** [`paper.md`](paper.md)（JOSS 格式）· [`paper/METHODS_PAPER.md`](paper/METHODS_PAPER.md)（长文方法学论文）· [`paper/paper.tex](paper/paper.tex)（预印本源文件，由 CI 编译）——投稿指南见 [`paper/README.md`](paper/README.md)。
+
+---
+
+## 当前在做的是什么：LR-3 不确定肝结节
+
+上面的合并 AUC 是**队列内**的数字，而留一研究外推是 0.6805。一个无法外推的基准不是产品。所以这个项目现在只有一个滩头，而不是一个泛泛的主张：
+
+> **一位带有不确定肝结节（LI-RADS 3，以及经挑选的 LR-4）的患者，在相隔 6–12 周各抽一次血。两次 cfDNA 片段组学曲线与影像、血清学一起读，用来估计 12 个月内的 HCC 风险——而输出是现在该做三件事中的哪一件：立即进一步检查、三个月后复查影像，或回到六个月随访。**
+
+所有血液竞品回答的是「这个高危人群有没有 HCC」——一个低患病率的问题；所有影像竞品只回答单一时间点。**纵向 × 血液 × 已经被影像判读过的不确定结节，这格是空的**，差别就在这里。
+
+**哪些是量测过的、哪些不是。** 回顾层已经完成：对乙肝与肝硬化血浆，片段组学信号把 HCC 分开的能力是 **0.9894**（CI 0.9825–0.9963）——比对着健康志愿者（0.9715）还**更好**——所以头条数字不是健康对照造成的假象（[`docs/beachhead/TIER1.md`](docs/beachhead/TIER1.md)）。混杂因子也在真实标本上量过了，其中有一个谁也没想到：**GC 校正不是让 AUC 变好，而是掉了 0.0086**（校正后 0.9684，未校正 0.9770），也就是说头条的一部分准确率是坐在 GC 混淆的通道上，而这份队列无法判断那条通道到底是什么（[`results/beachhead_confound_stress.json`](results/beachhead_confound_stress.json)）。
+
+**还不存在的东西，直说：**
+
+- **没有配对标本。** 本仓库能读到的任何队列都没有一位抽过两次血的患者，所以**没有任何实测的纵向性能**，也不作此声称。纵向分数的 schema、六个臂与它的校准都在，并且在一个合成队列上跑过，而合成结果 everywhere 都标着 `simulation`（[`docs/beachhead/LONGITUDINAL_SCHEMA.md`](docs/beachhead/LONGITUDINAL_SCHEMA.md)）。
+- **没有带结节的对照。** 那 103 份乙肝与肝硬化样本对「肝脏问题」是更好的对照集，却**不是**这个滩头所需的主对照集：它们没有 LI-RADS 类别、没有 AFP、没有结节大小、没有 12 个月结局。产品要做的那组比较——对上影像、对上 GALAD——在这些字段随标本一起到来之前无法完成。
+- **没有任何医疗器械资质、没有前瞻性验证、没有任何临床性能主张。**
+
+说明「锁定的答案需要什么」的那套协议文件——目标产品特征、回顾与前瞻协议、统计分析计划、样本量算术——在 [`docs/beachhead/protocol/`](docs/beachhead/protocol/)。
+
+---
 
 ---
 
@@ -109,7 +131,7 @@
 ## 为什么重要
 
 - **带两个独立混杂对照*和*一个真实外部队列的开放数据 MCED 基准。** [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md) 表明合并的 0.97 AUC 在按研究 harmonization 之后依然成立（真实混杂 AUC 0.50 vs 不做 harmonization 的 0.999）——信号是癌症，不是批次。[`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) 走得更远：模型训练于出版物 6+8，测试于它从未见过的出版物，在一个留出的全基因组出版物上达到 **0.9444** [0.8731, 1.0]，在第二个上为 0.708 [0.5148, 0.9012]——而且同样重要的是，在留出的全外显子出版物上*失败*（在训练阈值上灵敏度 0.6569），这是任何内部交叉验证都无法显示的。
-- **GC 轴的发现（本次提交 c782efc）。** 旧版基线 0.9770 被 GC / mappability 噪声抬高约 0.009；加上 `--gc-correction`（现为默认）后得到诚实的 0.9684 ± 0.003。[`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md) 和 `ablation.cast` 有完整讲解。
+- **GC 校正到底做了什么——是量测出来的，不是假设出来的。** 仓库曾把 0.9770 / 0.9684 的差异解释成 GC 轴代理检测。这个解释被**量测推翻**：GC 轴对 class 的分辨力等于随机（混合队列 0.4506、单一研究内 0.5098），校正是减去一个逐 bin 常数，而 harmonisation 本来就会把它消掉，因此全部差值来自它顺带丢掉的「每样本 median 正规化」。决定性的量测是外推：不校正的那一臂在留出出版物 7 上是 0.9444，校正臂是 0.2991（**反转**）。建议、证据与需要重测的 artifact 清单在 [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md)。[`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md) 和 `ablation.cast` 有完整讲解。
 - **一个 shell 脚本即可复现，而且脚本会自我校验。** `paper/REPRODUCE.sh` 重新生成 §3 的每一个 artifact，然后*证明*重新生成的数字与已提交的一致（`scripts/reproduce_check.py` 逐个数字比对，而不是逐个文件比对）。消融 artifact 已作为 `results/cross_study_finallydb_*.json` 提交。驱动脚本需要哪些数据、如何指向你自己的特征缓存，见 [`paper/REPRODUCE.md`](paper/REPRODUCE.md)。
 
 ---
@@ -118,8 +140,8 @@
 
 | 设置 | 合并 AUC | 合并 sens@99% spec | 说明 |
 |---|---:|---:|---|
-| **基线**（5 通道，无 GC，无基序） | 0.9770 ± 0.0013 | 0.785 | 旧数字；被 GC 噪声抬高 |
-| **+ GC / mappability 校正**（`--gc-correction`，默认） | **0.9684 ± 0.0027** | 0.700 | 诚实的基线；移除已知的批次代理 |
+| **基线**（5 通道，无 GC，无基序） | 0.9770 ± 0.0013 | 0.785 | 队列内更高的那个；差异不是 GC 代理，而是每样本 median 正规化——而且它是**能外推**的那一臂（留出出版物 7：0.9444 对 0.2991） |
+| **+ GC / mappability 校正**（`--gc-correction`，默认） | **0.9684 ± 0.0027** | 0.700 | 保留了每 bin 的绝对深度尺度，在留出出版物 7 上会**反转**（0.2991）；证据与建议见 [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md) |
 | **+ 4-mer 末端基序**（`--include-motifs`） | **0.9761 ± 0.0030** | — | **已被取代（superseded）**：该数字测自只有 98/627 样本带基序向量的缓存，而且这并不是一个表征增益——把基序向量在有向量的样本之间置换后仍为 0.9658，说明携带者不是基序值本身。完整缓存上该配置读作 0.9779。见 [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
 | **置换标签零假设对照** | **0.4460** | 0.0 | 批次与折身份的零假设地板（<0.55 为通过） |
 | **真实混杂对照**（癌症=A、健康=B，已 harmonize） | **0.484** | — | 塌缩到随机——信号确实是癌症 vs 健康 |
@@ -440,7 +462,7 @@ v2.2.0 之后的生物医学评审关闭了 9 类问题；`test/test_biomedical_
 env -u PYTHONPATH ./.venv/bin/python -m pytest \
     test/ src/foundation/test_integration.py \
     -m "not slow" --tb=line -q
-# → 936 passed, 19 skipped, 13 deselected (slow real-data smoke)
+# → 937 passed, 19 skipped, 13 deselected (slow real-data smoke)
 #   没有 torch 时（即只装 runtime + dev），深度学习模块会被跳过：
 #   688 passed, 54 skipped, 2 deselected。
 
@@ -469,7 +491,7 @@ env -u PYTHONPATH ./.venv/bin/python scripts/foundation_real_smoke.py \
 | `test/test_ultrasensitive/` | 8 | ✅ 全部通过 |
 | `test/test_methylation/` | 6 | ✅ 全部通过 |
 | 完整 `src/` 发现 | 收集 228 | ✅ 跑 217，11 个按 slow 排除 |
-| **合并快速路径门禁** | **收集 968** | **936 通过 + 19 跳过 + 13 排除** |
+| **合并快速路径门禁** | **收集 969** | **937 通过 + 19 跳过 + 13 排除** |
 
 那 13 个被排除的测试是慢速的真实数据基础模型冒烟和按研究 harmonization 检查；它们在专门的 GitHub Actions 工作流（`foundation-real-smoke`、`validate.yml`）里用真实数据集运行。
 

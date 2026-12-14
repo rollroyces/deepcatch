@@ -2,11 +2,18 @@
 
 **Status:** research use only, and **not yet submittable**. This
 protocol has no IRB approval, no data-use agreement, no registration and
-no funding. It is written to be reviewed, corrected and approved; the
-decisions marked **DECISION** below are the author's, and two of them
-block submission.
+no funding. It is written to be reviewed, corrected and approved.
 
-**Version:** 0.1 (2026-12-13) · **Companion documents:** `TPP.md`,
+**The three decisions below are LOCKED (2026-12-14)**, before the
+cohort exists and before any of its outcome data are seen: the LR-4
+inclusion rule, the repeat window, and the pilot-versus-powered choice.
+They were locked because each of them sets a number the analysis depends
+on -- a prevalence, a delta, a sample size -- and a number chosen after
+the data are seen is a number chosen to fit them. What still blocks
+submission is not an analyst's decision: it is the governance route and
+the identity of the adjudicating reader.
+
+**Version:** 0.2 (2026-12-14) · **Companion documents:** `TPP.md`,
 `RETROSPECTIVE_TIER1.md`, `SAP.md`.
 
 ---
@@ -46,10 +53,14 @@ liver nodule**:
   the protocol -- for example LR-4 with a nodule <=20 mm, where the
   malignancy rate is lower and the workup decision is most contested.
 
-**DECISION 1 (author):** the LR-4 inclusion rule. The rate of
-malignancy in the enrolled cohort determines every prevalence-dependent
-number in the SAP, so the rule must be fixed before enrolment and not
-tuned afterwards. A working proposal is in §6.
+**DECISION 1 — LOCKED 2026-12-14.** The LR-4 inclusion rule. The rate
+of malignancy in the enrolled cohort determines every prevalence-dependent
+number in the SAP, so the rule is fixed before enrolment and is not tuned
+afterwards. **Locked: LR-3 is the primary stratum, and LR-4 is admitted
+only under the rule in §6** -- a pre-written, auditable rule, applied by
+the enrolling site without reference to the score. The rule is locked
+rather than left open precisely because the rule *is* the prevalence: a
+rule written after the first readout would be a choice of the answer.
 
 ### 2.2 The three arms, and why the controls are the study
 
@@ -81,12 +92,14 @@ is not contaminated by a biopsy. A **third draw is not required**: the
 product is a two-point trajectory, and a third point would make the
 schedule harder for exactly the patients who are hardest to bring back.
 
-**DECISION 2 (author):** the repeat window. Six weeks is cheap for the
-patient and catches more change; twelve weeks is closer to the imaging
-interval and loses fewer patients to dropout. The protocol should
-pre-specify **6 weeks as the primary window with a 12-week draw
-accepted as a pre-specified sensitivity analysis**, rather than a window
-chosen after seeing the dropout rate.
+**DECISION 2 — LOCKED 2026-12-14.** The repeat window. Six weeks is
+cheap for the patient and catches more change; twelve weeks is closer to
+the imaging interval and loses fewer patients to dropout. **Locked: 6
+weeks as the primary window, with a 12-week draw accepted as a
+pre-specified sensitivity analysis** -- rather than a window chosen after
+seeing the dropout rate, which is the failure mode this decision exists
+to prevent. A patient whose second draw falls outside both windows is
+analysed in the sensitivity analysis and is not reassigned afterwards.
 
 ### 2.4 Outcomes
 
@@ -196,11 +209,16 @@ The short version:
   with a well-estimated sensitivity, not as a study that has met the
   specificity floor.**
 
-**DECISION 3 (author):** whether the first cohort is a pilot of the
-size above or an adequately powered study -- which turns on whether the
-specificity floor is measured against a **fixed** bound (203 controls)
-or against the comparator's **observed** rate (1,251 controls). That
-choice, not the number of HCC cases, sets the cohort's size.
+**DECISION 3 — LOCKED 2026-12-14.** Whether the first cohort is a pilot
+of the size above or an adequately powered study -- which turns on
+whether the specificity floor is measured against a **fixed** bound (203
+controls) or against the comparator's **observed** rate (1,251 controls).
+That choice, not the number of HCC cases, sets the cohort's size.
+**Locked: the pilot first** (120 nodule-bearing controls, 80 HCC), with
+the escalation rule written down and dated **before the pilot is read
+out**, because a pilot that is read and then resized is no longer a
+pilot, and the escalation rule is the only thing that keeps the pilot's
+interval from being mistaken for the powered study's.
 
 ## 7. What this protocol does not do
 
@@ -216,11 +234,17 @@ choice, not the number of HCC cases, sets the cohort's size.
 
 ## 8. What has to happen before this can be submitted anywhere
 
-1. **DECISION 1, 2, 3** above.
-2. **The primary-control definition** -- the exact nodule entities
-   (FNH, haemangioma, adenoma, regenerative and dysplastic nodules) and
-   how they are adjudicated, and how "no HCC within 12 months" is
-   established for them.
+1. ~~**DECISION 1, 2, 3**~~ -- **locked on 2026-12-14** (see above and
+   `SAP.md` §1).
+2. ~~**The primary-control definition**~~ -- **locked on 2026-12-14**:
+   a primary control is a patient with an indeterminate nodule whose
+   12-month outcome is **confirmed not-HCC**, established by
+   histopathology, by the published LR-3 comparator's reference standard
+   (follow-up multiphasic MRI within 12 months), or by the lesion
+   resolving; a nodule that stays indeterminate for 12 months is a
+   non-case. What is still open is the **identity of the adjudicating
+   reader** and the nodule-entity list the site will use -- a
+   collaborator's call, not the analyst's.
 3. **An ethics and data-governance route**: the cohort is identifiable
    clinical data, so the draws, the imaging and the outcomes need a
    data-use agreement and an IRB submission, and the local law (Hong

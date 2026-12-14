@@ -29,15 +29,22 @@ central worry and it is now settled on real specimens: the signal is
 study-matched contrast (0.9581) is the harder one, so the headline is not
 a study artefact either.
 
-**2. The GC correction costs accuracy rather than gaining it.** The
-repository has been quoting 0.9684 (GC-corrected) beside 0.9770
-(uncorrected) without saying which is which. The confound measurement
-says the uncorrected number is *higher*, so part of the headline's
-accuracy sits on the GC-confounded coverage channel — and this cohort
-cannot say whether that channel carries biology, a library artefact or a
-label proxy. **This has to be resolved before the number is used for
-anything**, and it is the one open technical question that does not need
-new specimens.
+**2. The GC correction is a no-op on the axis it was built for, and the
+arm it produces inverts on a held-out publication.** The repository has
+been quoting 0.9684 (GC-corrected) beside 0.9770 (uncorrected) without
+saying which is which, and explaining the difference as "GC-axis proxy
+detection". **That explanation is measured to be wrong**: the GC axis
+carries no class signal (AUC 0.4506 mixed, 0.5098 inside one study), the
+correction subtracts a per-bin constant that the harmonisation removes
+anyway, and the 0.0086 turns out to be the per-sample median
+normalisation. On the held-out publications the two arms are not close:
+the per-sample-normalised arm reads **0.9444 / 0.708 / 0.7385** and the
+corrected arm **0.2991 / 0.7752 / 0.5261** -- the corrected arm
+*inverts* on publication 7. **This has to be resolved before the number is
+used for anything**, and it is the one open technical question that does
+not need new specimens. The full evidence, the recommendation and the
+list of artifacts to re-measure are in
+[`GC_ARM_DECISION.md`](GC_ARM_DECISION.md).
 
 **3. The score is monotone in liver severity.** The liver-disease controls
 score below the healthy ones while HCC scores above both. That is good
@@ -100,6 +107,7 @@ the point of writing them down before the data exist.
 
 | | decision | recommendation |
 |---|---|---|
+| -- | **which representation** | **the per-sample-normalised channel (0.9770 in cohort)** -- it reads higher, it is the arm the committed external validation was measured on, it is the arm that transfers, and the correction it replaces is a no-op on the axis it was built for. The headline and the artifacts that quote it have to be re-measured; see [`GC_ARM_DECISION.md`](GC_ARM_DECISION.md) |
 | D1 | the success criteria | **prevalence-anchored**: sensitivity as a constraint, decision-curve net benefit as the primary endpoint, NPV reported at a named prevalence. The original triple (sens ≥ 90% / spec ≥ 75% / NPV ≥ 97.5%) is arithmetically impossible at 24% prevalence, and the retrospective tier shows it is *satisfiable* for this contrast once the prevalence is stated (sens 0.9532, spec 0.8959, NPV 0.9837 at threshold 0.30) — but only for a contrast whose controls are not nodule-bearing |
 | D1 | the LR-4 inclusion rule | LR-3 as the primary stratum with a **pre-written** rule for the selected LR-4s. The rule has to exist before enrolment, because the rule sets the malignancy prevalence and the prevalence sets every PPV and NPV |
 | D2 | the re-draw window | **6 weeks as the primary window, 12 weeks accepted as a pre-specified sensitivity analysis** — chosen before the dropout rate is known |
@@ -109,10 +117,17 @@ the point of writing them down before the data exist.
 
 ## 6. The next 30 days, in order
 
-1. **Resolve the GC question** (no new specimens needed): measure what
-   the GC axis carries on the cohort, with the confound controls, and
-   decide whether the corrected or the uncorrected number is the one this
-   project stands behind.
+1. **Re-measure the project's artifacts on the per-sample-normalised
+   channel** (no new specimens needed). The question is answered -- the
+   per-sample-normalised arm is the one -- so what remains is the work:
+   the headline, the motif block, the leave-one-study-out transfer, the
+   fragment-family transfer, the depth measurement and the beachhead's
+   liver-disease contrast all have to be re-measured on it, and every
+   document that quotes them has to follow. The motif block is the
+   interesting one: its in-cohort lift was not a representation gain and
+   its transfer failed, and if that failure was partly the corrected
+   arm's depth-carrying channel, re-measuring it could change the
+   project's biggest open weakness.
 2. **Fix the protocol's open decisions** (D1–D3) and re-lock the SAP.
 3. **Prepare the collaborator package** — pitch, intake checklist and
    federated evaluation spec are written; what is missing is the pinned

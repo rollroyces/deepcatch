@@ -11,8 +11,8 @@
   },
   "sparse_modality_opted_in": "frag_basic",
   "data_source": "real_TCGA_LUAD_panel_+_real_mutation_derived_fragmentomics",
-  "linear_run_path": "/Users/hermes/.minimax/sessions/mvs_e28c55de4c1644eaa630bf6e9dc5aeb7/workspace/deepcatch/results/sparse_aware_linear.json",
-  "sparse_run_path": "/Users/hermes/.minimax/sessions/mvs_e28c55de4c1644eaa630bf6e9dc5aeb7/workspace/deepcatch/results/sparse_aware_panel.json",
+  "linear_run_path": "<workspace>/deepcatch/results/sparse_aware_linear.json",
+  "sparse_run_path": "<workspace>/deepcatch/results/sparse_aware_panel.json",
   "foundation_aucs_linear": [
     0.5575,
     0.5575,

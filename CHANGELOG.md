@@ -29,6 +29,41 @@ The work that has not been released yet goes here.
   claim, because these controls are not nodule-bearing: the primary
   control set still does not exist. See `docs/beachhead/TIER1.md`.
 
+- **The GC correction is a no-op on the axis it was built for, and the
+  arm it produces inverts on a held-out publication.** The repository has
+  been quoting **0.9684** (GC-corrected) beside **0.9770** (uncorrected)
+  and explaining the difference as "GC-axis proxy detection". **That
+  explanation is now measured to be wrong.** The GC loading -- the slope
+  of a sample's per-bin coverage against the per-bin GC reference, which
+  is exactly the axis the correction removes -- separates the classes at
+  chance: **0.4506** in the mixed cohort and **0.5098** inside one
+  study. The correction subtracts a *per-bin constant*, which the
+  pipeline's per-study z-scoring removes by construction, so the
+  corrected channel and the raw per-bin coverage are the same
+  representation (both **0.9684**, against the per-sample-normalised
+  channel's **0.9770**): the whole 0.0086 is the **per-sample median
+  normalisation** that the correction drops as a side effect, and it
+  survives inside one study and survives depth-orthogonalisation.
+  **What settles it is the transfer**: on the held-out publications the
+  per-sample-normalised arm reads **0.9444** on publication 7 and
+  **0.7385** pooled, while the GC-corrected arm reads **0.2991** and
+  **0.5261** -- the corrected arm *inverts* on publication 7, with an
+  interval (0.1108-0.4874) that excludes chance. The control is the
+  per-sample-normalised arm reproducing the committed external numbers
+  exactly. **The recommendation is to stand on the per-sample-normalised
+  channel** and re-measure the project's artifacts on it; the decision,
+  the evidence and the list of artifacts are in
+  `docs/beachhead/GC_ARM_DECISION.md`. The external-validation script
+  now reproduces its committed artifact exactly and offers the corrected
+  arm behind a `--gc-corrected` flag.
+  Two of the scripts involved had the same silent bug -- the per-bin
+  coverage files loaded in the manifest's order while `load5` returns
+  its rows sorted, so the channel was written against the wrong samples
+  with matching shapes and no error, producing two plausible answers for
+  the same experiment. Both now recover the row order by matching the
+  matrix's own copy of the channel and refuse to write if no candidate
+  matches.
+
 - **The beachhead's standard evaluator, and the three defects its first
   version had.** `src/beachhead/evaluator.py` scores every arm the same
   way and reports the AUC with a DeLong CI, the sensitivity at fixed

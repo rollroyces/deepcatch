@@ -1,0 +1,183 @@
+# Which representation does this project stand behind: 0.9684 or 0.9770?
+
+**Status: a measurement, and a recommendation that changes the project's
+headline. Nothing has been switched yet.** This document records what was
+measured, why the question was open, and what has to be re-measured before
+the answer can be acted on.
+
+---
+
+## 1. Why the question was open
+
+The repository carries **two** headline configurations of the same
+representation, and it has been quoting both:
+
+| configuration | cohort AUC | what it is |
+|---|---|---|
+| the **GC-corrected** arm | **0.9684** | the coverage channel with the GC-vs-coverage curve subtracted, fitted on the train folds |
+| the **uncorrected** arm | **0.9770** | the coverage channel as the DELFI loader builds it: `counts / median(counts)` |
+
+The repository's own explanation for the difference was written down in
+`docs/HARMONIZATION.md` and repeated in both READMEs: the uncorrected
+number is *"inflated by ~0.009 of GC-axis proxy detection"* — the GC axis
+carrying a proxy for cancer signal. **That explanation is now measured to
+be wrong**, and the difference turns out to be something else entirely.
+
+## 2. What was measured
+
+Three experiments, all on real specimens, all reproducible from the
+committed scripts.
+
+### 2.1 The GC axis carries no class signal (`results/gc_axis_attribution.json`)
+
+The **GC loading** of a sample — the slope of its per-bin coverage
+profile against the per-bin GC reference, which is exactly the axis the
+correction removes — separates the classes at chance:
+
+| | AUC |
+|---|---|
+| the GC loading, mixed cohort | **0.4506** |
+| the GC loading, **inside Jiang alone** | **0.5098** |
+| the GC loading, permuted labels | 0.5184 |
+
+So there is no GC-axis proxy for cancer signal: the axis the correction
+exists to remove does not distinguish the classes. (It does correlate
+0.63 with the library depth — it is a library axis, not a tumour axis.)
+
+### 2.2 The correction is a no-op after harmonisation (same artifact)
+
+Four channels, all built from the same per-bin coverage, differing only
+in the channel:
+
+| arm | cohort AUC |
+|---|---|
+| `corrected` — the GC correction | **0.9684** |
+| `counts` — the raw per-bin coverage, no correction | **0.9684** |
+| `corrected + the GC loading` as one extra feature | **0.9684** |
+| `raw` — `counts / median(counts)`, the per-sample-normalised channel | **0.9770** |
+
+**The corrected arm and the raw-coverage arm are the same representation.**
+The reason is arithmetic: the correction subtracts a *per-bin constant*
+(the fitted coverage-vs-GC curve) and divides by one scalar, and the
+pipeline's harmonisation z-scores every bin within its study — which
+removes a per-bin constant and a global scalar exactly. The correction
+therefore cannot change the harmonised representation, and it does not.
+
+What it *does* change is one thing it was never meant to change: the raw
+channel divides each library by **its own median coverage**, and the
+corrected channel does not. So the 0.0086 between the two shipped
+configurations is **the per-sample median normalisation**, not the GC
+axis.
+
+The difference is not a study effect and not a library-depth effect:
+
+| | cohort | inside Jiang alone | depth-orthogonalised |
+|---|---|---|---|
+| the uncorrected arm's advantage | +0.0086 | +0.0135 | +0.0106 |
+
+### 2.3 On a held-out publication, the two arms are not close (`results/gc_arm_external_transfer.json`)
+
+The decisive measurement. The same external protocol, the same seeds, the
+same folds, the only difference the coverage channel:
+
+| | publication 1 | publication 7 | pooled (both classes) |
+|---|---|---|---|
+| **uncorrected** (per-sample-normalised) | 0.708 | **0.9444** | **0.7385** |
+| **GC-corrected** | 0.7752 | **0.2991** | 0.5261 |
+
+The uncorrected arm **reproduces the repository's committed external
+numbers exactly** (0.708 / 0.9444 / 0.7385), which is what makes this a
+controlled comparison rather than a different protocol.
+
+And the corrected arm **inverts on publication 7**: its AUC is 0.2991
+with a 95% interval of 0.1108–0.4874, which excludes 0.5. The
+representation the repository's headline is measured on ranks that
+publication's controls as more cancer-like than its cases.
+
+## 3. What this means
+
+1. **The repository's stated reason for the correction is not supported.**
+   There is no GC-axis proxy for cancer signal to remove.
+2. **The correction is a no-op on the GC axis** and its only measurable
+   effect is to drop the per-sample median normalisation — and that effect
+   costs 0.0086 in cohort and breaks the transfer on publication 7.
+3. **The repository's headline and its external validation were measured
+   on different representations.** The headline (0.9684) is the corrected
+   arm; the external validation (0.9444 / 0.708 / 0.7385) is the
+   uncorrected one. The external numbers are the ones that belong to the
+   representation that transfers.
+4. **The likely mechanism of the inversion** is that the corrected
+   channel keeps each library's absolute depth scale, so the model's
+   depth-linked direction — fitted on a cohort whose cancers are the
+   deeper libraries — is applied to a cohort whose library-depth
+   distribution differs. This is a hypothesis, not a measurement: what is
+   measured is the inversion itself, and that the depth-orthogonalised
+   in-cohort arm does not change it.
+
+## 4. The recommendation
+
+**Stand on the per-sample-normalised channel (the uncorrected arm), and
+re-measure the project's artifacts on it.** The argument:
+
+- it reads **higher** in cohort (0.9770 against 0.9684), not lower;
+- it is the arm the committed external validation was measured on, and it
+  is the arm that transfers (0.7385 pooled against 0.5261);
+- the correction it replaces is a no-op on the axis it was built for, so
+  nothing is lost by dropping it;
+- the per-sample normalisation is the standard DELFI CNV ratio, so the
+  feature is the interpretable one — a ratio, not a coverage profile.
+
+**What has to be re-measured before this can be acted on.** Every artifact
+that is currently on the corrected arm and is quoted in a document:
+
+| artifact | current | on the other arm |
+|---|---|---|
+| the headline (GC-corrected) | 0.9684 | 0.9770 — already committed as `results/cross_study_finallydb.json` |
+| the motif block | 0.9779 | to be measured |
+| the leave-one-study-out transfer | 0.6805 | to be measured |
+| the fragment-family transfer | 0.5460 / 0.5776 | to be measured |
+| the depth invariance | 0.9684 / 0.9668 | to be measured |
+| the beachhead's liver-disease contrast | 0.9894 | to be measured |
+| the external validation | 0.9444 / 0.708 / 0.7385 | **already on this arm** ✓ |
+
+The motif block is the interesting one: its in-cohort lift (+0.0077) was
+**not** a representation gain, and its transfer (0.5460) was a failure.
+If the transfer failure was partly the corrected arm's depth-carrying
+channel, re-measuring it on the per-sample-normalised channel could
+change that. That is a measurement worth making before anything else.
+
+## 5. What did not change
+
+- The **external validation artifact** is unchanged: the script now
+  reproduces it exactly, and the GC correction is available behind a
+  `--gc-corrected` flag for anyone who wants to measure the other arm.
+- Nothing about the **beachhead's protocol** changes: the success
+  criteria, the LR-4 rule, the repeat window, the primary-control
+  definition and the pilot decision are locked and are about the
+  *population*, not about the representation.
+- The **confounders** measured on the real specimens (the depth, the
+  between-study variance share, the liver-severity ordering) are
+  statements about the cohort and the controls, and they stand.
+
+## 6. One correction to record
+
+Two of the scripts involved in this measurement had the same silent bug:
+the per-bin coverage files were loaded in the **manifest's** order while
+`load5` returns its rows in **sorted sample-id** order, so the channel
+was written into the matrix against the wrong samples — with matching
+shapes and no error. It produced two different, both plausible, answers
+for the same experiment.
+
+Both scripts now **recover the row order by matching the matrix's own
+copy of the channel against the candidates, and refuse to write if no
+candidate matches**. The error was found by a disagreement between two
+scripts, and it is the reason the artifacts here carry a control: the
+uncorrected arm has to reproduce the committed external numbers, or the
+corrected arm's numbers are not comparable with anything and the run
+reports that instead of a conclusion.
+
+---
+
+*Every number here is measured on real specimens and reproducible from
+`scripts/gc_axis_attribution.py` and `scripts/gc_arm_external_transfer.py`.
+No number in this document may be quoted without its n and its arm.*
