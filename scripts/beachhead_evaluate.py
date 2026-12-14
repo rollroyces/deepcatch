@@ -125,6 +125,17 @@ def _depths(features_dir: str, samples: Sequence[str]) -> Dict[str, float]:
     return out
 
 
+def _sha256(path: Path) -> str:
+    """A file's digest, for the provenance the artifacts carry."""
+    import hashlib
+
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _load_liver_disease(representation: str = "gc-corrected"
                          ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict]:
     """The liver-disease control cohort, fetched from the public S3.
@@ -152,11 +163,18 @@ def _load_liver_disease(representation: str = "gc-corrected"
     # appear as they are extracted -- so a cohort that is still being
     # fetched is usable, and the manifest is preferred when it exists.
     samples: List[str] = []
+    manifest_digest = None
     if manifest_path.is_file():
         with open(manifest_path, encoding="utf-8") as handle:
             manifest = json.load(handle)
         samples = [s["sample"] for s in manifest["samples"]
                    if s.get("status") == "ok"]
+        # The cohort's provenance: the digest of the manifest that names
+        # every sample, its publication, its diagnosis and the sha256 of
+        # its fragment file. The committed copy of that manifest is
+        # results/liver_disease_controls_manifest.json, so a reader can
+        # check the cohort without the NAS.
+        manifest_digest = _sha256(manifest_path)
     if not samples and features_dir.is_dir():
         samples = sorted(p.name[:-len(".fsd.json")]
                          for p in features_dir.glob("*.fsd.json"))
@@ -175,7 +193,7 @@ def _load_liver_disease(representation: str = "gc-corrected"
         X, y, st = load5_gc_corrected_cv(labels, studies,
                                          str(features_dir), seeds=SEEDS)
     depths = _depths(str(features_dir), samples)
-    return X, y, st, depths, list(samples)
+    return X, y, st, depths, list(samples), manifest_digest
 
 
 def main() -> int:
@@ -233,8 +251,8 @@ def main() -> int:
 
     if args.cohort in ("liver-disease", "both"):
         try:
-            Xl, yl, stl, depthl, names_l = _load_liver_disease(
-                args.representation)
+            (Xl, yl, stl, depthl, names_l, manifest_digest) = (
+                _load_liver_disease(args.representation))
         except SystemExit as exc:
             if args.cohort == "liver-disease":
                 raise
@@ -260,6 +278,13 @@ def main() -> int:
                 "contrast": "HCC versus hepatitis B and cirrhosis",
                 "n": int(len(yl)),
                 "n_liver_disease_controls": int(len(yl)),
+                "provenance": {
+                    "manifest": "results/liver_disease_controls_manifest.json",
+                    "manifest_sha256": manifest_digest,
+                    "note": "the manifest names every sample, its "
+                            "publication, its diagnosis and the sha256 of "
+                            "its fragment file",
+                },
                 "auc_healthy_controls_only": round(liver["mean_auc"], 4),
                 "auc_std": round(liver["std_auc"], 4),
                 "note": "this AUC is against HEALTHY controls only: the "

@@ -11,7 +11,8 @@ committed ones.
 
 | Result | Figure | Artifact |
 |---|---|---|
-| Tumor-naive fragmentomics, cross-study (real public FinaleDB plasma, 627 samples) | **0.9684 ± 0.0027** | `cross_study_finallydb_gc_corrected.json` |
+| Tumor-naive fragmentomics, cross-study (real public FinaleDB plasma, 627 samples) | **0.9684 ± 0.0027** | `liver_disease_controls_manifest.json` | The **provenance of the liver-disease control cohort**: every one of the 103 hepatitis-B and cirrhosis samples with its FinaleDB run id, its publication, its diagnosis, its fragment count and the **sha256 of its fragment file**. The cohort was fetched from the public FinaleDB S3 bucket, so a reader can check what was scored without the machine it was scored on | 
+| `cross_study_finallydb_gc_corrected.json` |
 | **Held-out external validation** (publications never trained on) | **0.9444** [0.8731, 1.0] on publication 7 (WGS, n=31); **0.708** [0.5148, 0.9012] on publication 1 (WGS, n=52); **0.7385** pooled over the publications carrying both classes; publication 9 is case-only and reported as sensitivity 0.6569 at the training threshold. Depth alone separates neither publication above chance (0.5342 / 0.5271), so the transfer is not a library-depth artefact | `external_validation_finaledb.json` |
 | Leave-one-study-out transfer | 0.6805 (Jiang→Cristiano) / 0.9361 (Cristiano→Jiang) against in-domain 0.9789 / 0.969 | `cross_study_loso.json` |
 | Cross-repo fusion (10 seeds) | naive average **0.9884 ± 0.0010**; LR fusion 0.9884 ± 0.0009; isotonic 0.9849 ± 0.0014 | `fusion_ablation_isotonic.json` |

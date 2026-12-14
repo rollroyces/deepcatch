@@ -3,10 +3,12 @@
     "benchmark": {
       "auc": 0.9684,
       "auc_std": 0.0027,
+      "committed_headline_artifact": "results/cross_study_finallydb_gc_corrected.json",
       "contrast": "HCC versus healthy",
       "n": 627,
       "n_cancer": 363,
       "n_healthy": 264,
+      "representation": "gc-corrected",
       "reproduces_the_committed_headline": true
     },
     "liver-disease": {
@@ -15,7 +17,12 @@
       "contrast": "HCC versus hepatitis B and cirrhosis",
       "n": 103,
       "n_liver_disease_controls": 103,
-      "note": "this AUC is against HEALTHY controls only: the liver-disease arm is scored below, on the liver-disease controls"
+      "note": "this AUC is against HEALTHY controls only: the liver-disease arm is scored below, on the liver-disease controls",
+      "provenance": {
+        "manifest": "results/liver_disease_controls_manifest.json",
+        "manifest_sha256": "240833005ee1de230f2e9ffd34066917fdc51279aab29ee0c6a493745da57fb7",
+        "note": "the manifest names every sample, its publication, its diagnosis and the sha256 of its fragment file"
+      }
     }
   },
   "evaluations": {
@@ -525,7 +532,7 @@
       "prevalence": 0.2407
     }
   },
-  "generated_at": "2026-12-14T01:23:54+0800",
+  "generated_at": "2026-12-14T16:06:05+0800",
   "protocol": {
     "evidence": "measured",
     "gc_correction": "per fold, fitted on the train rows",
@@ -533,6 +540,7 @@
     "note": "the depth-orthogonalised arm is reported by scripts/fragment_depth_invariance.py, which is where it was measured",
     "pca_n": 200,
     "prevalence": 0.2407,
+    "representation": "gc-corrected",
     "seeds": [
       42,
       13,
@@ -543,5 +551,5 @@
   },
   "question": "Do the beachhead's arms separate the classes, and by how much, at a stated prevalence?",
   "schema_version": "1.0",
-  "wall_seconds": 80.9
+  "wall_seconds": 86.4
 }

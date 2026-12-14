@@ -7,6 +7,11 @@ from publication 6 were fetched, extracted and scored. The artifact is
 `results/beachhead_arms.json` and the analysis is
 `scripts/beachhead_evaluate.py`.
 
+**The cohort's provenance is committed**: every sample with its FinaleDB
+run id, its diagnosis and the sha256 of its fragment file is in
+[`results/liver_disease_controls_manifest.json`](../../results/liver_disease_controls_manifest.json),
+and the artifact records that manifest's digest.
+
 **What is measured.** The same representation, the same protocol and the
 same folds as the benchmark — the GC-corrected five-channel DELFI profile,
 per-study z-score harmonisation on the train folds, fold-internal PCA-200,
