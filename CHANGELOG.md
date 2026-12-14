@@ -130,6 +130,14 @@ The work that has not been released yet goes here.
   machines where an installed package is meant to run. It now lives in
   the user's data directory, with `DEEPCATCH_BILLING_DB` to override it.
 
+- **The API's contract, where it lied.** `include_attention` and
+  `token_vocab_size` were accepted, read and then dropped: nothing in the
+  served path uses them. They are kept -- removing them would break a
+  client that sends them -- but their descriptions now say, in the
+  generated API documentation, that they are accepted for compatibility,
+  are not used, and do not change the answer. A field that is silently
+  ignored is a field a client will build on.
+
 - **The beachhead's standard evaluator, and the three defects its first
   version had.** `src/beachhead/evaluator.py` scores every arm the same
   way and reports the AUC with a DeLong CI, the sensitivity at fixed

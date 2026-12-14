@@ -63,13 +63,21 @@ class SequenceInput(BaseModel):
     )
     include_attention: bool = Field(
         False,
-        description="Include self-attention weight matrix.",
+        description="ACCEPTED FOR COMPATIBILITY, AND NOT USED. The "
+                    "served path returns no attention matrix, and setting "
+                    "this does not change the answer. It is kept because "
+                    "removing it would break a client that sends it, and "
+                    "silently ignoring it is what a contract lie looks "
+                    "like.",
     )
     token_vocab_size: int = Field(
         256,
         ge=32,
         le=512,
-        description="BPE vocabulary size for tokenization.",
+        description="BPE vocabulary size. ACCEPTED FOR COMPATIBILITY, AND "
+                    "NOT USED: the served path tokenizes with the "
+                    "model's own vocabulary, and setting this does not "
+                    "change the answer.",
     )
 
     @field_validator("sequence")
@@ -109,6 +117,8 @@ class FileInput(BaseModel):
     method: PredictionMethod = Field(PredictionMethod.ENSEMBLE)
     threshold: float = Field(0.5, ge=0.0, le=1.0)
     include_explanation: bool = Field(True)
+    # Accepted for compatibility and not used; the request schema's
+    # descriptions say so in full.
     include_attention: bool = Field(False)
     token_vocab_size: int = Field(256, ge=32, le=512)
 
@@ -181,6 +191,8 @@ class PredictRequest(BaseModel):
     method: PredictionMethod = Field(PredictionMethod.ENSEMBLE)
     threshold: float = Field(0.5, ge=0.0, le=1.0)
     include_explanation: bool = Field(True)
+    # Accepted for compatibility and not used; the request schema's
+    # descriptions say so in full.
     include_attention: bool = Field(False)
     token_vocab_size: int = Field(256, ge=32, le=512)
 
