@@ -1,4 +1,4 @@
-{"version":3,"term":{"cols":80,"rows":24},"timestamp":1790599358,"command":"bash /Users/hermes/deepcatch/docs/demo/cross_study_demo.sh","title":"DeepCatch cross-study benchmark on FinaleDB pubs 6+8 (~3 min)","env":{"SHELL":"/bin/zsh"}}
+{"version":3,"term":{"cols":80,"rows":24},"timestamp":1790599358,"command":"bash docs/demo/cross_study_demo.sh","title":"DeepCatch cross-study benchmark on FinaleDB pubs 6+8 (~3 min)","env":{"SHELL":"/bin/zsh"}}
 [0.009, "o", "\u001b[3J\u001b[H\u001b[2J"]
 [0.000, "o", "=== DeepCatch cross-study benchmark (n=627, FinaleDB pubs 6+8) ===\r\n=== 2 seeds x 5-fold pooled OOF (demo); production uses 5 seeds ===\r\n"]
 [0.004, "o", "Mon Sep 28 20:42:38 HKT 2026\r\n"]

@@ -118,6 +118,18 @@ The work that has not been released yet goes here.
   cohort behind the liver-disease contrasts can be checked without the
   NAS and without the machine.
 
+- **The last of the audit's hardening backlog, the mechanical parts.** The
+  machine paths in the notebook and in the three terminal recordings are
+  gone and the mount-path guard now reads `.ipynb` and `.cast` as well as
+  the documents, so they cannot come back silently; the dependency ranges
+  carry upper bounds and `requires-python` is bounded at `<3.15`; the
+  Dockerfile's label and the model card's title both say 2.6.2 instead of
+  2.3.0; and **the billing store's SQLite file no longer lands inside the
+  package directory** -- it used to, which is read-only in most installs,
+  so the first call to the store would have failed on exactly the
+  machines where an installed package is meant to run. It now lives in
+  the user's data directory, with `DEEPCATCH_BILLING_DB` to override it.
+
 - **The beachhead's standard evaluator, and the three defects its first
   version had.** `src/beachhead/evaluator.py` scores every arm the same
   way and reports the AUC with a DeLong CI, the sensitivity at fixed

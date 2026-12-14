@@ -1,4 +1,4 @@
-{"version":3,"term":{"cols":80,"rows":24},"timestamp":1790599276,"command":"bash /Users/hermes/deepcatch/docs/demo/ablation_demo.sh","title":"DeepCatch ablation: GC correction + 4-mer motifs + shuffled null (~2 min)","env":{"SHELL":"/bin/zsh"}}
+{"version":3,"term":{"cols":80,"rows":24},"timestamp":1790599276,"command":"bash docs/demo/ablation_demo.sh","title":"DeepCatch ablation: GC correction + 4-mer motifs + shuffled null (~2 min)","env":{"SHELL":"/bin/zsh"}}
 [0.009, "o", "\u001b[3J\u001b[H\u001b[2J"]
 [0.000, "o", "=== DeepCatch ablation: motifs, GC-correction, shuffled null ===\r\n"]
 [0.000, "o", "=== Pre-computed cache + live shuffled-null verification ===\r\n"]

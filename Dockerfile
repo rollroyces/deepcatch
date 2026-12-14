@@ -21,7 +21,7 @@ FROM python:3.11-slim
 
 LABEL maintainer="DeepCatch Project"
 LABEL description="Bioinformatics validation suite for deep-learning cancer screening"
-LABEL version="2.3.0"
+LABEL version="2.6.2"
 
 # ── System dependencies ──────────────────────────────────────────────────
 RUN apt-get update && apt-get install -y --no-install-recommends \

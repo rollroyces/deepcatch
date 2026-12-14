@@ -667,7 +667,7 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
     }
     offenders = {}
     for name in _tracked("*.md", "*.tex", "*.cff", "*.yaml", "*.yml",
-                         "*.json"):
+                         "*.json", "*.ipynb", "*.cast"):
         if name in exempt or name.startswith("review/"):
             continue
         path = _REPO_ROOT / name
