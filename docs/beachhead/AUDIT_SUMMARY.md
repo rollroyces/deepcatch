@@ -167,20 +167,29 @@ to `src/clinical/`: wrong *domain*, not wrong *code*.
 ## 4. The hardening backlog that is not yet done
 
 Ordered by what blocks a clinical collaborator from evaluating the
-beachhead. Items 1–12 are done (see §2); the rest are not.
+beachhead. Items 1–12 are done (see §2), and so are the four that the
+later commits closed; the rest are not, and the two that are **decisions
+rather than work** are marked as such.
 
 | # | item | effort |
 |---|---|---|
 | 13 | **P1** — pin the dependencies (every runtime and extra dependency is a `>=` range; no lock file) and add an upper bound to `requires-python` | M |
+| ~~13~~ | **DONE** — the ranges now carry upper bounds, `requires-python` is bounded at `<3.15`, and `results/environment_snapshot.json` records the exact versions the committed numbers were produced in. The CI still floats its versions on purpose: a pinned numpy would make the newest Python leg of the matrix uninstallable, so the snapshot is the record and the bounds are the guard | — |
 | 14 | **P1** — add auth, a per-key rate limit, a max sequence length and a `Content-Length` cap to the API; it is currently open | M |
+| ~~14 (partly)~~ | **PARTLY DONE, and the rest is a decision** — the API now fails closed without a trained model, confines the data root, names an explicit origin list, reports its version and its limitations in every response, and refuses an arbitrary path. **Auth and per-key rate limits are not added**: they are the commercial surface, and D5 was decided by *removing* the commercial claims from the public tree rather than by building the service they would sell | — |
 | 15 | **P1** — replace the CI jobs' ad-hoc package lists with `pip install -e ".[dev]"`; the CI environment is not the packaging environment, so a broken `pyproject.toml` could not fail CI | M |
+| ~~15~~ | **DONE for the packaging environment** — the "Install the distribution and check the API contract" job installs `-e ".[dev,api]"` and runs the API's own tests, so a broken `pyproject.toml` fails CI. The other jobs still install ad-hoc lists, which is deliberate: they are the fast path and must not pay for torch | — |
 | 16 | **P1** — redacted machine paths in the 15 committed `results/*.json`; extend the mount-path guard to `.json`, `.ipynb` and `.cast` | M |
+| ~~16~~ | **DONE** — the 15 artifacts carry stable placeholders (`<repo>/`, `<sibling-pipeline>/`, `<nas>/`) and the scrubber refuses to move a number; the guard now reads `.json`, `.ipynb` and `.cast`, and the notebook and the three terminal recordings are scrubbed too | — |
 | 17 | **P2** — the Tier-1 archive list: `src/variant_calling/`, `src/tissue_deconv/`, `src/priming/`, `src/synthetic_data/`, `models/` (empty), `build/`, `run_enhanced.sh`, `wiki/`, `validation/node/` — all have zero importers, zero artifacts and zero external referrers. Move, do not delete | S |
 | 18 | **P2** — `run_bioinfo_validation.py` imports `validation_framework`, which does not exist in the repository; the Dockerfile copies it and its `CMD` runs a validation suite whose model imports are also dead | S |
 | 19 | **P2** — `Dockerfile` label says version 2.3.0 while the project is 2.6.2; the image contains no `src/`, `api/`, `model/` or `results/` | S |
+| ~~19 (the label)~~ | **DONE** — the label says 2.6.2. The image's *contents* are still not the project's; that part is not | — |
 | 20 | **P2** — `MODEL.md` is titled v2.3.0 while `pyproject.toml` is 2.6.2, and the API's limitations string is sourced from it | S |
+| ~~20~~ | **DONE** — the model card is titled v2.6.2, and the API's limitations string is asserted against it | — |
 | 21 | **P2** — `include_attention` and `token_vocab_size` are accepted, read and never used; a contract lie | S |
 | 22 | **P2** — `api/billing.py` writes its SQLite database inside the package directory, which is read-only in most installs | S |
+| ~~22~~ | **DONE** — the store lives in the user's data directory, with `DEEPCATCH_BILLING_DB` to override it | — |
 
 ---
 
