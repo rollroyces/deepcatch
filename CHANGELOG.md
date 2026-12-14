@@ -101,6 +101,23 @@ The work that has not been released yet goes here.
   transfer was measured against a per-sample-normalised base in the first
   place.
 
+- **The environment the numbers were produced in, and the data they were
+  produced from.** Two provenance gaps, both closed.
+  `results/environment_snapshot.json` records the interpreter, the platform
+  and the exact version of every package the analysis imports (numpy
+  2.4.4, scipy 1.17.1, scikit-learn 1.8.0, pandas 3.0.2, ...), because a
+  number that does not say what produced it is a number a reader has to
+  take on trust; and the dependency ranges in `pyproject.toml` and
+  `requirements_py.txt` now carry **upper bounds**, so a future major
+  release cannot quietly change a committed figure. The CI still floats
+  its versions on purpose -- a pinned numpy would make the newest Python
+  leg of the matrix uninstallable -- so the snapshot is the record and the
+  bounds are the guard. Separately, the liver-disease cohort's manifest
+  is committed with the **sha256 of every one of the 103 fragment files**,
+  and the two beachhead artifacts record that manifest's digest, so the
+  cohort behind the liver-disease contrasts can be checked without the
+  NAS and without the machine.
+
 - **The beachhead's standard evaluator, and the three defects its first
   version had.** `src/beachhead/evaluator.py` scores every arm the same
   way and reports the AUC with a DeLong CI, the sensitivity at fixed

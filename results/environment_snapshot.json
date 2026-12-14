@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-14T16:30:40+0800",
+  "not_installed": [
+    "xgboost",
+    "shap"
+  ],
+  "note": "the CI installs floating versions on purpose, because a pinned numpy would make the newest Python leg of the matrix uninstallable; the dependency ranges in pyproject.toml carry the upper bounds that keep a future major release from quietly changing these numbers",
+  "packages": {
+    "fastapi": "0.141.1",
+    "matplotlib": "3.10.8",
+    "numpy": "2.4.4",
+    "pandas": "3.0.2",
+    "pydantic": "2.13.5",
+    "pytest": "9.1.1",
+    "requests": "2.34.2",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1",
+    "seaborn": "0.13.2",
+    "shap": "not installed",
+    "torch": "2.11.0",
+    "torch-geometric": "2.8.1",
+    "tqdm": "4.70.1",
+    "uvicorn": "0.53.0",
+    "xgboost": "not installed"
+  },
+  "platform": {
+    "machine": "arm64",
+    "release": "27.0.0",
+    "system": "Darwin"
+  },
+  "purpose": "the environment the committed numbers were produced in: a snapshot of what produced them, not a lock file the CI installs from",
+  "python": {
+    "full_version": "3.14.4 (v3.14.4:23116f998f6, Apr  7 2026, 09:45:22) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "implementation": "CPython",
+    "version": "3.14.4"
+  },
+  "schema_version": "1.0"
+}
