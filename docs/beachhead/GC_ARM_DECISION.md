@@ -226,6 +226,59 @@ That is a review-sized change, and it belongs in front of a reviewer
 rather than in a commit that lands silently. The evidence is in this
 document; the switch itself has not been made.
 
+## 4c. The switch runbook
+
+The switch is not a find-and-replace, and pretending otherwise is how a
+headline gets quietly wrong. This is what it actually takes, measured
+against the tree as it stands.
+
+### The code
+
+| where | what changes |
+|---|---|
+| `scripts/cross_study_finallydb.py` | `--gc-correction` defaults to **OFF**; the ON branch keeps the corrected channel, the OFF branch the per-sample-normalised one |
+| `scripts/cross_study_model_design.py`, `scripts/fragment_depth_invariance.py`, `scripts/beachhead_evaluate.py` | already take `--representation`; the default flips to `per-sample-normalised` |
+| `scripts/fragment_feature_families.py`, `scripts/fragment_signal_mechanism.py`, `scripts/cross_study_extra_cohort.py` | call `load5_gc_corrected_cv` directly and need the same `--representation` flag |
+| `scripts/load5_with_motifs.py` | already has `load5_per_sample_normalised_with_motifs_cv`; the default picks it |
+
+### The artifacts to regenerate
+
+Every artifact that is currently measured on the corrected channel, on
+the per-sample-normalised one, with the numbers each switch would
+produce:
+
+| artifact | now | after the switch |
+|---|---|---|
+| `cross_study_finallydb_gc_corrected.json` (headline) | 0.9684 | becomes the **variant**; `cross_study_finallydb.json` (0.9770) becomes the headline |
+| `cross_study_model_design_motifs.json` | 0.9761 in cohort | re-measured against the new base; the per-sample-normalised reading is already committed as `cross_study_model_design_motifs_per_sample_normalised.json` (pooled 0.9833) |
+| `fragment_feature_families_cohort.json`, `fragment_representation_role*.json` | the corrected arm | re-measured |
+| `fragment_signal_mechanism.json`, `fragment_motif_attribution.json` | the corrected arm | re-measured |
+| `fragment_depth_invariance.json` | the corrected arm | re-measured; the per-sample-normalised reading is already committed |
+| `beachhead_arms.json` | the corrected arm | re-measured; the per-sample-normalised reading is already committed (0.9813 / 0.9819 / 0.9590 / 0.9750) |
+| `cross_study_loso.json`, `fragment_family_transfer.json`, `external_validation_finaledb.json` | **already on the per-sample-normalised arm** | unchanged |
+
+### The documents
+
+35 tracked documents quote 0.9684, and they do not all mean the same
+thing by it: the headline, the corrected arm's own reading, the motif
+block's base, the depth measurement's base. Each occurrence has to be
+read before it is changed, and the ones that are *about* the corrected
+arm stay as they are -- that is the point of having measured both arms
+separately.
+
+The figure guard's registrations move with the headline: the documents
+that quote it are named against `cross_study_finallydb.json` instead of
+`cross_study_finallydb_gc_corrected.json`, and the numbers themselves
+are already pinned in both places.
+
+### The cost
+
+Roughly two hours of compute (the motif, family, depth and extra-cohort
+arms are ten minutes each), plus the document pass, plus the LaTeX, the
+arXiv bundle and the submission PDF, plus one full suite. It is a
+morning, not an afternoon -- and it is the reason the switch belongs in
+a branch with a diff rather than in a commit that lands silently.
+
 ## 5. What did not change
 
 - The **external validation artifact** is unchanged: the script now
