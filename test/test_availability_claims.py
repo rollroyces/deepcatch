@@ -109,6 +109,10 @@ _AI_ARM_NUMBERS = {
         ("0.0367", "0.0567"),
     "results/sequencing_cost_model.json":
         ("77,549,670", "13.829"),
+    "results/fragment_motif_attribution.json":
+        ("0.514547",),
+    "results/fragment_signal_mechanism.json":
+        ("0.4697", "0.9999"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")
