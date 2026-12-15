@@ -60754,7 +60754,7 @@
       ]
     }
   },
-  "reference": "/Volumes/Download/projects/deepcatch/inputs/hg38/hg38.fa",
+  "reference": "<nas>/projects/deepcatch/inputs/hg38/hg38.fa",
   "samples": {
     "file_without_label": [],
     "labelled": 185,

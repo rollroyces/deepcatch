@@ -225,6 +225,42 @@ QUOTED_NUMBERS.append((
 # the deprecated v1.0 draft, the dated status note) are excluded, because
 # naming them would require them to keep quoting figures forever.
 EXTRA_DOCS_ENTRIES = [
+    # The beachhead documents quote the same measured figures as the
+    # rest of the repository -- the headline, the liver contrast, the
+    # liver sensitivity, the panel detector -- so they are held to the
+    # artifacts like every other document that names a figure, and a
+    # regeneration that moves one of them cannot leave these documents
+    # quietly stale. The list is exactly the figures each document
+    # quotes: a document named for a figure it does not quote fails the
+    # presence check, and a document that quotes a figure it is not
+    # named for fails the copy check.
+    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
+        "docs/README.md",
+        "docs/beachhead/GC_ARM_DECISION.md",
+        "docs/beachhead/AUDIT_SUMMARY.md",
+        "docs/beachhead/DAY90_DECISION_MEMO.md",
+        "docs/beachhead/TIER1.md",
+        # The confound measurement quotes the corrected headline beside the
+        # uncorrected one, and the difference between them is the GC
+        # axis's contribution.
+        "docs/beachhead/LONGITUDINAL_SCHEMA.md",
+        "docs/beachhead/protocol/TPP.md",
+        "docs/beachhead/protocol/SAP.md",
+    ]),
+    (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
+        "docs/beachhead/AUDIT_SUMMARY.md",
+        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
+        "docs/beachhead/protocol/RETROSPECTIVE_TIER1.md",
+    ]),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
+        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
+    ]),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'sens_at_99')), [
+        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
+    ]),
+    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), [
+        "docs/beachhead/COMPETITOR_MATRIX.md",
+    ]),
     (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), [
         "docs/FRAGMA_ABLATION_PLAN.md",
     ]),
@@ -245,6 +281,7 @@ EXTRA_DOCS_ENTRIES = [
     # pairs are merged by union below, so a repeated key adds to
     # the protection instead of replacing it.
     (("external_validation_finaledb.json", ('per_publication_auc', '7', 'auc')), [
+        "docs/beachhead/GC_ARM_DECISION.md",
         "NEXT_STEPS.md",
         "REVIEWERS.md",
         "ULTRA_EARLY_READINESS.md",
@@ -259,6 +296,10 @@ EXTRA_DOCS_ENTRIES = [
         "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
     ]),
     (("external_validation_finaledb.json", ('pooled_external_auc_matched_publications_only', 'auc')), [
+        "docs/HARMONIZATION.md",
+        "docs/AI_LEVERAGE_PLAN.md",
+        "docs/beachhead/DAY90_DECISION_MEMO.md",
+        "docs/beachhead/GC_ARM_DECISION.md",
         "REVIEWERS.md",
         "TEAM.md",
         "docs/CADD_PER_SUBGROUP_LLR.md",
@@ -319,10 +360,15 @@ EXTRA_DOCS_ENTRIES = [
         "docs/HARMONIZATION.md",
     ]),
     (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), [
+        "docs/beachhead/GC_ARM_DECISION.md",
         "ZENODO_SETUP.md",
         "docs/CROSS_PLATFORM_BENCHMARK.md",
         "docs/HARMONIZATION.md",
         "docs/site/index.html",
+        # The beachhead's confound measurement quotes the uncorrected
+        # headline beside the corrected one: the GC correction's delta IS
+        # the difference between these two figures.
+        "docs/beachhead/LONGITUDINAL_SCHEMA.md",
         "paper/README.md",
         "paper/REPRODUCE.md",
     ]),
@@ -471,6 +517,8 @@ EXTRA_DOCS_ENTRIES = [
     # regenerated artifact must not move the candidate's numbers without
     # anything noticing.
     (("external_validation_finaledb.json", ('per_publication_auc', '1', 'auc')), [
+        "docs/beachhead/DAY90_DECISION_MEMO.md",
+        "docs/beachhead/GC_ARM_DECISION.md",
         "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
     ]),
     (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'OV', 'auc_mean')), [
@@ -569,6 +617,26 @@ EXCUSED_COPIES = {
         "review/agent_review_2026-08-10.md":
             "a dated review record listing the OLD README's 0.982, not "
             "the late-fusion AUC",
+        "docs/beachhead/TIER1.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/COLLABORATOR_PITCH.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/DAY90_DECISION_MEMO.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/protocol/TPP.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
+        "docs/beachhead/GC_ARM_DECISION.md":
+            "the LOWER BOUND of the liver-disease contrast's confidence "
+            "interval (0.9825-0.9963), which happens to share its digits "
+            "with the fusion artifact's AUC; not a quote of it",
     },
     ("fusion_ablation_isotonic.json", "naive_average"): {
         "docs/PUBLIC_DATA_SOURCES.md":
@@ -656,6 +724,7 @@ QUOTED_SPECIAL = [
 # documents are the ones that actually quote the figure today; the
 # guard fails if one of them stops quoting it.
 _LOSO_DOCS = [
+    "docs/beachhead/GC_ARM_DECISION.md",
     "NEXT_STEPS.md", "README.md", "README.zh-CN.md", "REVIEWERS.md",
     "TEAM.md", "docs/AI_LEVERAGE_PLAN.md", "docs/ARXIV_ABSTRACT.md",
     "docs/CROSS_STUDY_BENCHMARK.md",

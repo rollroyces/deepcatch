@@ -213,7 +213,11 @@ def test_the_bundle_contains_no_absolute_path():
           "exists here does not exist there."
     )
 
-    # The same holds for the documents the repository publishes. A path
+    # The same holds for the documents the repository publishes, and for
+    # the notebook and the terminal recordings: a notebook that opens with
+    # `/Users/<someone>/...` in its first cell is a notebook a reader
+    # cannot run, and a recording that shows the author's home directory
+    # is a recording of the author's machine. A path
     # under someone's home directory is a path only that person can
     # follow: `docs/PUBLICATION_READINESS.md` carried the labels and
     # features directories of the sibling repository as
@@ -280,7 +284,7 @@ def test_the_bundle_contains_no_absolute_path():
     # committed. This file names the pattern, so it excludes itself.
     mount = re.compile(r"(?<![\w.])/Volumes/[\w./-]*")
     this_file = "test/test_arxiv_bundle_is_submittable.py"
-    tracked = _tracked_files((".md", ".py", ".sh"))
+    tracked = _tracked_files((".md", ".py", ".sh", ".ipynb", ".cast"))
     offenders = []
     for path in tracked or ():
         rel = path.relative_to(_REPO_ROOT).as_posix()

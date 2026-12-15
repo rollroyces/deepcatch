@@ -12,8 +12,8 @@
       99,
       1234
     ],
-    "features_dir": "/Users/hermes/cfdna-fragmentomics-pipeline/data/features",
-    "labels_multiclass": "/Users/hermes/cfdna-fragmentomics-pipeline/labels_multiclass.tsv",
+    "features_dir": "<sibling-pipeline>/data/features",
+    "labels_multiclass": "<sibling-pipeline>/labels_multiclass.tsv",
     "publications": [
       "6",
       "8"

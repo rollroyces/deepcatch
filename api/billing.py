@@ -14,7 +14,9 @@ End-user tiers (locked by product spec):
 
 Design rules:
     * No hardcoded secrets. Everything comes from env vars.
-    * SQLite-backed usage store at ``api/billing.db`` (auto-created).
+    * SQLite-backed usage store in the user's data directory
+      (``$XDG_DATA_HOME/deepcatch/billing.db``, or
+      ``DEEPCATCH_BILLING_DB``), auto-created.
     * Token-bucket rate limiter per API key, independent of the daily counter.
     * Both Stripe and Lemonsqueezy webhook signatures are verified using
       ``hmac.compare_digest`` against timing-safe digests.
@@ -72,9 +74,17 @@ from typing import Any, Callable, Dict, Optional, Tuple, Union
 # Constants
 # ───────────────────────────────────────────────────────────────────────
 
-# Module location so the SQLite file lands next to it, regardless of cwd.
-_API_DIR = Path(__file__).resolve().parent
-_DB_PATH = _API_DIR / "billing.db"
+# Where the SQLite file lives. It used to land NEXT TO THE MODULE, inside
+# the package directory -- which is read-only in most installs (a
+# site-packages directory owned by root, a container image, a zipapp), so
+# the first call to the store would fail with a permission error on
+# exactly the machines where an installed package is meant to run. It now
+# lands in the user's data directory, and DEEPCATCH_BILLING_DB overrides
+# it (the tests use an in-memory database).
+_DB_PATH = Path(
+    os.environ.get("DEEPCATCH_BILLING_DB")
+    or Path(os.environ.get("XDG_DATA_HOME")
+            or Path.home() / ".local" / "share") / "deepcatch" / "billing.db")
 
 # Per-tier policy. Daily limits are ZERO or positive; ``-1`` means unlimited.
 @dataclass(frozen=True)
@@ -559,7 +569,7 @@ class BillingManager:
 
     Lifecycle:
         mgr = BillingManager(db_path=":memory:")     # in-process
-        mgr = BillingManager()                       # persistent file at api/billing.db
+        mgr = BillingManager()                       # persistent file in the user data dir
 
     With the env vars set::
 

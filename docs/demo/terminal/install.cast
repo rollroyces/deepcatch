@@ -1,4 +1,4 @@
-{"version":3,"term":{"cols":80,"rows":24},"timestamp":1790599138,"command":"bash /Users/hermes/deepcatch/docs/demo/install_demo.sh","title":"DeepCatch install + smoke test (~60s)","env":{"SHELL":"/bin/zsh"}}
+{"version":3,"term":{"cols":80,"rows":24},"timestamp":1790599138,"command":"bash docs/demo/install_demo.sh","title":"DeepCatch install + smoke test (~60s)","env":{"SHELL":"/bin/zsh"}}
 [0.013, "o", "\u001b[3J\u001b[H\u001b[2J"]
 [0.001, "o", "=== DeepCatch install + smoke-test demo (~60s) ===\r\n"]
 [0.003, "o", "Mon Sep 28 20:38:58 HKT 2026\r\n"]

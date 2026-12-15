@@ -47,9 +47,18 @@ _HERE = Path(__file__).resolve().parent
 _REPO = _HERE.parent
 
 DEPTH_ARTIFACT = "results/fragment_depth_invariance.json"
+CRITERIA_ARTIFACT = "results/beachhead_criteria_check.json"
 COST_ARTIFACT = "results/sequencing_cost_model.json"
 EXTERNAL_ARTIFACT = "results/external_validation_finaledb.json"
 BALANCE_ARTIFACT = "results/depth_split_balance_check.json"
+ARMS_ARTIFACT = "results/beachhead_arms.json"
+LONGITUDINAL_ARTIFACT = "results/beachhead_longitudinal_simulation.json"
+CONFOUND_ARTIFACT = "results/beachhead_confound_stress.json"
+GC_ATTRIBUTION_ARTIFACT = "results/gc_axis_attribution.json"
+GC_TRANSFER_ARTIFACT = "results/gc_arm_external_transfer.json"
+PSN_ARMS_ARTIFACT = "results/beachhead_arms_per_sample_normalised.json"
+PSN_DEPTH_ARTIFACT = "results/fragment_depth_invariance_per_sample_normalised.json"
+PSN_MOTIF_ARTIFACT = "results/cross_study_model_design_motifs_per_sample_normalised.json"
 
 # The documents the numbers were quoted into.
 DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "RESULTS.md", "results/README.md",
@@ -248,7 +257,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     matcher_quotes = matcher.quotes
     artifacts: Dict[str, Any] = {}
     for name in (DEPTH_ARTIFACT, COST_ARTIFACT, EXTERNAL_ARTIFACT,
-                 BALANCE_ARTIFACT):
+                 BALANCE_ARTIFACT, CRITERIA_ARTIFACT, ARMS_ARTIFACT,
+                 LONGITUDINAL_ARTIFACT, CONFOUND_ARTIFACT,
+                 GC_ATTRIBUTION_ARTIFACT, GC_TRANSFER_ARTIFACT,
+                 PSN_ARMS_ARTIFACT, PSN_DEPTH_ARTIFACT,
+                 PSN_MOTIF_ARTIFACT):
         path = _REPO / name
         if not path.is_file():
             print(f"missing artifact: {name}", file=sys.stderr)
@@ -319,6 +332,260 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         f"{other_written!r} -- the same figure "
                         f"({other_label}), rendered differently")
                     break
+
+    # -- the beachhead evaluator's own numbers -----------------------------
+    arms = artifacts[ARMS_ARTIFACT]
+    arm = arms["evaluations"]["hcc_vs_healthy"]["arms"]["cfDNA"]
+    arms_checks = {
+        "0.9581": arms["evaluations"]["hcc_vs_jiang_healthy_only"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9894": arms["evaluations"]["hcc_vs_liver_disease"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9765": arms["evaluations"]["hcc_vs_all_controls"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9821": arms["evaluations"]["hcc_vs_liver_disease"]
+        ["arms"]["cfDNA"]["calibration"]["slope"],
+        "0.9715": arm["auc"],
+        "0.9421": arm["sensitivity_at_specificity"]["0.9"],
+        "0.865": arm["sensitivity_at_specificity"]["0.95"],
+        "0.6997": arm["sensitivity_at_specificity"]["0.99"],
+        "0.613": arm["calibration"]["slope"],
+        "0.0622": arm["calibration"]["brier"],
+        "0.2407": arms["protocol"]["prevalence"],
+        "0.9684": arms["cohorts"]["benchmark"]["auc"],
+    }
+    for text, value in arms_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the beachhead evaluator: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    # -- the beachhead criteria check --------------------------------------
+    criteria = artifacts[CRITERIA_ARTIFACT]
+    checks = {
+        "1.24": criteria["what_the_criteria_require"]
+        ["specificity_needed_at_sens_0.90"],
+        "0.9232": criteria["what_the_criteria_require"]
+        ["sensitivity_needed_at_spec_0.95"],
+        "0.9393": criteria["what_the_criteria_require"]
+        ["sensitivity_needed_at_spec_0.75"],
+        "0.2407": criteria["prevalence"]["lr3_malignancy"],
+        "0.0363": criteria["prevalence"]["general_cirrhosis_surveillance"],
+    }
+    for text, value in checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the beachhead criteria: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    # -- the sample-size scenarios the SAP quotes --------------------------
+    ss = criteria["sample_size"]
+    case_reqs = ss["case_arm_requirements"]
+    ctrl_reqs = ss["control_arm_requirements"]
+    size_checks = {
+        "25": case_reqs["sensitivity_0.90_lower_bound_above_0.80"]["n_hcc"],
+        "11": case_reqs["sensitivity_0.90_lower_bound_above_0.75"]["n_hcc"],
+        "203": ctrl_reqs["specificity_0.75_lower_bound_above_0.70"]
+        ["n_controls"],
+        "1,251": ctrl_reqs["specificity_0.75_lower_bound_above_0.70_two_sample"]
+        ["n_controls"],
+        "61": next(r["n_per_arm"] for r in ss["auc_comparisons"]
+                   if r["auc_1"] == 0.9 and r["auc_2"] == 0.8),
+        "98": next(r["n_per_arm"] for r in ss["auc_comparisons"]
+                   if r["auc_1"] == 0.88 and r["auc_2"] == 0.8),
+    }
+    for text, value in size_checks.items():
+        want = int(text.replace(",", ""))
+        if int(value) != want:
+            problems.append(
+                f"the sample-size scenarios: the artifact holds {value!r}, "
+                f"the documents state {text!r}")
+        else:
+            checked += 1
+
+    # -- the pilot scenarios and the precision the pilot buys --------------
+    pilot = ss["pilot_scenarios"]
+    # Two pilot rows share a control count (the LR-3-only arm and the
+    # enriched arm), so the rows are keyed by both.
+    by_controls = {(r["nodule_bearing_controls"], r["malignancy_rate"]): r
+                   for r in pilot}
+    pilot_checks = {
+        "53": by_controls[(80, 0.4)]["hcc"],
+        "80": by_controls[(120, 0.4)]["hcc"],
+        "107": by_controls[(160, 0.4)]["hcc"],
+        "0.066": by_controls[(120, 0.4)]["sensitivity_ci_half_width_at_0.90"],
+        "0.057": by_controls[(160, 0.4)]["sensitivity_ci_half_width_at_0.90"],
+        "0.081": by_controls[(80, 0.4)]["sensitivity_ci_half_width_at_0.90"],
+        "38": by_controls[(120, 0.2407)]["hcc"],
+    }
+    for text, value in pilot_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the pilot scenarios: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    precision = {r["analysis"]: r for r in ss["precision"]}
+    prec_checks = {
+        "0.110": precision["AUC, 89 cases vs 264 healthy"]["auc_ci_half_width"],
+        "0.129": precision["AUC, 89 cases vs 103 liver-disease"]
+        ["auc_ci_half_width"],
+        "0.106": precision["AUC, 89 cases vs 367 controls"]["auc_ci_half_width"],
+    }
+    for text, value in prec_checks.items():
+        if abs(round(float(value), 3) - float(text)) > 1e-9:
+            problems.append(
+                f"the precision table: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    # -- the longitudinal arms and the confounders --------------------------
+    # These two artifacts hold their figures rounded to four decimals, so
+    # they are checked the way the beachhead evaluator's own numbers are
+    # checked -- by rounding the artifact's value to the precision the
+    # documents write -- rather than by the QUOTED list's exact rendering.
+    longitudinal = artifacts[LONGITUDINAL_ARTIFACT]
+    longitudinal_checks = {
+        "0.7209": longitudinal["headline"]
+        ["delta_scenario_longitudinal_delta_auc"],
+        "0.5443": longitudinal["headline"]["null_cfdna_single_auc"],
+        "0.7718": longitudinal["headline"]
+        ["delta_scenario_longitudinal_delta_raw_auc"],
+        "0.5728": longitudinal["headline"]["null_longitudinal_delta_auc"],
+        "0.8111": longitudinal["headline"]["liras_afp_auc"],
+        "0.7684": longitudinal["headline"]["galad_auc"],
+        "0.2407": longitudinal["headline"]["prevalence"],
+    }
+    for text, value in longitudinal_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the longitudinal arms: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    attribution = artifacts[GC_ATTRIBUTION_ARTIFACT]
+    attribution_checks = {
+        "0.4506": attribution["headline"]["gc_loading_auc_mixed"],
+        "0.5098": attribution["headline"]["gc_loading_auc_jiang_only"],
+        "0.5184": attribution["headline"]["gc_loading_auc_permuted_labels"],
+        "0.9684": attribution["headline"]["auc_corrected"],
+        "0.9770": attribution["headline"]["auc_uncorrected"],
+        "0.9618": attribution["headline"]["auc_corrected_plus_sample_median"],
+        "0.9668": attribution["headline"]["auc_corrected_depth_orthogonalised"],
+    }
+    for text, value in attribution_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the GC attribution: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    transfer = artifacts[GC_TRANSFER_ARTIFACT]
+    transfer_checks = {
+        "0.9444": transfer["arms"]["uncorrected"]["per_publication"]["7"]
+        ["auc"],
+        "0.708": transfer["arms"]["uncorrected"]["per_publication"]["1"]
+        ["auc"],
+        "0.7385": transfer["arms"]["uncorrected"]
+        ["pooled_over_publications_with_both_classes"]["auc"],
+        "0.2991": transfer["arms"]["gc_corrected"]["per_publication"]["7"]
+        ["auc"],
+        "0.7752": transfer["arms"]["gc_corrected"]["per_publication"]["1"]
+        ["auc"],
+        "0.5261": transfer["arms"]["gc_corrected"]
+        ["pooled_over_publications_with_both_classes"]["auc"],
+    }
+    for text, value in transfer_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the GC arm transfer: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
+
+    psn = artifacts[PSN_ARMS_ARTIFACT]
+    psn_checks = {
+        "0.9813": psn["evaluations"]["hcc_vs_healthy"]["arms"]["cfDNA"]
+        ["auc"],
+        "0.9819": psn["evaluations"]["hcc_vs_jiang_healthy_only"]
+        ["arms"]["cfDNA"]["auc"],
+        "0.9590": psn["evaluations"]["hcc_vs_liver_disease"]["arms"]
+        ["cfDNA"]["auc"],
+        "0.9750": psn["evaluations"]["hcc_vs_all_controls"]["arms"]
+        ["cfDNA"]["auc"],
+        "0.5092": psn["evaluations"]["hcc_vs_liver_disease"]["arms"]
+        ["cfDNA"]["calibration"]["slope"],
+    }
+    for text, value in psn_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the per-sample-normalised beachhead arms: the artifact "
+                f"holds {value!r}, the documents state {text!r}")
+        else:
+            checked += 1
+
+    psn_depth = artifacts[PSN_DEPTH_ARTIFACT]
+    psn_depth_checks = {
+        "0.9770": psn_depth["pooled"]["base"]["headline_auc_mean_per_seed"]
+        ["mean"],
+        "0.9774": psn_depth["pooled"]["base_depth_orthogonalised"]
+        ["headline_auc_mean_per_seed"]["mean"],
+        "0.9432": psn_depth["pooled"]["base"]["deep_to_shallow_transfer"]
+        ["mean_auc"],
+        "0.0222": psn_depth["pooled"]["base"]["deep_to_shallow_transfer"]
+        ["depth_specific_drop"],
+    }
+    for text, value in psn_depth_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the per-sample-normalised depth measurement: the artifact "
+                f"holds {value!r}, the documents state {text!r}")
+        else:
+            checked += 1
+
+    psn_motif = artifacts[PSN_MOTIF_ARTIFACT]
+    psn_motif_checks = {
+        "0.9833": psn_motif["pooled_score_auc"]["lr"],
+    }
+    for text, value in psn_motif_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the per-sample-normalised motif block: the artifact holds "
+                f"{value!r}, the documents state {text!r}")
+        else:
+            checked += 1
+
+    confound = artifacts[CONFOUND_ARTIFACT]
+    confound_checks = {
+        "0.9684": confound["headline"]["auc_with_gc_correction"],
+        "0.9770": confound["headline"]["auc_without_gc_correction"],
+        "-0.0086": confound["headline"]["gc_delta_auc"],
+    }
+    for text, value in confound_checks.items():
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        if abs(round(float(value), decimals) - float(text)) > 1e-9:
+            problems.append(
+                f"the confounders: the artifact holds {value!r}, the "
+                f"documents state {text!r}")
+        else:
+            checked += 1
 
     # -- the derived numbers, recomputed from the artifacts -----------------
     depth = artifacts[DEPTH_ARTIFACT]

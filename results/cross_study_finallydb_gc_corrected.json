@@ -41,8 +41,8 @@
       0.99
     ],
     "cell_line_regex": "^(GM\\d+|HeLa|HepG2|K562|HL60|Jurkat|Raji|MCF7|U937|THP1|HEK293|HCT116|SW480|A549|GM12878)",
-    "labels_file": "/Users/hermes/cfdna-fragmentomics-pipeline/labels_multiclass.tsv",
-    "features_dir": "/Users/hermes/cfdna-fragmentomics-pipeline/data/features"
+    "labels_file": "<sibling-pipeline>/labels_multiclass.tsv",
+    "features_dir": "<sibling-pipeline>/data/features"
   },
   "cohort": {
     "n_total_in_labels": 658,

@@ -1,0 +1,112 @@
+{
+  "arms": {
+    "corrected": {
+      "auc_mean_per_seed": 0.9684,
+      "auc_std": 0.0027
+    },
+    "corrected_plus_gc_loading": {
+      "auc_mean_per_seed": 0.9684,
+      "auc_std": 0.0027
+    },
+    "corrected_plus_sample_median": {
+      "auc_mean_per_seed": 0.9618,
+      "auc_std": 0.0033,
+      "note": "the GC-corrected channel divided by the sample's own median coverage -- the raw channel's normalisation, added back to the corrected one"
+    },
+    "counts_only": {
+      "auc_mean_per_seed": 0.9684,
+      "auc_std": 0.0027,
+      "note": "the raw counts with no per-sample median normalisation and no GC correction; after the pipeline's per-study z-scoring this is the channel the GC-corrected arm carries"
+    },
+    "jiang_only": {
+      "corrected": 0.9654,
+      "corrected_depth_orthogonalised": 0.9673,
+      "corrected_plus_gc_loading": 0.9662,
+      "n": 121,
+      "n_cancer": 89,
+      "n_control": 32,
+      "raw_depth_orthogonalised": 0.9779,
+      "uncorrected": 0.9789
+    },
+    "uncorrected": {
+      "auc_mean_per_seed": 0.977,
+      "auc_std": 0.0013
+    }
+  },
+  "evidence": "measured",
+  "generated_at": "2026-12-14T13:16:01+0800",
+  "headline": {
+    "auc_corrected": 0.9684,
+    "auc_corrected_benchmark_per_fold_fit": 0.9684,
+    "auc_corrected_depth_orthogonalised": 0.9668,
+    "auc_corrected_plus_gc_loading": 0.9684,
+    "auc_corrected_plus_sample_median": 0.9618,
+    "auc_counts_only": 0.9684,
+    "auc_uncorrected": 0.977,
+    "auc_uncorrected_depth_orthogonalised": 0.9774,
+    "correlation_with_library_depth": 0.6306,
+    "gc_delta_auc": -0.0086,
+    "gc_delta_auc_counts_vs_corrected": -0.0,
+    "gc_delta_auc_depth_orthogonalised": -0.0106,
+    "gc_delta_auc_sample_median": 0.0152,
+    "gc_loading_auc_jiang_only": 0.5098,
+    "gc_loading_auc_mixed": 0.4506,
+    "gc_loading_auc_permuted_labels": 0.5184,
+    "jiang_auc_corrected": 0.9654,
+    "jiang_auc_corrected_depth_orthogonalised": 0.9673,
+    "jiang_auc_corrected_plus_gc_loading": 0.9662,
+    "jiang_auc_uncorrected": 0.9789,
+    "jiang_auc_uncorrected_depth_orthogonalised": 0.9779
+  },
+  "per_bin_class_separation": {
+    "corrected_coverage_channel": {
+      "mean_absolute_auc_offset": 0.015206,
+      "mean_absolute_auc_offset_permuted_labels": 0.023425,
+      "n_bins": 30894
+    },
+    "note": "the GC correction is a PER-BIN affine transform (the bin's value is shifted and rescaled), so it cannot change any single bin's AUC -- the two channels' statistics are identical by construction. This statistic therefore CANNOT see the difference between the two matrices; only the bin weighting, which is what the correction changes, can. It is reported because the fact that the two numbers are identical is the proof of that statement, not because it measures the difference.",
+    "raw_coverage_channel": {
+      "mean_absolute_auc_offset": 0.015206,
+      "mean_absolute_auc_offset_permuted_labels": 0.023425,
+      "n_bins": 30894
+    }
+  },
+  "protocol": {
+    "pca_n": 200,
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ],
+    "the_study_matched_arm": "the same three arms scored inside Jiang alone, where the study structure cannot be the reason",
+    "the_three_arms": "the GC-corrected matrix, the uncorrected matrix, and the GC-corrected matrix with the GC loading appended as one extra feature; they differ only in the coverage channel"
+  },
+  "question": "what does the GC axis carry, and what is the GC correction worth?",
+  "reading": {
+    "the_conclusion": "the per-sample-normalised channel is the representation to stand behind: it reads higher in cohort, it is the arm the committed external validation was measured on, and it is the arm that transfers -- see results/gc_arm_external_transfer.json and docs/beachhead/GC_ARM_DECISION.md. The artifacts that quote the corrected arm have to be re-measured before the switch is made.",
+    "the_gc_axis": "the GC loading separates the classes at chance, both in the mixed cohort and inside one study: there is no GC-axis proxy for cancer signal, which is what the repository's own explanation for the difference between the two shipped configurations said there was",
+    "what_it_is_not": "the difference is not the study structure (it survives inside one study) and not the library depth (it survives depth-orthogonalisation).",
+    "what_the_correction_actually_does": "the correction subtracts a PER-BIN constant and divides by one scalar, and the pipeline's harmonisation z-scores every bin within its study -- which removes a per-bin constant and a global scalar exactly. So the corrected channel and the raw per-bin coverage are the same representation after harmonisation (the two arms read the same), and what the correction really changes is that it does NOT divide each library by its own median coverage. The whole difference between the two configurations is that per-sample normalisation."
+  },
+  "schema_version": "1.0",
+  "the_gc_loading": {
+    "correlation_with_library_depth": 0.6306,
+    "gc_loading_auc_cristiano_only": 0.48480367480493325,
+    "gc_loading_auc_jiang_only": 0.5098314606741573,
+    "gc_loading_auc_mixed": 0.4506219216963018,
+    "gc_loading_auc_permuted_labels": 0.5183967776942984,
+    "mean_gc_loading_by_class": {
+      "cancer": 1190.995617,
+      "control": 1396.053926
+    },
+    "mean_gc_loading_by_study": {
+      "cristiano": 1508.291186,
+      "jiang": 311.523184
+    },
+    "n_cristiano": 506,
+    "n_jiang": 121
+  },
+  "wall_seconds": 389.0
+}

@@ -23,6 +23,66 @@ This directory holds the canonical docs for the DeepCatch project:
 - **[ARXIV_ABSTRACT.md](ARXIV_ABSTRACT.md)** — the paste-ready abstract for arXiv's metadata field (1,906 characters, against arXiv's 1,920), generated from the same manuscript; the paper itself keeps its full abstract
 - **[PATH_TO_IMPACT.md](PATH_TO_IMPACT.md)** — companion-piece narrative
 
+## The LR-3 / LR-4 beachhead
+
+The project's current direction: longitudinal cfDNA fragmentomics triage
+of LI-RADS indeterminate liver nodules. These documents are the audit
+that scoped it, and they are the working documents for the protocol.
+
+- **[beachhead/AUDIT_SUMMARY.md](beachhead/AUDIT_SUMMARY.md)** — the
+  audit's findings, the decisions it forces, and the hardening backlog
+- **[beachhead/COMPETITOR_MATRIX.md](beachhead/COMPETITOR_MATRIX.md)** —
+  the competitive field, the LR-3 malignancy prevalence, and why the
+  stated success criteria are not jointly satisfiable
+- **[beachhead/DATA_AVAILABILITY_AUDIT.md](beachhead/DATA_AVAILABILITY_AUDIT.md)** —
+  what data exists, what does not, and the two-tier protocol the
+  audit implies
+
+### The first result
+
+### The collaborator package (work package 5)
+
+- **[beachhead/COLLABORATOR_PITCH.md](beachhead/COLLABORATOR_PITCH.md)** — the
+  one-page pitch: the clinical question, what we propose, why us, what we
+  ask for, and what we will not claim
+- **[beachhead/COHORT_INTAKE_CHECKLIST.md](beachhead/COHORT_INTAKE_CHECKLIST.md)** —
+  what a cohort has to hand over: the population, the samples, every
+  clinical field (no imputation), the governance, and what is *not* needed
+- **[beachhead/FEDERATED_EVALUATION_SPEC.md](beachhead/FEDERATED_EVALUATION_SPEC.md)** —
+  how a collaborator's cohort is scored so the number is comparable and
+  no patient-level data leaves the institution
+- **[beachhead/DAY90_DECISION_MEMO.md](beachhead/DAY90_DECISION_MEMO.md)** —
+  the 90-day memo: what was measured, the three findings that changed the
+  plan, the gap that decides everything, and the go / no-go criteria
+  fixed in advance
+
+- **[beachhead/GC_ARM_DECISION.md](beachhead/GC_ARM_DECISION.md)** —
+  which representation this project stands behind, 0.9684 or 0.9770: the
+  GC axis carries no class signal, the correction is a no-op after
+  harmonisation, and the arm it produces inverts on a held-out
+  publication
+- **[beachhead/TIER1.md](beachhead/TIER1.md)** — the
+  first three-arm measurement: against hepatitis-B and cirrhosis plasma
+  the fragmentomics signal separates HCC at 0.9894, **higher** than
+  against healthy controls (0.9715), so the headline is not a
+  healthy-control artefact — and the study-matched healthy contrast
+  (0.9581) shows the mixed contrast is the easier one. **The control
+  cohort is complete** (all 103 hepatitis-B and cirrhosis samples); what
+  it does not settle is the beachhead's own claim, because these
+  controls carry no nodule, no LI-RADS category and no 12-month outcome.
+
+### The protocol set (work package 2)
+
+- **[beachhead/protocol/TPP.md](beachhead/protocol/TPP.md)** — the
+  target product profile: the problem, the product, the performance
+  targets, and what the product is not
+- **[beachhead/protocol/RETROSPECTIVE_TIER1.md](beachhead/protocol/RETROSPECTIVE_TIER1.md)** —
+  the tier that can be run on public data today
+- **[beachhead/protocol/PROSPECTIVE_TIER2.md](beachhead/protocol/PROSPECTIVE_TIER2.md)** —
+  the tier that can actually answer the question
+- **[beachhead/protocol/SAP.md](beachhead/protocol/SAP.md)** — the
+  statistical analysis plan and the sample-size scenarios
+
 ## Design + planning
 
 - **[V3_DESIGN.md](V3_DESIGN.md)** — next-generation model design (GPU-accelerated, MPS)

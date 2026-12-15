@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "generated_at": "2026-09-27T15:06:35.670771+00:00",
   "provenance": {
-    "finaleme_dir": "/Users/hermes/.hermes/.local/finaleme/output",
-    "finaledb_features_dir": "/Users/hermes/cfdna-fragmentomics-pipeline/data/features",
-    "labels_tsv": "/Users/hermes/cfdna-fragmentomics-pipeline/labels_multiclass.tsv",
+    "finaleme_dir": "<local-toolchain>/.local/finaleme/output",
+    "finaledb_features_dir": "<sibling-pipeline>/data/features",
+    "labels_tsv": "<sibling-pipeline>/labels_multiclass.tsv",
     "skip_finaleme": false,
     "skip_fragmentomics": false
   },

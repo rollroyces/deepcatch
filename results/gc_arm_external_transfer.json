@@ -1,0 +1,100 @@
+{
+  "arms": {
+    "gc_corrected": {
+      "per_publication": {
+        "1": {
+          "auc": 0.7752,
+          "ci_hi": 0.936,
+          "ci_lo": 0.6144,
+          "n": 52,
+          "n_neg": 9,
+          "n_pos": 43
+        },
+        "7": {
+          "auc": 0.2991,
+          "ci_hi": 0.4874,
+          "ci_lo": 0.1108,
+          "n": 31,
+          "n_neg": 13,
+          "n_pos": 18
+        },
+        "9": {
+          "auc": null,
+          "n": 239,
+          "reason": "case-only publication; no AUC is defined"
+        }
+      },
+      "pooled_over_publications_with_both_classes": {
+        "auc": 0.5261,
+        "ci_hi": 0.6598,
+        "ci_lo": 0.3924,
+        "n": 83,
+        "n_neg": 22,
+        "n_pos": 61
+      }
+    },
+    "uncorrected": {
+      "per_publication": {
+        "1": {
+          "auc": 0.708,
+          "ci_hi": 0.9012,
+          "ci_lo": 0.5148,
+          "n": 52,
+          "n_neg": 9,
+          "n_pos": 43
+        },
+        "7": {
+          "auc": 0.9444,
+          "ci_hi": 1.0,
+          "ci_lo": 0.8731,
+          "n": 31,
+          "n_neg": 13,
+          "n_pos": 18
+        },
+        "9": {
+          "auc": null,
+          "n": 239,
+          "reason": "case-only publication; no AUC is defined"
+        }
+      },
+      "pooled_over_publications_with_both_classes": {
+        "auc": 0.7385,
+        "ci_hi": 0.8488,
+        "ci_lo": 0.6281,
+        "n": 83,
+        "n_neg": 22,
+        "n_pos": 61
+      }
+    }
+  },
+  "control": {
+    "note": "if the uncorrected arm did not reproduce the committed numbers, this script's protocol differs from the committed one and the corrected arm's numbers would not be comparable with anything",
+    "per_publication": {
+      "1": {
+        "committed": 0.708,
+        "matches": true,
+        "reproduced": 0.708
+      },
+      "7": {
+        "committed": 0.9444,
+        "matches": true,
+        "reproduced": 0.9444
+      }
+    },
+    "the_uncorrected_arm_reproduces_the_committed_numbers": true
+  },
+  "evidence": "measured",
+  "generated_at": "2026-12-14T12:57:10+0800",
+  "protocol": {
+    "gc_reference": "this repository's own reference, which is the per-chromosome fallback rather than a per-bin one -- the benchmark's own correction uses the same one, so this script corrects exactly what the headline corrects",
+    "the_committed_external_protocol": "the same script, the same seeds, the same per-group z-scoring, the same PCA-200 and logistic regression; the only difference between the two arms is the 100 kb coverage channel",
+    "the_gc_curve": "fitted on the TRAINING cohort's rows and applied to every cohort, the same discipline the benchmark's per-fold correction uses"
+  },
+  "question": "does the GC-corrected arm's in-cohort advantage survive the transfer to the held-out publications?",
+  "reading": {
+    "if_the_corrected_arm_transfers_at_least_as_well": "the correction costs in-cohort accuracy and buys transfer, and the project's number is the honest one",
+    "if_the_corrected_arm_transfers_worse": "the 0.0086 is an in-cohort gain of the kind this repository has already measured once and discarded (the motif block), and the corrected number stands"
+  },
+  "schema_version": "1.0",
+  "wall_seconds": 12.0
+}

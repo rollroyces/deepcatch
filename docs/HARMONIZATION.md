@@ -209,16 +209,41 @@ correction on the same n=627 publications-6+8 cohort (Cristiano 2019
 **0.9684 ± 0.0027** vs the legacy AUC of **0.9770 ± 0.0013** — a
 **ΔAUC = −0.0086** (small DROP, well within the 5-seed ± std).
 
-The honest reading: removing the GC-vs-coverage axis DROPPED the
-pooled AUC by ~0.009 on this FinaleDB-uniformly-processed cohort.
-This does NOT mean the GC correction is "wrong" — it means a chunk
-of the legacy 0.9770 AUC was carrier on the GC axis, which the
-classifier used as an indirect proxy for cancer signal (via per-bin
-CNV shifts). The corrected AUC of 0.9684 is the more honest cancer
-signal — it is closer to the within-publication AUCs (Jiang 0.9661,
-Cristiano 0.9698) than the pooled 0.9770 was, suggesting the legacy
-pooled number was inflated by ~0.005-0.009 from GC-axis proxy detection.
+**The honest reading has changed, and the change is measured rather
+than argued** (`docs/beachhead/GC_ARM_DECISION.md`,
+`results/gc_axis_attribution.json`,
+`results/gc_arm_external_transfer.json`). This section originally read
+that removing the GC-vs-coverage axis DROPPED the pooled AUC by ~0.009
+because a chunk of the legacy 0.9770 AUC was carried on the GC axis,
+which the classifier used as an indirect proxy for cancer signal (via
+per-bin CNV shifts). **That mechanism is wrong.** The GC loading — the
+slope of a sample's per-bin coverage against the per-bin GC reference,
+which is the axis the correction removes — separates the classes at
+chance: 0.4506 in the mixed cohort and 0.5098 inside one study. And the
+correction subtracts a *per-bin constant*, which the pipeline's
+per-study z-scoring removes by construction: the corrected channel and
+the raw per-bin coverage are the same representation after harmonisation
+(both 0.9684, against the per-sample-normalised channel's 0.9770). What
+the correction really changes is that it does NOT divide each library by
+its own median coverage, and that is where the 0.0086 is. The difference
+is neither the study structure (it survives inside one study) nor the
+library depth (it survives depth-orthogonalisation).
+
+One fact from the old reading survives and is worth keeping: the
+corrected AUC of 0.9684 is closer to the within-publication AUCs (Jiang
+0.9661, Cristiano 0.9698) than the pooled 0.9770 was. The old reading
+over-read that as evidence of a GC proxy.
+
+**What decides it is the transfer.** On the held-out publications the
+per-sample-normalised channel reads 0.9444 on publication 7 and 0.7385
+pooled, while the GC-corrected channel reads 0.2991 and 0.5261 — the
+corrected arm *inverts* on publication 7, with an interval that excludes
+chance. The per-sample-normalised channel is the representation this
+project stands behind, and the artifacts that quote the corrected arm
+have to be re-measured on it before the switch is made.
 
 The `c100_gc_corrected` channel and the `cn` channel carry
 different information — the cleanest reading is to report BOTH
-versions, not to silently swap one for the other.
+versions, not to silently swap one for the other. Which one the project
+*stands behind* is a separate question, and it is answered by the
+transfer rather than by the in-cohort number.

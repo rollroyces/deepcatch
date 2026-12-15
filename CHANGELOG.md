@@ -10,6 +10,276 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The first three-arm measurement of the beachhead, and it answers the
+  question the audit raised.** The retrospective tier measures whether
+  the fragmentomics signal that separates HCC from healthy people also
+  separates HCC from liver-disease patients -- the control type the
+  LR-3 beachhead actually needs. **Against hepatitis-B and cirrhosis
+  plasma the AUC is 0.9894, against healthy controls 0.9715**: the
+  signal is *better* against liver-disease patients, so the headline is
+  **not** a healthy-control artefact. And because every HCC sample is
+  Jiang while the healthy controls are 232 Cristiano and 32 Jiang, the
+  study-matched healthy contrast (HCC against the Jiang healthy controls
+  only) reads **0.9581** -- so the mixed contrast is the *easier* one.
+  **The control cohort is complete** -- all 103 hepatitis-B and cirrhosis
+  samples -- and the calibration slope against it is **0.9821**, against
+  0.613 against healthy controls: the same model and the same folds are
+  over-confident against healthy volunteers and nearly calibrated against
+  liver-disease patients. What this does NOT establish is the beachhead's
+  claim, because these controls are not nodule-bearing: the primary
+  control set still does not exist. See `docs/beachhead/TIER1.md`.
+
+- **The GC correction is a no-op on the axis it was built for, and the
+  arm it produces inverts on a held-out publication.** The repository has
+  been quoting **0.9684** (GC-corrected) beside **0.9770** (uncorrected)
+  and explaining the difference as "GC-axis proxy detection". **That
+  explanation is now measured to be wrong.** The GC loading -- the slope
+  of a sample's per-bin coverage against the per-bin GC reference, which
+  is exactly the axis the correction removes -- separates the classes at
+  chance: **0.4506** in the mixed cohort and **0.5098** inside one
+  study. The correction subtracts a *per-bin constant*, which the
+  pipeline's per-study z-scoring removes by construction, so the
+  corrected channel and the raw per-bin coverage are the same
+  representation (both **0.9684**, against the per-sample-normalised
+  channel's **0.9770**): the whole 0.0086 is the **per-sample median
+  normalisation** that the correction drops as a side effect, and it
+  survives inside one study and survives depth-orthogonalisation.
+  **What settles it is the transfer**: on the held-out publications the
+  per-sample-normalised arm reads **0.9444** on publication 7 and
+  **0.7385** pooled, while the GC-corrected arm reads **0.2991** and
+  **0.5261** -- the corrected arm *inverts* on publication 7, with an
+  interval (0.1108-0.4874) that excludes chance. The control is the
+  per-sample-normalised arm reproducing the committed external numbers
+  exactly. **The recommendation is to stand on the per-sample-normalised
+  channel** and re-measure the project's artifacts on it; the decision,
+  the evidence and the list of artifacts are in
+  `docs/beachhead/GC_ARM_DECISION.md`. The external-validation script
+  now reproduces its committed artifact exactly and offers the corrected
+  arm behind a `--gc-corrected` flag.
+  Two of the scripts involved had the same silent bug -- the per-bin
+  coverage files loaded in the manifest's order while `load5` returns
+  its rows sorted, so the channel was written against the wrong samples
+  with matching shapes and no error, producing two plausible answers for
+  the same experiment. Both now recover the row order by matching the
+  matrix's own copy of the channel and refuse to write if no candidate
+  matches.
+
+- **The beachhead's own arms, re-measured on the recommended channel.**
+  `scripts/beachhead_evaluate.py` now takes
+  `--representation {gc-corrected,per-sample-normalised}`, and each arm is
+  checked against the committed artifact that measures it -- the
+  uncorrected arm against `results/cross_study_finallydb.json` (0.9770),
+  the corrected one against `results/cross_study_finallydb_gc_corrected.json`
+  (0.9684), so the evaluator refuses to report a number it cannot
+  reconcile with the artifact. **Both cohorts in a contrast are loaded
+  through the same channel**: a control set loaded through the other
+  channel is not a harder control set, it is a different measurement.
+  On the per-sample-normalised channel the beachhead's four contrasts read
+  **0.9813** (HCC vs healthy), **0.9819** (HCC vs the Jiang healthy
+  controls), **0.9590** (HCC vs hepatitis B and cirrhosis) and **0.9750**
+  (HCC vs every control) -- but the calibration slope against the
+  liver-disease controls is **0.509**, against the corrected arm's 0.9821.
+  **Neither arm dominates: the corrected channel fails the transfer (it
+  inverts on a held-out publication, which no recalibration can repair)
+  and the per-sample-normalised one fails the calibration, which is
+  exactly what the protocol's recalibration step exists to fix.**
+
+- **The depth measurement on the recommended channel, and the motif block
+  on it too.** The depth invariance script and the model-design script
+  both take `--representation` now, and on the per-sample-normalised
+  channel the depth measurement reads a headline of **0.9770** with a
+  depth-orthogonalised headline of **0.9774** -- the signal does not move
+  when the depth axis is removed -- and a deep-to-shallow transfer of
+  **0.9432** with a depth-specific drop of **0.0222**, against the
+  corrected arm's 0.9097 and 0.0367. **Dividing a library by its own
+  median coverage removes the depth axis from the representation**, so
+  the channel that transfers is the one that is depth-invariant by
+  construction, and the channel that inverts on a held-out publication is
+  the one that carries the depth. The motif configuration reads a pooled
+  **0.9833** on the same channel against the corrected arm's 0.9797 -- and its
+  transfer failure is **not** a representation artefact, because its
+  transfer was measured against a per-sample-normalised base in the first
+  place.
+
+- **The environment the numbers were produced in, and the data they were
+  produced from.** Two provenance gaps, both closed.
+  `results/environment_snapshot.json` records the interpreter, the platform
+  and the exact version of every package the analysis imports (numpy
+  2.4.4, scipy 1.17.1, scikit-learn 1.8.0, pandas 3.0.2, ...), because a
+  number that does not say what produced it is a number a reader has to
+  take on trust; and the dependency ranges in `pyproject.toml` and
+  `requirements_py.txt` now carry **upper bounds**, so a future major
+  release cannot quietly change a committed figure. The CI still floats
+  its versions on purpose -- a pinned numpy would make the newest Python
+  leg of the matrix uninstallable -- so the snapshot is the record and the
+  bounds are the guard. Separately, the liver-disease cohort's manifest
+  is committed with the **sha256 of every one of the 103 fragment files**,
+  and the two beachhead artifacts record that manifest's digest, so the
+  cohort behind the liver-disease contrasts can be checked without the
+  NAS and without the machine.
+
+- **The last of the audit's hardening backlog, the mechanical parts.** The
+  machine paths in the notebook and in the three terminal recordings are
+  gone and the mount-path guard now reads `.ipynb` and `.cast` as well as
+  the documents, so they cannot come back silently; the dependency ranges
+  carry upper bounds and `requires-python` is bounded at `<3.15`; the
+  Dockerfile's label and the model card's title both say 2.6.2 instead of
+  2.3.0; and **the billing store's SQLite file no longer lands inside the
+  package directory** -- it used to, which is read-only in most installs,
+  so the first call to the store would have failed on exactly the
+  machines where an installed package is meant to run. It now lives in
+  the user's data directory, with `DEEPCATCH_BILLING_DB` to override it.
+
+- **The API's contract, where it lied.** `include_attention` and
+  `token_vocab_size` were accepted, read and then dropped: nothing in the
+  served path uses them. They are kept -- removing them would break a
+  client that sends them -- but their descriptions now say, in the
+  generated API documentation, that they are accepted for compatibility,
+  are not used, and do not change the answer. A field that is silently
+  ignored is a field a client will build on.
+
+- **The beachhead's standard evaluator, and the three defects its first
+  version had.** `src/beachhead/evaluator.py` scores every arm the same
+  way and reports the AUC with a DeLong CI, the sensitivity at fixed
+  specificities, the PPV and NPV **at a stated prevalence**, the
+  calibration, the decision curve's net benefit and the subgroup AUCs.
+  The prevalence is an input, never an assumption in the code, because
+  the same scores give a PPV of 0.12 in a general cirrhosis population
+  and 0.53 in an LR-3-enriched one. Every result carries an
+  `evidence` label -- `measured` or `simulation` -- so a dilution
+  curve's numbers cannot be quoted as a measurement.
+  `scripts/beachhead_evaluate.py` **reproduces the committed headline
+  (0.9684) or it refuses to report anything else**, which is what makes
+  it usable as a comparator: the evaluator reads 0.9715 (CI
+  0.9604-0.9826) with sensitivity 0.9421 at 90% specificity, and its
+  calibration slope is **0.613** -- the scores are over-confident, which
+  matters as much as the ranking.
+  Two defects were found while building it and are recorded in
+  `docs/beachhead/AUDIT_SUMMARY.md` §4a: **five of the seven modules in
+  `validation/` cannot be imported** (`calibration`, `decision_curve`,
+  `permutation_test`, `nested_cv` and `stratified` all need the
+  `validation_framework` module, which is not in the repository), so the
+  evaluator implements its own calibration and decision curve; and a
+  **specificity filter reading the ROC's wrong axis** -- the ROC's first
+  axis is the false positive rate, so "specificity at least s" is
+  `fpr <= 1 - s`, and the wrong filter reported a sensitivity of 1.000
+  at every target because the ROC reaches `tpr = 1` while `fpr` is still
+  0.72. The fixed values (0.9421 / 0.8650 / 0.6997 at specificities
+  0.90 / 0.95 / 0.99) agree with a brute-force computation over every
+  threshold. The PPV and NPV are stated at the LR-3 malignancy
+  prevalence of 0.2407, not at the cohort's own class balance.
+  The third defect surfaced while the longitudinal arms were being built:
+  **an operating point above every score divided by zero** (the
+  threshold predicts nothing, so the PPV's numerator and denominator are
+  both zero). The fix guards the denominator and writes an undefined
+  quantity as `null` rather than as `NaN`, which is not valid JSON and
+  which would read as a number if it did parse.
+
+- **The longitudinal score's schema, its six arms, and the confounders
+  measured on the real specimens.** `src/beachhead/longitudinal.py` declares
+  what one draw contributes (seven interpretable summary features, because
+  a difference taken over 63,246 numbers is neither interpretable nor
+  stable), what the clinical layer has to contribute (LI-RADS, AFP,
+  AFP-L3%, DCP, age, sex, nodule size, Child-Pugh, aetiology -- none of
+  which exists in any cohort this repository can read), and how the two
+  draws are compared. **A missing clinical input fails closed**: an arm
+  that is given neither AFP-L3% nor DCP raises instead of quietly
+  becoming "cfDNA-only" and being reported as GALAD.
+  The comparison between two draws is taken in **calibrated** space --
+  each draw is z-scored against the reference distribution of its own
+  library-prep batch, where the reference is a pooled QC plasma rather
+  than the batch's own patients, because a retrospective cohort that runs
+  its cases and its controls in different batches would otherwise have the
+  calibration take the signal away with the batch.
+  **Every longitudinal number in this repository is a simulation**, and the
+  artifact says so: no cohort available here contains a patient with two
+  draws. In the synthetic cohort, where the signal is planted in the
+  delta, the calibrated delta arm reads **0.7209** where the single-sample
+  arm reads **0.5443**, and the uncalibrated delta arm's **0.7718** is the
+  same signal plus the batch confound the calibration removes.
+  `scripts/beachhead_confound_stress.py` measures the confounders that
+  *can* be measured on the real specimens, and the GC one has a sign
+  nobody expected: **the GC correction costs accuracy rather than gaining
+  it -- 0.9684 with the correction against 0.9770 without** -- so part of
+  the headline's accuracy sits on the GC-confounded coverage channel, and
+  this cohort cannot say whether that channel carries biology, a library
+  artefact or a label proxy. The liver-disease controls score *below* the
+  healthy ones (0.3560) while HCC scores above both, so the score is
+  monotone in liver severity. **The nodule size, LI-RADS, AFP and
+  Child-Pugh cannot be measured at all** -- no cohort here carries them --
+  and that is the gap that matters: the comparison the product makes
+  against imaging and GALAD is impossible until they arrive with the
+  specimens.
+
+- **The project's direction is now the LR-3 / LR-4 indeterminate liver
+  nodule beachhead, and it has been audited before it is built.** The
+  audit is in `docs/beachhead/`. Three findings set the shape of
+  everything that follows.
+  **The clinical layer does not exist yet.** There is no LI-RADS,
+  LR-3, LR-4, GALAD, AFP, nodule-size, Child-Pugh or 12-month-outcome
+  field anywhere in the repository -- only literature prose.
+  `src/clinical/` is real (3,110 LOC) but fuses **gastric** markers
+  (pepsinogen I/II, gastrin-17, *H. pylori* IgG), and `src/longitudinal/`
+  is real but is a simulator end to end. Both are marked
+  CORE / REBUILD-REQUIRED rather than archived, because they are the
+  only code of their kind here.
+  **The benchmark's controls cannot answer the question.** All 264 are
+  `Healthy`; there is not one benign liver nodule, FNH, haemangioma,
+  adenoma or cirrhotic patient in the cohort. The one liver contrast
+  that exists -- HCC_J at 0.7043 +/- 0.0139, sens@95% spec 0.3596 --
+  is the weakest of the six cancers in the same table (LUAD 0.9825, OV
+  0.9930) and is batch-confounded: all 89 HCC samples come from one
+  study.
+  **The stated success criteria are not jointly satisfiable.** At the
+  published LR-3 malignancy prevalence of 24.1% (13 HCC of 54 LR-3
+  observations), sensitivity >=90%, specificity >=75% and NPV >=97.5%
+  cannot all hold: at 90% sensitivity, NPV >=97.5% would need a
+  specificity of 1.24. `scripts/check_beachhead_criteria.py` computes
+  this and validates its own formula against the one published operating
+  point carrying all three numbers (the CLiMB trial's PPV of 12.6%).
+  The audit also produced a competitor matrix (no blood-based test was
+  found that triages LR-3 nodules) and a data-availability audit: the
+  **103 hepatitis-B and cirrhosis plasma samples FinaleDB publication 6
+  already carries** are public, S3-verified and fetchable today, and
+  they are the first liver-disease control set this project could ever
+  have used.
+
+### Fixed
+
+- **The API served a cancer verdict from random weights.** With the
+  checkpoint absent it answered `200 OK` with `"prediction": "cancer"`
+  and `/health` certified `status="healthy"`. The model state is now
+  explicit (`trained` / `untrained` / `absent` / `mismatched` /
+  `error`), `/predict` returns **503** when no trained checkpoint is
+  loaded, the classical-only path returns no verdict, and `/health`
+  reports the checkpoint's path and sha256 with `status: "degraded"`
+  when the service cannot answer.
+- **The API read any file path it was given.** A FASTA at an arbitrary
+  path was read and turned into a verdict. Paths are now confined to
+  `DEEPCATCH_DATA_ROOT` with a size limit, and the request model was
+  merged into one so the error names the real problem instead of the
+  wrong field.
+- **The API's CORS was `allow_origins=["*"]` with credentials**, so any
+  web page could drive a local instance. It is now an explicit origin
+  list from `DEEPCATCH_CORS_ORIGINS`, defaulting to localhost.
+- **The REST API was not installable.** `pip install -e .` left
+  `import api.main` failing, because `api/` and `model/` were not
+  packaged. Both are now, with the tokenizer and checkpoint as package
+  data, and a clean wheel installs and serves the model.
+- **Every API response now carries a version and its limitations.**
+- **CI never installed the project and never tested the API**, and a
+  collaborator's pull request was never tested at all. There is now an
+  `install-and-api` job and a `pull_request` trigger.
+- **The README still asserted the +0.0077 motif representation gain
+  that the repository had already retracted**, and its "Pooled
+  sens@99% spec" column held DeLong CI lower bounds rather than
+  sensitivities for both external-validation rows. Both rows are fixed
+  in the English and the Chinese README, and the Chinese README's
+  description of the 0.9567 figure (it is the no-harmonisation run,
+  not the no-GC run) is corrected.
+
+### Added
+
 - **The headline is not a sequencing-depth artefact, and the assay can
   run shallow.** The external validation's own depth control says
   something uncomfortable -- on publication 7 the model's AUC is 0.9444

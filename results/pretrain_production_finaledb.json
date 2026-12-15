@@ -1,7 +1,7 @@
 {
-  "checkpoint_path": "/Users/hermes/deepcatch/checkpoints/foundation_pretrained_finaledb_PRODUCTION.pt",
+  "checkpoint_path": "<repo>/checkpoints/foundation_pretrained_finaledb_PRODUCTION.pt",
   "checkpoint_size_mb": 2.659,
-  "cohort_npz": "/Users/hermes/deepcatch/data/finaledb_pretrain_cohort_PRODUCTION.npz",
+  "cohort_npz": "<repo>/data/finaledb_pretrain_cohort_PRODUCTION.npz",
   "n_samples": 200,
   "n_healthy": 100,
   "n_cancer": 100,

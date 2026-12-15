@@ -321,6 +321,43 @@ def _motif_block(labels, feat_dir: str, cohort_mode: str = "zero_fill"):
     return np.asarray(rows), order
 
 
+def load5_per_sample_normalised_with_motifs_cv(
+    labels, studies, feat_dir: str = DEFAULT_FEATURES_DIR, *,
+    seeds=(42,), cohort_mode: str = "zero_fill",
+):
+    """The PER-SAMPLE-NORMALISED profile PLUS the motif block.
+
+    The other representation: the coverage channel as the DELFI loader
+    builds it, ``counts / median(counts)``, with the motif block
+    concatenated. The GC correction subtracts a per-bin curve and does not
+    apply the per-sample median normalisation, so the two channels are
+    different representations rather than two settings of one -- and
+    `docs/beachhead/GC_ARM_DECISION.md` measures what the difference is
+    worth.
+
+    The row alignment is asserted, not assumed: the motif block and the
+    matrix must cover the same samples, and a mismatch raises instead of
+    silently scoring the wrong samples against the wrong features.
+    """
+    from load5_gc_corrected import load5_gc_corrected
+
+    if cohort_mode == "strict":
+        raise ValueError(
+            "--motif-cohort-mode strict cannot be combined with the "
+            "per-sample-normalised channel here: the strict motif block is "
+            "a subset of the cohort the matrix covers, so the two cannot "
+            "be concatenated row-for-row. Use the default zero_fill mode.")
+
+    X5, y, st = load5_gc_corrected(labels, studies, feat_dir,
+                                    gc_corrected=False)
+    motifs, order = _motif_block(labels, feat_dir, cohort_mode)
+    if motifs.shape[0] != X5.shape[0]:
+        raise RuntimeError(
+            f"row alignment failed: the per-sample-normalised matrix has "
+            f"{X5.shape[0]} rows and the motif block has {motifs.shape[0]}")
+    return np.hstack([X5, motifs]), y, st
+
+
 def load5_gc_corrected_with_motifs_cv(
     labels, studies, feat_dir: str = DEFAULT_FEATURES_DIR, *,
     seeds=(42,), cohort_mode: str = "zero_fill", gc_npy=None,

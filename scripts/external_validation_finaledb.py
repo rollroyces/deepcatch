@@ -242,6 +242,101 @@ def _auc_ci(y, s) -> dict:
     }
 
 
+def _counts_in_matrix_order(matrix, samples, feat_dir):
+    """The raw per-bin coverage, in the matrix's OWN row order.
+
+    ``load5`` returns its rows in sorted sample-id order, and the
+    manifest's order is a different one. A channel loaded in the
+    manifest's order and written into the matrix positionally is
+    therefore applied to the WRONG SAMPLES -- silently, because the
+    shapes match. The row order is recovered by matching the matrix's own
+    copy of the channel against the candidates, and the match is
+    ASSERTED: a channel that does not reproduce the matrix's channel is
+    not written.
+
+    This is the failure that produced two different answers for the same
+    experiment in two scripts, one of them plausible.
+    """
+    names = [s["sample"] if isinstance(s, dict) else str(s) for s in samples]
+    channels = {}
+    for sample in names:
+        path = os.path.join(feat_dir, f"{sample}.delfi_100kb_counts.npy")
+        if not os.path.exists(path):
+            continue
+        channels[sample] = np.load(path).astype(float)
+    if not channels:
+        raise SystemExit(f"no per-bin coverage files under {feat_dir}")
+
+    width = len(next(iter(channels.values())))
+    tail = 196
+    start = matrix.shape[1] - tail - width
+    if start < 0:
+        raise SystemExit("the matrix is narrower than the coverage channel")
+    in_matrix = matrix[:, start:start + width]
+
+    def _matches(order):
+        stack = np.asarray([channels[name] for name in order], float)
+        if stack.shape[0] != matrix.shape[0]:
+            return None
+        median = np.median(stack, axis=1)
+        median[median == 0] = 1.0
+        return np.allclose(in_matrix, stack / median[:, None], atol=1e-6)
+
+    for order in (sorted(names), names):
+        if _matches(order) is True:
+            return np.asarray([channels[name] for name in order], float)
+    raise SystemExit(
+        "the matrix's coverage channel does not match the per-bin files in "
+        "any candidate order; the channel would be written to the wrong "
+        "rows and the script refuses to do it")
+
+
+def _apply_gc_correction(Xtr, train_samples, feat_dir_tr,
+                          Xte, ext_samples, feat_dir_te):
+    """The repository's GC-corrected coverage channel, on both cohorts.
+
+    The external validation used to run on the **uncorrected** channel
+    while the repository's headline ran on the **corrected** one -- two
+    representations, two sets of numbers, one project. The GC curve is
+    fitted on the TRAINING rows and applied to both cohorts, which is
+    the same discipline the benchmark's per-fold correction uses.
+
+    Why the corrected channel is the right one for the external arm is
+    measured, not assumed: in cohort the uncorrected arm reads 0.0086
+    higher, but on the held-out publications it reads 0.084 LOWER
+    (0.708 against 0.8114 on publication 1), so its in-cohort advantage
+    does not transfer. See ``results/gc_arm_external_transfer.json``.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "deepcatch_load5_gc_corrected",
+        os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                     "load5_gc_corrected.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    tr_counts = _counts_in_matrix_order(Xtr, train_samples, feat_dir_tr)
+    te_counts = _counts_in_matrix_order(Xte, ext_samples, feat_dir_te)
+    gc_ref = np.asarray(module.load_gc_reference(), dtype=float)
+    fit = module.fit_cohort_gc_curve(tr_counts, gc_ref, method="linear",
+                                      lowess_frac=0.20)
+    tr_channel = module.apply_cohort_gc_curve(tr_counts, fit)
+    te_channel = module.apply_cohort_gc_curve(te_counts, fit)
+
+    def swap(X, channel):
+        out = X.copy()
+        width = channel.shape[1]
+        tail = 196
+        start = X.shape[1] - tail - width
+        if start < 0:
+            raise RuntimeError("the matrix is narrower than the channel")
+        out[:, start:start + width] = channel
+        return out
+
+    return swap(Xtr, tr_channel), swap(Xte, te_channel)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -251,13 +346,23 @@ def main() -> int:
                     default=os.path.join(SISTER, "labels_multiclass.tsv"))
     ap.add_argument("--external-dir", default="data/external_cohort")
     ap.add_argument("--pca", type=int, default=200)
+    ap.add_argument("--gc-corrected", action="store_true",
+                    help="apply the GC correction to the coverage channel. "
+                         "OFF by default, and the default is the "
+                         "representation the committed external numbers were "
+                         "measured on: the per-sample-normalised channel. "
+                         "See docs/beachhead/GC_ARM_DECISION.md -- the "
+                         "correction is a no-op on the GC axis after "
+                         "harmonisation, and the arm it produces inverts on "
+                         "publication 7.")
     ap.add_argument("--out-json", default="results/external_validation_finaledb.json")
     ap.add_argument("--out-md", default="docs/EXTERNAL_VALIDATION.md")
     args = ap.parse_args()
 
     print("[1/4] loading the training cohort (FinaleDB 6+8) ...", flush=True)
-    Xtr, ytr, sttr, dtr, _ = _load_cohort(
-        args.features_dir, args.labels_multiclass, TRAIN_PUBLICATIONS)
+    features_dir = args.features_dir
+    Xtr, ytr, sttr, dtr, order = _load_cohort(
+        features_dir, args.labels_multiclass, TRAIN_PUBLICATIONS)
     print(f"      n={len(ytr)} (cancer {int((ytr==1).sum())}, "
           f"healthy {int((ytr==0).sum())}), features={Xtr.shape[1]}")
 
@@ -265,6 +370,21 @@ def main() -> int:
     Xte, yte, stte, dte, samples, manifest = _load_external(args.external_dir)
     print(f"      n={len(yte)} (cancer {int((yte==1).sum())}, "
           f"non-cancer {int((yte==0).sum())}), from {sorted(set(stte.tolist()))}")
+
+    # The representation. OFF by default: the committed external numbers
+    # were measured on the per-sample-normalised channel, and that is the
+    # arm this project stands behind (docs/beachhead/GC_ARM_DECISION.md).
+    if args.gc_corrected:
+        Xtr, Xte = _apply_gc_correction(
+            Xtr, order, features_dir,
+            Xte, [s["sample"] if isinstance(s, dict) else str(s)
+                  for s in samples],
+            os.path.join(args.external_dir, "features"))
+        print("      the GC-corrected channel, fitted on the training rows",
+              flush=True)
+    else:
+        print("      the per-sample-normalised channel (the committed "
+              "representation)", flush=True)
 
     # ---- harmonize each publication by its own statistics ----
     # Per study on the training side (two studies pooled), per publication

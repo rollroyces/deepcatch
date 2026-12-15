@@ -1,5 +1,5 @@
 > **⚠️ STATUS: research-use-only software benchmark.** NOT clinically validated. NOT a medical device. NOT FDA-approved. NOT production-ready.
-> Headline: open-data cross-study AUC **0.9684 ± 0.0027** on FinaleDB publications 6+8 (n=627) with default GC correction (legacy baseline 0.9770 is inflated by ~0.009 of GC-axis proxy detection; both numbers reported in the table below). True-confound control collapses to ~0.48 — see [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md).
+> Headline: open-data cross-study AUC **0.9684 ± 0.0027** on FinaleDB publications 6+8 (n=627) with default GC correction. The legacy no-GC baseline reads **0.9770** in cohort, and the difference between the two is now **measured**: it is *not* GC-axis proxy detection (the GC axis carries no class signal), it is the per-sample median normalisation the correction drops -- and the no-GC arm is the one that transfers (0.9444 against 0.2991 on a held-out publication). See [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md); both numbers are in the table below. True-confound control collapses to ~0.48 — see [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md).
 > Publication-by-publication readiness (FinaleDB API/S3 status) in [`docs/PUBLICATION_READINESS.md`](docs/PUBLICATION_READINESS.md).
 > External validation on held-out public publications (never trained on): **AUC 0.9444** [0.8731, 1.0] on FinaleDB publication 7 (WGS, n=31), 0.708 on publication 1 (WGS, n=52), 0.7385 pooled over the publications carrying both classes. Transfer between whole-genome studies is real but far from uniform. The pooled 0.968 is a *within-cohort* number — leave-one-study-out gives 0.6805. See [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md).
 > **Five further public plasma cohorts** have since been scored with this repository's own protocol and a confound control each: a ccRCC cohort (the ranking transfers), a colorectal cohort with a graded tumour fraction (the score tracks it), a hereditary-cancer screening cohort (the null is about the data, not the model), an end-motif cohort (the study structure dominates the class effect) and a treatment-response cohort (the cohort's structure is the collection centre, not the response). See [`docs/PUBLIC_DATA_SOURCES.md`](docs/PUBLIC_DATA_SOURCES.md) §6.
@@ -11,7 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
-![Tests](https://img.shields.io/badge/Tests-1153%20collected-blue)()
+![Tests](https://img.shields.io/badge/Tests-1154%20collected-blue)()
 [![Real-data CI](https://img.shields.io/badge/Real_data_CI-see%20results%2F-lightgrey)](results/)
 [![Model Card](https://img.shields.io/badge/Model_Card-MODEL.md-blue)](MODEL.md)
 [![Docs](https://img.shields.io/badge/Docs-rollroyces.github.io-blue)](https://rollroyces.github.io/deepcatch/)
@@ -20,6 +20,26 @@
 **DeepCatch** is an open-source computational framework for multi-cancer early detection (MCED) from cell-free DNA (cfDNA). It combines tumor-informed mutation panels with a tumor-naive fragmentomics channel, tracks patients longitudinally with Bayesian Kalman filtering, and predicts tissue-of-origin — a two-stage CET (Capture → Enhance → Triage) pipeline.
 
 **Manuscripts:** [`paper.md`](paper.md) (JOSS format) · [`paper/METHODS_PAPER.md`](paper/METHODS_PAPER.md) (long-form methods) · [`paper/paper.tex`](paper/paper.tex) (preprint source, compiled by CI) — submission guide in [`paper/README.md`](paper/README.md).
+
+---
+
+## What this is working on now: the LR-3 indeterminate liver nodule
+
+The pooled AUC above is a *within-cohort* number, and the leave-one-study-out number is 0.6805. A benchmark that cannot transfer is not a product. So the project now has one beachhead rather than a general-purpose claim:
+
+> **A patient with an indeterminate liver nodule (LI-RADS 3, and a selected LR-4) has plasma drawn twice, 6–12 weeks apart. The two cfDNA fragmentomics profiles are read together with the imaging and the serology to estimate the risk of HCC within 12 months — and the answer is which of three things to do now: investigate at once, re-image in three months, or go back to six-monthly surveillance.**
+
+Every blood competitor answers "does this high-risk person have HCC?" — a low-prevalence question. Every imaging competitor answers at a single time point. **Longitudinal × blood × an already-imaged indeterminate nodule is empty**, and that is where the difference is.
+
+**What is measured, and what is not.** The retrospective tier is done: against hepatitis-B and cirrhosis plasma the fragmentomics signal separates HCC at **0.9894** (CI 0.9825–0.9963) — *better* than against healthy volunteers (0.9715) — so the headline is not a healthy-control artefact ([`docs/beachhead/TIER1.md`](docs/beachhead/TIER1.md)). The confounders are measured on the real specimens too, including one nobody expected: **the GC correction costs 0.0086 AUC rather than gaining it** (0.9684 with, 0.9770 without), so part of the headline's accuracy sits on the GC-confounded channel and this cohort cannot say what that channel is ([`results/beachhead_confound_stress.json`](results/beachhead_confound_stress.json)).
+
+**And what does not exist yet, stated plainly:**
+
+- **No paired specimens.** No cohort available to this repository contains a patient with two blood draws, so there is **no measured longitudinal performance** and none is claimed. The longitudinal score's schema, its six arms and its calibration exist and are exercised on a synthetic cohort, which is labelled `simulation` everywhere ([`docs/beachhead/LONGITUDINAL_SCHEMA.md`](docs/beachhead/LONGITUDINAL_SCHEMA.md)).
+- **No nodule-bearing controls.** The 103 hepatitis-B and cirrhosis samples are a *better* control set for the liver question, not the beachhead's primary control set: they carry no LI-RADS category, no AFP, no nodule size and no 12-month outcome. The comparison the product makes — against imaging, against GALAD — is impossible until those arrive with the specimens.
+- **No medical-device status, no prospective validation, no clinical performance claim of any kind.**
+
+The protocol set that says what a locked answer would require — target product profile, retrospective and prospective protocols, statistical analysis plan, sample-size arithmetic — is in [`docs/beachhead/protocol/`](docs/beachhead/protocol/).
 
 ---
 
@@ -44,11 +64,12 @@ What is already in place, so a collaboration starts from a working baseline rath
 
 Scope that would be useful, in order of what unblocks the most:
 
-1. **Plasma with a tumour-burden axis** — ctDNA concentration / tumour fraction per sample, or stage. This is what makes a cohort informative; a binary label in a low-burden population is not.
-2. **Unpaired plasma, cancer + non-cancer** (any tumour type) — enough to run the same external-validation protocol as the public cohort.
-3. **Serial draws** (the same patient over time) — this is what the longitudinal Stage-2 tracker cannot be evaluated on at all right now.
-4. **Stage I vs late-stage labels** — the stage breakdown is implemented and waiting for data.
-5. **Matched tumour tissue** — enables tumour-specific fragmentomics instead of tumour-agnostic ones.
+1. **The beachhead's own cohort** — patients with an **indeterminate liver nodule** (LI-RADS 3, and a selected LR-4), **two plasma draws 6–12 weeks apart**, the clinical layer attached (**LI-RADS category, AFP, AFP-L3%, DCP, nodule size, Child-Pugh, aetiology**) and a **12-month outcome** (HCC or not). This is the cohort the LR-3 product needs and the one no public dataset provides; the ingestion contract is in [`docs/beachhead/LONGITUDINAL_SCHEMA.md`](docs/beachhead/LONGITUDINAL_SCHEMA.md) §2, and the analysis code is in [`src/beachhead/`](src/beachhead/).
+2. **Plasma with a tumour-burden axis** — ctDNA concentration / tumour fraction per sample, or stage. This is what makes a cohort informative; a binary label in a low-burden population is not.
+3. **Unpaired plasma, cancer + non-cancer** (any tumour type) — enough to run the same external-validation protocol as the public cohort.
+4. **Serial draws** (the same patient over time) — this is what the longitudinal Stage-2 tracker cannot be evaluated on at all right now.
+5. **Stage I vs late-stage labels** — the stage breakdown is implemented and waiting for data.
+6. **Matched tumour tissue** — enables tumour-specific fragmentomics instead of tumour-agnostic ones.
 
 Everything is MIT-licensed and every number in the repository traces to a committed JSON artifact, so a collaborator can audit the analysis end to end before deciding anything. See [`TEAM.md`](TEAM.md) §2 for the contribution model, [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to set the project up, run the tests and bring a cohort in, and [`docs/PRODUCTION_ROADMAP.md`](docs/PRODUCTION_ROADMAP.md) for the validation plan.
 
@@ -105,7 +126,7 @@ Real `uvicorn api.main:app` server on `127.0.0.1:8000`. The recording shows Swag
 ## Why it matters
 
 - **The open-data MCED benchmark with two independent confound controls *and* a real external cohort.** [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md) shows the pooled 0.97 AUC survives per-study harmonization (true-confound AUC 0.50 vs no-harmonize AUC 0.999) — the signal is cancer, not batch. [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) then goes further: the model is trained on publications 6+8 and tested on publications it has never seen, reaching **0.9444** [0.8731, 1.0] on one held-out whole-genome publication and 0.708 [0.5148, 0.9012] on a second — and, just as importantly, *failing* (0.6569 sensitivity at the training threshold) on the held-out whole-exome one, which no internal cross-validation could have shown.
-- **GC-axis discovery in this commit (c782efc).** Legacy baseline 0.9770 was inflated ~0.009 by GC / mappability noise; adding `--gc-correction` (now default) yields the honest 0.9684 ± 0.003. [`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md) and `ablation.cast` walk through it.
+- **What the GC correction actually does, measured rather than assumed.** The repository once explained the 0.9770 / 0.9684 difference as GC-axis proxy detection. That explanation is **measured to be wrong**: the GC axis separates the classes at chance (0.4506 mixed, 0.5098 inside one study), the correction subtracts a per-bin constant that the harmonisation removes anyway, and the whole difference is the per-sample median normalisation it drops as a side effect. The decisive measurement is the transfer — the no-GC arm reads 0.9444 on the held-out publication 7 against the corrected arm's 0.2991, which *inverts*. The recommendation, the evidence and the list of artifacts to re-measure are in [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md); [`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md) and `ablation.cast` walk through the correction itself.
 - **Reproducible from one shell script, and the script checks itself.** `paper/REPRODUCE.sh` regenerates every §3 artifact and then *proves* the regenerated numbers match the committed ones (`scripts/reproduce_check.py` compares number by number, not file by file). Ablation artifacts are already committed as `results/cross_study_finallydb_*.json`. See [`paper/REPRODUCE.md`](paper/REPRODUCE.md) for the data the driver needs and how to point it at your own feature cache.
 
 ---
@@ -116,12 +137,12 @@ Real `uvicorn api.main:app` server on `127.0.0.1:8000`. The recording shows Swag
 |---|---:|---:|---|
 | **Baseline** (5-channel, no GC, no motifs) | 0.9770 ± 0.0013 | 0.785 | legacy number; GC-noise-inflated |
 | **+ GC / mappability correction** (`--gc-correction`, default) | **0.9684 ± 0.0027** | 0.700 | honest baseline; removes known batch proxy |
-| **+ 4-mer end motifs** (`--include-motifs`) | **0.9761 ± 0.0030** | — | +0.0077 over the GC-corrected baseline; the lift is larger once the GC-axis proxy is removed |
+| **+ 4-mer end motifs** (`--include-motifs`) | **0.9761 ± 0.0030** | — | **superseded**: measured on a 98-of-627 motif cache, and the lift is not a representation gain -- permuting the motif vectors among the samples that have one keeps it (0.9658), so the carrier is not the motif values. On a complete cache the configuration reads 0.9779. See [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
 | **Shuffled-label null control** | **0.4460** | 0.0 | batch-and-fold-identity null floor (<0.55 = pass) |
 | **True-confound control** (cancer=A, healthy=B, harmonized) | **0.484** | — | collapses to chance — signal IS cancer-vs-healthy |
 | **True-confound, no harmonization** | 0.999 | — | batch-effect ceiling (negative control) |
-| **External validation** (train 6+8 → test held-out pub 7, WGS) | **0.9444** [0.8731, 1.0] | 0.8731 | n=31, never trained on — [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) |
-| *External, second WGS publication* (train 6+8 → test pub 1) | *0.708* [0.5148, 0.9012] | 0.5148 | n=52, 43 cancer / 9 controls, 13 tumour types |
+| **External validation** (train 6+8 → test held-out pub 7, WGS) | **0.9444** [0.8731, 1.0] | — | n=31, never trained on; the bracket is the DeLong CI of the AUC, not a sensitivity — [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) |
+| *External, second WGS publication* (train 6+8 → test pub 1) | *0.708* [0.5148, 0.9012] | — | n=52, 43 cancer / 9 controls, 13 tumour types; the bracket is the DeLong CI of the AUC, not a sensitivity |
 | *External, whole-exome publication* (train 6+8 → test pub 9) | *0.6938 / 0.7127* | — | case-only cohort; assay shift (WES≠WGS) blunts the transfer |
 
 All numbers from [`results/cross_study_finallydb*.json`](results/) and reproducible from [`scripts/cross_study_finallydb.py`](scripts/cross_study_finallydb.py). See also: [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md), [`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md), [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md).
@@ -493,7 +514,7 @@ For the **mutation-informed channel** see `docs/CADD_WEIGHTED_LLR.md`, `docs/CAD
 env -u PYTHONPATH ./.venv/bin/python -m pytest \
     test/ src/foundation/test_integration.py \
     -m "not slow" --tb=line -q
-# → 936 passed, 19 skipped, 13 deselected (slow real-data smoke)
+# → 937 passed, 19 skipped, 13 deselected (slow real-data smoke)
 #   Without torch -- the runtime + dev install -- the deep-learning
 #   module is skipped instead: 688 passed, 54 skipped, 2 deselected.
 
@@ -522,7 +543,7 @@ env -u PYTHONPATH ./.venv/bin/python scripts/foundation_real_smoke.py \
 | `test/test_ultrasensitive/` | 8 | ✅ all passing |
 | `test/test_methylation/` | 6 | ✅ all passing |
 | Full `src/` discovery | 228 collected | ✅ 217 run, 11 deselected (slow) |
-| **Combined fast-path gate** | **968 collected** | **936 passed + 19 skipped + 13 deselected** |
+| **Combined fast-path gate** | **969 collected** | **937 passed + 19 skipped + 13 deselected** |
 
 The 13 deselected tests are the slow real-data foundation smoke and per-study harmonization checks. Eleven of them live in `src/foundation/test_integration.py` and run in the deep-learning job of `validate.yml`, which does not deselect them. The other two — `test/test_cross_study_per_cancer_integration.py` and `test/test_load5_with_motifs.py` — need the companion repository's extracted feature cache, which CI does not have; they are deselected here and run only where that cache is present.
 

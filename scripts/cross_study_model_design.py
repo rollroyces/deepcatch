@@ -429,6 +429,11 @@ def main() -> int:
     ap.add_argument("--out-json",
                     default="results/cross_study_model_design_base.json")
     ap.add_argument("--skip-cnn", action="store_true")
+    ap.add_argument("--representation",
+                    choices=("gc-corrected", "per-sample-normalised"),
+                    default="gc-corrected",
+                    help="which coverage channel the arms are fitted on "
+                         "(docs/beachhead/GC_ARM_DECISION.md)")
     ap.add_argument("--feature-set", choices=("base", "motifs"), default="base",
                     help="'motifs' appends the 256-dim 4-mer end-motif block "
                          "to the GC-corrected 5-channel profile")
@@ -476,10 +481,17 @@ def main() -> int:
           f"feature set: {args.feature_set})")
     from load5_with_motifs import MOTIF_DIM
     if args.feature_set == "motifs":
-        from load5_with_motifs import load5_gc_corrected_with_motifs_cv
-        X, y, st = load5_gc_corrected_with_motifs_cv(
-            labels, studies, args.features_dir, seeds=args.seeds,
-            cohort_mode=args.motif_cohort_mode, gc_npy=gc_npy)
+        if args.representation == "per-sample-normalised":
+            from load5_with_motifs import (
+                load5_per_sample_normalised_with_motifs_cv)
+            X, y, st = load5_per_sample_normalised_with_motifs_cv(
+                labels, studies, args.features_dir, seeds=args.seeds,
+                cohort_mode=args.motif_cohort_mode)
+        else:
+            from load5_with_motifs import load5_gc_corrected_with_motifs_cv
+            X, y, st = load5_gc_corrected_with_motifs_cv(
+                labels, studies, args.features_dir, seeds=args.seeds,
+                cohort_mode=args.motif_cohort_mode, gc_npy=gc_npy)
         if args.motif_control == "shuffled":
             # The control for the motif block: permute the motif vectors
             # among the samples that HAVE one, so the availability pattern
@@ -495,6 +507,10 @@ def main() -> int:
             X = np.hstack([X[:, :-MOTIF_DIM], permuted])
             print(f"      (motif control: {len(present)} vectors permuted "
                   f"among the samples that have one)")
+    elif args.representation == "per-sample-normalised":
+        from load5_gc_corrected import load5_gc_corrected
+        X, y, st = load5_gc_corrected(
+            labels, studies, args.features_dir, gc_corrected=False)
     else:
         from load5_gc_corrected import load5_gc_corrected_cv
         X, y, st = load5_gc_corrected_cv(
@@ -671,10 +687,15 @@ def main() -> int:
             "n_samples": int(X.shape[0]),
             "n_cancer": int((y == 1).sum()),
             "n_healthy": int((y == 0).sum()),
-            "feature_set": ("5-channel DELFI with the GC-corrected 100 kb "
-                            "coverage channel" + (
-                                " + the 256-dim 4-mer end-motif block"
-                                if args.feature_set == "motifs" else "")),
+            "feature_set": (
+                "5-channel DELFI with the per-sample-normalised 100 kb "
+                "coverage channel" if args.representation
+                == "per-sample-normalised" else
+                "5-channel DELFI with the GC-corrected 100 kb "
+                "coverage channel") + (
+                    " + the 256-dim 4-mer end-motif block"
+                    if args.feature_set == "motifs" else ""),
+            "coverage_channel": args.representation,
             "harmonization": "per-study z-score, fitted on the train fold",
             "representation": f"PCA-{args.pca} fitted inside every fold",
             "cv": "5-fold StratifiedKFold, pooled over seeds",

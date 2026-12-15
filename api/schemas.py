@@ -6,11 +6,12 @@ All request/response models live here to keep ``main.py`` lean.
 
 from __future__ import annotations
 
+import os
 from enum import Enum
 from pathlib import Path
 from typing import List, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 # ── Request Models ──────────────────────────────────────────────
@@ -62,13 +63,21 @@ class SequenceInput(BaseModel):
     )
     include_attention: bool = Field(
         False,
-        description="Include self-attention weight matrix.",
+        description="ACCEPTED FOR COMPATIBILITY, AND NOT USED. The "
+                    "served path returns no attention matrix, and setting "
+                    "this does not change the answer. It is kept because "
+                    "removing it would break a client that sends it, and "
+                    "silently ignoring it is what a contract lie looks "
+                    "like.",
     )
     token_vocab_size: int = Field(
         256,
         ge=32,
         le=512,
-        description="BPE vocabulary size for tokenization.",
+        description="BPE vocabulary size. ACCEPTED FOR COMPATIBILITY, AND "
+                    "NOT USED: the served path tokenizes with the "
+                    "model's own vocabulary, and setting this does not "
+                    "change the answer.",
     )
 
     @field_validator("sequence")
@@ -102,11 +111,14 @@ class FileInput(BaseModel):
 
     fasta_path: str = Field(
         ...,
-        description="Path to a .fasta or .fa file.",
+        description="Path to a .fasta or .fa file, inside the service's "
+                    "configured data root.",
     )
     method: PredictionMethod = Field(PredictionMethod.ENSEMBLE)
     threshold: float = Field(0.5, ge=0.0, le=1.0)
     include_explanation: bool = Field(True)
+    # Accepted for compatibility and not used; the request schema's
+    # descriptions say so in full.
     include_attention: bool = Field(False)
     token_vocab_size: int = Field(256, ge=32, le=512)
 
@@ -119,9 +131,98 @@ class FileInput(BaseModel):
                 f"Expected a FASTA file extension (.fasta, .fa, .fna, .ffn), "
                 f"got: {p.suffix}"
             )
-        if not p.exists():
-            raise FileNotFoundError(f"FASTA file not found: {v}")
-        return str(p.resolve())
+        # The path is CONFINED to the service's data root. It used to
+        # be resolved and handed to open() with no confinement, so a
+        # request could read any file the process could read and turn
+        # it into a cancer verdict. On a clinical host that is any
+        # other patient's file.
+        root = Path(
+            os.environ.get("DEEPCATCH_DATA_ROOT", str(Path.cwd() / "data"))
+        ).expanduser().resolve()
+        try:
+            resolved = p.resolve()
+        except OSError:
+            raise ValueError(f"FASTA path could not be resolved: {v}")
+        if not resolved.is_relative_to(root):
+            raise ValueError(
+                f"FASTA path must be inside the service's data root "
+                f"({root}); got: {resolved}"
+            )
+        if not resolved.exists():
+            raise ValueError(f"FASTA file not found: {v}")
+        if not resolved.is_file():
+            raise ValueError(f"FASTA path is not a file: {v}")
+        try:
+            size = resolved.stat().st_size
+        except OSError:
+            size = 0
+        limit = int(os.environ.get("DEEPCATCH_MAX_FASTA_BYTES", 10_000_000))
+        if size > limit:
+            raise ValueError(
+                f"FASTA file is larger than the configured limit "
+                f"({limit} bytes): {size}"
+            )
+        return str(resolved)
+
+
+class PredictRequest(BaseModel):
+    """
+    The /predict request: a sequence, or a FASTA file -- exactly one.
+
+    This used to be ``Union[SequenceInput, FileInput]``. A union of two
+    models with different required fields makes Pydantic report the
+    wrong model's error, so a request that named a FASTA file outside
+    the service's data root came back with "sequence: Field required"
+    instead of saying why the path was refused. One model with one
+    validator gives one error that names the actual problem.
+    """
+
+    sequence: Optional[str] = Field(
+        None,
+        min_length=4,
+        description="Raw nucleotide sequence (A, C, G, T, N).",
+        examples=["ACGTACGTACGTNNNNACGTACGT"],
+    )
+    fasta_path: Optional[str] = Field(
+        None,
+        description="Path to a .fasta or .fa file, inside the service's "
+                    "configured data root.",
+    )
+    method: PredictionMethod = Field(PredictionMethod.ENSEMBLE)
+    threshold: float = Field(0.5, ge=0.0, le=1.0)
+    include_explanation: bool = Field(True)
+    # Accepted for compatibility and not used; the request schema's
+    # descriptions say so in full.
+    include_attention: bool = Field(False)
+    token_vocab_size: int = Field(256, ge=32, le=512)
+
+    @model_validator(mode="after")
+    def _exactly_one_source(self) -> "PredictRequest":
+        if bool(self.sequence) == bool(self.fasta_path):
+            raise ValueError(
+                "provide exactly one of 'sequence' or 'fasta_path'"
+            )
+        if self.fasta_path is not None:
+            # Reuse the file input's rules so the two paths cannot
+            # drift apart.
+            FileInput(
+                fasta_path=self.fasta_path,
+                method=self.method,
+                threshold=self.threshold,
+                include_explanation=self.include_explanation,
+                include_attention=self.include_attention,
+                token_vocab_size=self.token_vocab_size,
+            )
+        if self.sequence is not None:
+            SequenceInput(
+                sequence=self.sequence,
+                method=self.method,
+                threshold=self.threshold,
+                include_explanation=self.include_explanation,
+                include_attention=self.include_attention,
+                token_vocab_size=self.token_vocab_size,
+            )
+        return self
 
 
 # ── Response Models ──────────────────────────────────────────────
@@ -241,13 +342,42 @@ class PredictResponse(BaseModel):
     compute_time_ms: float = Field(
         ..., description="Total compute time in milliseconds."
     )
+    version: str = Field(
+        "", description="The package version that answered."
+    )
+    limitations: str = Field(
+        "", description="What this answer may not be used for."
+    )
+    model_state: str = Field(
+        "unknown", description="The trained/untrained state of the model."
+    )
 
 
 class HealthResponse(BaseModel):
     """Health-check response."""
 
     status: str = "healthy"
-    model_loaded: bool = Field(..., description="Whether model is loaded.")
+    model_loaded: bool = Field(
+        ..., description="Whether a TRAINED model is loaded."
+    )
+    model_state: str = Field(
+        "unknown",
+        description="One of trained / untrained / absent / mismatched / "
+                    "error.",
+    )
+    model_state_detail: str = Field(
+        "", description="Why the model is in that state."
+    )
+    checkpoint_path: Optional[str] = Field(
+        None, description="The checkpoint that was loaded, if any."
+    )
+    checkpoint_sha256: Optional[str] = Field(
+        None, description="The digest of the checkpoint that was loaded."
+    )
     device: str = Field(..., description="Compute device (mps/cpu).")
     vocab_size: int = Field(0, description="Tokenizer vocabulary size.")
     torch_available: bool = Field(..., description="PyTorch availability.")
+    version: str = Field("", description="The package version.")
+    limitations: str = Field(
+        "", description="What this service may not be used for."
+    )

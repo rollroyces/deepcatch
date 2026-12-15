@@ -64,7 +64,7 @@
     "task": "Cross-platform fusion methodology demo",
     "frag_channel": {
       "source_repo": "deepcatch",
-      "source_json": "/Users/hermes/deepcatch/results/per_cancer_sens_at_spec.json",
+      "source_json": "<repo>/results/per_cancer_sens_at_spec.json",
       "cancer_key": "HCC_J",
       "n_pos": 89,
       "n_neg": 264,
@@ -75,7 +75,7 @@
     },
     "meth_channel": {
       "source_repo": "deepcatch-methylation",
-      "source_json": "/Users/hermes/deepcatch-methylation/results/multi_cancer_baseline.json",
+      "source_json": "<sibling-repo-methylation>/results/multi_cancer_baseline.json",
       "cancer_key": "TCGA-LIHC",
       "n_samples": 18,
       "n_tumor": 12,
