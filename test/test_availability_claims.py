@@ -125,6 +125,10 @@ _AI_ARM_NUMBERS = {
         ("0.9770", "0.9774", "0.9432", "0.0222"),
     "results/cross_study_model_design_motifs_per_sample_normalised.json":
         ("0.9833", "0.9797"),
+    "results/fragment_motif_attribution.json":
+        ("0.514547",),
+    "results/fragment_signal_mechanism.json":
+        ("0.4697", "0.9999"),
 }
 _AI_ARM_DOCUMENTS = ("docs/AI_LEVERAGE_PLAN.md", "results/README.md",
                      "CHANGELOG.md")
