@@ -103,6 +103,12 @@ _AI_ARM_NUMBERS = {
         ("0.5460", "0.5781"),
     "results/fragment_family_transfer_motif4.json":
         ("0.5776", "0.5857"),
+    "results/fragment_depth_invariance.json":
+        ("0.9668", "0.9722", "0.9097", "0.9464"),
+    "results/depth_split_balance_check.json":
+        ("0.0367", "0.0567"),
+    "results/sequencing_cost_model.json":
+        ("77,549,670", "13.829"),
     "results/fragment_motif_attribution.json":
         ("0.514547",),
     "results/fragment_signal_mechanism.json":

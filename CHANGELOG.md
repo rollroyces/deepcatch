@@ -10,6 +10,65 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **The headline is not a sequencing-depth artefact, and the assay can
+  run shallow.** The external validation's own depth control says
+  something uncomfortable -- on publication 7 the model's AUC is 0.9444
+  and regressing the score on the sequencing depth drops it to 0.7436,
+  while the depth alone separates at 0.5342 -- so the question was put
+  to the flagship cohort itself, three ways, by
+  `scripts/fragment_depth_invariance.py`.
+  **The conservative reading:** with the depth regressed out of the
+  score, the base falls from **0.9684** to 0.9612; with the depth axis
+  regressed out of the *features* -- per study, fitted on the train
+  folds only, the same discipline the GC correction uses -- it reads
+  **0.9668**. The score barely tracks the depth (correlation -0.0785,
+  and -0.0408 after the orthogonalisation), and the depth alone reads
+  0.5018: a median 39,503,181 fragments in the cancers against
+  37,946,867 in the controls separates nothing.
+  **The reading that decides the product:** split within each study AND
+  within each class, so "deep" cannot be confounded with either, a model
+  trained on the deep half and scored on the shallow
+  half reads **0.9097** -- but a *random* split of the same size reads
+  **0.9464**, so the depth-specific part of the drop is 0.0367 and the
+  rest is the cost of halving the training set. A screen trained and
+  scored inside the shallow half reads 0.9241. And scored inside four
+  depth strata the AUC is flat: **0.9722** in the shallowest quartile
+  (median depth 30,090,606) against 0.9686 in the deepest (48,914,848).
+  **The class stratification is load-bearing:** splitting on the depth
+  alone lets the class balance drift between the halves -- the
+  unstratified deep half comes out 62.7% cancer against the cohort's
+  57.9%, because the cancers are the deeper libraries -- so the
+  unstratified split reads 0.8897 and overstates the depth-specific part
+  of the drop as 0.0567, while the stratified split reads 0.9097 and
+  0.0367. The committed numbers are the stratified ones
+  (`scripts/check_depth_split_balance.py` measures both).
+  **What this licenses:** the flagship number is not a depth artefact,
+  the assay can run shallow, and the product must be trained at the
+  depth it runs at. The publication-7 control stands unchanged -- it is
+  a depth-trained model on shallow data, which is a different
+  measurement.
+
+- **The assay's cost in reads, computed from the cohort's measured depth
+  rather than assumed.** `scripts/sequencing_cost_model.py` turns the
+  specification into arithmetic anchored on what is actually in the
+  feature cache: the cohort's measured depth is 2.1x genome coverage (a
+  median 38,774,835 fragments of a median 167 bases), which is
+  **77,549,670** reads and 11.632 Gb -- so the benchmark's own depth
+  sits inside the published $500-1,500 band for 50M-100M reads. The panel
+  arm is priced at both depths the repository has actually measured
+  rather than the range it quotes, and its width is derived from the
+  repository's own measured panel geometry -- 199 loci (the cohort's
+  median tumour-informed panel) at 9,000 bp of capture per locus,
+  1,791,000 bp in total, with the capture width stated as an input:
+  107,245,509 reads at 5,000x (1.383x the
+  whole-genome benchmark) and 1,072,455,090 at 50,000x, or **13.829x** the
+  benchmark's. Tens of thousands of times deep over a small target buys
+  far more depth per locus than a genome-wide assay does, so the two
+  designs are not interchangeable and the whole-genome arm is already the
+  cheap one. The artifacts are
+  `results/fragment_depth_invariance.json` and
+  `results/sequencing_cost_model.json`; the analysis is
+  `docs/AI_LEVERAGE_PLAN.md` §4.2e.
 - **The end-motif family's in-domain signal was identified -- and it is not
   biology.** The 6-mer family reads 0.9917 on the cohort's own protocol
   against the GC-corrected 5-channel profile's 0.9684, and the pattern

@@ -1,0 +1,97 @@
+{
+  "comparison": {
+    "note": "the panel reads more than the benchmark because it is tens of thousands of x deep over a small target, while the benchmark is a few x deep over the whole genome; the two are not interchangeable assays",
+    "panel_5k_reads_over_benchmark_reads": 1.383,
+    "panel_covers_of_the_genome": 0.00058,
+    "panel_reads_over_benchmark_reads": 13.829
+  },
+  "config": {
+    "fragment_span": 167,
+    "genome_bases": 3088269832,
+    "genome_source": "the repository's own hg38 CHROM_SIZES (scripts/gc_correction.py), 24 canonical chromosomes",
+    "panel_bases": 1791000,
+    "panel_capture_bp_per_locus": 9000,
+    "panel_geometry_source": "docs/PRODUCTION_ROADMAP.md section 3: '100-500 loci per patient (tumor-informed; median LUAD ~ 199 in our cohort)'; the capture width per locus is an input, stated here so the panel size is derived rather than assumed",
+    "panel_loci": 199,
+    "price_band_usd_per_million_reads": [
+      10.0,
+      15.0
+    ],
+    "price_source": "docs/PRODUCTION_ROADMAP.md section 3: 'PE150, 50M-100M reads/sample | Cost ~$500-1,500/sample'",
+    "read_length": 150
+  },
+  "designs": [
+    {
+      "cost_high_usd": 1163.25,
+      "cost_low_usd": 775.5,
+      "depth_x": 2.1,
+      "design": "the benchmark cohort, as measured",
+      "gigabases": 11.632,
+      "note": "the cohort's own measured fragment count, not an assumption: this is what the benchmark numbers cost",
+      "read_pairs": 38774835,
+      "reads": 77549670,
+      "target": "the whole genome",
+      "target_bases": 3088269832
+    },
+    {
+      "cost_high_usd": 5547.79,
+      "cost_low_usd": 3698.53,
+      "depth_x": 10.0,
+      "design": "whole genome at 10x",
+      "gigabases": 55.478,
+      "note": "the depth the roadmap's sequencing spec assumes",
+      "read_pairs": 184926337,
+      "reads": 369852674,
+      "target": "the whole genome",
+      "target_bases": 3088269832
+    },
+    {
+      "cost_high_usd": 16643.37,
+      "cost_low_usd": 11095.58,
+      "depth_x": 30.0,
+      "design": "whole genome at 30x",
+      "gigabases": 166.434,
+      "note": "the depth the roadmap's sequencing spec assumes",
+      "read_pairs": 554779012,
+      "reads": 1109558023,
+      "target": "the whole genome",
+      "target_bases": 3088269832
+    },
+    {
+      "cost_high_usd": 1608.68,
+      "cost_low_usd": 1072.46,
+      "depth_x": 5000,
+      "design": "panel at 5,000x",
+      "gigabases": 16.087,
+      "note": "a targeted panel specification the repository has measured (results/real_tcga_validation.json swept 5,000x, 50,000x)",
+      "read_pairs": 53622754,
+      "reads": 107245509,
+      "target": "1,791,000 bp of target sequence (199 loci x 9,000 bp)",
+      "target_bases": 1791000
+    },
+    {
+      "cost_high_usd": 16086.83,
+      "cost_low_usd": 10724.55,
+      "depth_x": 50000,
+      "design": "panel at 50,000x",
+      "gigabases": 160.868,
+      "note": "a targeted panel specification the repository has measured (results/real_tcga_validation.json swept 5,000x, 50,000x)",
+      "read_pairs": 536227545,
+      "reads": 1072455090,
+      "target": "1,791,000 bp of target sequence (199 loci x 9,000 bp)",
+      "target_bases": 1791000
+    }
+  ],
+  "generated_at": "2026-12-13T19:32:54+0800",
+  "measured_cohort_depth": {
+    "fragment_count_max": 456720337,
+    "fragment_count_median": 38774835,
+    "fragment_count_min": 1262972,
+    "fragment_length_median": 167.0,
+    "n_samples": 631
+  },
+  "measured_cohort_depth_x": 2.1,
+  "question": "How many reads does each assay design cost, and how do the two designs compare?",
+  "schema_version": "1.0",
+  "wall_seconds": 0.1
+}
