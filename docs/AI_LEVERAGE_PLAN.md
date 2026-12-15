@@ -453,6 +453,78 @@ in-domain role of a family), `results/fragment_family_transfer.json` (the
 6-mer's transfer) and `results/fragment_family_transfer_motif4.json` (the
 4-mer's).
 
+### 4.2d What the signal is, and what the cohort's own structure says
+
+The family does not transfer, so the in-domain lift is not a better
+representation -- it is something about this cohort. What it is, was
+measured rather than guessed, and the candidates are one by one ruled
+out.
+
+**The signal is spread over the block, not concentrated in a motif.** The
+4,096 6-mers are scored individually against the class (the point-biserial
+correlation, the univariate AUC, the frequency gap), and the top ten hold
+**0.008023** of the total strength -- the same share a permuted label
+produces (0.80% on average, 1.17% at worst). There is no signature motif
+hiding in the block. What there is, is a *weak* class-correlated
+difference in every 6-mer: the mean |correlation| is 0.109767 against the
+permuted label's 0.032022, and the strongest single 6-mer reaches
+**0.514547** against the null's 0.192816. Thousands of small
+correlations, added up by a classifier with 4,096 inputs to read like a
+strong signal.
+
+**And the two studies' small correlations are not the same ones.** Inside
+Cristiano the mean strength is 3.90 times the null's, inside Jiang 3.08
+times -- but their strongest 6-mers share nothing: Cristiano's are
+AGGCAA, AGGCAC, CCCAAA against Jiang's AGATAG, AGATGA, TGCTCA. A signal
+that points at different motifs in different studies is not biology; it is
+something local to each study.
+
+**The candidates, each ruled out by a measurement.**
+
+* *The GC axis* -- the confound the benchmark's GC correction exists to
+  remove. The per-sample GC-axis coordinate (the slope of a sample's own
+  coverage profile on the GC reference) reads **0.4697** as a score: it
+  does not separate the classes at all, and the family's score barely
+  tracks it (-0.0559, against the legacy base's -0.0777). This was
+  measured twice, once with the per-chromosome reference the repository
+  falls back to and once with the exact per-100kb-bin reference built
+  from the genome, and it changes neither the answer nor the headline:
+  the base reads 0.9683 with the exact reference against the committed
+  0.9684, so the headline does not depend on the reference's
+  granularity.
+* *The depth and the coverage* -- the number of observed 6-mers reads
+  0.5000, exactly chance.
+* *The GC and CpG composition* -- the four composition groups' mean
+  strengths are flat (0.098 to 0.113).
+* *The study* -- the true-confound control reads 0.4534/0.4823.
+* *The read length* -- FinaleDB publishes a per-sample configuration, and
+  the family's separation survives inside every read-length group (1.0000
+  at 75 bases, 0.9929 at 100).
+
+**What the cohort's own structure says.** FinaleDB's sample ids show that
+Jiang's controls are a different sample series ("CN") from its cancers
+("HN", "HOTN"), while Cristiano's two classes share one series ("EGAR").
+The family separates those two series perfectly: inside Jiang it reads
+**0.9999**, inside Cristiano 0.9863, so roughly two thirds of its pooled
+lift (+0.0234 pooled, +0.0166 in Cristiano, +0.0343 in Jiang) sits in
+the study whose class is aligned with its sample series. The base does
+not: it reads 0.9683 pooled, 0.9697 in Cristiano and 0.9656 in Jiang --
+it does not lean on the confounded subset, and the headline is safe.
+
+**What this licenses.** The carrier is not identified, and the honest
+statement is therefore the negative one: the family's in-domain advantage
+is a broad, per-sample, cohort-specific difference in end-sequence
+composition, it is worth nothing outside the cohort, and **the motif
+block's in-domain lift may not be quoted as a representation gain**. The
+questions this leaves open are the size of the effect on the committed
+"the profile plus the 4-mer block" configuration, and what the carrier
+is -- the candidates that the public metadata can reach are exhausted,
+so the next step would be library-level detail the sources do not carry.
+
+The measurements are in `results/fragment_motif_attribution.json` (the
+per-6-mer attribution) and `results/fragment_signal_mechanism.json` (the
+controls above).
+
 ### 4.3 The extra cohort: more data makes the benchmark worse
 
 The feature cache holds **322 samples from publications 1, 7 and 9** with the
@@ -733,6 +805,8 @@ test_availability_claims.py` requires every arm's evidence cell to name a
 | `scripts/fragment_feature_families.py` | measured: the motif block's signal is k-mer-length specific -- the 6-mer end profile carries it (0.9875 on the cohort against the base's 0.9684, the permuted control 0.9529), while the GC and chromosome-level families carry nothing | `results/fragment_feature_families_cohort.json` |
 | `scripts/fragment_representation_role.py` | measured: the family fits the training cohort better than the base (0.9917 on its own against the base's 0.9684) and higher than the two together -- at every k | `results/fragment_representation_role.json`, `results/fragment_representation_role_motif5.json`, `results/fragment_representation_role_motif4.json` |
 | `scripts/fragment_family_transfer.py` | measured: and none of it transfers -- the families read 0.52-0.61 on an unseen study, against their own permuted controls, while the base transfers at 0.9361 and 0.6805 | `results/fragment_family_transfer.json`, `results/fragment_family_transfer_motif4.json` |
+| `scripts/fragment_motif_attribution.py` | measured: the signal is spread over the block, not concentrated -- the strongest 6-mer reaches 0.514547 and the top ten hold a share the permuted-label null also produces | `results/fragment_motif_attribution.json` |
+| `scripts/fragment_signal_mechanism.py` | measured: the carrier is not the GC axis (0.4697), not the depth, not the composition, not the study, not the read length -- and two thirds of the lift sits in the study whose classes come from different sample series | `results/fragment_signal_mechanism.json` |
 | `scripts/fragment_feature_families.py` (the subset that identified the carrier) | measured: the k-mer trend was legible on 117 samples first -- 0.9238 for the 6-mer profile against the subset base's 0.8834 -- before the cohort confirmed it | `results/fragment_feature_families.json` |
 | `scripts/cross_study_extra_cohort.py` | measured: the 322 extra samples cost the benchmark | `results/cross_study_extra_cohort.json` |
 | `src/methylation/structure_channel.py` (fusion wiring) | measured: the fusion layer carries the channel, and the benchmark cohort cannot host it | `results/structure_channel_fusion.json` |

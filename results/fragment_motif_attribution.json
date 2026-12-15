@@ -1,0 +1,340 @@
+{
+  "config": {
+    "family": "motif6",
+    "k": 6,
+    "n_features": 4096,
+    "n_samples": 627,
+    "null_permutations": 200,
+    "null_seed": 20261211,
+    "pca_n": 200,
+    "seeds": [
+      42,
+      13,
+      7,
+      99,
+      1234
+    ],
+    "statistics": "per feature: the univariate AUC of the frequency as a score, the point-biserial correlation with the class, and the frequency gap in pooled standard deviations"
+  },
+  "generated_at": "2026-12-12T21:08:02+0800",
+  "observed": {
+    "concentration": {
+      "max": 0.514547,
+      "share_top_1": 0.0011444439789491997,
+      "share_top_10": 0.00948259048068532,
+      "share_top_100": 0.08053796986667834,
+      "total": 449.603955
+    },
+    "group_breakdown": {
+      "cpg": {
+        "max_strength": 0.454609,
+        "mean_strength": 0.111008,
+        "n_above_threshold": 176,
+        "n_features": 1185
+      },
+      "gc_high": {
+        "max_strength": 0.328845,
+        "mean_strength": 0.098038,
+        "n_above_threshold": 39,
+        "n_features": 448
+      },
+      "gc_low": {
+        "max_strength": 0.39697,
+        "mean_strength": 0.10891,
+        "n_above_threshold": 253,
+        "n_features": 1408
+      },
+      "gc_mid": {
+        "max_strength": 0.514547,
+        "mean_strength": 0.112651,
+        "n_above_threshold": 370,
+        "n_features": 2240
+      }
+    },
+    "null_max_strength": {
+      "max": 0.192816,
+      "mean": 0.113246,
+      "std": 0.019501
+    },
+    "null_mean_strength": {
+      "mean": 0.032022,
+      "std": 0.007907
+    },
+    "null_share_top_10": {
+      "max": 0.011702,
+      "mean": 0.008023,
+      "std": 0.001153
+    },
+    "observed_mean_strength": 0.109767,
+    "per_study": {
+      "cristiano": {
+        "mean_strength_over_null": 3.904,
+        "n_cancer": 274,
+        "n_samples": 506,
+        "null_max_strength": 0.202954,
+        "null_mean_strength": 0.03703642,
+        "observed_max_strength": 0.555899,
+        "observed_mean_strength": 0.14457326,
+        "top_features": [
+          {
+            "motif": "AGGCAA",
+            "point_biserial": -0.5559
+          },
+          {
+            "motif": "AGGCAC",
+            "point_biserial": -0.48275
+          },
+          {
+            "motif": "TTCATC",
+            "point_biserial": 0.47459
+          },
+          {
+            "motif": "AGGCAT",
+            "point_biserial": -0.47332
+          },
+          {
+            "motif": "AGACAA",
+            "point_biserial": -0.46722
+          },
+          {
+            "motif": "TTCTGT",
+            "point_biserial": 0.46593
+          },
+          {
+            "motif": "TTCATT",
+            "point_biserial": 0.46543
+          },
+          {
+            "motif": "CCCAAA",
+            "point_biserial": -0.46452
+          },
+          {
+            "motif": "CGGTGT",
+            "point_biserial": 0.46445
+          },
+          {
+            "motif": "TTCATG",
+            "point_biserial": 0.46357
+          }
+        ]
+      },
+      "jiang": {
+        "mean_strength_over_null": 3.083,
+        "n_cancer": 89,
+        "n_samples": 121,
+        "null_max_strength": 0.449933,
+        "null_mean_strength": 0.0722371,
+        "observed_max_strength": 0.808959,
+        "observed_mean_strength": 0.22270105,
+        "top_features": [
+          {
+            "motif": "AGATAG",
+            "point_biserial": -0.80896
+          },
+          {
+            "motif": "AGATGA",
+            "point_biserial": -0.80303
+          },
+          {
+            "motif": "AGATAA",
+            "point_biserial": -0.78817
+          },
+          {
+            "motif": "TGCTCA",
+            "point_biserial": 0.77162
+          },
+          {
+            "motif": "TCATGC",
+            "point_biserial": 0.7567
+          },
+          {
+            "motif": "TCACTG",
+            "point_biserial": 0.75485
+          },
+          {
+            "motif": "TGCTTG",
+            "point_biserial": 0.75156
+          },
+          {
+            "motif": "TCACAG",
+            "point_biserial": 0.72865
+          },
+          {
+            "motif": "TGCTGT",
+            "point_biserial": 0.72812
+          },
+          {
+            "motif": "CACGAA",
+            "point_biserial": 0.72768
+          }
+        ]
+      }
+    },
+    "threshold_for_above": 0.192816
+  },
+  "question": "Which 6-mers carry the end-motif family's in-domain signal, and is the signal concentrated in a few of them or spread over the block?",
+  "schema_version": "1.0",
+  "top_features": [
+    {
+      "frequency_gap_sd": -1.0422,
+      "mean_frequency_cancer": 0.00025524,
+      "mean_frequency_control": 0.0002842,
+      "motif": "AGGCAA",
+      "point_biserial": -0.51455,
+      "univariate_auc": 0.1619
+    },
+    {
+      "frequency_gap_sd": 0.9208,
+      "mean_frequency_cancer": 5.085e-05,
+      "mean_frequency_control": 4.353e-05,
+      "motif": "CGGTGT",
+      "point_biserial": 0.45461,
+      "univariate_auc": 0.7747
+    },
+    {
+      "frequency_gap_sd": -0.8786,
+      "mean_frequency_cancer": 0.00014063,
+      "mean_frequency_control": 0.0001602,
+      "motif": "AGGCAC",
+      "point_biserial": -0.43378,
+      "univariate_auc": 0.2261
+    },
+    {
+      "frequency_gap_sd": 0.8646,
+      "mean_frequency_cancer": 0.00014414,
+      "mean_frequency_control": 0.00012366,
+      "motif": "CGGTGA",
+      "point_biserial": 0.42686,
+      "univariate_auc": 0.749
+    },
+    {
+      "frequency_gap_sd": -0.8597,
+      "mean_frequency_cancer": 0.0001883,
+      "mean_frequency_control": 0.00020891,
+      "motif": "AGGCAT",
+      "point_biserial": -0.42446,
+      "univariate_auc": 0.2013
+    },
+    {
+      "frequency_gap_sd": -0.8349,
+      "mean_frequency_cancer": 0.00047572,
+      "mean_frequency_control": 0.00050744,
+      "motif": "AGACAG",
+      "point_biserial": -0.41219,
+      "univariate_auc": 0.1957
+    },
+    {
+      "frequency_gap_sd": -0.8183,
+      "mean_frequency_cancer": 0.0030817,
+      "mean_frequency_control": 0.00338497,
+      "motif": "CCCAAA",
+      "point_biserial": -0.40402,
+      "univariate_auc": 0.2226
+    },
+    {
+      "frequency_gap_sd": -0.8143,
+      "mean_frequency_cancer": 0.00012638,
+      "mean_frequency_control": 0.00013733,
+      "motif": "AGGTAG",
+      "point_biserial": -0.40205,
+      "univariate_auc": 0.236
+    },
+    {
+      "frequency_gap_sd": 0.804,
+      "mean_frequency_cancer": 0.00015121,
+      "mean_frequency_control": 0.00012955,
+      "motif": "TTCAGA",
+      "point_biserial": 0.39697,
+      "univariate_auc": 0.7611
+    },
+    {
+      "frequency_gap_sd": 0.7978,
+      "mean_frequency_cancer": 0.00018424,
+      "mean_frequency_control": 0.00015929,
+      "motif": "TTCTGT",
+      "point_biserial": 0.39392,
+      "univariate_auc": 0.7506
+    },
+    {
+      "frequency_gap_sd": 0.7921,
+      "mean_frequency_cancer": 0.00014472,
+      "mean_frequency_control": 0.00012408,
+      "motif": "TTCAGT",
+      "point_biserial": 0.39109,
+      "univariate_auc": 0.7487
+    },
+    {
+      "frequency_gap_sd": 0.7854,
+      "mean_frequency_cancer": 0.00011975,
+      "mean_frequency_control": 0.00010392,
+      "motif": "TTCATG",
+      "point_biserial": 0.38778,
+      "univariate_auc": 0.7448
+    },
+    {
+      "frequency_gap_sd": -0.7723,
+      "mean_frequency_cancer": 0.00033111,
+      "mean_frequency_control": 0.00035043,
+      "motif": "AGACAA",
+      "point_biserial": -0.38132,
+      "univariate_auc": 0.2262
+    },
+    {
+      "frequency_gap_sd": 0.7715,
+      "mean_frequency_cancer": 0.00010884,
+      "mean_frequency_control": 9.726e-05,
+      "motif": "TTCTAG",
+      "point_biserial": 0.38093,
+      "univariate_auc": 0.7474
+    },
+    {
+      "frequency_gap_sd": 0.7707,
+      "mean_frequency_cancer": 0.00014974,
+      "mean_frequency_control": 0.00013434,
+      "motif": "TTCATA",
+      "point_biserial": 0.38051,
+      "univariate_auc": 0.7503
+    },
+    {
+      "frequency_gap_sd": -0.77,
+      "mean_frequency_cancer": 0.00019244,
+      "mean_frequency_control": 0.00020585,
+      "motif": "AGACAC",
+      "point_biserial": -0.38019,
+      "univariate_auc": 0.2362
+    },
+    {
+      "frequency_gap_sd": 0.7698,
+      "mean_frequency_cancer": 0.00015695,
+      "mean_frequency_control": 0.00013789,
+      "motif": "TTCAAG",
+      "point_biserial": 0.38008,
+      "univariate_auc": 0.7403
+    },
+    {
+      "frequency_gap_sd": -0.7635,
+      "mean_frequency_cancer": 0.00015513,
+      "mean_frequency_control": 0.00016663,
+      "motif": "AGGTAA",
+      "point_biserial": -0.37695,
+      "univariate_auc": 0.2279
+    },
+    {
+      "frequency_gap_sd": 0.7629,
+      "mean_frequency_cancer": 8.298e-05,
+      "mean_frequency_control": 7.419e-05,
+      "motif": "TTTAGC",
+      "point_biserial": 0.37665,
+      "univariate_auc": 0.7611
+    },
+    {
+      "frequency_gap_sd": 0.7592,
+      "mean_frequency_cancer": 9.054e-05,
+      "mean_frequency_control": 7.545e-05,
+      "motif": "TTCATC",
+      "point_biserial": 0.37482,
+      "univariate_auc": 0.7304
+    }
+  ],
+  "wall_seconds": 118.8
+}
