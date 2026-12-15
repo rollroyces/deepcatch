@@ -1,5 +1,5 @@
 > **⚠️ STATUS: research-use-only software benchmark.** NOT clinically validated. NOT a medical device. NOT FDA-approved. NOT production-ready.
-> Headline: open-data cross-study AUC **0.9684 ± 0.0027** on FinaleDB publications 6+8 (n=627) with default GC correction. The legacy no-GC baseline reads **0.9770** in cohort, and the difference between the two is now **measured**: it is *not* GC-axis proxy detection (the GC axis carries no class signal), it is the per-sample median normalisation the correction drops -- and the no-GC arm is the one that transfers (0.9444 against 0.2991 on a held-out publication). See [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md); both numbers are in the table below. True-confound control collapses to ~0.48 — see [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md).
+> Headline: open-data cross-study AUC **0.9770 ± 0.0013** on FinaleDB publications 6+8 (n=627), on the per-sample-normalised channel (`cn = c100 / median(c100)`), which is the pipeline's default. The GC-corrected variant reads **0.9684** in cohort, and the difference between the two is now **measured**: it is *not* GC-axis proxy detection (the GC axis carries no class signal), it is the per-sample median normalisation the correction drops -- and the per-sample-normalised arm is the one that transfers (0.9444 against 0.2991 on a held-out publication). See [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md); both numbers are in the table below. True-confound control collapses to ~0.50 — see [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md).
 > Publication-by-publication readiness (FinaleDB API/S3 status) in [`docs/PUBLICATION_READINESS.md`](docs/PUBLICATION_READINESS.md).
 > External validation on held-out public publications (never trained on): **AUC 0.9444** [0.8731, 1.0] on FinaleDB publication 7 (WGS, n=31), 0.708 on publication 1 (WGS, n=52), 0.7385 pooled over the publications carrying both classes. Transfer between whole-genome studies is real but far from uniform. The pooled 0.968 is a *within-cohort* number — leave-one-study-out gives 0.6805. See [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md).
 > **Five further public plasma cohorts** have since been scored with this repository's own protocol and a confound control each: a ccRCC cohort (the ranking transfers), a colorectal cohort with a graded tumour fraction (the score tracks it), a hereditary-cancer screening cohort (the null is about the data, not the model), an end-motif cohort (the study structure dominates the class effect) and a treatment-response cohort (the cohort's structure is the collection centre, not the response). See [`docs/PUBLIC_DATA_SOURCES.md`](docs/PUBLIC_DATA_SOURCES.md) §6.
@@ -11,7 +11,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
-![Tests](https://img.shields.io/badge/Tests-1154%20collected-blue)()
+![Tests](https://img.shields.io/badge/Tests-1161%20collected-blue)()
 [![Real-data CI](https://img.shields.io/badge/Real_data_CI-see%20results%2F-lightgrey)](results/)
 [![Model Card](https://img.shields.io/badge/Model_Card-MODEL.md-blue)](MODEL.md)
 [![Docs](https://img.shields.io/badge/Docs-rollroyces.github.io-blue)](https://rollroyces.github.io/deepcatch/)
@@ -31,7 +31,7 @@ The pooled AUC above is a *within-cohort* number, and the leave-one-study-out nu
 
 Every blood competitor answers "does this high-risk person have HCC?" — a low-prevalence question. Every imaging competitor answers at a single time point. **Longitudinal × blood × an already-imaged indeterminate nodule is empty**, and that is where the difference is.
 
-**What is measured, and what is not.** The retrospective tier is done: against hepatitis-B and cirrhosis plasma the fragmentomics signal separates HCC at **0.9894** (CI 0.9825–0.9963) — *better* than against healthy volunteers (0.9715) — so the headline is not a healthy-control artefact ([`docs/beachhead/TIER1.md`](docs/beachhead/TIER1.md)). The confounders are measured on the real specimens too, including one nobody expected: **the GC correction costs 0.0086 AUC rather than gaining it** (0.9684 with, 0.9770 without), so part of the headline's accuracy sits on the GC-confounded channel and this cohort cannot say what that channel is ([`results/beachhead_confound_stress.json`](results/beachhead_confound_stress.json)).
+**What is measured, and what is not.** The retrospective tier is done: against hepatitis-B and cirrhosis plasma the fragmentomics signal separates HCC at **0.9590** (CI 0.9404–0.9777) — *below* the healthy contrast (0.9813), so the headline is not a healthy-control artefact, but the liver-disease contrast is the weaker of the two on this channel ([`docs/beachhead/TIER1.md`](docs/beachhead/TIER1.md)). The confounders are measured on the real specimens too, including one nobody expected: **the GC correction costs 0.0086 AUC rather than gaining it** (0.9770 without, 0.9684 with). What that 0.0086 turned out to be is *not* a GC-axis proxy — the GC axis carries no class signal at all (0.4506 mixed, 0.5098 inside one study) — but the per-sample median normalisation the correction drops as a side effect, and with it the representation's depth-invariance. That is why the pipeline's default was flipped: the per-sample-normalised channel transfers (0.9444 on a held-out publication) and the corrected one inverts (0.2991) ([`results/beachhead_confound_stress.json`](results/beachhead_confound_stress.json), [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md)).
 
 **And what does not exist yet, stated plainly:**
 
@@ -126,7 +126,7 @@ Real `uvicorn api.main:app` server on `127.0.0.1:8000`. The recording shows Swag
 ## Why it matters
 
 - **The open-data MCED benchmark with two independent confound controls *and* a real external cohort.** [`docs/CROSS_STUDY_BENCHMARK.md`](docs/CROSS_STUDY_BENCHMARK.md) shows the pooled 0.97 AUC survives per-study harmonization (true-confound AUC 0.50 vs no-harmonize AUC 0.999) — the signal is cancer, not batch. [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) then goes further: the model is trained on publications 6+8 and tested on publications it has never seen, reaching **0.9444** [0.8731, 1.0] on one held-out whole-genome publication and 0.708 [0.5148, 0.9012] on a second — and, just as importantly, *failing* (0.6569 sensitivity at the training threshold) on the held-out whole-exome one, which no internal cross-validation could have shown.
-- **What the GC correction actually does, measured rather than assumed.** The repository once explained the 0.9770 / 0.9684 difference as GC-axis proxy detection. That explanation is **measured to be wrong**: the GC axis separates the classes at chance (0.4506 mixed, 0.5098 inside one study), the correction subtracts a per-bin constant that the harmonisation removes anyway, and the whole difference is the per-sample median normalisation it drops as a side effect. The decisive measurement is the transfer — the no-GC arm reads 0.9444 on the held-out publication 7 against the corrected arm's 0.2991, which *inverts*. The recommendation, the evidence and the list of artifacts to re-measure are in [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md); [`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md) and `ablation.cast` walk through the correction itself.
+- **What the GC correction actually does, measured rather than assumed.** The repository once explained the 0.9770 / 0.9684 difference as GC-axis proxy detection. That explanation is **measured to be wrong**: the GC axis separates the classes at chance (0.4506 mixed, 0.5098 inside one study), the correction subtracts a per-bin constant that the harmonisation removes anyway, and the whole difference is the per-sample median normalisation it drops as a side effect. The decisive measurement is the transfer — the per-sample-normalised arm reads 0.9444 on the held-out publication 7 against the corrected arm's 0.2991, which *inverts*. **That is why the pipeline's default was flipped on 2026-12-15**: the per-sample-normalised channel is the headline, and the GC-corrected channel is the variant. The evidence is in [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md); [`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`](docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md) and `ablation.cast` walk through the correction itself.
 - **Reproducible from one shell script, and the script checks itself.** `paper/REPRODUCE.sh` regenerates every §3 artifact and then *proves* the regenerated numbers match the committed ones (`scripts/reproduce_check.py` compares number by number, not file by file). Ablation artifacts are already committed as `results/cross_study_finallydb_*.json`. See [`paper/REPRODUCE.md`](paper/REPRODUCE.md) for the data the driver needs and how to point it at your own feature cache.
 
 ---
@@ -135,12 +135,12 @@ Real `uvicorn api.main:app` server on `127.0.0.1:8000`. The recording shows Swag
 
 | Setting | Pooled AUC | Pooled sens@99% spec | Notes |
 |---|---:|---:|---|
-| **Baseline** (5-channel, no GC, no motifs) | 0.9770 ± 0.0013 | 0.785 | legacy number; GC-noise-inflated |
-| **+ GC / mappability correction** (`--gc-correction`, default) | **0.9684 ± 0.0027** | 0.700 | honest baseline; removes known batch proxy |
-| **+ 4-mer end motifs** (`--include-motifs`) | **0.9761 ± 0.0030** | — | **superseded**: measured on a 98-of-627 motif cache, and the lift is not a representation gain -- permuting the motif vectors among the samples that have one keeps it (0.9658), so the carrier is not the motif values. On a complete cache the configuration reads 0.9779. See [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
+| **Baseline** (5-channel, per-sample-normalised, no motifs) | **0.9770 ± 0.0013** | 0.785 | the headline; the default, and the arm that transfers (0.9444 on a held-out publication against 0.2991 for the GC-corrected variant) |
+| **GC / mappability correction** (`--gc-correction`) | 0.9684 ± 0.0027 | 0.700 | the variant; it drops the per-sample median normalisation, keeps the depth axis, and **inverts** on a held-out publication (0.2991) — see [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md) |
+| **+ 4-mer end motifs** (`--include-motifs`) | **0.9785 ± 0.0020** | — | the headline channel's motif configuration (the GC-corrected variant reads 0.9761 ± 0.0030). **superseded as a representation gain**: the lift is not a representation gain -- permuting the motif vectors among the samples that have one keeps it (0.9658), so the carrier is not the motif values. On a complete cache the GC-corrected configuration reads 0.9779. See [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
 | **Shuffled-label null control** | **0.4460** | 0.0 | batch-and-fold-identity null floor (<0.55 = pass) |
-| **True-confound control** (cancer=A, healthy=B, harmonized) | **0.484** | — | collapses to chance — signal IS cancer-vs-healthy |
-| **True-confound, no harmonization** | 0.999 | — | batch-effect ceiling (negative control) |
+| **True-confound control** (cancer=A, healthy=B, harmonized) | **0.4958** | — | collapses to chance — signal IS cancer-vs-healthy (the GC-corrected variant reads 0.4836) |
+| **True-confound, no harmonization** | 0.9995 | — | batch-effect ceiling (negative control) |
 | **External validation** (train 6+8 → test held-out pub 7, WGS) | **0.9444** [0.8731, 1.0] | — | n=31, never trained on; the bracket is the DeLong CI of the AUC, not a sensitivity — [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md) |
 | *External, second WGS publication* (train 6+8 → test pub 1) | *0.708* [0.5148, 0.9012] | — | n=52, 43 cancer / 9 controls, 13 tumour types; the bracket is the DeLong CI of the AUC, not a sensitivity |
 | *External, whole-exome publication* (train 6+8 → test pub 9) | *0.6938 / 0.7127* | — | case-only cohort; assay shift (WES≠WGS) blunts the transfer |
@@ -159,7 +159,7 @@ Both figures are the manuscript's, drawn at the size they are printed — 8-pt t
 
 ![Detection AUC against ctDNA tumour fraction](results/real_tcga_performance.png)
 
-**Figure 2 — the cross-study fragmentomics channel on the open-data cohort** (FinaleDB publications 6+8, n=627 with features, GC-corrected). (a) Pooled out-of-fold AUC per seed: the GC-corrected, per-publication harmonised pipeline (0.9684) against the same run without the per-publication z-score harmonisation (0.9567); points are individual seeds and the bar their mean. The run without the GC correction is the legacy one and gives 0.9770. (b) Pooled sensitivity at three fixed specificity levels. (c) The same for the five largest cancers.
+**Figure 2 — the cross-study fragmentomics channel on the open-data cohort** (FinaleDB publications 6+8, n=627 with features, per-sample-normalised). (a) Pooled out-of-fold AUC per seed: the per-sample-normalised, per-publication harmonised pipeline (0.9770) against the same run without the per-publication z-score harmonisation (0.9678); points are individual seeds and the bar their mean. The GC-corrected variant gives 0.9684. (b) Pooled sensitivity at three fixed specificity levels. (c) The same for the five largest cancers.
 
 ![Cross-study fragmentomics performance on the open-data cohort](docs/figures/paper_crossstudy.png)
 
@@ -449,7 +449,7 @@ checked against the repository's own: [`docs/FRAGMA_ABLATION.md`](docs/FRAGMA_AB
 
 ## Ultra-early readiness — what's ready today
 
-> **Bottom line:** the **fragmentomics cross-study pipeline is ready** to publish a Stage I vs late-stage honest number on the open-data cohort (n=627, pooled AUC 0.968 ± 0.003 with GC correction, permuted-label null 0.446, true-confound collapse to 0.484) — and it has now been validated externally on publications never used in training (AUC 0.9444 on the held-out WGS publication, 0.708 on a second, [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md)). The **panel-LLR ultra-low-VAF detector is ready** as an *in silico* benchmark at 0.1% ctDNA (AUC 0.921, sens@99% 0.49). The **neural foundation encoder is not** — 0.554 ± 0.005 vs LR baseline 0.910 — but the **fusion layer itself is**: a regularized late fusion reaches 0.9825 ± 0.0094 on the same folds, and the readiness check now reads that artifact rather than a hard-coded number.
+> **Bottom line:** the **fragmentomics cross-study pipeline is ready** to publish a Stage I vs late-stage honest number on the open-data cohort (n=627, pooled AUC 0.977 ± 0.001 on the per-sample-normalised channel, permuted-label null 0.446, true-confound collapse to 0.496) — and it has now been validated externally on publications never used in training (AUC 0.9444 on the held-out WGS publication, 0.708 on a second, [`docs/EXTERNAL_VALIDATION.md`](docs/EXTERNAL_VALIDATION.md)). The **panel-LLR ultra-low-VAF detector is ready** as an *in silico* benchmark at 0.1% ctDNA (AUC 0.921, sens@99% 0.49). The **neural foundation encoder is not** — 0.554 ± 0.005 vs LR baseline 0.910 — but the **fusion layer itself is**: a regularized late fusion reaches 0.9825 ± 0.0094 on the same folds, and the readiness check now reads that artifact rather than a hard-coded number.
 >
 > **Read the full readiness report:** [`ULTRA_EARLY_READINESS.md`](ULTRA_EARLY_READINESS.md) — every claim ties to a `results/*.json` artifact, no fabricated numbers.
 
@@ -514,7 +514,7 @@ For the **mutation-informed channel** see `docs/CADD_WEIGHTED_LLR.md`, `docs/CAD
 env -u PYTHONPATH ./.venv/bin/python -m pytest \
     test/ src/foundation/test_integration.py \
     -m "not slow" --tb=line -q
-# → 937 passed, 19 skipped, 13 deselected (slow real-data smoke)
+# → 944 passed, 19 skipped, 13 deselected (slow real-data smoke)
 #   Without torch -- the runtime + dev install -- the deep-learning
 #   module is skipped instead: 688 passed, 54 skipped, 2 deselected.
 
@@ -543,7 +543,7 @@ env -u PYTHONPATH ./.venv/bin/python scripts/foundation_real_smoke.py \
 | `test/test_ultrasensitive/` | 8 | ✅ all passing |
 | `test/test_methylation/` | 6 | ✅ all passing |
 | Full `src/` discovery | 228 collected | ✅ 217 run, 11 deselected (slow) |
-| **Combined fast-path gate** | **969 collected** | **937 passed + 19 skipped + 13 deselected** |
+| **Combined fast-path gate** | **976 collected** | **944 passed + 19 skipped + 13 deselected** |
 
 The 13 deselected tests are the slow real-data foundation smoke and per-study harmonization checks. Eleven of them live in `src/foundation/test_integration.py` and run in the deep-learning job of `validate.yml`, which does not deselect them. The other two — `test/test_cross_study_per_cancer_integration.py` and `test/test_load5_with_motifs.py` — need the companion repository's extracted feature cache, which CI does not have; they are deselected here and run only where that cache is present.
 

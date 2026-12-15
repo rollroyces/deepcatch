@@ -328,6 +328,7 @@
   },
   "generated_at": "2026-12-11T04:46:15+0800",
   "question": "Does the motif configuration's +0.0077 survive a complete motif cache, and what was the lift made of?",
+  "representation": "gc-corrected",
   "schema_version": "1.0",
   "wall_seconds": 708.6
 }

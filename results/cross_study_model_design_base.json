@@ -1,13 +1,14 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T16:18:43.927649+00:00",
+  "generated_at": "2026-12-15T12:02:29.014281+00:00",
   "question": "Does an AI-driven model design raise the cross-study fragmentomics AUC over the repository's PCA + logistic regression baseline, on the same features, the same folds and the same protocol?",
   "protocol": {
     "cohort": "FinaleDB publications 6 (Jiang 2015) + 8 (Cristiano 2019)",
     "n_samples": 627,
     "n_cancer": 363,
     "n_healthy": 264,
-    "feature_set": "5-channel DELFI with the GC-corrected 100 kb coverage channel",
+    "feature_set": "5-channel DELFI with the per-sample-normalised 100 kb coverage channel",
+    "coverage_channel": "per-sample-normalised",
     "harmonization": "per-study z-score, fitted on the train fold",
     "representation": "PCA-200 fitted inside every fold",
     "cv": "5-fold StratifiedKFold, pooled over seeds",
@@ -35,24 +36,24 @@
   },
   "headline_auc_mean_per_seed": {
     "lr": {
-      "mean": 0.9684,
-      "std": 0.0027
+      "mean": 0.977,
+      "std": 0.0013
     },
     "ranking": {
-      "mean": 0.9495,
-      "std": 0.0028
+      "mean": 0.9645,
+      "std": 0.0017
     },
     "lda": {
-      "mean": 0.9664,
+      "mean": 0.9719,
       "std": 0.0025
     },
     "pls": {
-      "mean": 0.9637,
-      "std": 0.0024
+      "mean": 0.97,
+      "std": 0.0063
     },
     "gbm": {
-      "mean": 0.946,
-      "std": 0.0063
+      "mean": 0.9524,
+      "std": 0.0055
     },
     "lr_5mb_flat": {
       "mean": 0.9522,
@@ -63,66 +64,67 @@
       "std": 0.0133
     },
     "blend": {
-      "mean": 0.9748,
-      "std": 0.0011
+      "mean": 0.9806,
+      "std": 0.0014
     },
     "blend_models": {
-      "mean": 0.9711,
-      "std": 0.0012
+      "mean": 0.9767,
+      "std": 0.0018
     },
     "blend_clean": {
-      "mean": 0.9683,
-      "std": 0.0016
+      "mean": 0.9756,
+      "std": 0.0019
     }
   },
   "pooled_score_auc": {
-    "lr": 0.9715,
-    "ranking": 0.952,
-    "lda": 0.9696,
-    "pls": 0.9711,
-    "gbm": 0.9625,
+    "lr": 0.9813,
+    "ranking": 0.966,
+    "lda": 0.9745,
+    "pls": 0.9794,
+    "gbm": 0.9675,
     "lr_5mb_flat": 0.9554,
     "cnn_5mb": 0.9551,
-    "blend": 0.9767,
-    "blend_models": 0.9729,
-    "blend_clean": 0.9703
+    "blend": 0.9827,
+    "blend_models": 0.9793,
+    "blend_clean": 0.9782
   },
   "motif_availability": null,
+  "availability_group_auc": null,
   "per_seed_auc": {
     "lr": [
-      0.968466,
-      0.972003,
-      0.970052,
-      0.963791,
-      0.967819
+      0.977763,
+      0.978504,
+      0.976834,
+      0.974622,
+      0.977367
     ],
     "ranking": [
-      0.952646,
-      0.949474,
-      0.94866,
-      0.944653,
-      0.951999
+      0.966566,
+      0.965408,
+      0.963728,
+      0.961662,
+      0.965366
     ],
     "lda": [
-      0.970427,
-      0.96378,
-      0.966118,
-      0.963853,
-      0.968048
+      0.976375,
+      0.970438,
+      0.970824,
+      0.96906,
+      0.97288
     ],
     "pls": [
-      0.963833,
-      0.962486,
-      0.968393,
-      0.961631,
-      0.962215
+      0.974267,
+      0.967902,
+      0.979349,
+      0.961015,
+      0.96737
     ],
     "gbm": [
-      0.951123,
-      0.955307,
-      0.938017,
-      0.944131,
-      0.941377
+      0.956549,
+      0.942222,
+      0.951509,
+      0.954441,
+      0.957394
     ],
     "lr_5mb_flat": [
       0.955505,
@@ -139,95 +141,95 @@
       0.934698
     ],
     "blend": [
-      0.975827,
-      0.975833,
-      0.973328,
-      0.973527,
-      0.975238
+      0.982908,
+      0.979433,
+      0.979725,
+      0.979459,
+      0.981238
     ],
     "blend_models": [
-      0.971805,
-      0.97266,
-      0.970782,
-      0.968982,
-      0.971231
+      0.979438,
+      0.974341,
+      0.977549,
+      0.975394,
+      0.976735
     ],
     "blend_clean": [
-      0.969603,
-      0.968711,
-      0.969233,
-      0.965153,
-      0.968987
+      0.978269,
+      0.975274,
+      0.976767,
+      0.972587,
+      0.975238
     ]
   },
   "paired_vs_baseline": {
     "ranking": {
-      "mean_delta": -0.018939,
-      "t": -13.667,
-      "p": 0.000166,
+      "mean_delta": -0.012472,
+      "t": -32.8726,
+      "p": 5e-06,
       "wins": 0,
       "n_seeds": 5
     },
     "lda": {
-      "mean_delta": -0.001981,
-      "t": -1.079,
-      "p": 0.3413,
-      "wins": 3,
-      "n_seeds": 5
-    },
-    "pls": {
-      "mean_delta": -0.004715,
-      "t": -3.3455,
-      "p": 0.02869,
+      "mean_delta": -0.005103,
+      "t": -4.6584,
+      "p": 0.009601,
       "wins": 0,
       "n_seeds": 5
     },
+    "pls": {
+      "mean_delta": -0.007037,
+      "t": -2.4251,
+      "p": 0.072361,
+      "wins": 1,
+      "n_seeds": 5
+    },
     "gbm": {
-      "mean_delta": -0.022435,
-      "t": -7.5889,
-      "p": 0.001617,
+      "mean_delta": -0.024595,
+      "t": -7.9922,
+      "p": 0.001329,
       "wins": 0,
       "n_seeds": 5
     },
     "lr_5mb_flat": {
-      "mean_delta": -0.016233,
-      "t": -9.5051,
-      "p": 0.000684,
+      "mean_delta": -0.024825,
+      "t": -20.9287,
+      "p": 3.1e-05,
       "wins": 0,
       "n_seeds": 5
     },
     "cnn_5mb": {
-      "mean_delta": -0.039511,
-      "t": -5.7818,
-      "p": 0.004445,
+      "mean_delta": -0.048103,
+      "t": -7.2069,
+      "p": 0.001965,
       "wins": 0,
       "n_seeds": 5
     },
     "blend": {
-      "mean_delta": 0.006325,
-      "t": 5.2142,
-      "p": 0.006453,
+      "mean_delta": 0.003534,
+      "t": 4.6396,
+      "p": 0.009737,
       "wins": 5,
       "n_seeds": 5
     },
     "blend_models": {
-      "mean_delta": 0.002666,
-      "t": 3.0614,
-      "p": 0.037606,
-      "wins": 5,
+      "mean_delta": -0.000327,
+      "t": -0.3179,
+      "p": 0.766471,
+      "wins": 3,
       "n_seeds": 5
     },
     "blend_clean": {
-      "mean_delta": -8.9e-05,
-      "t": -0.0992,
-      "p": 0.925741,
-      "wins": 3,
+      "mean_delta": -0.001391,
+      "t": -1.9985,
+      "p": 0.116321,
+      "wins": 1,
       "n_seeds": 5
     }
   },
   "controls": {
     "foldwise_permuted_label_null_auc": {
-      "lr": 0.4659,
+      "lr": 0.4757,
       "cnn_5mb": 0.4546
     },
     "true_confound": {
@@ -238,22 +240,22 @@
       ],
       "arms": {
         "cancer_cristiano_healthy_jiang": {
-          "lr": 0.4605,
-          "ranking": 0.395,
-          "lda": 0.4787,
-          "pls": 0.4627,
-          "gbm": 0.5835,
-          "blend_models": 0.4617,
-          "blend_clean": 0.4388
+          "lr": 0.4748,
+          "ranking": 0.392,
+          "lda": 0.4688,
+          "pls": 0.4594,
+          "gbm": 0.5762,
+          "blend_models": 0.4608,
+          "blend_clean": 0.4399
         },
         "cancer_jiang_healthy_cristiano": {
-          "lr": 0.4747,
-          "ranking": 0.5117,
-          "lda": 0.4753,
-          "pls": 0.4855,
-          "gbm": 0.9724,
-          "blend_models": 0.6169,
-          "blend_clean": 0.4866
+          "lr": 0.4755,
+          "ranking": 0.4981,
+          "lda": 0.4792,
+          "pls": 0.4836,
+          "gbm": 0.9768,
+          "blend_models": 0.6145,
+          "blend_clean": 0.4823
         }
       }
     },

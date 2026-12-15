@@ -44,11 +44,15 @@ the public FinaleDB S3 bucket), 264 healthy controls (32 from publication
 
 ### 2.2 The representation
 
-Unchanged from the benchmark: the GC-corrected five-channel DELFI
-profile; per-study z-score harmonisation fitted on the train folds;
-fold-internal PCA-200; logistic regression; five seeds (42, 13, 7, 99,
-1234); five-fold stratified CV. The GC correction is fitted on the
-train folds only, per `scripts/load5_gc_corrected.py`.
+Unchanged from the benchmark: the per-sample-normalised five-channel DELFI
+profile (`cn = c100 / median(c100)`); per-study z-score harmonisation
+fitted on the train folds; fold-internal PCA-200; logistic regression;
+five seeds (42, 13, 7, 99, 1234); five-fold stratified CV. The
+GC-corrected channel is run alongside as a **comparison arm** on the same
+folds and the same seeds, with its correction fitted on the train folds
+only, per `scripts/load5_gc_corrected.py`. The arms are held in
+`results/beachhead_arms.json` (the headline channel) and
+`results/beachhead_arms_gc_corrected.json` (the comparison arm).
 
 ### 2.3 Endpoints
 
@@ -97,7 +101,7 @@ independent samples, so a per-arm test would overstate the evidence.
 - Selecting the arms after seeing the result. The arm definitions are
   the diagnoses in the FinaleDB record.
 - Adding the liver-disease arm to the benchmark and re-quoting the
-  headline. The headline stays 0.9684; the liver-disease contrast is a
+  headline. The headline stays 0.9770; the liver-disease contrast is a
   **new** number, reported as such.
 
 ## 3. Tier 2 — the prospective analysis
@@ -175,7 +179,7 @@ each as a separate arm on the same folds:
 | confounder | arm |
 |---|---|
 | sequencing depth | the depth-orthogonalised arm, per `scripts/fragment_depth_invariance.py` |
-| GC bias | the GC correction on, fitted per fold, as the benchmark does |
+| GC bias | the GC-corrected channel as a comparison arm, fitted per fold, alongside the per-sample-normalised default |
 | batch / study | the per-study harmonisation, and the true-confound control |
 | liver severity | Child-Pugh as a covariate in the model, and the severity subgroup |
 | nodule size | nodule size as a covariate, and the size subgroup |

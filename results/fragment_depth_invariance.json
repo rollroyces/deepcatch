@@ -1,5 +1,6 @@
 {
   "config": {
+    "coverage_channel": "per-sample-normalised",
     "deep_shallow_split": "within each study, at that study's own median depth, so the two halves both contain both studies",
     "depth": "the per-sample fragment count (the FSD file's fragment_count)",
     "n_cancer": 363,
@@ -15,137 +16,46 @@
       1234
     ]
   },
-  "generated_at": "2026-12-13T20:06:22+0800",
+  "generated_at": "2026-12-15T18:21:38+0800",
   "per_study": {
     "cristiano": {
       "base": {
-        "auc_with_depth_removed_from_the_score": 0.9692,
-        "correlation_score_with_depth": -0.0463,
+        "auc_with_depth_removed_from_the_score": 0.9759,
+        "correlation_score_with_depth": -0.0005,
         "deep_to_shallow_transfer": {
-          "depth_specific_drop": 0.0541,
-          "mean_auc": 0.8973,
+          "depth_specific_drop": 0.041,
+          "mean_auc": 0.9162,
           "n_test": 253,
           "n_test_cancer": 137,
           "n_train": 253,
           "n_train_cancer": 137,
           "per_seed_auc": [
-            0.9015,
-            0.8957,
-            0.8989,
-            0.8923,
-            0.8984
+            0.9191,
+            0.9103,
+            0.9205,
+            0.9193,
+            0.9118
           ],
           "random_split_control": {
-            "mean_auc": 0.9515,
+            "mean_auc": 0.9572,
             "note": "the same train size, the rows chosen at random and stratified by the label: the drop this arm shows is the cost of halving the training set, not of the depth. The depth split is stratified by the label too, so the two arms differ only in the depth",
             "per_seed_auc": [
-              0.9634,
-              0.9305,
-              0.9526,
-              0.9495,
-              0.9613
+              0.9673,
+              0.9472,
+              0.9594,
+              0.9536,
+              0.9586
             ]
           },
           "shallow_to_shallow": {
-            "mean_auc": 0.9095,
+            "mean_auc": 0.932,
             "note": "trained and scored inside the shallow half only",
             "per_seed_auc": [
-              0.9557,
-              0.9056,
-              0.8763,
-              0.9016,
-              0.9082
-            ]
-          },
-          "test_cancer_fraction": 0.5415,
-          "test_depth_median": 34986476,
-          "train_cancer_fraction": 0.5415,
-          "train_depth_median": 44805494
-        },
-        "depth_strata": [
-          {
-            "auc": 0.9687,
-            "depth_median": 31800310,
-            "label": "shallowest",
-            "n": 127,
-            "n_cancer": 65,
-            "stratum": 0
-          },
-          {
-            "auc": 0.9742,
-            "depth_median": 37387600,
-            "label": "middle_1",
-            "n": 127,
-            "n_cancer": 55,
-            "stratum": 1
-          },
-          {
-            "auc": 0.9828,
-            "depth_median": 41751372,
-            "label": "middle_2",
-            "n": 126,
-            "n_cancer": 86,
-            "stratum": 2
-          },
-          {
-            "auc": 0.9792,
-            "depth_median": 50323687,
-            "label": "deepest",
-            "n": 126,
-            "n_cancer": 68,
-            "stratum": 3
-          }
-        ],
-        "headline_auc_mean_per_seed": {
-          "mean": 0.9698,
-          "std": 0.0016
-        },
-        "per_seed_auc": [
-          0.9676,
-          0.9705,
-          0.9694,
-          0.969,
-          0.9723
-        ],
-        "pooled_score_auc": 0.9762
-      },
-      "base_depth_orthogonalised": {
-        "auc_with_depth_removed_from_the_score": 0.9748,
-        "correlation_score_with_depth": 0.0039,
-        "deep_to_shallow_transfer": {
-          "depth_specific_drop": 0.0597,
-          "mean_auc": 0.891,
-          "n_test": 253,
-          "n_test_cancer": 137,
-          "n_train": 253,
-          "n_train_cancer": 137,
-          "per_seed_auc": [
-            0.8928,
-            0.8898,
-            0.8932,
-            0.8874,
-            0.8918
-          ],
-          "random_split_control": {
-            "mean_auc": 0.9507,
-            "note": "the same train size, the rows chosen at random and stratified by the label: the drop this arm shows is the cost of halving the training set, not of the depth. The depth split is stratified by the label too, so the two arms differ only in the depth",
-            "per_seed_auc": [
-              0.962,
+              0.955,
+              0.9336,
+              0.9242,
               0.9312,
-              0.9565,
-              0.9487,
-              0.9551
-            ]
-          },
-          "shallow_to_shallow": {
-            "mean_auc": 0.908,
-            "note": "trained and scored inside the shallow half only",
-            "per_seed_auc": [
-              0.9542,
-              0.8891,
-              0.8927,
-              0.9011,
-              0.9028
+              0.9159
             ]
           },
           "test_cancer_fraction": 0.5415,
@@ -155,7 +65,7 @@
         },
         "depth_strata": [
           {
-            "auc": 0.9685,
+            "auc": 0.9643,
             "depth_median": 31800310,
             "label": "shallowest",
             "n": 127,
@@ -163,7 +73,7 @@
             "stratum": 0
           },
           {
-            "auc": 0.9694,
+            "auc": 0.9798,
             "depth_median": 37387600,
             "label": "middle_1",
             "n": 127,
@@ -171,7 +81,7 @@
             "stratum": 1
           },
           {
-            "auc": 0.9852,
+            "auc": 0.986,
             "depth_median": 41751372,
             "label": "middle_2",
             "n": 126,
@@ -188,17 +98,108 @@
           }
         ],
         "headline_auc_mean_per_seed": {
-          "mean": 0.9688,
-          "std": 0.002
+          "mean": 0.9704,
+          "std": 0.0023
         },
         "per_seed_auc": [
-          0.9684,
-          0.9703,
-          0.9661,
-          0.9676,
-          0.9717
+          0.9698,
+          0.9727,
+          0.9693,
+          0.9669,
+          0.9731
         ],
-        "pooled_score_auc": 0.9745
+        "pooled_score_auc": 0.9759
+      },
+      "base_depth_orthogonalised": {
+        "auc_with_depth_removed_from_the_score": 0.9771,
+        "correlation_score_with_depth": 0.0015,
+        "deep_to_shallow_transfer": {
+          "depth_specific_drop": 0.0511,
+          "mean_auc": 0.9064,
+          "n_test": 253,
+          "n_test_cancer": 137,
+          "n_train": 253,
+          "n_train_cancer": 137,
+          "per_seed_auc": [
+            0.9091,
+            0.9057,
+            0.9074,
+            0.9055,
+            0.9044
+          ],
+          "random_split_control": {
+            "mean_auc": 0.9575,
+            "note": "the same train size, the rows chosen at random and stratified by the label: the drop this arm shows is the cost of halving the training set, not of the depth. The depth split is stratified by the label too, so the two arms differ only in the depth",
+            "per_seed_auc": [
+              0.9663,
+              0.9445,
+              0.9635,
+              0.9531,
+              0.96
+            ]
+          },
+          "shallow_to_shallow": {
+            "mean_auc": 0.9162,
+            "note": "trained and scored inside the shallow half only",
+            "per_seed_auc": [
+              0.9547,
+              0.9146,
+              0.9173,
+              0.8905,
+              0.904
+            ]
+          },
+          "test_cancer_fraction": 0.5415,
+          "test_depth_median": 34986476,
+          "train_cancer_fraction": 0.5415,
+          "train_depth_median": 44805494
+        },
+        "depth_strata": [
+          {
+            "auc": 0.9692,
+            "depth_median": 31800310,
+            "label": "shallowest",
+            "n": 127,
+            "n_cancer": 65,
+            "stratum": 0
+          },
+          {
+            "auc": 0.9793,
+            "depth_median": 37387600,
+            "label": "middle_1",
+            "n": 127,
+            "n_cancer": 55,
+            "stratum": 1
+          },
+          {
+            "auc": 0.984,
+            "depth_median": 41751372,
+            "label": "middle_2",
+            "n": 126,
+            "n_cancer": 86,
+            "stratum": 2
+          },
+          {
+            "auc": 0.9807,
+            "depth_median": 50323687,
+            "label": "deepest",
+            "n": 126,
+            "n_cancer": 68,
+            "stratum": 3
+          }
+        ],
+        "headline_auc_mean_per_seed": {
+          "mean": 0.9706,
+          "std": 0.0024
+        },
+        "per_seed_auc": [
+          0.9712,
+          0.9728,
+          0.9699,
+          0.9664,
+          0.9725
+        ],
+        "pooled_score_auc": 0.9765
       },
       "depth_alone_auc": 0.5347,
       "depth_median": 39536501,
@@ -207,42 +208,42 @@
     },
     "jiang": {
       "base": {
-        "auc_with_depth_removed_from_the_score": 0.9744,
-        "correlation_score_with_depth": -0.1154,
+        "auc_with_depth_removed_from_the_score": 0.9846,
+        "correlation_score_with_depth": -0.0341,
         "deep_to_shallow_transfer": {
-          "depth_specific_drop": -0.0008,
-          "mean_auc": 0.9744,
+          "depth_specific_drop": 0.0143,
+          "mean_auc": 0.9688,
           "n_test": 60,
           "n_test_cancer": 44,
           "n_train": 61,
           "n_train_cancer": 45,
           "per_seed_auc": [
-            0.9744,
-            0.9744,
-            0.9744,
-            0.9744,
-            0.9744
+            0.9688,
+            0.9688,
+            0.9688,
+            0.9688,
+            0.9688
           ],
           "random_split_control": {
-            "mean_auc": 0.9736,
+            "mean_auc": 0.9831,
             "note": "the same train size, the rows chosen at random and stratified by the label: the drop this arm shows is the cost of halving the training set, not of the depth. The depth split is stratified by the label too, so the two arms differ only in the depth",
             "per_seed_auc": [
-              0.9778,
-              0.9986,
-              0.9292,
-              0.9986,
-              0.9639
+              0.9889,
+              1.0,
+              0.9583,
+              0.9944,
+              0.9736
             ]
           },
           "shallow_to_shallow": {
-            "mean_auc": 0.8385,
+            "mean_auc": 0.9217,
             "note": "trained and scored inside the shallow half only",
             "per_seed_auc": [
-              0.9569,
-              0.7512,
-              0.7614,
-              0.9,
-              0.823
+              0.9809,
+              0.8708,
+              0.8636,
+              0.965,
+              0.9282
             ]
           },
           "test_cancer_fraction": 0.7333,
@@ -252,7 +253,7 @@
         },
         "depth_strata": [
           {
-            "auc": 0.962,
+            "auc": 0.9783,
             "depth_median": 27503015,
             "label": "shallowest",
             "n": 31,
@@ -268,7 +269,7 @@
             "stratum": 1
           },
           {
-            "auc": 0.965,
+            "auc": 0.975,
             "depth_median": 38092870,
             "label": "middle_2",
             "n": 30,
@@ -276,7 +277,7 @@
             "stratum": 2
           },
           {
-            "auc": 0.9489,
+            "auc": 0.9602,
             "depth_median": 45016530,
             "label": "deepest",
             "n": 30,
@@ -285,55 +286,55 @@
           }
         ],
         "headline_auc_mean_per_seed": {
-          "mean": 0.9661,
-          "std": 0.0031
+          "mean": 0.9789,
+          "std": 0.0027
         },
         "per_seed_auc": [
-          0.9659,
-          0.961,
-          0.9663,
-          0.9663,
-          0.9709
+          0.9803,
+          0.974,
+          0.981,
+          0.9782,
+          0.981
         ],
-        "pooled_score_auc": 0.9691
+        "pooled_score_auc": 0.981
       },
       "base_depth_orthogonalised": {
-        "auc_with_depth_removed_from_the_score": 0.9733,
-        "correlation_score_with_depth": -0.1366,
+        "auc_with_depth_removed_from_the_score": 0.9846,
+        "correlation_score_with_depth": -0.0223,
         "deep_to_shallow_transfer": {
-          "depth_specific_drop": -0.0067,
-          "mean_auc": 0.9787,
+          "depth_specific_drop": 0.0249,
+          "mean_auc": 0.956,
           "n_test": 60,
           "n_test_cancer": 44,
           "n_train": 61,
           "n_train_cancer": 45,
           "per_seed_auc": [
-            0.9787,
-            0.9787,
-            0.9787,
-            0.9787,
-            0.9787
+            0.956,
+            0.956,
+            0.956,
+            0.956,
+            0.956
           ],
           "random_split_control": {
-            "mean_auc": 0.9719,
+            "mean_auc": 0.9808,
             "note": "the same train size, the rows chosen at random and stratified by the label: the drop this arm shows is the cost of halving the training set, not of the depth. The depth split is stratified by the label too, so the two arms differ only in the depth",
             "per_seed_auc": [
-              0.9778,
+              0.9861,
+              1.0,
+              0.9569,
               0.9917,
-              0.9264,
-              0.9972,
-              0.9667
+              0.9694
             ]
           },
           "shallow_to_shallow": {
-            "mean_auc": 0.9018,
+            "mean_auc": 0.9129,
             "note": "trained and scored inside the shallow half only",
             "per_seed_auc": [
               0.9713,
-              0.8612,
-              0.7841,
-              0.94,
-              0.9522
+              0.8565,
+              0.8295,
+              0.96,
+              0.9474
             ]
           },
           "test_cancer_fraction": 0.7333,
@@ -343,7 +344,7 @@
         },
         "depth_strata": [
           {
-            "auc": 0.962,
+            "auc": 0.9783,
             "depth_median": 27503015,
             "label": "shallowest",
             "n": 31,
@@ -359,7 +360,7 @@
             "stratum": 1
           },
           {
-            "auc": 0.965,
+            "auc": 0.975,
             "depth_median": 38092870,
             "label": "middle_2",
             "n": 30,
@@ -367,7 +368,7 @@
             "stratum": 2
           },
           {
-            "auc": 0.9545,
+            "auc": 0.9602,
             "depth_median": 45016530,
             "label": "deepest",
             "n": 30,
@@ -376,17 +377,17 @@
           }
         ],
         "headline_auc_mean_per_seed": {
-          "mean": 0.9673,
-          "std": 0.0046
+          "mean": 0.9779,
+          "std": 0.0032
         },
         "per_seed_auc": [
-          0.9677,
-          0.96,
-          0.9673,
-          0.967,
-          0.9744
+          0.9782,
+          0.9723,
+          0.9817,
+          0.9779,
+          0.9796
         ],
-        "pooled_score_auc": 0.9688
+        "pooled_score_auc": 0.9803
       },
       "depth_alone_auc": 0.4652,
       "depth_median": 35653030,
@@ -396,42 +397,42 @@
   },
   "pooled": {
     "base": {
-      "auc_with_depth_removed_from_the_score": 0.9612,
-      "correlation_score_with_depth": -0.0785,
+      "auc_with_depth_removed_from_the_score": 0.9738,
+      "correlation_score_with_depth": -0.0388,
       "deep_to_shallow_transfer": {
-        "depth_specific_drop": 0.0367,
-        "mean_auc": 0.9097,
+        "depth_specific_drop": 0.0222,
+        "mean_auc": 0.9432,
         "n_test": 313,
         "n_test_cancer": 181,
         "n_train": 314,
         "n_train_cancer": 182,
         "per_seed_auc": [
-          0.9168,
-          0.9036,
-          0.9131,
-          0.908,
-          0.9072
+          0.9404,
+          0.9476,
+          0.9326,
+          0.9489,
+          0.9463
         ],
         "random_split_control": {
-          "mean_auc": 0.9464,
+          "mean_auc": 0.9653,
           "note": "the same train size, the rows chosen at random and stratified by the label: the drop this arm shows is the cost of halving the training set, not of the depth. The depth split is stratified by the label too, so the two arms differ only in the depth",
           "per_seed_auc": [
-            0.9469,
-            0.9276,
-            0.9531,
-            0.9414,
-            0.9631
+            0.9765,
+            0.961,
+            0.9604,
+            0.969,
+            0.9597
           ]
         },
         "shallow_to_shallow": {
-          "mean_auc": 0.9241,
+          "mean_auc": 0.9307,
           "note": "trained and scored inside the shallow half only",
           "per_seed_auc": [
-            0.9551,
-            0.9074,
-            0.941,
-            0.9057,
-            0.9112
+            0.9607,
+            0.9386,
+            0.9298,
+            0.9187,
+            0.9056
           ]
         },
         "test_cancer_fraction": 0.5783,
@@ -441,7 +442,7 @@
       },
       "depth_strata": [
         {
-          "auc": 0.9722,
+          "auc": 0.9812,
           "depth_median": 30090606,
           "label": "shallowest",
           "n": 157,
@@ -449,7 +450,7 @@
           "stratum": 0
         },
         {
-          "auc": 0.9709,
+          "auc": 0.9778,
           "depth_median": 36778674,
           "label": "middle_1",
           "n": 157,
@@ -457,7 +458,7 @@
           "stratum": 1
         },
         {
-          "auc": 0.9769,
+          "auc": 0.9858,
           "depth_median": 41191438,
           "label": "middle_2",
           "n": 157,
@@ -465,7 +466,7 @@
           "stratum": 2
         },
         {
-          "auc": 0.9686,
+          "auc": 0.9859,
           "depth_median": 48914848,
           "label": "deepest",
           "n": 156,
@@ -474,55 +475,55 @@
         }
       ],
       "headline_auc_mean_per_seed": {
-        "mean": 0.9684,
-        "std": 0.0027
+        "mean": 0.977,
+        "std": 0.0013
       },
       "per_seed_auc": [
-        0.9685,
-        0.972,
-        0.9701,
-        0.9638,
-        0.9678
+        0.9778,
+        0.9785,
+        0.9768,
+        0.9746,
+        0.9774
       ],
-      "pooled_score_auc": 0.9715
+      "pooled_score_auc": 0.9813
     },
     "base_depth_orthogonalised": {
-      "auc_with_depth_removed_from_the_score": 0.9603,
-      "correlation_score_with_depth": -0.0408,
+      "auc_with_depth_removed_from_the_score": 0.9743,
+      "correlation_score_with_depth": -0.0396,
       "deep_to_shallow_transfer": {
-        "depth_specific_drop": 0.0394,
-        "mean_auc": 0.9058,
+        "depth_specific_drop": 0.0301,
+        "mean_auc": 0.935,
         "n_test": 313,
         "n_test_cancer": 181,
         "n_train": 314,
         "n_train_cancer": 182,
         "per_seed_auc": [
-          0.9117,
-          0.8952,
-          0.909,
-          0.9054,
-          0.9075
+          0.9306,
+          0.9399,
+          0.9273,
+          0.9404,
+          0.9366
         ],
         "random_split_control": {
-          "mean_auc": 0.9451,
+          "mean_auc": 0.965,
           "note": "the same train size, the rows chosen at random and stratified by the label: the drop this arm shows is the cost of halving the training set, not of the depth. The depth split is stratified by the label too, so the two arms differ only in the depth",
           "per_seed_auc": [
-            0.9472,
-            0.9285,
-            0.9521,
-            0.9368,
-            0.961
+            0.9726,
+            0.9607,
+            0.9651,
+            0.9641,
+            0.9627
           ]
         },
         "shallow_to_shallow": {
-          "mean_auc": 0.9189,
+          "mean_auc": 0.9184,
           "note": "trained and scored inside the shallow half only",
           "per_seed_auc": [
-            0.9554,
-            0.8962,
-            0.9433,
-            0.9066,
-            0.8931
+            0.9532,
+            0.9253,
+            0.9304,
+            0.9126,
+            0.8706
           ]
         },
         "test_cancer_fraction": 0.5783,
@@ -532,7 +533,7 @@
       },
       "depth_strata": [
         {
-          "auc": 0.972,
+          "auc": 0.9826,
           "depth_median": 30090606,
           "label": "shallowest",
           "n": 157,
@@ -540,7 +541,7 @@
           "stratum": 0
         },
         {
-          "auc": 0.9706,
+          "auc": 0.9785,
           "depth_median": 36778674,
           "label": "middle_1",
           "n": 157,
@@ -548,7 +549,7 @@
           "stratum": 1
         },
         {
-          "auc": 0.9762,
+          "auc": 0.9866,
           "depth_median": 41191438,
           "label": "middle_2",
           "n": 157,
@@ -556,7 +557,7 @@
           "stratum": 2
         },
         {
-          "auc": 0.9683,
+          "auc": 0.9854,
           "depth_median": 48914848,
           "label": "deepest",
           "n": 156,
@@ -565,17 +566,17 @@
         }
       ],
       "headline_auc_mean_per_seed": {
-        "mean": 0.9668,
-        "std": 0.0034
+        "mean": 0.9774,
+        "std": 0.0019
       },
       "per_seed_auc": [
-        0.9663,
-        0.9707,
-        0.9703,
-        0.9617,
-        0.9652
+        0.9781,
+        0.9788,
+        0.9781,
+        0.9736,
+        0.9782
       ],
-      "pooled_score_auc": 0.9708
+      "pooled_score_auc": 0.9823
     },
     "depth_alone": {
       "correlation_with_label": -0.0744,
@@ -585,6 +586,7 @@
     }
   },
   "question": "Is the tumour-naive benchmark a sequencing-depth artefact, and does it survive having the depth axis regressed out of the features?",
+  "representation": "per-sample-normalised",
   "schema_version": "1.0",
-  "wall_seconds": 242.4
+  "wall_seconds": 254.6
 }

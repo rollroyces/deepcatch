@@ -1,13 +1,14 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T16:27:07.939074+00:00",
+  "generated_at": "2026-12-15T11:40:21.141696+00:00",
   "question": "Does an AI-driven model design raise the cross-study fragmentomics AUC over the repository's PCA + logistic regression baseline, on the same features, the same folds and the same protocol?",
   "protocol": {
     "cohort": "FinaleDB publications 6 (Jiang 2015) + 8 (Cristiano 2019)",
     "n_samples": 627,
     "n_cancer": 363,
     "n_healthy": 264,
-    "feature_set": "5-channel DELFI with the GC-corrected 100 kb coverage channel",
+    "feature_set": "5-channel DELFI with the per-sample-normalised 100 kb coverage channel + the 256-dim 4-mer end-motif block",
+    "coverage_channel": "per-sample-normalised",
     "harmonization": "per-study z-score, fitted on the train fold",
     "representation": "PCA-200 fitted inside every fold",
     "cv": "5-fold StratifiedKFold, pooled over seeds",
@@ -20,6 +21,10 @@
     ],
     "arms": [
       "lr",
+      "ranking",
+      "lda",
+      "pls",
+      "gbm",
       "blend",
       "blend_models",
       "blend_clean"
@@ -29,85 +34,180 @@
   },
   "headline_auc_mean_per_seed": {
     "lr": {
-      "mean": 0.9651,
+      "mean": 0.9781,
       "std": 0.0021
+    },
+    "ranking": {
+      "mean": 0.9676,
+      "std": 0.0008
+    },
+    "lda": {
+      "mean": 0.9748,
+      "std": 0.0012
+    },
+    "pls": {
+      "mean": 0.9711,
+      "std": 0.0036
+    },
+    "gbm": {
+      "mean": 0.9583,
+      "std": 0.0048
     },
     "blend": {
-      "mean": 0.9651,
-      "std": 0.0021
+      "mean": 0.9797,
+      "std": 0.001
     },
     "blend_models": {
-      "mean": 0.9651,
-      "std": 0.0021
+      "mean": 0.9797,
+      "std": 0.001
     },
     "blend_clean": {
-      "mean": 0.9651,
-      "std": 0.0021
+      "mean": 0.9777,
+      "std": 0.0012
     }
   },
   "pooled_score_auc": {
-    "lr": 0.9697,
-    "blend": 0.9697,
-    "blend_models": 0.9697,
-    "blend_clean": 0.9697
+    "lr": 0.9827,
+    "ranking": 0.9687,
+    "lda": 0.9769,
+    "pls": 0.9794,
+    "gbm": 0.9728,
+    "blend": 0.9814,
+    "blend_models": 0.9814,
+    "blend_clean": 0.9793
   },
-  "motif_availability": null,
+  "motif_availability": {
+    "n_samples": 627,
+    "n_with_a_cached_motif_vector": 98,
+    "of_which_cancer": 50,
+    "of_which_healthy": 48,
+    "availability_bit_auc_as_a_cancer_score": 0.522,
+    "reading": "0.5 means the availability bit carries no class information, so it is not a label proxy."
+  },
+  "availability_group_auc": {
+    "with_a_cached_motif_vector": {
+      "n": 98,
+      "n_cancer": 50,
+      "auc": 0.9896
+    },
+    "without_one": {
+      "n": 529,
+      "n_cancer": 313,
+      "auc": 0.9821
+    }
+  },
   "per_seed_auc": {
     "lr": [
-      0.965888,
-      0.964375,
-      0.968601,
-      0.962413,
-      0.96402
+      0.978233,
+      0.97912,
+      0.978441,
+      0.974288,
+      0.980508
+    ],
+    "ranking": [
+      0.968633,
+      0.966973,
+      0.967005,
+      0.966744,
+      0.968466
+    ],
+    "lda": [
+      0.976292,
+      0.974977,
+      0.973767,
+      0.973078,
+      0.975707
+    ],
+    "pls": [
+      0.967057,
+      0.970407,
+      0.973808,
+      0.967652,
+      0.976563
+    ],
+    "gbm": [
+      0.961297,
+      0.95873,
+      0.959492,
+      0.949057,
+      0.96282
     ],
     "blend": [
-      0.965888,
-      0.964375,
-      0.968601,
-      0.962413,
-      0.96402
+      0.979636,
+      0.97985,
+      0.980268,
+      0.977852,
+      0.980654
     ],
     "blend_models": [
-      0.965888,
-      0.964375,
-      0.968601,
-      0.962413,
-      0.96402
+      0.979636,
+      0.97985,
+      0.980268,
+      0.977852,
+      0.980654
     ],
     "blend_clean": [
-      0.965888,
-      0.964375,
-      0.968601,
-      0.962413,
-      0.96402
+      0.976782,
+      0.978337,
+      0.978984,
+      0.975854,
+      0.978384
     ]
   },
   "paired_vs_baseline": {
-    "blend": {
-      "mean_delta": 0.0,
-      "t": null,
-      "p": null,
+    "ranking": {
+      "mean_delta": -0.010554,
+      "t": -11.9901,
+      "p": 0.000277,
       "wins": 0,
+      "n_seeds": 5
+    },
+    "lda": {
+      "mean_delta": -0.003354,
+      "t": -4.5121,
+      "p": 0.010723,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "pls": {
+      "mean_delta": -0.007021,
+      "t": -5.274,
+      "p": 0.006195,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "gbm": {
+      "mean_delta": -0.019839,
+      "t": -13.4935,
+      "p": 0.000175,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "blend": {
+      "mean_delta": 0.001534,
+      "t": 2.632,
+      "p": 0.058067,
+      "wins": 5,
       "n_seeds": 5
     },
     "blend_models": {
-      "mean_delta": 0.0,
-      "t": null,
-      "p": null,
-      "wins": 0,
+      "mean_delta": 0.001534,
+      "t": 2.632,
+      "p": 0.058067,
+      "wins": 5,
       "n_seeds": 5
     },
     "blend_clean": {
-      "mean_delta": 0.0,
-      "t": null,
-      "p": null,
-      "wins": 0,
+      "mean_delta": -0.00045,
+      "t": -0.672,
+      "p": 0.53841,
+      "wins": 2,
       "n_seeds": 5
     }
   },
   "controls": {
     "foldwise_permuted_label_null_auc": {
-      "lr": 0.4756
+      "lr": 0.4682
     },
     "true_confound": {
       "definition": "cancer = one study, healthy = the other",
@@ -117,14 +217,22 @@
       ],
       "arms": {
         "cancer_cristiano_healthy_jiang": {
-          "lr": 0.4536,
-          "blend_models": 0.4536,
-          "blend_clean": 0.4536
+          "lr": 0.4711,
+          "ranking": 0.3775,
+          "lda": 0.4739,
+          "pls": 0.4648,
+          "gbm": 0.5866,
+          "blend_models": 0.4585,
+          "blend_clean": 0.4357
         },
         "cancer_jiang_healthy_cristiano": {
-          "lr": 0.4742,
-          "blend_models": 0.4742,
-          "blend_clean": 0.4742
+          "lr": 0.4793,
+          "ranking": 0.51,
+          "lda": 0.4793,
+          "pls": 0.4758,
+          "gbm": 0.9745,
+          "blend_models": 0.6193,
+          "blend_clean": 0.4852
         }
       }
     },

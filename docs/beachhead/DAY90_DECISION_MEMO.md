@@ -17,20 +17,24 @@ repository is a clinical performance claim.
 |---|---|
 | **Audit** | `docs/beachhead/AUDIT_SUMMARY.md` — 14 contradicted numbers, 18 stale or overstated claims, 14 unsourced; five P0 defects found and fixed (the API used random weights to output a "cancer" call, read arbitrary file paths, allowed any CORS origin, could not be used from an installed package, and CI never installed the project or tested the API) |
 | **Protocol set** | `docs/beachhead/protocol/` — TPP, retrospective and prospective protocols, SAP, and a sample-size calculation that **changed the design**: the case arm is cheap (25 HCC for the sensitivity bound), the control arm is expensive (203 controls for the specificity bound, 1,251 against the measured comparison-group rate) |
-| **The retrospective tier** | `docs/beachhead/TIER1.md` — the liver-disease control cohort is **complete** (103 hepatitis-B and cirrhosis samples), and the signal separates HCC at **0.9894** (CI 0.9825–0.9963), *better* than against healthy volunteers (0.9715) |
+| **The retrospective tier** | `docs/beachhead/TIER1.md` — the liver-disease control cohort is **complete** (103 hepatitis-B and cirrhosis samples), and the signal separates HCC at **0.9590** (CI 0.9404–0.9777) against them, against 0.9813 against healthy volunteers — far above the pre-registered null, and *below* the healthy contrast on the headline channel |
 | **The longitudinal score** | `docs/beachhead/LONGITUDINAL_SCHEMA.md` — the schema, six arms, the per-batch calibration, and the fail-closed clinical contract. **Every longitudinal number is a simulation**, because no cohort available here contains a patient with two draws |
-| **The confounders** | `results/beachhead_confound_stress.json` — the GC correction **costs** 0.0086 AUC (0.9684 with, 0.9770 without); 13.2% of the representation's variance is between-study; the liver-disease controls score *below* the healthy ones (0.3560) while HCC scores above both |
+| **The confounders** | `results/beachhead_confound_stress.json` — the GC correction **costs** 0.0086 AUC (0.9684 with, 0.9770 without) — **measured on the GC-corrected arm**, which is now the variant; 13.2% of the representation's variance is between-study; the liver-disease controls score *below* the healthy ones (0.3560) while HCC scores above both |
 
 ## 2. The three findings that change the plan
 
 **1. The headline is not a healthy-control artefact.** This was the audit's
-central worry and it is now settled on real specimens: the signal is
-*stronger* against the control type the beachhead needs. The
-study-matched contrast (0.9581) is the harder one, so the headline is not
-a study artefact either.
+central worry and it is now settled on real specimens: the liver-disease
+contrast reads **0.9590** (CI 0.9404–0.9777) on the headline channel, far
+above the pre-registered null of 0.60, so the signal is a liver signal and
+not a healthy-control effect. On this channel it sits *below* the healthy
+contrast (0.9813); on the GC-corrected variant the two read the other way
+round (0.9894 against 0.9715). The study-matched contrast reads 0.9819
+against the mixed contrast's 0.9813, so the headline is not a study
+artefact either.
 
 **2. The GC correction is a no-op on the axis it was built for, and the
-arm it produces inverts on a held-out publication.** The repository has
+arm it produces inverts on a held-out publication.** The repository had
 been quoting 0.9684 (GC-corrected) beside 0.9770 (uncorrected) without
 saying which is which, and explaining the difference as "GC-axis proxy
 detection". **That explanation is measured to be wrong**: the GC axis
@@ -40,10 +44,9 @@ anyway, and the 0.0086 turns out to be the per-sample median
 normalisation. On the held-out publications the two arms are not close:
 the per-sample-normalised arm reads **0.9444 / 0.708 / 0.7385** and the
 corrected arm **0.2991 / 0.7752 / 0.5261** -- the corrected arm
-*inverts* on publication 7. **This has to be resolved before the number is
-used for anything**, and it is the one open technical question that does
-not need new specimens. The full evidence, the recommendation and the
-list of artifacts to re-measure are in
+*inverts* on publication 7. **This was resolved on 2026-12-15**: the
+default representation was flipped to the per-sample-normalised channel
+and the project's artifacts were re-measured on it. The full evidence is in
 [`GC_ARM_DECISION.md`](GC_ARM_DECISION.md).
 
 **3. The score is monotone in liver severity.** The liver-disease controls
@@ -87,7 +90,7 @@ down before the pilot is read out.**
 | **Feasibility** | ≥ 90% of enrolled patients have both draws inside the window, and ≥ 90% of those pass the specimen QC |
 | **Data quality** | ≥ 95% of the clinical fields in the intake checklist are complete — a field present for 90% of the cohort is a hole that gets imputed in practice |
 | **Signal** | the longitudinal delta separates the pilot's cases at an AUC whose **lower 95% bound is above 0.60** in the study-matched contrast — a deliberately low bar, because the pilot is a feasibility study and the interesting question is whether the *delta* carries anything at all |
-| **Calibration** | the calibration slope's lower bound above 0.5 on the pilot's own prevalence — the over-confidence measured here (0.613 against healthy controls) must not reproduce in the target population |
+| **Calibration** | the calibration slope's lower bound above 0.5 on the pilot's own prevalence — the over-confidence measured here (0.5871 against healthy controls, 0.5092 against the liver-disease controls) must not reproduce in the target population |
 | **Decision-curve** | a positive net benefit against "investigate everyone" at the pre-specified threshold, at the LR-3 prevalence |
 
 ### What would falsify the hypothesis
@@ -107,8 +110,8 @@ the point of writing them down before the data exist.
 
 | | decision | recommendation |
 |---|---|---|
-| -- | **which representation** | **the per-sample-normalised channel (0.9770 in cohort)** -- it reads higher, it is the arm the committed external validation was measured on, it is the arm that transfers, and the correction it replaces is a no-op on the axis it was built for. **But neither arm dominates**: the corrected channel fails the *transfer* (it inverts on a held-out publication, which no recalibration repairs) while the per-sample-normalised one fails the *calibration* (slope 0.5092 against 0.9821, which the protocol's recalibration step exists to fix). The beachhead's four contrasts on the recommended channel read 0.9813 / 0.9819 / 0.9590 / 0.9750, so its discrimination holds. The headline and the artifacts that quote it have to be re-measured; see [`GC_ARM_DECISION.md`](GC_ARM_DECISION.md) |
-| D1 | the success criteria | **prevalence-anchored**: sensitivity as a constraint, decision-curve net benefit as the primary endpoint, NPV reported at a named prevalence. The original triple (sens ≥ 90% / spec ≥ 75% / NPV ≥ 97.5%) is arithmetically impossible at 24% prevalence, and the retrospective tier shows it is *satisfiable* for this contrast once the prevalence is stated (sens 0.9532, spec 0.8959, NPV 0.9837 at threshold 0.30) — but only for a contrast whose controls are not nodule-bearing |
+| — (closed) | **which representation** | **decided 2026-12-15: the per-sample-normalised channel (0.9770 in cohort)** -- it reads higher, it is the arm the committed external validation was measured on, it is the arm that transfers, and the correction it replaces is a no-op on the axis it was built for. **But neither arm dominates**: the corrected channel fails the *transfer* (it inverts on a held-out publication, which no recalibration repairs) while the per-sample-normalised one fails the *calibration* (slope 0.5092 against 0.9821, which the protocol's recalibration step exists to fix). The beachhead's four contrasts on the chosen channel read 0.9813 / 0.9819 / 0.9590 / 0.9750 — its discrimination holds, and its liver-disease contrast is the **weaker** of the two arms (0.9590 against the variant's 0.9894). The artifacts were re-measured on the new default; see [`GC_ARM_DECISION.md`](GC_ARM_DECISION.md) |
+| D1 | the success criteria | **prevalence-anchored**: sensitivity as a constraint, decision-curve net benefit as the primary endpoint, NPV reported at a named prevalence. The original triple (sens ≥ 90% / spec ≥ 75% / NPV ≥ 97.5%) is arithmetically impossible at 24% prevalence, and the retrospective tier shows it is *satisfiable* for this contrast once the prevalence is stated (sens 0.9311, spec 0.8972, NPV 0.9762 at threshold 0.30) — but only for a contrast whose controls are not nodule-bearing |
 | D1 | the LR-4 inclusion rule | LR-3 as the primary stratum with a **pre-written** rule for the selected LR-4s. The rule has to exist before enrolment, because the rule sets the malignancy prevalence and the prevalence sets every PPV and NPV |
 | D2 | the re-draw window | **6 weeks as the primary window, 12 weeks accepted as a pre-specified sensitivity analysis** — chosen before the dropout rate is known |
 | D2 | the primary-control definition | a patient with an indeterminate nodule whose 12-month outcome is confirmed not-HCC; "confirmed" means histopathology, or the imaging standard in the published LR-3 comparator |
@@ -117,20 +120,20 @@ the point of writing them down before the data exist.
 
 ## 6. The next 30 days, in order
 
-1. **Re-measure the project's artifacts on the per-sample-normalised
-   channel** (no new specimens needed). The beachhead's own arms are
-   already done (0.9813 / 0.9819 / 0.9590 / 0.9750, with the calibration
-   to be repaired); what is left is the motif block, the depth measurement
-   and the fragment-family transfer. The question is answered -- the
-   per-sample-normalised arm is the one -- so what remains is the work:
-   the headline, the motif block, the leave-one-study-out transfer, the
-   fragment-family transfer, the depth measurement and the beachhead's
-   liver-disease contrast all have to be re-measured on it, and every
-   document that quotes them has to follow. The motif block is the
-   interesting one: its in-cohort lift was not a representation gain and
-   its transfer failed, and if that failure was partly the corrected
-   arm's depth-carrying channel, re-measuring it could change the
-   project's biggest open weakness.
+1. **Finish the document and release pass on the per-sample-normalised
+   channel** (no new specimens needed). **The re-measurement was done on
+   2026-12-15**: the beachhead's own arms read 0.9813 / 0.9819 / 0.9590 /
+   0.9750 on the new default, with the calibration still to be repaired;
+   the headline is 0.9770, the depth measurement reads 0.9774
+   depth-orthogonalised against a base of 0.9770, and the motif block's
+   pooled reading is 0.9833. What is left is the rest of the document pass
+   — every document that quotes the old number has to be updated and
+   re-checked against its artifact — and the rebuild of the LaTeX, the
+   arXiv bundle and the submission PDF. The motif block is the
+   interesting one: its in-domain lift was not a representation gain and
+   its transfer failed, and that failure was measured against a
+   per-sample-normalised base from the start, so the switch does not
+   change it.
 2. **Fix the protocol's open decisions** (D1–D3) and re-lock the SAP.
 3. **Prepare the collaborator package** — pitch, intake checklist and
    federated evaluation spec are written; what is missing is the pinned

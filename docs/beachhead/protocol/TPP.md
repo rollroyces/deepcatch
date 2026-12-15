@@ -50,7 +50,7 @@ triage of an **already-imaged** indeterminate nodule: baseline plus a
 | **Intended user** | A hepatologist or radiologist reviewing an indeterminate nodule in a cirrhosis surveillance pathway. |
 | **Intended setting** | A tertiary hepatology centre; a surveillance clinic. Not a population screening setting. |
 | **Test material** | Plasma cfDNA, two draws: baseline and 6-12 weeks later. |
-| **Analyte** | Fragmentomics: the five-channel DELFI profile already computed by this repository (5 Mb ratio, 5 Mb coverage, 100 kb ratio, GC-corrected 100 kb coverage, FSD-196), plus the longitudinal delta between the two draws and the per-bin mean fragment length (`delfi_100kb_meanlen`), which the repository already computes and does not yet use. |
+| **Analyte** | Fragmentomics: the five-channel DELFI profile already computed by this repository (5 Mb ratio, 5 Mb coverage, 100 kb ratio, per-sample-normalised 100 kb coverage, FSD-196), plus the longitudinal delta between the two draws and the per-bin mean fragment length (`delfi_100kb_meanlen`), which the repository already computes and does not yet use. |
 | **Combined with** | LI-RADS category, AFP (and AFP-L3), nodule size, cirrhosis aetiology and severity (Child-Pugh), age and sex. |
 | **Output** | A 12-month HCC risk estimate with a stated confidence interval, and a recommended branch: immediate workup / 3-month repeat MRI or blood / 6-month surveillance. |
 | **Not in scope** | Detecting HCC in a population without a nodule; subtyping; tumour-origin prediction; any use as a standalone diagnostic. |
@@ -122,10 +122,10 @@ radioactive.
 - **It must run at the depth the assay runs at.** The depth
   measurement (`results/fragment_depth_invariance.json`) shows the
   fragmentomics signal survives depth reduction: the depth-orthogonalised
-  headline is 0.9668 against the base's 0.9684, and the shallowest depth
-  quartile separates at 0.9722. But a model trained on deep samples
+  headline is 0.9774 against the base's 0.9770, and the shallowest depth
+  stratum separates at 0.9812. But a model trained on deep samples
   transfers to shallow ones worse than a size-matched random split does
-  (0.9097 against 0.9464), so **the screen must be trained at the depth
+  (0.9432 against 0.9653), so **the screen must be trained at the depth
   it runs at**.
 - **The cost floor is the dilution curve, not the depth.** The measured
   cost of the whole-genome arm is 77,549,670 reads (2.1x genome
@@ -154,7 +154,7 @@ radioactive.
 |---|---|---|
 | 1 | A cohort with nodule-bearing, non-HCC primary controls | **absent.** Zero LI-RADS, AFP, nodule-size or 12-month-outcome fields exist in the repository (`docs/beachhead/DATA_AVAILABILITY_AUDIT.md`). Needs the prospective protocol. |
 | 2 | Paired draws at baseline and 6-12 weeks in a liver cohort | **absent.** Serial draws exist in three cohorts (15 LUAD patients / 59 samples; 68 head-and-neck patients / 184 samples / 3 visits; 1 colorectal patient / 3 draws) and none is liver. The delta code does not exist either: `src/longitudinal/` is a simulator. |
-| 3 | A liver-disease control set | **arrived, and measured.** All 103 hepatitis-B and cirrhosis plasma samples from FinaleDB publication 6 were fetched, extracted and scored: the signal separates HCC at 0.9894 (CI 0.9825-0.9963) against them, better than against healthy volunteers (0.9715) -- so the headline is not a healthy-control artefact. Not nodule-bearing, so a better control set, not the required one. |
+| 3 | A liver-disease control set | **arrived, and measured.** All 103 hepatitis-B and cirrhosis plasma samples from FinaleDB publication 6 were fetched, extracted and scored: the signal separates HCC at 0.9590 (CI 0.9404-0.9777) against them (`results/beachhead_arms.json`), against 0.9813 against healthy volunteers -- far above the pre-registered null, so the headline is not a healthy-control artefact. Not nodule-bearing, so a better control set, not the required one. |
 | 4 | An honest estimate of the dilution curve | **absent.** The mutation-panel result is an in-silico spike-in; the fragmentomics dilution curve has not been measured. |
 | 5 | A locked, pre-registered analysis | **not yet written.** See `protocol/SAP.md`. |
 
@@ -164,8 +164,8 @@ radioactive.
    decision-curve primary, sensitivity as the binding constraint).
    **LOCKED 2026-12-14.** The retrospective tier supports the restating:
    at the LR-3 prevalence of 0.2407 the three targets are *simultaneously*
-   satisfiable for the contrast that cohort has (sensitivity 0.9532,
-   specificity 0.8959, NPV 0.9837 at threshold 0.30), which the original
+   satisfiable for the contrast that cohort has (sensitivity 0.9311,
+   specificity 0.8972, NPV 0.9762 at threshold 0.30), which the original
    triple could not be at any prevalence in the neighbourhood -- so the
    criterion is now a statement about the population, not about the
    cohort.

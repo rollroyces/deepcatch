@@ -382,7 +382,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                               if NAS_ROOT else None))
     parser.add_argument("--representation",
                         choices=("gc-corrected", "per-sample-normalised"),
-                        default="gc-corrected",
+                        default="per-sample-normalised",
                         help="which coverage channel the depth arms are "
                              "measured on (docs/beachhead/GC_ARM_DECISION.md)")
     parser.add_argument("--out", default=str(
@@ -459,6 +459,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
+        "representation": representation,
         "question": "Is the tumour-naive benchmark a sequencing-depth "
                     "artefact, and does it survive having the depth axis "
                     "regressed out of the features?",

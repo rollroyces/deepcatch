@@ -4,8 +4,11 @@
 The question
 ------------
 The 6-mer end profile reads 0.9917 on the cohort's own protocol against
-the GC-corrected 5-channel profile's 0.9684, and it does so at every
-length of the word. All of that is **in-domain**: cross-validation
+the 5-channel profile's 0.9770 -- the per-sample-normalised channel the
+project stands behind -- and it does so at every length of the word.
+(The reference here is the same channel the motif block was measured
+against, which is why this experiment's verdict is about the motif
+block and not about the choice of channel.) All of that is **in-domain**: cross-validation
 inside the training cohort, over two studies that the folds mix.
 
 This repository's tumour-naive claim rests on *transfer*. A
@@ -230,7 +233,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         "with the representation swapped",
         },
         "representations": {
-            "base": "the GC-corrected 5-channel profile",
+            # The base comes from scripts/cross_study_loso.py, which loads
+            # the sibling pipeline's `load5` -- the per-sample-normalised
+            # channel (`cn = c100 / median(c100)`). It was labelled
+            # "the GC-corrected 5-channel profile" while the GC
+            # correction was the pipeline's default, which was wrong:
+            # the base was never the corrected channel. The label is
+            # corrected here because the whole point of this experiment
+            # is that the family's transfer is measured against a base
+            # that is NOT the one it was added to in the motif block.
+            "base": "the per-sample-normalised 5-channel profile "
+                    "(cross_study_loso.py's loader)",
             args.family: f"the {args.family} end profile, alone",
             f"{args.family}_permuted": "the family's own values permuted "
                                        "among the samples",

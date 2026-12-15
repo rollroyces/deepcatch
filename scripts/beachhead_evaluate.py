@@ -206,7 +206,8 @@ def main() -> int:
     parser.add_argument("--prevalence", type=float, default=0.2407,
                         help="the population the PPV and NPV are stated "
                              "for (the LR-3 malignancy rate)")
-    parser.add_argument("--representation", default="gc-corrected",
+    parser.add_argument("--representation",
+                        default="per-sample-normalised",
                         choices=("gc-corrected", "per-sample-normalised"),
                         help="which coverage channel the arms are scored on "
                              "(docs/beachhead/GC_ARM_DECISION.md)")
@@ -354,6 +355,7 @@ def main() -> int:
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
+        "representation": args.representation,
         "question": "Do the beachhead's arms separate the classes, and by "
                     "how much, at a stated prevalence?",
         "protocol": {

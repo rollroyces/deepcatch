@@ -66,12 +66,13 @@ DOCS_DIR = REPO_ROOT / "docs"
 FIG_DIR = DOCS_DIR / "figures"
 
 # The figures must show the pipeline the manuscript quotes. The headline
-# benchmark is the GC-corrected run (results/cross_study_finallydb_
-# gc_corrected.json); the legacy no-GC artifact is the fallback for a
-# checkout that does not have it. Rendering the legacy file here showed
-# a pooled ROC for 0.9770 in a manuscript that quotes 0.9684.
-POOLED_JSON = RESULTS_DIR / "cross_study_finallydb_gc_corrected.json"
-POOLED_JSON_FALLBACK = RESULTS_DIR / "cross_study_finallydb.json"
+# benchmark is the per-sample-normalised run (results/cross_study_
+# finallydb.json), the representation this project stands behind since
+# 2026-12-15; the GC-corrected artifact is the fallback for a checkout
+# that does not have it. Rendering the variant here showed a pooled ROC
+# for 0.9684 in a manuscript that quotes 0.9770.
+POOLED_JSON = RESULTS_DIR / "cross_study_finallydb.json"
+POOLED_JSON_FALLBACK = RESULTS_DIR / "cross_study_finallydb_gc_corrected.json"
 PER_CANCER_JSON = RESULTS_DIR / "per_cancer_sens_at_spec.json"
 
 # Default DPI tuned to keep PNGs <500 KB on the four-figure budget
@@ -109,8 +110,8 @@ def _load_json(path: Path) -> dict:
 def load_pooled(results_dir: Path | None = None) -> dict:
     """Load pooled per-seed AUC + sens@spec from the headline artifact."""
     base = Path(results_dir) if results_dir else RESULTS_DIR
-    pooled_json = base / "cross_study_finallydb_gc_corrected.json"
-    fallback_json = base / "cross_study_finallydb.json"
+    pooled_json = base / "cross_study_finallydb.json"
+    fallback_json = base / "cross_study_finallydb_gc_corrected.json"
     path = pooled_json if pooled_json.exists() else fallback_json
     blob = _load_json(path)
     pooled = blob["pooled"]
@@ -158,8 +159,8 @@ def load_per_cancer(results_dir: Path | None = None) -> dict:
       - n_pos, n_total (from per_cancer_sens_at_spec.json:per_cancer)
     """
     base = Path(results_dir) if results_dir else RESULTS_DIR
-    pooled_json = base / "cross_study_finallydb_gc_corrected.json"
-    fallback_json = base / "cross_study_finallydb.json"
+    pooled_json = base / "cross_study_finallydb.json"
+    fallback_json = base / "cross_study_finallydb_gc_corrected.json"
     per_cancer_json = base / "per_cancer_sens_at_spec.json"
     cs = _load_json(pooled_json if pooled_json.exists() else fallback_json)
     pc = _load_json(per_cancer_json)
@@ -560,8 +561,8 @@ def figure_paper_crossstudy(pooled: dict, per_cancer: dict,
         ax1.text(i, min(vals) - 0.0035, f"{m:.4f}", ha="center", va="top",
                  fontsize=FONT["value"], color=c, fontweight="bold")
     ax1.set_xticks([0, 1])
-    ax1.set_xticklabels(["harmonised", "no harmonisation"],
-                         fontsize=FONT["tick"] - 0.5)
+    ax1.set_xticklabels(["harmonised", "un-\nharmonised"],
+                         fontsize=FONT["tick"] - 1.5)
     ax1.set_xlim(-0.55, 1.55)
     ax1.set_ylim(min(min(d) for d in data) - 0.008, 1.0)
     ax1.axhline(0.5, color=PALETTE["light_grey"], linestyle=":", alpha=0.9,
@@ -577,9 +578,9 @@ def figure_paper_crossstudy(pooled: dict, per_cancer: dict,
                no_harm["sens_at_99"]]
     x_pos = np.arange(len(specs))
     width = 0.36
-    ax2.bar(x_pos - width / 2, sens_h, width, label="corrected",
+    ax2.bar(x_pos - width / 2, sens_h, width, label="harmonised",
             color=colors[0])
-    ax2.bar(x_pos + width / 2, sens_nh, width, label="uncorrected",
+    ax2.bar(x_pos + width / 2, sens_nh, width, label="un-harmonised",
             color=colors[1])
     ax2.set_xticks(x_pos)
     ax2.set_xticklabels([f"{s:.2f}" for s in specs], fontsize=FONT["tick"])

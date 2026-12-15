@@ -1409,18 +1409,29 @@ def main():
     ap.add_argument(
         "--gc-correction",
         action=argparse.BooleanOptionalAction,
-        default=True,
+        default=False,
         help=(
-            "Apply per-bin GC bias correction to the 100kb coverage "
-            "channel (default: ON). When ON, the 4th feature channel "
-            "becomes `c100_gc_corrected` instead of `cn = c100 / median(c100)`; "
-            "this is the same 5-channel DELFI profile with the GC-vs-coverage "
-            "confound removed (subtract the polynomial fit E[c100 | GC] on the "
-            "TRAIN fold, divide by the residual median). When OFF, the legacy "
-            "`cn` channel is used and the script remains bit-identical to the "
-            "pre-GC-correction benchmark. See `scripts/gc_correction.py` for "
-            "the GC-vs-coverage regression and `docs/HARMONIZATION.md §3` for "
-            "the validation strategy."
+            "Apply the per-bin GC bias correction to the 100kb coverage "
+            "channel. DEFAULT: OFF, and the default is the representation "
+            "this project stands behind: the channel as the DELFI loader "
+            "builds it, `cn = c100 / median(c100)`. When ON, the 4th channel "
+            "becomes `c100_gc_corrected` instead (subtract the polynomial "
+            "fit E[c100 | GC] on the TRAIN fold, divide by the residual "
+            "median).\n\n"
+            "The default was flipped on 2026-12-15, and the reason is "
+            "measured rather than argued "
+            "(`docs/beachhead/GC_ARM_DECISION.md`): the correction "
+            "subtracts a PER-BIN constant, which the pipeline's per-study "
+            "z-scoring removes anyway, so the correction does nothing to "
+            "the harmonised representation -- and what it does change is "
+            "that it does NOT divide each library by its own median "
+            "coverage. That costs 0.0086 in cohort and, worse, it "
+            "inverts the transfer (0.2991 against 0.9444 on the held-out "
+            "publication 7). Dividing a library by its own median "
+            "coverage removes the depth axis from the representation, so "
+            "the corrected channel carries the depth and does not "
+            "transfer. See `scripts/gc_correction.py` and "
+            "`docs/HARMONIZATION.md §3`."
         ),
     )
     ap.add_argument(

@@ -34,11 +34,16 @@ narrowed.
 this is a design fact rather than a data gap.** The 264 controls are all
 `Healthy`. There is not one benign-liver-nodule, FNH, haemangioma,
 adenoma or cirrhotic patient in the benchmark cohort. The one liver
-contrast in the repository — HCC_J, AUC 0.7043 ± 0.0139, sens@95% spec
-0.3596 — is the **weakest** of the six cancers in the same table (LUAD
-0.98245, OV 0.99297, CRC 0.97545, BRCA 0.97377) and it is batch-confounded:
+contrast in the repository — HCC_J, AUC 0.7238 ± 0.0183 (5-seed pooled
+OOF; DeLong 0.7484), sens@95% spec 0.3596 — is the **weakest** of the
+cancers in the same table (LUAD 0.98255, OV 0.99716, BRCA 0.97556,
+CRC 0.97391, OTHER_C 0.96451, PAAD 0.94356) and it is batch-confounded:
 all 89 HCC samples come from one study, against 232 Cristiano + 32
-Jiang healthy controls.
+Jiang healthy controls. The numbers are the headline channel's, read from
+`results/per_cancer_sens_at_spec.json` and
+`results/cross_study_finallydb.json`; the GC-corrected variant reads
+0.7043 ± 0.0139 (DeLong 0.7221) for the same contrast
+(`results/cross_study_finallydb_gc_corrected.json`).
 
 **1.3 The success criteria as written are not jointly satisfiable.**
 Sensitivity ≥90%, specificity ≥75% and NPV ≥97.5% cannot all hold at
@@ -100,7 +105,7 @@ Fixed in this work package, each with a check:
 | 11 | the Chinese README mis-described what 0.9567 is | the caption now says the value is the **no-harmonisation** run, which is what the artifact holds | — |
 | 12 | the stated criteria were not jointly satisfiable, and nothing said so | `scripts/check_beachhead_criteria.py` computes the requirement and validates its own formula against a published operating point | run |
 
-**Test counts are unchanged: 926 collected in `test/`, 1154 across
+**Test counts are unchanged: 933 collected in `test/`, 1161 across
 `pytest src test`, 11 in `api/`.** The new CI job runs the `api/` tests
 explicitly rather than adding them to `testpaths`, so the pinned counts
 do not move.
@@ -217,9 +222,11 @@ s" is `fpr <= 1 - s`. The wrong filter was not obviously wrong in
 review: the ROC reaches `tpr = 1` while `fpr` is still 0.72, so the
 last point passing the filter had a true specificity of 0.28. It was
 caught by computing the same quantity by brute force over every
-threshold, and the fixed values (0.9421 / 0.8650 / 0.6997 at
+threshold, and the fixed values (0.9559 / 0.9118 / 0.7851 at
 specificities 0.90 / 0.95 / 0.99) now agree with that independent
-computation to four decimals.
+computation to four decimals. Those are the headline channel's readings;
+the GC-corrected variant reads 0.9421 / 0.8650 / 0.6997
+(`results/beachhead_arms_gc_corrected.json`).
 
 ---
 

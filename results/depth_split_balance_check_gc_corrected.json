@@ -1,0 +1,42 @@
+{
+  "arms": {
+    "committed_split": {
+      "auc": 0.8897,
+      "stratified_by_label": false,
+      "test_cancer_control": "166/147",
+      "test_depth_median": 33834597,
+      "test_n": 313,
+      "train_cancer_control": "197/117",
+      "train_depth_median": 44025401,
+      "train_n": 314
+    },
+    "label_stratified_split": {
+      "auc": 0.9097,
+      "stratified_by_label": true,
+      "test_cancer_control": "181/132",
+      "test_depth_median": 33834597,
+      "test_n": 313,
+      "train_cancer_control": "182/132",
+      "train_depth_median": 44025401,
+      "train_n": 314
+    },
+    "random_split_control": {
+      "auc": 0.9464,
+      "stratified_by_label": true,
+      "test_cancer_control_per_seed": [
+        "182/132",
+        "182/132",
+        "182/132",
+        "182/132",
+        "182/132"
+      ],
+      "train_n": 313
+    }
+  },
+  "depth_specific_drop_committed": 0.0567,
+  "depth_specific_drop_label_stratified": 0.0367,
+  "question": "Is the deep-to-shallow drop attributable to the depth, or to an asymmetry between the depth split and the random control?",
+  "representation": "gc-corrected",
+  "schema_version": "1.0",
+  "verdict": "the depth-specific drop CHANGES when the depth split is stratified by the label -- the committed number needs restating"
+}

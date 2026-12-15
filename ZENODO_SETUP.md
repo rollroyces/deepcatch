@@ -127,9 +127,9 @@ git push origin v0.2.0
 > |---|---|---|---|
 > | unseeded (today) | 0.9744 ± 0.0032 | 0.880 | "failed to converge after 2000 iterations" |
 > | **seeded (today)** | **0.9770 ± 0.0013** | **0.900** | none |
-> | DeepCatch's own legacy pooled number | 0.977018 ± 0.001316 | — | — |
+> | DeepCatch's own headline pooled number | 0.977018 ± 0.001316 | — | — |
 >
-> The seeded number is identical to DeepCatch's own legacy pooled number,
+> The seeded number is identical to DeepCatch's own headline pooled number,
 > which is the check that the two repositories run the same computation
 > once both are seeded. The drift has a mechanism: scikit-learn's PCA
 > picks the *randomised* SVD when `n_components < 0.8 *
@@ -158,7 +158,7 @@ git push origin v0.2.0
 > (six) and `scripts/sens_at_specificity.py` (one) — fitted a random
 > subspace, so the sens@spec and calibration figures drifted as well.
 > Seeded, the pooled OOF AUC is **0.977018 ± 0.0013** — bit-identical to
-> the cross-study headline above and to DeepCatch's own legacy number —
+> the cross-study headline above and to DeepCatch's own headline number —
 > and the control that fits no PCA (`baseline_no_pca_C1000`) does not
 > move at all, which is what a fixed subspace should look like. Two
 > findings came out of it: channel reweighting is now *exactly* the

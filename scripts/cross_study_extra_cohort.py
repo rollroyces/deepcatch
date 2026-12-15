@@ -17,7 +17,9 @@ folds, the same seeds, the same harmonization and the same controls.
 The arms
 --------
 * ``baseline`` -- the benchmark exactly as it stands. It must reproduce the
-  committed headline (0.9684 +/- 0.0027), and it does or the run stops.
+  committed headline of its own channel (0.9770 +/- 0.0013 on the
+  per-sample-normalised channel, 0.9684 +/- 0.0027 on the GC-corrected
+  variant), and it does or the run stops.
 * ``extra_repr`` -- the extra samples join the *representation* (the PCA is
   fitted on the training rows plus the extra rows); the classifier still
   sees only the training rows. The extra rows' labels are not used.
@@ -83,6 +85,15 @@ SIBLING_GC_NPY = os.path.expanduser(
 
 _CHANNELS = ("delfi_5mb_ratio", "delfi_5mb_coverage", "delfi_100kb_ratio",
              "delfi_100kb_counts")
+
+# The committed pooled headline of EACH channel. The run's baseline arm
+# must reproduce the one it was measured on, or the comparison against
+# the extra cohorts is void: a run on the other channel would be
+# compared against a number it cannot reach.
+COMMITTED_HEADLINE = {
+    "per-sample-normalised": 0.9770,
+    "gc-corrected": 0.9684,
+}
 
 
 def load_channel_blocks(feat_dir: str, sample_ids):
@@ -189,6 +200,11 @@ def main() -> int:
     ap.add_argument("--gc-npy", default=None)
     ap.add_argument("--seeds", type=int, nargs="+", default=DEFAULT_SEEDS)
     ap.add_argument("--pca", type=int, default=DEFAULT_PCA_N)
+    ap.add_argument("--representation",
+                    choices=("gc-corrected", "per-sample-normalised"),
+                    default="per-sample-normalised",
+                    help="which coverage channel the cohort is scored on "
+                         "(docs/beachhead/GC_ARM_DECISION.md)")
     ap.add_argument("--out-json", default="results/cross_study_extra_cohort.json")
     args = ap.parse_args()
 
@@ -203,9 +219,15 @@ def main() -> int:
         args.labels_multiclass, {"6", "8"})
     apply_cell_line_filter(labels, studies, disease_class, publication)
 
-    from load5_gc_corrected import load5_gc_corrected_cv
-    X, y, st = load5_gc_corrected_cv(
-        labels, studies, args.features_dir, seeds=args.seeds, gc_npy=gc_npy)
+    from load5_gc_corrected import (load5_gc_corrected,
+                                     load5_gc_corrected_cv)
+    if args.representation == "per-sample-normalised":
+        X, y, st = load5_gc_corrected(
+            labels, studies, args.features_dir, gc_corrected=False)
+    else:
+        X, y, st = load5_gc_corrected_cv(
+            labels, studies, args.features_dir, seeds=args.seeds,
+            gc_npy=gc_npy)
     print(f"evaluated cohort: {X.shape[0]} samples x {X.shape[1]} features, "
           f"cancer {(y == 1).sum()}, healthy {(y == 0).sum()}")
 
@@ -229,9 +251,10 @@ def main() -> int:
 
     # The gate: the benchmark's own number, or the comparison is void.
     gate = round(float(np.mean(baseline_seed)), 4)
+    committed = COMMITTED_HEADLINE[args.representation]
     print(f"gate: this run's baseline reads {gate} (the committed headline is "
-          f"0.9684)")
-    if abs(gate - 0.9684) > 5e-3:
+          f"{committed:.4f})")
+    if abs(gate - committed) > 5e-3:
         print("  the baseline does not reproduce the committed headline; "
               "stopping")
         return 1
@@ -269,6 +292,7 @@ def main() -> int:
     payload = {
         "schema_version": "1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "representation": args.representation,
         "question": "Does the 322 samples from publications 1, 7 and 9 move "
                     "the pooled cross-study AUC, and is any movement the "
                     "extra data's labels or its features?",
@@ -293,8 +317,8 @@ def main() -> int:
                 "extra rows); the benchmark's own matrix carries a "
                 "fold-averaged correction",
         },
-        "gate": {"baseline_mean": gate, "committed_headline": 0.9684,
-                 "matches": abs(gate - 0.9684) <= 5e-3},
+        "gate": {"baseline_mean": gate, "committed_headline": committed,
+                 "matches": abs(gate - committed) <= 5e-3},
         "arms": {
             arm: {"mean_auc_per_seed": round(float(np.mean(vals)), 4),
                   "std_auc_per_seed": round(float(np.std(vals)), 4),

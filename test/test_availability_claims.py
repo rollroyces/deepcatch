@@ -76,40 +76,52 @@ _AI_ARM_NUMBERS = {
     "results/geo_gse124600_ai_early_detection.json":
         ("0.9159", "0.8558", "0.2414", "0.5508"),
     "results/cross_study_model_design_base.json":
-        ("0.9684", "0.9683", "0.9724"),
+        ("0.977", "0.9756", "0.9806", "0.9289"),
     "results/cross_study_model_design_motifs.json":
-        ("0.9761", "0.4628", "0.4752"),
+        ("0.9785", "0.4703", "0.4587"),
     "results/cross_study_model_design_motif_control.json":
-        ("0.9761",),
+        ("0.9787",),
     "results/cross_study_model_design_feature_control.json":
-        ("0.9651",),
+        ("0.9781",),
     "results/cross_study_model_design_sparse_control.json":
-        ("0.9664",),
+        ("0.9780",),
     "results/structure_channel_fusion.json":
         ("0.9487", "0.9102", "0.7688"),
     "results/cross_study_motif_cache_complete.json":
         ("0.9779", "0.9658", "0.9684"),
     "results/fragment_feature_families.json":
+        ("0.9082", "0.9089"),
+    "results/fragment_feature_families_gc_corrected.json":
         ("0.9238", "0.8834"),
     "results/fragment_feature_families_cohort.json":
+        ("0.9858", "0.9789", "0.9682", "0.9770"),
+    "results/fragment_feature_families_cohort_gc_corrected.json":
         ("0.9875", "0.9788", "0.9529", "0.9684"),
     "results/fragment_representation_role.json":
+        ("0.9917", "0.9770", "0.4840"),
+    "results/fragment_representation_role_gc_corrected.json":
         ("0.9917", "0.9684", "0.4840"),
     "results/fragment_representation_role_motif5.json":
-        ("0.9896", "0.9835"),
+        ("0.9896", "0.9819"),
     "results/fragment_representation_role_motif4.json":
-        ("0.9860", "0.9788"),
+        ("0.9860", "0.9789"),
     "results/fragment_family_transfer.json":
         ("0.5460", "0.5781"),
     "results/fragment_family_transfer_motif4.json":
         ("0.5776", "0.5857"),
     "results/fragment_depth_invariance.json":
+        ("0.9774", "0.9812", "0.9432", "0.9653"),
+    "results/fragment_depth_invariance_gc_corrected.json":
         ("0.9668", "0.9722", "0.9097", "0.9464"),
     "results/depth_split_balance_check.json":
+        ("0.0221", "0.0267"),
+    "results/depth_split_balance_check_gc_corrected.json":
         ("0.0367", "0.0567"),
     "results/sequencing_cost_model.json":
         ("77,549,670", "13.829"),
     "results/beachhead_arms.json":
+        ("0.977", "0.9813", "0.2407", "0.9590", "0.9819"),
+    "results/beachhead_arms_gc_corrected.json":
         ("0.9684", "0.9715", "0.2407", "0.9894", "0.9581"),
     "results/beachhead_longitudinal_simulation.json":
         ("0.7209", "0.5443", "0.7718"),
@@ -119,12 +131,6 @@ _AI_ARM_NUMBERS = {
         ("0.4506", "0.5098", "0.9684", "0.9770"),
     "results/gc_arm_external_transfer.json":
         ("0.9444", "0.2991", "0.7385", "0.5261"),
-    "results/beachhead_arms_per_sample_normalised.json":
-        ("0.9813", "0.9819", "0.9590", "0.9750", "0.509"),
-    "results/fragment_depth_invariance_per_sample_normalised.json":
-        ("0.9770", "0.9774", "0.9432", "0.0222"),
-    "results/cross_study_model_design_motifs_per_sample_normalised.json":
-        ("0.9833", "0.9797"),
     "results/fragment_motif_attribution.json":
         ("0.514547",),
     "results/fragment_signal_mechanism.json":
@@ -1023,7 +1029,11 @@ def test_no_tracked_document_gives_a_reader_someone_elses_path():
         # table row's disclosure can be a hundred characters away from
         # the figure it qualifies.
         for block in re.split(r"\n\s*\n", text):
-            if "0.985" not in block:
+            # The figure is 0.985 -- not any number that starts with those
+            # digits. The 6-mer family's cohort AUC (0.9858) is a
+            # different measurement, on a different cohort, and it is
+            # not the leaky one.
+            if not re.search(r"0\.985(?![0-9])", block):
                 continue
             if not (jiang_page or re.search(r"jiang|4.?mer", block, re.I)):
                 # Not the Jiang figure: the same decimal appears in

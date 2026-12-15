@@ -431,7 +431,7 @@ def main() -> int:
     ap.add_argument("--skip-cnn", action="store_true")
     ap.add_argument("--representation",
                     choices=("gc-corrected", "per-sample-normalised"),
-                    default="gc-corrected",
+                    default="per-sample-normalised",
                     help="which coverage channel the arms are fitted on "
                          "(docs/beachhead/GC_ARM_DECISION.md)")
     ap.add_argument("--feature-set", choices=("base", "motifs"), default="base",

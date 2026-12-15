@@ -3,34 +3,34 @@
     {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5295,
-        "mean_auc": 0.4987,
+        "max_auc": 0.5169,
+        "mean_auc": 0.5033,
         "per_draw_mean_auc": [
-          0.4975,
-          0.4875,
-          0.4837,
-          0.4951,
-          0.5295
+          0.501,
+          0.4849,
+          0.506,
+          0.5078,
+          0.5169
         ],
-        "std_auc": 0.0162
+        "std_auc": 0.0105
       },
-      "mean_auc": 0.9684,
+      "mean_auc": 0.977,
       "n_features": 63246,
       "name": "base",
       "note": "",
       "pca_budget": 200,
       "pca_components_used": 200,
       "per_seed_auc": [
-        0.9685,
-        0.972,
-        0.9701,
-        0.9638,
-        0.9678
+        0.9778,
+        0.9785,
+        0.9768,
+        0.9746,
+        0.9774
       ],
-      "std_auc": 0.0027,
+      "std_auc": 0.0013,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4605,
-        "cancer_jiang_healthy_cristiano": 0.4747
+        "cancer_cristiano_healthy_jiang": 0.4748,
+        "cancer_jiang_healthy_cristiano": 0.4755
       }
     },
     {
@@ -69,34 +69,34 @@
     {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5276,
-        "mean_auc": 0.5004,
+        "max_auc": 0.5194,
+        "mean_auc": 0.5024,
         "per_draw_mean_auc": [
-          0.5029,
-          0.4893,
-          0.4949,
-          0.4875,
-          0.5276
+          0.5016,
+          0.4826,
+          0.5001,
+          0.5085,
+          0.5194
         ],
-        "std_auc": 0.0146
+        "std_auc": 0.012
       },
-      "mean_auc": 0.9875,
+      "mean_auc": 0.9858,
       "n_features": 67342,
       "name": "base_motif6",
       "note": "",
       "pca_budget": 200,
       "pca_components_used": 200,
       "per_seed_auc": [
-        0.9837,
-        0.9862,
-        0.99,
-        0.9893,
-        0.9881
+        0.9873,
+        0.9847,
+        0.9867,
+        0.985,
+        0.9853
       ],
-      "std_auc": 0.0023,
+      "std_auc": 0.001,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4534,
-        "cancer_jiang_healthy_cristiano": 0.4718
+        "cancer_cristiano_healthy_jiang": 0.4556,
+        "cancer_jiang_healthy_cristiano": 0.474
       }
     },
     {
@@ -201,31 +201,31 @@
     {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5279,
-        "mean_auc": 0.4989,
+        "max_auc": 0.5053,
+        "mean_auc": 0.4985,
         "per_draw_mean_auc": [
-          0.4981,
-          0.4803,
-          0.4922,
-          0.4959,
-          0.5279
+          0.5053,
+          0.486,
+          0.495,
+          0.5029,
+          0.5035
         ],
-        "std_auc": 0.0158
+        "std_auc": 0.0072
       },
-      "mean_auc": 0.971,
+      "mean_auc": 0.9764,
       "n_features": 63246,
       "name": "base",
       "note": "",
       "pca_budget": 400,
       "pca_components_used": 400,
       "per_seed_auc": [
-        0.9729,
-        0.9698,
-        0.9706,
-        0.9694,
-        0.9722
+        0.9776,
+        0.9753,
+        0.9772,
+        0.9736,
+        0.9784
       ],
-      "std_auc": 0.0014,
+      "std_auc": 0.0017,
       "true_confound": {}
     },
     {
@@ -261,31 +261,31 @@
     {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5374,
-        "mean_auc": 0.5029,
+        "max_auc": 0.5229,
+        "mean_auc": 0.5006,
         "per_draw_mean_auc": [
-          0.4984,
-          0.4913,
-          0.4996,
-          0.4878,
-          0.5374
+          0.5043,
+          0.4833,
+          0.5016,
+          0.4908,
+          0.5229
         ],
-        "std_auc": 0.0178
+        "std_auc": 0.0135
       },
-      "mean_auc": 0.9897,
+      "mean_auc": 0.9854,
       "n_features": 67342,
       "name": "base_motif6",
       "note": "",
       "pca_budget": 400,
       "pca_components_used": 400,
       "per_seed_auc": [
-        0.9899,
-        0.9876,
-        0.989,
-        0.9906,
-        0.9912
+        0.9859,
+        0.9835,
+        0.9858,
+        0.9846,
+        0.987
       ],
-      "std_auc": 0.0013,
+      "std_auc": 0.0012,
       "true_confound": {}
     },
     {
@@ -381,31 +381,31 @@
     {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5239,
-        "mean_auc": 0.4962,
+        "max_auc": 0.5105,
+        "mean_auc": 0.4973,
         "per_draw_mean_auc": [
-          0.5001,
-          0.4866,
-          0.4863,
-          0.4843,
-          0.5239
+          0.4962,
+          0.4827,
+          0.4984,
+          0.4989,
+          0.5105
         ],
-        "std_auc": 0.0149
+        "std_auc": 0.0089
       },
-      "mean_auc": 0.9736,
+      "mean_auc": 0.9772,
       "n_features": 63246,
       "name": "base",
       "note": "",
       "pca_budget": 800,
       "pca_components_used": 626,
       "per_seed_auc": [
-        0.9766,
-        0.9721,
-        0.9742,
-        0.9713,
-        0.974
+        0.9793,
+        0.9758,
+        0.9769,
+        0.9756,
+        0.9783
       ],
-      "std_auc": 0.0018,
+      "std_auc": 0.0014,
       "true_confound": {}
     },
     {
@@ -441,31 +441,31 @@
     {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5374,
-        "mean_auc": 0.5006,
+        "max_auc": 0.5216,
+        "mean_auc": 0.4998,
         "per_draw_mean_auc": [
-          0.4989,
-          0.4894,
-          0.4934,
-          0.484,
-          0.5374
+          0.4945,
+          0.4852,
+          0.505,
+          0.4928,
+          0.5216
         ],
-        "std_auc": 0.019
+        "std_auc": 0.0126
       },
-      "mean_auc": 0.9896,
+      "mean_auc": 0.9857,
       "n_features": 67342,
       "name": "base_motif6",
       "note": "",
       "pca_budget": 800,
       "pca_components_used": 626,
       "per_seed_auc": [
-        0.99,
-        0.9876,
-        0.9886,
-        0.991,
-        0.991
+        0.9873,
+        0.9843,
+        0.9831,
+        0.9859,
+        0.9878
       ],
-      "std_auc": 0.0013,
+      "std_auc": 0.0018,
       "true_confound": {}
     },
     {
@@ -580,24 +580,24 @@
   },
   "comparisons": [
     {
-      "base_alone": 0.9684,
-      "both": 0.9875,
-      "both_minus_base": 0.0191,
-      "both_minus_family_alone": -0.0042,
+      "base_alone": 0.977,
+      "both": 0.9858,
+      "both_minus_base": 0.0088,
+      "both_minus_family_alone": -0.0059,
       "both_vs_base_paired": {
-        "mean_delta": 0.01902,
+        "mean_delta": 0.00878,
         "n_seeds": 5,
-        "p": 0.00072,
-        "t": 9.3803,
+        "p": 0.000336,
+        "t": 11.417,
         "wins": 5
       },
       "family_alone": 0.9917,
-      "family_alone_minus_base": 0.0233,
+      "family_alone_minus_base": 0.0147,
       "family_alone_vs_base_paired": {
-        "mean_delta": 0.02328,
+        "mean_delta": 0.0147,
         "n_seeds": 5,
-        "p": 0.0002,
-        "t": 13.0294,
+        "p": 0.000174,
+        "t": 13.4982,
         "wins": 5
       },
       "family_alone_vs_permuted_paired": {
@@ -611,24 +611,24 @@
       "pca_budget": 200
     },
     {
-      "base_alone": 0.971,
-      "both": 0.9897,
-      "both_minus_base": 0.0187,
-      "both_minus_family_alone": -0.0025,
+      "base_alone": 0.9764,
+      "both": 0.9854,
+      "both_minus_base": 0.009,
+      "both_minus_family_alone": -0.0068,
       "both_vs_base_paired": {
-        "mean_delta": 0.01868,
+        "mean_delta": 0.00894,
         "n_seeds": 5,
-        "p": 1.3e-05,
-        "t": 26.25,
+        "p": 6.8e-05,
+        "t": 17.1543,
         "wins": 5
       },
       "family_alone": 0.9922,
-      "family_alone_minus_base": 0.0212,
+      "family_alone_minus_base": 0.0158,
       "family_alone_vs_base_paired": {
-        "mean_delta": 0.02126,
+        "mean_delta": 0.01582,
         "n_seeds": 5,
-        "p": 4e-06,
-        "t": 36.1118,
+        "p": 6.1e-05,
+        "t": 17.6061,
         "wins": 5
       },
       "family_alone_vs_permuted_paired": {
@@ -642,24 +642,24 @@
       "pca_budget": 400
     },
     {
-      "base_alone": 0.9736,
-      "both": 0.9896,
-      "both_minus_base": 0.016,
-      "both_minus_family_alone": -0.003,
+      "base_alone": 0.9772,
+      "both": 0.9857,
+      "both_minus_base": 0.0085,
+      "both_minus_family_alone": -0.0069,
       "both_vs_base_paired": {
-        "mean_delta": 0.016,
+        "mean_delta": 0.0085,
         "n_seeds": 5,
-        "p": 0.000131,
-        "t": 14.5275,
+        "p": 0.000263,
+        "t": 12.1553,
         "wins": 5
       },
       "family_alone": 0.9926,
-      "family_alone_minus_base": 0.019,
+      "family_alone_minus_base": 0.0154,
       "family_alone_vs_base_paired": {
-        "mean_delta": 0.019,
+        "mean_delta": 0.01546,
         "n_seeds": 5,
-        "p": 2.3e-05,
-        "t": 22.6447,
+        "p": 1.2e-05,
+        "t": 26.3744,
         "wins": 5
       },
       "family_alone_vs_permuted_paired": {
@@ -687,8 +687,9 @@
       "univariate_auc_from_the_other_side": 0.5
     }
   },
-  "generated_at": "2026-12-12T10:06:10+0800",
+  "generated_at": "2026-12-15T18:53:45+0800",
   "question": "Does the 6-mer end profile replace the GC-corrected 5-channel profile, or does it add to it?",
+  "representation": "per-sample-normalised",
   "schema_version": "1.0",
-  "wall_seconds": 665.7
+  "wall_seconds": 689.2
 }

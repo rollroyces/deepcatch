@@ -174,7 +174,7 @@ JSON must parse. The earlier doc text attributing the failure to
 `lr_baseline sens@99 = 0.37 < 0.40` was a misread — the gate
 never tested sens@99; it tested the three AUC conditions above,
 and the failing condition on this cohort was `|foundation − lr|
-> 0.20` (e.g. 0.555 vs 0.973 in the most recent 5-seed run).
+> 0.20` (e.g. 0.555 vs 0.974 in the most recent 5-seed run).
 
 **Recommendation:** keep `loss="ce"` as the default (per the constraint
 "don't change any defaults"), but **document the alpha_pos=20 focal-BCE

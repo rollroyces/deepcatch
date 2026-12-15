@@ -28,15 +28,18 @@ built on FinaleMe, and the validation controls that decide whether a
 reported AUC means anything.
 
 The published methods are hard to replicate -- their data and pipelines are
-proprietary -- so DeepCatch keeps the artifact
-layer first: every headline number is a committed JSON file the code
-regenerates, and regression tests enforce that the documents cannot drift
-away from it.
+proprietary -- so DeepCatch keeps the artifact layer first: every headline
+number is a committed JSON file the code regenerates, and regression tests
+enforce that the documents cannot drift away from it.
 
-The measurements below are what the package produces on its own benchmark --
-what the software does and how it behaves under its controls; the research findings themselves are in the methods manuscript. The results are deliberately mixed: the negative ones carry the same prominence as the positive ones. A tumor-naive 5-channel
-fragmentomics classifier reaches 0.9684 ± 0.0027 pooled AUC on 627
-open-data samples and 0.9444 [0.8731–1.0000] on a publication that
+The measurements below are what the package produces on its own benchmark:
+what the software does under its controls; the research findings are in
+the methods manuscript. The results are deliberately mixed: the negative
+ones carry the same prominence as the positive ones. A tumor-naive
+5-channel
+fragmentomics classifier reaches 0.9770 ± 0.0013 pooled AUC on 627
+open-data samples (per-sample-normalised channel, the default since
+2026-12-15) and 0.9444 [0.8731–1.0000] on a publication that
 contributes no training data -- but the same classifier collapses to 0.6805
 when a single-type training set is held out, a second held-out publication
 reaches only 0.708, and a held-out exome study transfers only partly. The
@@ -107,7 +110,7 @@ rather than fail when the extras are absent, so the core path stays installable 
 **Fragmentomics features.** A self-contained extractor for the 5-channel
 DELFI profile plus the 196-dimensional fragment-size distribution, for both
 FinaleDB schemas and bit-identical to the companion pipeline's extractor,
-so results are comparable across the two repositories.
+so results are comparable across repositories.
 
 **Tumor-informed panel detection.** A per-locus log-likelihood-ratio
 aggregation over a patient's own somatic mutations, benchmarked on real
@@ -115,13 +118,15 @@ TCGA-LUAD mutations with real read counts (5,738 across 20 patients, GDC
 open access) and a context-aware sequencing-error model.
 At 0.1% ctDNA the panel score reaches AUC 0.921 at fixed specificity, and
 an assay sweep turns that into production specifications: duplex-UMI
-error suppression (≤10⁻⁴) or ≥50,000× depth each reach
-Sens@95% = 1.000.
+error suppression (≤10⁻⁴) or ≥50,000× depth each reach Sens@95% = 1.000.
 
 **Tumor-naive cross-study benchmark.** A 5-seed × 5-fold pooled
 out-of-fold evaluation across FinaleDB publications, with per-study
-z-score harmonisation fitted on the training fold only, a per-bin GC and
-mappability bias correction, and a true-confound control separating cancer signal from study identity.
+z-score harmonisation fitted on the training fold only, a
+per-sample-normalised 100 kb coverage channel (the default since
+2026-12-15), and a true-confound control separating cancer signal from
+study identity. A per-bin GC correction is a reported variant
+(`--gc-correction`).
 
 **External validation on never-trained publications.** Publications that
 contribute no training data are fetched from the public FinaleDB API and
@@ -150,7 +155,7 @@ Reproducibility is enforced rather than asserted:
 - every test that runs a pipeline writes its outputs to a temporary
   directory, so a test run cannot overwrite a published artifact.
 
-The suite is 1154 tests (`pytest src test -q`), split across two CI jobs so the core fragmentomics path stays installable without a deep-learning stack.
+The suite is 1161 tests (`pytest src test -q`), split across two CI jobs so the core fragmentomics path stays installable without a deep-learning stack.
 
 # Documentation
 
@@ -172,22 +177,25 @@ are committed.
 
 # Research impact statement
 
-JOSS asks for evidence of research use, so it is stated plainly.
+JOSS asks for evidence of research use, stated plainly.
 
 **Developer-led use.** The package's own outputs are the evidence base of
 a methods manuscript describing the benchmark, the transfer measurement and
-the methylation null. That preprint is in preparation and not yet citable, so it is not counted as an impact signal here.
+the methylation null. That preprint is in preparation and not yet citable,
+so it is not counted as impact.
 
 **Integration with an existing workflow.** The fragmentomics feature cache
 is shared with the companion pipeline
 (`rollroyces/cfdna-fragmentomics-pipeline`), and the extractor is
 bit-identical to that pipeline's, so the results here and the cohort-level
-numbers there describe the same features of the same samples.
+numbers there describe the same features and samples.
 
 **Reusable public artifacts.** Every experiment's input is a public archive
 with its own DOI, and every output is a committed artifact with the same
 provenance, so a third party can check a number without running the
 pipeline.
+
+
 
 **What is not claimed.** There is no documented external research use yet,
 and future collaboration is not presented as impact. The repository
@@ -195,7 +203,7 @@ therefore ships a pathway for outside use -- a local-cohort adapter and a
 written data interface (`docs/COLLABORATOR_DATA_INTERFACE.md`) so an
 external laboratory can add its own cohort to the same channels, controls
 and protocol -- but that pathway has not been exercised by another
-group, and it is better to say so than to imply otherwise.
+group, and it is better to say so.
 
 # Limitations
 

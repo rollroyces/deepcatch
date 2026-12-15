@@ -12,11 +12,16 @@ purpose is to measure a bias, not to establish a performance claim.
 
 ## 1. The question
 
-The cross-study benchmark separates HCC from healthy people at **0.7043**
-(DeLong CI 0.6526-0.7916; sensitivity at 95% specificity 0.3596) --
-the weakest of the six cancers it measures, on the smallest subgroup,
-and batch-confounded (all 89 HCC samples come from one study, against
-232 controls from another and 32 from the same study).
+The cross-study benchmark separates HCC from healthy people at **0.7238**
+(5-seed pooled OOF; DeLong AUC 0.7484, CI 0.6826-0.8141; sensitivity at
+95% specificity 0.3596) -- the weakest of the cancers it measures, on the
+smallest subgroup, and batch-confounded (all 89 HCC samples come from one
+study, against 232 controls from another and 32 from the same study).
+These are the headline channel's numbers, read from
+`results/cross_study_finallydb.json` and
+`results/per_cancer_sens_at_spec.json`; the GC-corrected variant reads
+0.7043 and a DeLong 0.7221 for the same contrast
+(`results/cross_study_finallydb_gc_corrected.json`).
 
 **A tumour-naive model that separates cancer from healthy people but
 not from patients with liver disease is not usable for the beachhead.**
@@ -92,11 +97,21 @@ contrasts, and the liver-disease arm can be split by aetiology
 (hepatitis B versus cirrhosis) as a secondary analysis.
 
 **A pre-registered expectation, recorded before the analysis:** if the
-HCC-vs-healthy AUC of 0.7043 is substantially a healthy-control effect,
-the liver-disease AUC will be **at or below 0.60**, and the model will
-not separate at any useful operating point. If it is not, the liver-
+HCC-vs-healthy AUC is substantially a healthy-control effect, the
+liver-disease AUC will be **at or below 0.60**, and the model will not
+separate at any useful operating point. If it is not, the liver-
 disease AUC will be materially above 0.65 and the signal is a liver
-signal rather than a healthy-control artefact.
+signal rather than a healthy-control artefact. (The expectation was
+registered against the HCC-vs-healthy AUC of **0.7043** as it stood then,
+on the GC-corrected channel; the headline channel now quotes **0.7238**
+for that contrast. The registered threshold is unchanged, and the analysis
+is run on the headline channel.)
+
+**What the arm read.** The liver-disease contrast came out at **0.9590**
+(0.9404-0.9777) on the headline channel (`results/beachhead_arms.json`)
+and at **0.9894** on the GC-corrected variant
+(`results/beachhead_arms_gc_corrected.json`). Both are far above the
+registered null, so the signal is a liver signal on either channel.
 
 ### 3.4 Provenance
 
@@ -110,16 +125,21 @@ checked at fetch time.
 
 ## 4. What is measured
 
-The **same representation** as the benchmark: the GC-corrected five-
-channel DELFI profile, the same per-study z-score harmonisation fitted
-on the train folds, the same fold-internal PCA-200, the same logistic
-regression, the same five seeds and the same five-fold stratified CV.
+The **same representation** as the benchmark: the per-sample-normalised
+five-channel DELFI profile (`cn = c100 / median(c100)`), the same
+per-study z-score harmonisation fitted on the train folds, the same
+fold-internal PCA-200, the same logistic regression, the same five seeds
+and the same five-fold stratified CV. The GC-corrected channel is carried
+alongside as a **comparison arm** on the same folds and the same seeds, so
+that the two representations are measured against each other rather than
+one of them standing in for the other.
 
 **Controls carried over from the benchmark, unchanged:**
 the shuffled-label null (`src/foundation/label_control.py`, the single
 canonical implementation), the true-confound control (cancer versus
 control swapped between the arms), the depth control, the noise-column
-control and the GC correction fitted on the train folds only.
+control and the GC-corrected arm as a comparison channel, fitted on the
+train folds only.
 
 **New for this protocol:**
 - the **three-arm** comparison above;

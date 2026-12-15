@@ -320,8 +320,11 @@ def test_figures_are_rendered_from_the_headline_artifact():
 
     `scripts/plot_figures.py` once read the legacy no-GC artifact while
     the text quoted the GC-corrected run, so Figure 1 in the submission
-    PDF showed a 0.9770 curve next to a 0.9684 sentence. This asserts the
-    script's pooled-artifact constant is the headline one.
+    PDF showed a 0.9770 curve next to a 0.9684 sentence. It later read
+    the GC-corrected artifact while the text quoted the
+    per-sample-normalised run, which is the same failure in the other
+    direction. This asserts the script's pooled-artifact constant is
+    the headline one.
     """
     spec = importlib.util.spec_from_file_location(
         "plot_figures", _REPO_ROOT / "scripts" / "plot_figures.py")
@@ -331,9 +334,10 @@ def test_figures_are_rendered_from_the_headline_artifact():
     except ImportError as exc:  # matplotlib absent in a minimal env
         pytest.skip(f"plot_figures not importable here: {exc}")
     assert Path(module.POOLED_JSON).name == (
-        "cross_study_finallydb_gc_corrected.json"), (
-        "the figures must be rendered from the headline (GC-corrected) "
-        f"benchmark, not {Path(module.POOLED_JSON).name}")
+        "cross_study_finallydb.json"), (
+        "the figures must be rendered from the headline "
+        f"(per-sample-normalised) benchmark, not "
+        f"{Path(module.POOLED_JSON).name}")
     assert Path(module.PER_CANCER_JSON).name == "per_cancer_sens_at_spec.json"
 
 

@@ -50,18 +50,19 @@ EXTRA_NUMBERS = [
     ("per_cancer_sens_at_spec.json", ("pooled", "auc_mean")),
     ("per_cancer_sens_at_spec.json", ("pooled", "sens_at_spec", "0.99",
                                       "sensitivity")),
-    # headline GC-corrected run: operating points + the true-confound control
-    ("cross_study_finallydb_gc_corrected.json",
+    # headline run (per-sample-normalised): operating points + the
+    # true-confound control
+    ("cross_study_finallydb.json",
      ("pooled", "harmonized", "sens_at_spec_95")),
-    ("cross_study_finallydb_gc_corrected.json",
+    ("cross_study_finallydb.json",
      ("pooled", "harmonized", "sens_at_spec_99")),
-    ("cross_study_finallydb_gc_corrected.json",
+    ("cross_study_finallydb.json",
      ("true_confound_control", "cancer_jiang_healthy_cristiano",
       "harmonized", "auc_mean")),
-    # legacy run
-    ("cross_study_finallydb.json",
+    # the GC-corrected variant
+    ("cross_study_finallydb_gc_corrected.json",
      ("pooled", "harmonized", "sens_at_spec_99")),
-    ("cross_study_finallydb.json",
+    ("cross_study_finallydb_gc_corrected.json",
      ("true_confound_control", "cancer_jiang_healthy_cristiano",
       "harmonized", "auc_mean")),
     # shuffled-label null control

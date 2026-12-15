@@ -43,7 +43,7 @@
                     <span class="stat-label">cross-study samples</span>
                 </div>
                 <div class="stat">
-                    <span class="stat-value">1154</span>
+                    <span class="stat-value">1161</span>
                     <span class="stat-label">tests, all passing</span>
                 </div>
                 <div class="stat">
@@ -61,7 +61,7 @@
 <pre><code>git clone https://github.com/rollroyces/deepcatch.git
 cd deepcatch &amp;&amp; python -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e ".[dev]"      # [dev] adds pytest; the base install does not
-pytest -q                     # 1154 tests (the deep-learning ones skip
+pytest -q                     # 1161 tests (the deep-learning ones skip
                               #   without the [api] extra)
 bash RUN_ALL.sh --quick      # the validation run, into a scratch directory</code></pre>
             <p>Validated end-to-end on real TCGA-LUAD mutations (GDC, open access) and FLARE/GSE317007 real cfDNA.</p>
@@ -81,7 +81,7 @@ bash RUN_ALL.sh --quick      # the validation run, into a scratch directory</cod
                 <div class="card">
                     <h3>Tumor-naive fragmentomics</h3>
                     <p>5-mer end motifs + fragment size distribution + DELFI/WPS coverage profiles. No tumor mutations required. Best at pan-cancer screening.</p>
-                    <p><strong>AUC 0.9684 ± 0.0027</strong> on 627 cross-study samples from FinaleDB (GC-corrected; legacy no-GC baseline 0.9770 ± 0.0013). <strong>0.9444</strong> [0.8731&ndash;1.0000] on a held-out publication that contributes no training data, 0.708 on a second, 0.7385 pooled.</p>
+                    <p><strong>AUC 0.9770 ± 0.0013</strong> on 627 cross-study samples from FinaleDB (per-sample-normalised coverage channel, the default since 2026-12-15; the GC-corrected variant reads 0.9684 ± 0.0027). <strong>0.9444</strong> [0.8731&ndash;1.0000] on a held-out publication that contributes no training data, 0.708 on a second, 0.7385 pooled.</p>
                 </div>
                 <div class="card">
                     <h3>Fusion (naive average)</h3>

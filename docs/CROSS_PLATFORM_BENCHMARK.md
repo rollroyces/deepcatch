@@ -9,8 +9,13 @@ repo.
 
 | Channel | Source | Cohort | Published AUC | n |
 |---------|--------|--------|---------------|---|
-| Fragmentomics | this repo, `results/per_cancer_sens_at_spec.json` HCC_J OvR row | Jiang 2015 cfDNA WGS (HCC plasma) | **0.7221** (Delong CI 0.653–0.792) | 89 cancer + 264 healthy |
+| Fragmentomics | this repo, `results/per_cancer_sens_at_spec.json` HCC_J OvR row | Jiang 2015 cfDNA WGS (HCC plasma) | **0.7484** (Delong CI 0.683–0.814) | 89 cancer + 264 healthy |
 | Methylation | sibling repo, `results/multi_cancer_baseline.json` TCGA-LIHC row | GDC TCGA-LIHC tissue HM450 β-values | **0.9722 ± 0.0088** (5-seed × 5-fold CV) | 12 tumor + 6 normal (n=18) |
+
+The fragmentomics row is the **per-sample-normalised** channel, the
+pipeline's default since 2026-12-15. On the GC-corrected variant the
+same HCC_J row reads **0.7221** (Delong CI 0.653–0.792), from
+`results/cross_study_finallydb_gc_corrected.json`.
 
 **The two channels are from disjoint cohorts. This is a methodology demo, not
 a clinical fusion.** Per-sample scores for both channels are synthesized from
@@ -40,7 +45,10 @@ currently-available published numbers as inputs.
 ## What the script does
 
 1. Loads the HCC_J per-cancer OvR row from
-   `results/per_cancer_sens_at_spec.json` (n=353, target AUC=0.7532).
+   `results/per_cancer_sens_at_spec.json` (n=353). The committed
+   `results/cross_platform_methylation_fusion.json` was generated
+   against the row as it stood then (target AUC 0.7532); the row now
+   reads 0.7484, so a re-run targets that.
 2. Loads the TCGA-LIHC methylation baseline row from
    `../deepcatch-methylation/results/multi_cancer_baseline.json` (n=18,
    target AUC=0.9722).
@@ -74,8 +82,9 @@ currently-available published numbers as inputs.
   `deepcatch-methylation/docs/METHYLATION_PROXY_RESULTS.md`). The TCGA-LIHC
   numbers in `multi_cancer_baseline.json` ARE true tissue HM450 β-values
   and are the more credible methylation reference for this demo.
-- The HCC_J per-cancer OvR AUC (0.753) is harder than the pooled
-  cross-study AUC (0.9770 legacy / 0.9684 GC-corrected, see `docs/CROSS_STUDY_BENCHMARK.md`). OvR is per-cancer-vs-all-healthy.
+- The HCC_J per-cancer OvR AUC (0.748) is harder than the pooled
+  cross-study AUC (0.9770 per-sample-normalised / 0.9684 GC-corrected,
+  see `docs/CROSS_STUDY_BENCHMARK.md`). OvR is per-cancer-vs-all-healthy.
 
 ## How to run
 
@@ -117,7 +126,7 @@ env -u PYTHONPATH ./.venv/bin/python \
 ## Related references
 
 - `docs/CROSS_STUDY_BENCHMARK.md` — pooled cross-study fragmentomics numbers
-  (n=627, AUC 0.9770 legacy / 0.9684 GC-corrected).
+  (n=627, AUC 0.9770 per-sample-normalised / 0.9684 GC-corrected).
 - `docs/FUSION_ISOTONIC.md` — tumor-naive + mutation-score fusion ablation
   (sibling fusion experiment on the same cohort, real data).
 - `deepcatch-methylation/docs/METHYLATION_PROXY_RESULTS.md` — sibling repo's

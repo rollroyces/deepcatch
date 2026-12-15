@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-28T00:18:13.762693+00:00",
-  "repo_commit": "1407b12",
+  "generated_at": "2026-12-15T11:19:58.854816+00:00",
+  "repo_commit": "de93fc2",
   "summary_counts": {
     "ready": 5,
     "not_ready": 0,
@@ -10,22 +10,22 @@
   "headline_status": "READY for ultra-early cancer signaling at the open-data + in-silico panel-LLR level. Clinical-grade evidence requires real plasma validation (see ULTRA_EARLY_READINESS.md \u00a74).",
   "checks": [
     {
-      "name": "cross_study_pooled_auc_gc_corrected",
-      "description": "FinaleDB pubs 6+8 cross-study pooled AUC with GC/maptaxia correction (5-channel fragmentomics).",
-      "source": "results/cross_study_finallydb_gc_corrected.json",
+      "name": "cross_study_pooled_auc",
+      "description": "FinaleDB pubs 6+8 cross-study pooled AUC on the per-sample-normalised channel (5-channel fragmentomics).",
+      "source": "results/cross_study_finallydb.json",
       "verdict": "ready",
-      "value": 0.9684259954921112,
+      "value": 0.977018115034644,
       "threshold": ">=0.950 (floor=0.800)",
-      "notes": "AUC 0.9684 \u00b1 0.0027 across 5 seeds \u00d7 5 folds. True-confound control collapsed to 0.4836 (signal IS cancer-vs-healthy, not batch). See open-data cross-publication benchmark on FinaleDB publications: ['6', '8'] (['jiang', 'cristiano']). NOT clinical validation. NOT external cohort validation. Pooled OOF on the same cohort that trained the model."
+      "notes": "AUC 0.9770 \u00b1 0.0013 across 5 seeds \u00d7 5 folds. True-confound control collapsed to 0.4958 (signal IS cancer-vs-healthy, not batch). See open-data cross-publication benchmark on FinaleDB publications: ['6', '8'] (['jiang', 'cristiano']). NOT clinical validation. NOT external cohort validation. Pooled OOF on the same cohort that trained the model."
     },
     {
       "name": "pooled_sens_at_99_spec",
       "description": "Pooled sens@99% spec on FinaleDB cohort.",
       "source": "results/per_cancer_sens_at_spec.json",
       "verdict": "ready",
-      "value": 0.699724517906336,
+      "value": 0.7851239669421488,
       "threshold": ">=0.600",
-      "notes": "Per-cancer sens@99% spec: {'BRCA': 0.566, 'CRC': 0.815, 'HCC_J': 0.146, 'LUAD': 0.861, 'OTHER_C': 0.63, 'OV': 0.821, 'PAAD': 0.567}"
+      "notes": "Per-cancer sens@99% spec: {'BRCA': 0.547, 'CRC': 0.815, 'HCC_J': 0.157, 'LUAD': 0.582, 'OTHER_C': 0.667, 'OV': 0.929, 'PAAD': 0.483}"
     },
     {
       "name": "panel_llr_ultra_low_vaf_0_1pct",

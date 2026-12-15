@@ -27,7 +27,7 @@ is not a liver cohort, not a nodule cohort, and not longitudinal.**
 
 | property | value | source |
 |---|---|---|
-| cohort | 627 (363 cancer / 264 healthy) | `results/cross_study_finallydb_gc_corrected.json` → `.cohort` |
+| cohort | 627 (363 cancer / 264 healthy) | `results/cross_study_finallydb.json` → `.cohort` |
 | labels on file | 658 rows (364 cancer / 294 healthy); 31 dropped for missing artifacts | same |
 | per study | jiang 121 (89 cancer / 32 healthy); cristiano 537 (275 / 262) | same → `.cohort.per_study` |
 | per cancer | HCC_J 89, LUAD 79, PAAD 60, BRCA 54, OV 28, CRC 27, OTHER_C 27 | same → `.cohort.per_cancer` |
@@ -121,21 +121,24 @@ simulator-filled.
 
 ### 4.1 The HCC contrast that exists
 
-`results/cross_study_finallydb_gc_corrected.json` → `.per_cancer.HCC_J`:
+`results/cross_study_finallydb.json` → `.per_cancer.HCC_J`:
 
 | metric | value |
 |---|---|
 | n_pos / n_neg | **89 / 264** |
-| AUC (5-seed pooled OOF) | **0.7043 ± 0.0139** |
-| DeLong AUC | 0.7221, 95% CI [0.6526, 0.7916] |
+| AUC (5-seed pooled OOF) | **0.7238 ± 0.0183** |
+| DeLong AUC | 0.7484, 95% CI [0.6826, 0.8141] |
 | sens @95% spec | **0.3596** |
-| sens @99% spec | 0.1461 |
+| sens @99% spec | 0.1573 |
 
 The 264 negatives are all healthy, so this is HCC-versus-healthy, not
-HCC-versus-benign-nodule. It is also the **weakest** of the six cancers
-in the same table (LUAD 0.98245, OV 0.99297, CRC 0.97545, BRCA 0.97377),
+HCC-versus-benign-nodule. It is also the **weakest** of the cancers
+in the same table (LUAD 0.98255, OV 0.99716, BRCA 0.97556, CRC 0.97391,
+OTHER_C 0.96451, PAAD 0.94356),
 and it is batch-confounded: all 89 HCC samples come from Jiang, while
-the healthy controls are 232 Cristiano + 32 Jiang.
+the healthy controls are 232 Cristiano + 32 Jiang. The GC-corrected
+variant reads 0.7043 ± 0.0139 and a DeLong 0.7221 for the same contrast
+(`results/cross_study_finallydb_gc_corrected.json`).
 
 **Stage is unavailable for all 89** — publication 6's sample record has no
 stage field, so "early-stage versus late" is unknowable for every HCC
@@ -202,7 +205,7 @@ length.
 | `5mb_ratio` | 631 | per-5 Mb-bin short(100–150 bp) / long(150–220 bp) fragment ratio | no |
 | `5mb_coverage` | 631 | per-5 Mb-bin fragment count, median-normalised — depth-independent CNV profile | no |
 | `100kb_ratio` | 30,894 | same ratio at 100 kb — chromatin/accessibility fingerprint | no |
-| `100kb_counts` (GC-corrected in the headline config) | 30,894 | per-100 kb-bin coverage, normalised, GC bias removed — the copy-number/signal channel | no |
+| `100kb_counts` (`c100` — per-sample-normalised in the headline config, GC-corrected in the variant) | 30,894 | per-100 kb-bin coverage, divided by the library's own median coverage in the headline config — the copy-number/signal channel | no |
 | `FSD-196` | 196 | fragment-size histogram, 5 bp bins 20–1000 bp — the short-fragment enrichment signal | no |
 
 **Consequence: the longitudinal feature needs no new mathematics.** A

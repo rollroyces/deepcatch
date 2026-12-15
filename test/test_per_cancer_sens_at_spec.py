@@ -677,7 +677,7 @@ def test_ultraearly_readiness_cli_writes_json_and_md(tmp_path):
     data = json.loads((tmp_path / "r.json").read_text())
     assert "summary_counts" in data
     assert "checks" in data
-    assert any(c["name"] == "cross_study_pooled_auc_gc_corrected"
+    assert any(c["name"] == "cross_study_pooled_auc"
                for c in data["checks"])
     assert any(c["name"] == "stage_breakdown_capability"
                for c in data["checks"])
@@ -699,13 +699,13 @@ def test_readiness_true_confound_comes_from_the_artifact(tmp_path):
     results_dir = tmp_path / "results"
     results_dir.mkdir()
     artifact = json.loads(
-        (_REPO_ROOT / "results" / "cross_study_finallydb_gc_corrected.json")
+        (_REPO_ROOT / "results" / "cross_study_finallydb.json")
         .read_text()
     )
     marker = 0.4123
     artifact["true_confound_control"]["cancer_jiang_healthy_cristiano"][
         "harmonized"]["auc_mean"] = marker
-    (results_dir / "cross_study_finallydb_gc_corrected.json").write_text(
+    (results_dir / "cross_study_finallydb.json").write_text(
         json.dumps(artifact))
 
     # The other artifacts the CLI reads are copied unchanged so the run
@@ -727,7 +727,7 @@ def test_readiness_true_confound_comes_from_the_artifact(tmp_path):
     assert r.returncode == 0, f"readiness CLI failed: {r.stderr[-800:]}"
     data = json.loads(out_json.read_text())
     check = next(c for c in data["checks"]
-                 if c["name"] == "cross_study_pooled_auc_gc_corrected")
+                 if c["name"] == "cross_study_pooled_auc")
     assert f"{marker:.4f}" in check["notes"], (
         "the readiness note does not quote the true-confound value from "
         f"the artifact; it says: {check['notes']}")

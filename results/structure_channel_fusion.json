@@ -100,28 +100,29 @@
   "benchmark_gate": {
     "benchmark": {
       "committed_headline": {
-        "mean": 0.9684,
-        "std": 0.0027
+        "mean": 0.977,
+        "std": 0.0013
       },
       "matches_committed_headline": true,
       "n_samples": 627,
       "per_seed_auc": [
-        0.9685,
-        0.972,
-        0.9701,
-        0.9638,
-        0.9678
+        0.9778,
+        0.9785,
+        0.9768,
+        0.9746,
+        0.9774
       ],
       "publications": [
         "6",
         "8"
       ],
+      "representation": "per-sample-normalised",
       "spread": {
-        "max": 0.972,
-        "mean": 0.9684,
-        "min": 0.9638,
+        "max": 0.9785,
+        "mean": 0.977,
+        "min": 0.9746,
         "n": 5,
-        "std": 0.0027
+        "std": 0.0013
       }
     },
     "conclusion": "The benchmark cohort and every methylation cohort in this repository share zero samples, so the structure channel cannot be scored on the benchmark. The benchmark is the protocol and the yardstick here; the fused measurement runs on the paired publication-7 cohort.",
@@ -129,10 +130,6 @@
       "benchmark_label_universe": 658,
       "benchmark_modelled_samples": 627,
       "per_cohort": {
-        "gse124600_plasma": {
-          "n_samples": 340,
-          "overlap_with_benchmark": 0
-        },
         "publication_7_t_series": {
           "n_samples": 31,
           "overlap_with_benchmark": 0
@@ -431,7 +428,7 @@
     },
     "mean_observations_auc": 0.9744
   },
-  "generated_at": "2026-12-09T15:43:25+0800",
+  "generated_at": "2026-12-15T20:33:01+0800",
   "matrix_semantics": {
     "consequence": "No number in this artifact is a methylation-level result.",
     "reading": "The decoded matrices are methylated-CpG CALL matrices on chr22 only, and every observed CpG in them is 100% methylated: there is no unmethylated observation in the public deposit. The matrix the structure channel reads is therefore a COVERAGE MASK -- which CpGs were observed, not which were methylated."
@@ -1332,238 +1329,8 @@
     "spread_convention": "population standard deviation (ddof=0)"
   },
   "question": "Does the methylation structure channel add anything to the repository's fusion layer, and does the gain survive the shuffled-channel, noise-channel and label-permutation controls?",
+  "representation": "per-sample-normalised",
   "schema_version": "1.0",
-  "supplementary_gse124600": {
-    "arms": {
-      "count_only": {
-        "per_seed_auc": [
-          0.7688,
-          0.7688,
-          0.7688,
-          0.7688,
-          0.7688
-        ],
-        "spread": {
-          "max": 0.7688,
-          "mean": 0.7688,
-          "min": 0.7688,
-          "n": 5,
-          "std": 0.0
-        }
-      },
-      "fused_supervised": {
-        "per_seed_auc": [
-          0.9149,
-          0.9118,
-          0.9107,
-          0.9057,
-          0.9078
-        ],
-        "spread": {
-          "max": 0.9149,
-          "mean": 0.9102,
-          "min": 0.9057,
-          "n": 5,
-          "std": 0.0032
-        }
-      },
-      "fused_two_channel_supervised": {
-        "per_seed_auc": [
-          0.9149,
-          0.9118,
-          0.9107,
-          0.9057,
-          0.9078
-        ],
-        "spread": {
-          "max": 0.9149,
-          "mean": 0.9102,
-          "min": 0.9057,
-          "n": 5,
-          "std": 0.0032
-        }
-      },
-      "structure_channel_only": {
-        "per_seed_auc": [
-          0.9148,
-          0.9149,
-          0.9105,
-          0.9078,
-          0.9093
-        ],
-        "spread": {
-          "max": 0.9149,
-          "mean": 0.9115,
-          "min": 0.9078,
-          "n": 5,
-          "std": 0.0029
-        }
-      }
-    },
-    "cohort": {
-      "accession": "GSE124600",
-      "n_cancer": 142,
-      "n_healthy": 132,
-      "n_loci": 205250,
-      "n_samples": 274
-    },
-    "controls": {
-      "label_permutation": {
-        "auc_vs_permuted_labels": {
-          "max": 0.5335,
-          "mean": 0.4745,
-          "min": 0.3957,
-          "n": 5,
-          "std": 0.057
-        },
-        "auc_vs_true_labels": {
-          "max": 0.7518,
-          "mean": 0.6517,
-          "min": 0.5026,
-          "n": 5,
-          "std": 0.0972
-        },
-        "degenerate_guard": "assert_not_degenerate",
-        "implementation": "src/foundation/label_control.py::foldwise_permuted_labels",
-        "mode": "foldwise",
-        "n_permutations": 5,
-        "permutation_aucs": [
-          {
-            "auc_vs_permuted_labels": 0.522,
-            "auc_vs_true_labels": 0.7306
-          },
-          {
-            "auc_vs_permuted_labels": 0.3957,
-            "auc_vs_true_labels": 0.5026
-          },
-          {
-            "auc_vs_permuted_labels": 0.5049,
-            "auc_vs_true_labels": 0.7012
-          },
-          {
-            "auc_vs_permuted_labels": 0.4162,
-            "auc_vs_true_labels": 0.5722
-          },
-          {
-            "auc_vs_permuted_labels": 0.5335,
-            "auc_vs_true_labels": 0.7518
-          }
-        ]
-      }
-    },
-    "gate": {
-      "burden_auc_expected": 0.7688,
-      "burden_auc_observed": 0.7688,
-      "matches": true
-    },
-    "per_seed": [
-      {
-        "count_only": 0.7688,
-        "fused_noise_channel": {
-          "max": 0.7674,
-          "mean": 0.7546,
-          "min": 0.7358,
-          "n": 20,
-          "std": 0.0081
-        },
-        "fused_shuffled_channel": {
-          "max": 0.7698,
-          "mean": 0.7568,
-          "min": 0.7308,
-          "n": 20,
-          "std": 0.0089
-        },
-        "fused_supervised": 0.9149,
-        "fused_two_channel_supervised": 0.9149,
-        "seed": 42,
-        "structure_channel_only": 0.9148
-      },
-      {
-        "count_only": 0.7688,
-        "fused_noise_channel": {
-          "max": 0.7725,
-          "mean": 0.7586,
-          "min": 0.7464,
-          "n": 20,
-          "std": 0.0068
-        },
-        "fused_shuffled_channel": {
-          "max": 0.7701,
-          "mean": 0.7581,
-          "min": 0.7479,
-          "n": 20,
-          "std": 0.0067
-        },
-        "fused_supervised": 0.9118,
-        "fused_two_channel_supervised": 0.9118,
-        "seed": 13,
-        "structure_channel_only": 0.9149
-      },
-      {
-        "count_only": 0.7688,
-        "fused_noise_channel": {
-          "max": 0.7736,
-          "mean": 0.7626,
-          "min": 0.7405,
-          "n": 20,
-          "std": 0.008
-        },
-        "fused_shuffled_channel": {
-          "max": 0.7742,
-          "mean": 0.7616,
-          "min": 0.7486,
-          "n": 20,
-          "std": 0.0072
-        },
-        "fused_supervised": 0.9107,
-        "fused_two_channel_supervised": 0.9107,
-        "seed": 7,
-        "structure_channel_only": 0.9105
-      },
-      {
-        "count_only": 0.7688,
-        "fused_noise_channel": {
-          "max": 0.7659,
-          "mean": 0.7572,
-          "min": 0.7451,
-          "n": 20,
-          "std": 0.0056
-        },
-        "fused_shuffled_channel": {
-          "max": 0.7695,
-          "mean": 0.7567,
-          "min": 0.7323,
-          "n": 20,
-          "std": 0.0075
-        },
-        "fused_supervised": 0.9057,
-        "fused_two_channel_supervised": 0.9057,
-        "seed": 99,
-        "structure_channel_only": 0.9078
-      },
-      {
-        "count_only": 0.7688,
-        "fused_noise_channel": {
-          "max": 0.776,
-          "mean": 0.7613,
-          "min": 0.7465,
-          "n": 20,
-          "std": 0.0073
-        },
-        "fused_shuffled_channel": {
-          "max": 0.7703,
-          "mean": 0.7602,
-          "min": 0.7482,
-          "n": 20,
-          "std": 0.0062
-        },
-        "fused_supervised": 0.9078,
-        "fused_two_channel_supervised": 0.9078,
-        "seed": 1234,
-        "structure_channel_only": 0.9093
-      }
-    ],
-    "status": "supplementary: a methylation-only fusion, because GSE124600 has no fragmentomics; the called-locus count occupies the fragmentomics slot and the panel slot is absent"
-  },
-  "wall_seconds": 580.2
+  "supplementary_gse124600": {},
+  "wall_seconds": 374.4
 }
