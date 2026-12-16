@@ -259,12 +259,12 @@ echo
 echo "================================================================"
 echo "[1/17] Cross-study FinaleDB sweep — headline (per-sample-normalised)"
 echo "================================================================"
-# `--gc-correction` now DEFAULTS TO OFF, and the default is the
-# representation this project stands behind: the channel as the DELFI
-# loader builds it, `cn = c100 / median(c100)`. The flag is passed
-# EXPLICITLY here anyway, so that a future flip of the default cannot
-# silently move this run off the headline channel -- which is the
-# failure mode this driver was hardened against in the first place.
+# The channel is the per-sample-normalised one -- the representation
+# this project stands behind: the channel as the DELFI loader builds
+# it, `cn = c100 / median(c100)`. It is stated EXPLICITLY here anyway,
+# so that a future flip of the default cannot silently move this run
+# off the headline channel -- which is the failure mode this driver was
+# hardened against in the first place.
 #
 # `--out-per-cancer-json` on THIS run is load-bearing. It writes the
 # published `results/per_cancer_sens_at_spec.json`, which belongs to the
@@ -274,7 +274,7 @@ echo "      seeds: ${SEEDS[*]}"
 "${PYTHON}" scripts/cross_study_finallydb.py \
     --features-dir "${FEATURES_DIR}" \
     --labels-multiclass "${LABELS_TSV}" \
-    --no-gc-correction \
+    --representation per-sample-normalised \
     --out-json    "${RESULTS_DIR}/cross_study_finallydb.json" \
     --out-md      "${DOCS_DIR}/CROSS_STUDY_BENCHMARK.md" \
     --out-per-cancer-json "${RESULTS_DIR}/per_cancer_sens_at_spec.json" \
@@ -298,7 +298,7 @@ echo "================================================================"
 "${PYTHON}" scripts/cross_study_finallydb.py \
     --features-dir "${FEATURES_DIR}" \
     --labels-multiclass "${LABELS_TSV}" \
-    --gc-correction \
+    --representation gc-corrected \
     --out-json    "${RESULTS_DIR}/cross_study_finallydb_gc_corrected.json" \
     --out-md      "${DOCS_DIR}/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md" \
     --out-per-cancer-json "${RESULTS_DIR}/per_cancer_sens_at_spec_gc_corrected.json" \

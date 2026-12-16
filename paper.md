@@ -126,7 +126,7 @@ z-score harmonisation fitted on the training fold only, a
 per-sample-normalised 100 kb coverage channel (the default since
 2026-12-15), and a true-confound control separating cancer signal from
 study identity. A per-bin GC correction is a reported variant
-(`--gc-correction`).
+(`--representation gc-corrected`).
 
 **External validation on never-trained publications.** Publications that
 contribute no training data are fetched from the public FinaleDB API and

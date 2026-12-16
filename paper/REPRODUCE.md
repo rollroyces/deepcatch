@@ -29,8 +29,8 @@ The driver does three things, in this order:
 
 | # | Script | Writes | Paper section it backs |
 |---|---|---|---|
-| 1 | `scripts/cross_study_finallydb.py --no-gc-correction` (the default representation) | `results/cross_study_finallydb.json`, `docs/CROSS_STUDY_BENCHMARK.md`, `results/per_cancer_sens_at_spec.json` | §3.2 headline pooled rows, true-confound control, §3.3 |
-| 2 | `scripts/cross_study_finallydb.py --gc-correction` | `results/cross_study_finallydb_gc_corrected.json`, `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`, `results/per_cancer_sens_at_spec_gc_corrected.json` | §3.2 GC-corrected variant rows |
+| 1 | `scripts/cross_study_finallydb.py --representation per-sample-normalised` (the default representation) | `results/cross_study_finallydb.json`, `docs/CROSS_STUDY_BENCHMARK.md`, `results/per_cancer_sens_at_spec.json` | §3.2 headline pooled rows, true-confound control, §3.3 |
+| 2 | `scripts/cross_study_finallydb.py --representation gc-corrected` | `results/cross_study_finallydb_gc_corrected.json`, `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`, `results/per_cancer_sens_at_spec_gc_corrected.json` | §3.2 GC-corrected variant rows |
 | 3 | `scripts/cross_study_finallydb.py --include-motifs` | `results/cross_study_finallydb_with_motifs.json`, `docs/CROSS_STUDY_BENCHMARK_with_motifs.md` | §2.1 the with-motifs benchmark — **skipped without the cached motif features** (see below) |
 | 4 | `scripts/cross_study_finallydb_shuffled_control.py` | `results/cross_study_finallydb_shuffled_control.json` | §3.2 shuffled-label null control |
 | 5 | `scripts/cross_study_loso.py` | `results/cross_study_loso.json`, `docs/CROSS_STUDY_LOSO.md` | §3.2.1 leave-one-study-out transfer |
@@ -65,11 +65,11 @@ the **reproduction check**.
 
 > **Why two cross-study runs?** The two representations are different
 > channels and they write to different paths, so the driver runs the
-> sweep twice, with the flags stated explicitly. `--gc-correction` now
-> defaults to OFF — the default is the representation this project
-> stands behind, the per-sample-normalised channel — but the flag is
-> passed EXPLICITLY on both runs so that a future flip of the default
-> cannot silently move either run off its channel. The two runs write
+> sweep twice, with the channel stated explicitly. `--representation`
+> defaults to `per-sample-normalised` — the representation this project
+> stands behind — but the channel is passed EXPLICITLY on both runs so
+> that a future flip of the default cannot silently move either run off
+> its channel. The two runs write
 > their own artifacts: step 1 writes
 > `results/per_cancer_sens_at_spec.json` (the headline channel's
 > per-cancer rows) and step 2 writes

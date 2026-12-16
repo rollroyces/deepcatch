@@ -114,7 +114,7 @@ Real `uvicorn api.main:app` server on `127.0.0.1:8000`. The recording shows Swag
 ## What it does
 
 - **Multi-modal fragmentomics** — DELFI (5Mb / 100kb bin ratios), MFS, nucleosome positioning, FSD histograms, THEMIS 4-mer end-motif frequencies — fused into a per-sample ~70-feature vector.
-- **Cross-study cancer detection** — pooled 5-seed × 5-fold OOF on open-data cfDNA (FinaleDB pubs 6 + 8, n=627 samples across 8 cancer types + healthy); `scripts/cross_study_finallydb.py` with `--gc-correction` (default) and `--include-motifs` flags.
+- **Cross-study cancer detection** — pooled 5-seed × 5-fold OOF on open-data cfDNA (FinaleDB pubs 6 + 8, n=627 samples across 8 cancer types + healthy); `scripts/cross_study_finallydb.py` with `--representation` (default `per-sample-normalised`) and `--include-motifs` flags.
 - **External validation on never-trained public data** — train on FinaleDB pubs 6+8 (n=627), test on pubs 1/7/9 fetched from the public API + S3 (no IRB): **AUC 0.9444** [0.8731, 1.0] on pub 7 (WGS, n=31), 0.708 on pub 1 (WGS, n=52), 0.7385 pooled over the publications carrying both classes; the whole-exome publication transfers only partly (breast 0.6938, prostate 0.7127) — an assay-platform shift on top of a study shift.
 - **Honest confound controls** — true-confound control (cancer=study A, healthy=study B) collapses to ~0.50 under per-study z-score harmonization; the permuted-label null is 0.446 and its *measured* null on this paired design is 0.4063 ± 0.1143 (not 0.5), so the control is read against the measured null rather than against chance.
 - **Mutation-informed detection panel** — TCGA-derived panel of 5,738 LUAD mutations with CADD-PHRED-scored Top-K=20 selection; AUC 0.92 at 0.1% ctDNA on synthetic cfDNA dilution (spike-in, not clinical plasma).
@@ -136,7 +136,7 @@ Real `uvicorn api.main:app` server on `127.0.0.1:8000`. The recording shows Swag
 | Setting | Pooled AUC | Pooled sens@99% spec | Notes |
 |---|---:|---:|---|
 | **Baseline** (5-channel, per-sample-normalised, no motifs) | **0.9770 ± 0.0013** | 0.785 | the headline; the default, and the arm that transfers (0.9444 on a held-out publication against 0.2991 for the GC-corrected variant) |
-| **GC / mappability correction** (`--gc-correction`) | 0.9684 ± 0.0027 | 0.700 | the variant; it drops the per-sample median normalisation, keeps the depth axis, and **inverts** on a held-out publication (0.2991) — see [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md) |
+| **GC / mappability correction** (`--representation gc-corrected`) | 0.9684 ± 0.0027 | 0.700 | the variant; it drops the per-sample median normalisation, keeps the depth axis, and **inverts** on a held-out publication (0.2991) — see [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md) |
 | **+ 4-mer end motifs** (`--include-motifs`) | **0.9785 ± 0.0020** | — | the headline channel's motif configuration (the GC-corrected variant reads 0.9761 ± 0.0030). **superseded as a representation gain**: the lift is not a representation gain -- permuting the motif vectors among the samples that have one keeps it (0.9658), so the carrier is not the motif values. On a complete cache the GC-corrected configuration reads 0.9779. See [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
 | **Shuffled-label null control** | **0.4460** | 0.0 | batch-and-fold-identity null floor (<0.55 = pass) |
 | **True-confound control** (cancer=A, healthy=B, harmonized) | **0.4958** | — | collapses to chance — signal IS cancer-vs-healthy (the GC-corrected variant reads 0.4836) |
@@ -184,7 +184,7 @@ flowchart LR
     end
     subgraph S2["Optional channels"]
         M6["256-dim 4-mer motifs<br/>(--include-motifs)"]
-        M7["GC / mappability correction<br/>(--gc-correction, default)"]
+        M7["GC / mappability correction<br/>(--representation gc-corrected)"]
     end
     subgraph S3["Classifier"]
         LR["LogisticRegression<br/>PCA n=200<br/>per-publication z-score harmonization"]
@@ -327,7 +327,7 @@ env -u PYTHONPATH ./.venv/bin/python scripts/cross_study_finallydb_shuffled_cont
 
 # Ablations — cache alternate settings
 env -u PYTHONPATH ./.venv/bin/python scripts/cross_study_finallydb.py \
-    --publications 6 8 --seeds 5 --gc-correction \
+    --publications 6 8 --seeds 5 --representation gc-corrected \
     --out-json results/cross_study_finallydb_gc_corrected.json
 ```
 

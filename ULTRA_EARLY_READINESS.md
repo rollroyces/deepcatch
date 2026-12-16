@@ -33,14 +33,14 @@ The auditable ground-truth numbers below are all reproducible from `bash paper/R
 | Setting | Pooled AUC | sens@99% spec | Notes |
 |---|---:|---:|---|
 | **Baseline (5-channel, per-sample-normalised — default)** | **0.9770 ± 0.0013** | **0.785** | the representation the project stands behind since 2026-12-15 |
-| GC-corrected variant (`--gc-correction`) | 0.9684 ± 0.0027 | 0.700 | superseded as the default, kept as a reported variant |
+| GC-corrected variant (`--representation gc-corrected`) | 0.9684 ± 0.0027 | 0.700 | superseded as the default, kept as a reported variant |
 | + 4-mer motifs (`--include-motifs`) | 0.9785 (lr mean) / 0.9833 (pooled score) | — | the motif configuration on the default channel; the GC-corrected variant reads 0.9761 ± 0.0030 |
 | **Shuffled-label null** | **0.4460** | 0.0 | passes the <0.55 gate |
 | **True-confound (cancer=A, healthy=B)** | **0.496** | — | signal is cancer-vs-healthy, not batch (0.484 on the GC-corrected variant) |
 
 Source: `results/cross_study_finallydb.json` (headline) and
 `results/cross_study_finallydb_gc_corrected.json` (GC-corrected variant).
-Reproduce: `bash paper/REPRODUCE.sh` or `python scripts/cross_study_finallydb.py --publications 6 8 --seeds 42 13 7 99 1234`; add `--gc-correction` for the variant.
+Reproduce: `bash paper/REPRODUCE.sh` or `python scripts/cross_study_finallydb.py --publications 6 8 --seeds 42 13 7 99 1234`; add `--representation gc-corrected` for the variant.
 
 **The default changed on 2026-12-15, and neither arm wins outright.**
 The coverage channel's default flipped from the GC-corrected
