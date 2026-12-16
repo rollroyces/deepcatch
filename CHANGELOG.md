@@ -10,24 +10,65 @@ The work that has not been released yet goes here.
 
 ### Added
 
+- **One way to ask for a coverage channel, and the numbers this release
+  carries under the channel the project stands behind.** The repository
+  carries one pipeline's worth of coverage features in two configurations
+  -- the per-sample-normalised channel (`cn = c100 / median(c100)`, the
+  standard DELFI ratio) and the GC-corrected one -- and the scripts asked
+  for them in two different ways: the headline script took
+  `--gc-correction / --no-gc-correction`, and the eight downstream
+  scripts took `--representation {gc-corrected, per-sample-normalised}`.
+  **Every script now takes `--representation`**, whose default is
+  `per-sample-normalised`; the boolean is a **deprecated alias** that
+  still works, still means what it always meant, warns when it is used,
+  and is an **error** when it contradicts a `--representation` that says
+  something else. The channel names, the default and the resolution rule
+  live in **one** place now -- `scripts/representation.py` -- so a third
+  script cannot spell a channel differently, and the artifacts the
+  headline script writes record the channel they were measured on
+  (`config.representation`) instead of leaving the reader to infer it from
+  the file name.
+
+  **The numbers this release carries are the per-sample-normalised ones**:
+  the pooled cross-study AUC is **0.9770** (the GC-corrected variant
+  reads 0.9684), and the beachhead's four contrasts read **0.9813** (HCC
+  vs healthy), **0.9819** (HCC vs the Jiang healthy controls), **0.9590**
+  (HCC vs hepatitis B and cirrhosis) and **0.9750** (HCC vs every
+  control). **The bullets below that were written before the switch
+  describe the GC-corrected variant**, and say so where the difference
+  changes what a reader would conclude. The decision, the measurements
+  behind it and the cost of the switch are in
+  `docs/beachhead/GC_ARM_DECISION.md`.
+
 - **The first three-arm measurement of the beachhead, and it answers the
   question the audit raised.** The retrospective tier measures whether
   the fragmentomics signal that separates HCC from healthy people also
   separates HCC from liver-disease patients -- the control type the
-  LR-3 beachhead actually needs. **Against hepatitis-B and cirrhosis
-  plasma the AUC is 0.9894, against healthy controls 0.9715**: the
-  signal is *better* against liver-disease patients, so the headline is
-  **not** a healthy-control artefact. And because every HCC sample is
-  Jiang while the healthy controls are 232 Cristiano and 32 Jiang, the
-  study-matched healthy contrast (HCC against the Jiang healthy controls
-  only) reads **0.9581** -- so the mixed contrast is the *easier* one.
-  **The control cohort is complete** -- all 103 hepatitis-B and cirrhosis
-  samples -- and the calibration slope against it is **0.9821**, against
-  0.613 against healthy controls: the same model and the same folds are
-  over-confident against healthy volunteers and nearly calibrated against
-  liver-disease patients. What this does NOT establish is the beachhead's
-  claim, because these controls are not nodule-bearing: the primary
-  control set still does not exist. See `docs/beachhead/TIER1.md`.
+  LR-3 beachhead actually needs. **The control cohort is complete** --
+  all 103 hepatitis-B and cirrhosis samples -- and because every HCC
+  sample is Jiang while the healthy controls are 232 Cristiano and 32
+  Jiang, the study-matched healthy contrast (HCC against the Jiang
+  healthy controls only) is a separate reading from the mixed one.
+  **The two channels disagree about which control set the signal is
+  easier against, and both are reported.** On the GC-corrected variant
+  the AUC is **0.9894** against hepatitis-B and cirrhosis plasma and
+  0.9715 against healthy controls, so there the signal is *better*
+  against liver-disease patients and the headline was **not** a
+  healthy-control artefact; the study-matched contrast reads **0.9581**
+  against the mixed 0.9715, so there the mixed contrast is the *easier*
+  one. **On the headline channel the ordering is the other way round**:
+  **0.9813** against healthy controls against **0.9590** against
+  liver-disease plasma, so the beachhead's liver-disease contrast is the
+  *weaker* one there, and the study-matched contrast reads 0.9819 against
+  the mixed 0.9813, so there the mixed one is the harder. The calibration
+  says the same thing: the slope against the liver-disease controls is
+  **0.9821** on the variant and **0.5092** on the headline channel, and
+  against healthy volunteers it is 0.613 and 0.5871 -- the same model and
+  the same folds are over-confident against healthy volunteers and nearly
+  calibrated against liver-disease patients on one channel and not on the
+  other. What this does NOT establish is the beachhead's claim, because
+  these controls are not nodule-bearing: the primary control set still
+  does not exist. See `docs/beachhead/TIER1.md`.
 
 - **The GC correction is a no-op on the axis it was built for, and the
   arm it produces inverts on a held-out publication.** The repository has
@@ -149,11 +190,13 @@ The work that has not been released yet goes here.
   `evidence` label -- `measured` or `simulation` -- so a dilution
   curve's numbers cannot be quoted as a measurement.
   `scripts/beachhead_evaluate.py` **reproduces the committed headline
-  (0.9684) or it refuses to report anything else**, which is what makes
-  it usable as a comparator: the evaluator reads 0.9715 (CI
-  0.9604-0.9826) with sensitivity 0.9421 at 90% specificity, and its
-  calibration slope is **0.613** -- the scores are over-confident, which
-  matters as much as the ranking.
+  of the arm it was asked for -- 0.9770 on the per-sample-normalised
+  channel, 0.9684 on the GC-corrected one -- or it refuses to report
+  anything else**, which is what makes it usable as a comparator: on the
+  headline channel the evaluator reads 0.9813 (CI 0.9732-0.9894) with
+  sensitivity 0.9559 at 90% specificity, and its calibration slope is
+  **0.5871** -- the scores are over-confident, which matters as much as
+  the ranking.
   Two defects were found while building it and are recorded in
   `docs/beachhead/AUDIT_SUMMARY.md` §4a: **five of the seven modules in
   `validation/` cannot be imported** (`calibration`, `decision_curve`,
@@ -201,9 +244,15 @@ The work that has not been released yet goes here.
   *can* be measured on the real specimens, and the GC one has a sign
   nobody expected: **the GC correction costs accuracy rather than gaining
   it -- 0.9684 with the correction against 0.9770 without** -- so part of
-  the headline's accuracy sits on the GC-confounded coverage channel, and
-  this cohort cannot say whether that channel carries biology, a library
-  artefact or a label proxy. The liver-disease controls score *below* the
+  the headline's accuracy sat on the GC-confounded coverage channel, and
+  this cohort could not say whether that channel carries biology, a
+  library artefact or a label proxy. **The GC attribution answered that
+  question**: the GC axis carries no class signal at all (0.4506 in the
+  mixed cohort, 0.5098 inside a single study), and what the correction
+  actually changed was that it drops the per-sample median normalisation
+  along with the GC curve. So the channel the headline now stands on is
+  the one that never carried the GC confound to begin with. The
+  liver-disease controls score *below* the
   healthy ones (0.3560) while HCC scores above both, so the score is
   monotone in liver severity. **The nodule size, LI-RADS, AFP and
   Child-Pugh cannot be measured at all** -- no cohort here carries them --
@@ -248,9 +297,11 @@ The work that has not been released yet goes here.
 
 - **The default representation flipped: the per-sample-normalised channel
   is the headline (0.9770), the GC-corrected channel is the variant
-  (0.9684).** `scripts/cross_study_finallydb.py`'s `--gc-correction`
-  now defaults to **OFF**, and the channel the pipeline stands behind is
-  the one the DELFI loader builds: `cn = c100 / median(c100)`. The
+  (0.9684).** `scripts/cross_study_finallydb.py`'s default coverage
+  channel is now the per-sample-normalised one -- expressed as
+  `--representation`, whose default is `per-sample-normalised` -- and the
+  channel the pipeline stands behind is the one the DELFI loader builds:
+  `cn = c100 / median(c100)`. The
   decision was recorded in `docs/beachhead/GC_ARM_DECISION.md` and taken
   on 2026-12-15; this entry records what it changed.
   **The reason is transfer, not the in-cohort number.** On the held-out

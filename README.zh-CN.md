@@ -119,7 +119,7 @@
 ## 它做什么
 
 - **多模态片段组学**——DELFI（5Mb / 100kb 分箱比值）、MFS、核小体定位、FSD 直方图、THEMIS 4-mer 末端基序频次——融合成每样本约 70 维的特征向量。
-- **跨研究癌症检测**——在开放数据 cfDNA（FinaleDB 出版物 6 + 8，n=627 样本，覆盖 8 种癌症 + 健康）上做 5 种子 × 5 折的合并 OOF；`scripts/cross_study_finallydb.py` 带 `--gc-correction`（默认开启）和 `--include-motifs` 开关。
+- **跨研究癌症检测**——在开放数据 cfDNA（FinaleDB 出版物 6 + 8，n=627 样本，覆盖 8 种癌症 + 健康）上做 5 种子 × 5 折的合并 OOF；`scripts/cross_study_finallydb.py` 带 `--representation`（默认 `per-sample-normalised`）和 `--include-motifs` 开关。
 - **在从未训练过的公开数据上做外部验证**——在 FinaleDB 出版物 6+8（n=627）上训练，在从公开 API + S3 抓取的出版物 1/7/9 上测试（无需 IRB）：出版物 7（WGS，n=31）上 **AUC 0.9444** [0.8731, 1.0]，出版物 1（WGS，n=52）上 0.708，在同时含两类样本的出版物上合并为 0.7385；全外显子组出版物只部分迁移（乳腺癌 0.6938，前列腺癌 0.7127）——这既是研究迁移，也是检测平台迁移。
 - **诚实的混杂对照**——真实混杂对照（癌症=研究 A，健康=研究 B）在按研究 z-score harmonization 下塌缩到约 0.50；置换标签零假设是 0.446，而在这一配对设计下它*实测*的零假设是 0.4063 ± 0.1143（不是 0.5），因此该对照要对着实测零假设读，而不是对着随机。
 - **突变知情检测 panel**——TCGA 导出的 LUAD panel，含 CADD-PHRED 打分的 Top-K=20 选择；在合成 cfDNA 稀释（spike-in，不是临床血浆）上 0.1% ctDNA 时 AUC 0.92。
@@ -141,7 +141,7 @@
 | 设置 | 合并 AUC | 合并 sens@99% spec | 说明 |
 |---|---:|---:|---|
 | **基线**（5 通道，每样本正规化，无基序） | **0.9770 ± 0.0013** | 0.785 | 头条数字，也是管线的默认；它是**能外推**的那一臂（留出出版物 7：0.9444，对照校正臂的 0.2991） |
-| **GC / mappability 校正**（`--gc-correction`） | 0.9684 ± 0.0027 | 0.700 | 变体；它丢掉了每样本 median 正规化、留下深度轴，在留出出版物 7 上会**反转**（0.2991）；证据与建议见 [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md) |
+| **GC / mappability 校正**（`--representation gc-corrected`） | 0.9684 ± 0.0027 | 0.700 | 变体；它丢掉了每样本 median 正规化、留下深度轴，在留出出版物 7 上会**反转**（0.2991）；证据与建议见 [`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md) |
 | **+ 4-mer 末端基序**（`--include-motifs`） | **0.9785 ± 0.0020** | — | 头条通道上的基序配置（GC 校正变体读作 0.9761 ± 0.0030）。**作为表征增益已被取代（superseded）**：这并不是一个表征增益——把基序向量在有向量的样本之间置换后仍为 0.9658，说明携带者不是基序值本身。GC 校正通道上完整缓存该配置读作 0.9779。见 [`docs/CROSS_STUDY_BENCHMARK_with_motifs.md`](docs/CROSS_STUDY_BENCHMARK_with_motifs.md) |
 | **置换标签零假设对照** | **0.4460** | 0.0 | 批次与折身份的零假设地板（<0.55 为通过） |
 | **真实混杂对照**（癌症=A、健康=B，已 harmonize） | **0.4958** | — | 塌缩到随机——信号确实是癌症 vs 健康（GC 校正变体读作 0.4836） |
@@ -189,7 +189,7 @@ flowchart LR
     end
     subgraph S2["Optional channels"]
         M6["256-dim 4-mer motifs<br/>(--include-motifs)"]
-        M7["GC / mappability correction<br/>(--gc-correction, default)"]
+        M7["GC / mappability correction<br/>(--representation gc-corrected)"]
     end
     subgraph S3["Classifier"]
         LR["LogisticRegression<br/>PCA n=200<br/>per-publication z-score harmonization"]
@@ -321,7 +321,7 @@ env -u PYTHONPATH ./.venv/bin/python scripts/cross_study_finallydb_shuffled_cont
 
 # Ablations — cache alternate settings
 env -u PYTHONPATH ./.venv/bin/python scripts/cross_study_finallydb.py \
-    --publications 6 8 --seeds 5 --gc-correction \
+    --publications 6 8 --seeds 5 --representation gc-corrected \
     --out-json results/cross_study_finallydb_gc_corrected.json
 ```
 

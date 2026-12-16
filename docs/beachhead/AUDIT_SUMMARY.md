@@ -193,6 +193,7 @@ rather than work** are marked as such.
 | 20 | **P2** — `MODEL.md` is titled v2.3.0 while `pyproject.toml` is 2.6.2, and the API's limitations string is sourced from it | S |
 | ~~20~~ | **DONE** — the model card is titled v2.6.2, and the API's limitations string is asserted against it | — |
 | 21 | **P2** — `include_attention` and `token_vocab_size` are accepted, read and never used; a contract lie | S |
+| ~~21~~ | **DONE** — the two parameters are still accepted, because removing them would break a client that sends them, but their descriptions now say, in the generated API documentation, that they are accepted for compatibility, are not used, and do not change the answer. A field that is silently ignored is a field a client will build on | — |
 | 22 | **P2** — `api/billing.py` writes its SQLite database inside the package directory, which is read-only in most installs | S |
 | ~~22~~ | **DONE** — the store lives in the user's data directory, with `DEEPCATCH_BILLING_DB` to override it | — |
 

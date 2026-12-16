@@ -52,7 +52,8 @@ python scripts/cross_study_finallydb.py \
 # coverage channel, the default since 2026-12-15; 5-seed pooled OOF) --
 # and the same numbers on every re-run: the PCA is seeded, and
 # test/test_benchmark_reproducibility.py asserts it. Add
-# --gc-correction for the GC-corrected variant (0.9684 ± 0.0027).
+# --representation gc-corrected for the GC-corrected variant
+# (0.9684 ± 0.0027).
 ```
 
 If anything fails, see the [Troubleshooting](#troubleshooting) section.

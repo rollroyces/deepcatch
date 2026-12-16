@@ -51,6 +51,11 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
+from representation import (  # noqa: E402
+    DEFAULT_REPRESENTATION,
+    REPRESENTATIONS,
+)
+
 from src.beachhead.evaluator import (  # noqa: E402
     EVIDENCE_MEASURED,
     compare_arms,
@@ -207,8 +212,8 @@ def main() -> int:
                         help="the population the PPV and NPV are stated "
                              "for (the LR-3 malignancy rate)")
     parser.add_argument("--representation",
-                        default="per-sample-normalised",
-                        choices=("gc-corrected", "per-sample-normalised"),
+                        default=DEFAULT_REPRESENTATION,
+                        choices=REPRESENTATIONS,
                         help="which coverage channel the arms are scored on "
                              "(docs/beachhead/GC_ARM_DECISION.md)")
     parser.add_argument("--out", default=str(

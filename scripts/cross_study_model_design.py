@@ -79,6 +79,11 @@ for _path in (_REPO, _HERE):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+from representation import (  # noqa: E402
+    DEFAULT_REPRESENTATION,
+    REPRESENTATIONS,
+)
+
 from _paths import FEATURES_DIR, LABELS_TSV, SIBLING_PIPELINE  # noqa: E402
 from cross_study_finallydb import (  # noqa: E402
     DEFAULT_PCA_N, DEFAULT_SEEDS, apply_cell_line_filter, load_labels_multiclass,
@@ -430,8 +435,8 @@ def main() -> int:
                     default="results/cross_study_model_design_base.json")
     ap.add_argument("--skip-cnn", action="store_true")
     ap.add_argument("--representation",
-                    choices=("gc-corrected", "per-sample-normalised"),
-                    default="per-sample-normalised",
+                    choices=REPRESENTATIONS,
+                    default=DEFAULT_REPRESENTATION,
                     help="which coverage channel the arms are fitted on "
                          "(docs/beachhead/GC_ARM_DECISION.md)")
     ap.add_argument("--feature-set", choices=("base", "motifs"), default="base",

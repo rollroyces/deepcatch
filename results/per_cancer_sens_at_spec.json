@@ -487,10 +487,12 @@
       0.5
     ],
     "ppv_at_spec": 0.99,
-    "min_positives_for_ci": 5
+    "min_positives_for_ci": 5,
+    "representation": "per-sample-normalised"
   },
   "provenance": {
     "source": "cross_study_finallydb.py",
+    "representation": "per-sample-normalised",
     "n_samples": 2211,
     "n_cancer_types": 7,
     "specificities": [

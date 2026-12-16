@@ -241,7 +241,7 @@ document; the switch has been made on a branch, in front of a reviewer,
 and the document pass that followed it is the one this repository's
 remaining documents now carry.
 
-## 4c. The switch runbook
+## 4c. The runbook: what the switch took, and how to run either arm
 
 The switch is not a find-and-replace, and pretending otherwise is how a
 headline gets quietly wrong. This is what it actually took, measured
@@ -251,10 +251,42 @@ against the tree as it stands.
 
 | where | what changed |
 |---|---|
-| `scripts/cross_study_finallydb.py` | `--gc-correction` defaults to **OFF**; the ON branch keeps the corrected channel, the OFF branch the per-sample-normalised one |
+| `scripts/cross_study_finallydb.py` | `--representation {per-sample-normalised, gc-corrected}`, default **per-sample-normalised**; the old `--gc-correction / --no-gc-correction` pair is still there as a **deprecated alias** |
 | `scripts/cross_study_model_design.py`, `scripts/fragment_depth_invariance.py`, `scripts/beachhead_evaluate.py` | `--representation` now defaults to `per-sample-normalised` |
 | `scripts/fragment_feature_families.py`, `scripts/fragment_signal_mechanism.py`, `scripts/cross_study_extra_cohort.py` | `--representation` added, defaulting to `per-sample-normalised` |
 | `scripts/load5_with_motifs.py` | already has `load5_per_sample_normalised_with_motifs_cv`; the default picks it |
+| `scripts/representation.py` | **new** -- the two channel names, the default, and the one rule that resolves a request for one of them. Every script that takes `--representation` imports its choices from here, so a third script cannot spell a channel differently |
+
+### 4d. How to measure either arm
+
+The switch is over; what follows is how a reader reproduces either arm.
+The command is the same for both -- only the channel differs.
+
+```bash
+# The headline: the per-sample-normalised channel (the default).
+python3 scripts/cross_study_finallydb.py \
+    --out-json results/cross_study_finallydb.json \
+    --out-md docs/CROSS_STUDY_BENCHMARK.md
+
+# The variant: the GC-corrected channel.
+python3 scripts/cross_study_finallydb.py \
+    --representation gc-corrected \
+    --out-json results/cross_study_finallydb_gc_corrected.json \
+    --out-md docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md
+```
+
+The deprecated flag still works and means what it always meant:
+
+```bash
+python3 scripts/cross_study_finallydb.py --gc-correction      # the variant
+python3 scripts/cross_study_finallydb.py --no-gc-correction   # the headline
+```
+
+It warns, and **it is an error to give it together with a
+`--representation` that says something else** -- a contradiction used to
+be a silent one. The channel the run measured on is written into the
+artifact (`config.representation`), so an artifact says which arm it is
+without the reader having to infer it from the file name.
 
 ### The artifacts, and what each one is now
 
@@ -312,8 +344,9 @@ a branch with a diff rather than in a commit that lands silently.
 ## 5. What did not change
 
 - The **external validation artifact** is unchanged: the script now
-  reproduces it exactly, and the GC correction is available behind a
-  `--gc-correction` flag for anyone who wants to measure the other arm.
+  reproduces it exactly, and the GC correction is available behind
+  `--representation gc-corrected` for anyone who wants to measure the
+  other arm.
 - Nothing about the **beachhead's protocol** changes: the success
   criteria, the LR-4 rule, the repeat window, the primary-control
   definition and the pilot decision are locked and are about the

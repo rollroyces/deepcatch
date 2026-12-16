@@ -135,7 +135,8 @@ actually changes is that it drops the per-sample median normalisation,
 and that is what costs accuracy and transfer. **The GC correction is
 therefore the variant, not the default: since 2026-12-15 the pipeline's
 default coverage channel is the per-sample-normalised channel
-(`cn = c100 / median(c100)`) and `--gc-correction` defaults to OFF.**
+(`cn = c100 / median(c100)`) and the GC-corrected channel is the
+variant (`--representation gc-corrected`).**
 The reasoning and the artifacts are at the end of this section.
 
 ### What `scripts/gc_correction.py` does
@@ -169,9 +170,10 @@ The canonical LOESS-style correction from the fragmentomics literature
    about.
 
 The cross-study pipeline (`scripts/cross_study_finallydb.py`) exposes
-`--gc-correction` (default **OFF** since 2026-12-15) which switches the
-4th feature channel from `cn` to `c100_gc_corrected` via
-`scripts/load5_gc_corrected.py`. With `--gc-correction` the script
+`--representation {per-sample-normalised, gc-corrected}` (default
+**per-sample-normalised** since 2026-12-15), which switches the 4th
+feature channel from `cn` to `c100_gc_corrected` via
+`scripts/load5_gc_corrected.py`. With `--representation gc-corrected` the script
 produces the variant's numbers; the default run stays bit-identical to
 the pre-GC benchmark, and that pre-GC representation is the one the
 project stands behind.
@@ -214,10 +216,12 @@ project stands behind.
   remain bit-identical. Pins the contract that the GC-OFF path is
   bit-identical to load5 (no behavior change for callers that don't
   opt-in).
-- **CLI integration**: `--gc-correction`, `--no-gc-correction`, and
-  the `--help` fast-exit all verified.
-- **End-to-end**: the cross-study run with `--gc-correction ON`
-  produces `results/cross_study_finallydb_gc_corrected.json` — the
+- **CLI integration**: `--representation`, the deprecated
+  `--gc-correction` / `--no-gc-correction` aliases, and the `--help`
+  fast-exit all verified.
+- **End-to-end**: the cross-study run with `--representation
+  gc-corrected` produces
+  `results/cross_study_finallydb_gc_corrected.json` — the
   variant's artifact. The default run produces
   `results/cross_study_finallydb.json` — the headline's artifact. The
   JSON's `config.gc_correction` field is the canonical provenance in
@@ -302,9 +306,10 @@ the variant's 0.9715 / 0.9581 / 0.9894 / 0.9765.
 
 **The decision, and what it changes.** The project stands behind the
 per-sample-normalised channel. The default coverage channel changed on
-2026-12-15: `scripts/cross_study_finallydb.py` now defaults
-`--gc-correction` to OFF, and the GC-corrected channel is kept as a
-reported variant rather than deleted. The artifacts that quote a
+2026-12-15: `scripts/cross_study_finallydb.py` now defaults to the
+per-sample-normalised channel, and the GC-corrected channel is kept as
+a reported variant (`--representation gc-corrected`) rather than
+deleted. The artifacts that quote a
 headline number have to be re-measured on the default channel before
 they are quoted again; the artifacts that quote the corrected arm stay,
 and are labelled with the artifact they come from. The
