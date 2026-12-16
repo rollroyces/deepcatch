@@ -121,8 +121,10 @@ score between the two draws.
 ### 2.5 What is measured on each draw
 
 The **five-channel fragmentomics profile** this repository already
-computes (`src/fragmentomics/finale_features.py`), plus the **per-bin
-mean fragment length** (`delfi_100kb_meanlen`, `delfi_5mb_meanlen`),
+computes (`src/fragmentomics/finale_features.py`), on the
+per-sample-normalised coverage channel (`cn = c100 / median(c100)`) — the
+representation the pipeline has defaulted to since 2026-12-15 — plus the
+**per-bin mean fragment length** (`delfi_100kb_meanlen`, `delfi_5mb_meanlen`),
 which the extractor already writes and the benchmark does not use --
 it is Jiang 2015's spatial "shortening" signal and it is the natural
 length axis for a longitudinal delta, available at no additional data

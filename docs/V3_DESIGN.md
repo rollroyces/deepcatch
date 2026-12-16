@@ -696,9 +696,9 @@ acceptance gate (§6), so 0.792 governs; if 0.80 is the intended bar, it is
 +0.058 over the corrected baseline and the criterion has to say so.
 
 A third candidate was considered and rejected: this repository's current
-default benchmark reports pooled Sens@99% = 0.6997
-(`results/cross_study_finallydb_gc_corrected.json` → `pooled.harmonized`),
-which would put the bar at 0.750. It is a different measurement — a pooled
+default benchmark reports pooled Sens@99% = 0.7851
+(`results/cross_study_finallydb.json` → `pooled.harmonized`),
+which would put the bar at 0.835. It is a different measurement — a pooled
 cross-study benchmark rather than the frag-only arm of the fusion ablation —
 so it is not a like-for-like baseline for criterion 2.
 
@@ -777,13 +777,15 @@ the repository does not currently contain, and the precondition on channel 4.
 |---|---|
 | 1. Short fragment fraction (100–150 bp) | `5mb_ratio` (631 bins) and `100kb_ratio` (30,894 bins) — DELFI **short/long ratios** per bin. Short and long *fractions* do exist as FSD-derived quantities (`short_fraction_100_150`, `long_fraction_150_220` in the external-cohort and synthetic-pretraining scripts), but they are not among the benchmark's five feature groups |
 | 2. Long fragment fraction (151–220 bp) | — as above: `long_fraction_150_220` exists as a derived quantity, not as a benchmark channel |
-| 3. GC content ratio | `c100_gc_corrected` — GC-bias **correction** of the 100 kb coverage channel (legacy name `100kb_counts`), not a GC channel |
+| 3. GC content ratio | `c100` — the 100 kb coverage channel divided by the library's own median coverage, the **per-sample-normalised** channel the benchmark has defaulted to since 2026-12-15. The GC-corrected variant, `c100_gc_corrected` (legacy name `100kb_counts`), is the comparison channel. Neither is a GC channel |
 | 4. 4-mer end-motif entropy (Shannon) | a raw **256-dim 4-mer end-motif block**, appended only with `--include-motifs`; **off by default**. A Shannon motif-entropy computation does exist (`scripts/run_jiang_pipeline.py::compute_motif_entropy`), but the committed benchmark does not use it |
 | 5. Delta-FSD (relative to healthy baseline FSD) | `FSD-196` — the raw fragment-size histogram; nothing in `src/` or `scripts/` applies a delta-from-healthy transform to it |
 
 The committed default benchmark's feature set is
-`5mb_ratio + 5mb_coverage + 100kb_ratio + c100_gc_corrected + FSD-196` with
-`motif_features: {included: false}`. The §1.2 row that calls "short, long, GC,
+`5mb_ratio + 5mb_coverage + 100kb_ratio + c100 + FSD-196` with
+`motif_features: {included: false}`, `c100` being the per-sample-normalised
+100 kb coverage channel; the GC-corrected variant substitutes
+`c100_gc_corrected`. The §1.2 row that calls "short, long, GC,
 motif, delta-FSD" the v2.2 headline 5-channel therefore does not describe the
 benchmark v3 would be measured against.
 
@@ -810,7 +812,7 @@ current numbers.
 | Sens@99% frag-only | 0.755 | companion `fusion_ablation.json`, single OOF point, CI 0.6332–0.8763 | 0.7421 ± 0.0276 (isotonic, 10 seeds) |
 | Sens@99.5% frag-only | 0.755 | companion only | not reported by this repository's isotonic artifact |
 | Sens@99% fusion | 0.843 | companion `naive_average_fusion`, synthetic mutation channel | 0.8405 ± 0.0334, synthetic mutation channel |
-| Pooled AUC frag-only | 0.978 | this repository's **legacy** `cross_study_finallydb.json` (0.9770) | 0.9684 (GC-corrected default) |
+| Pooled AUC frag-only | 0.978 | this repository's `cross_study_finallydb.json` (0.9770) | 0.9770 — the per-sample-normalised channel is the default since 2026-12-15; the GC-corrected variant reads 0.9684 (`results/cross_study_finallydb_gc_corrected.json`) |
 | Macro OvR AUC (5-class) | 0.970 | companion `multiclass_classification.json` (`macro_auc_mean` 0.9703) | not reproducible here — the artifact is not in this repository |
 | Subgroup Sens@99% anchor | 0.46 | 20-patient curated cohort | 0.278 ± 0.010 uniform, on the 150-patient GDC cohort |
 
@@ -823,28 +825,36 @@ per-cancer clinical table does not agree with any of it.
 
 | Cancer | Sens@99% (committed) | Insight #4 said |
 |---|---|---|
-| HCC_J | **0.146** | not mentioned |
-| BRCA | 0.566 | "cluster 0.60–0.80" |
-| PAAD | 0.567 | 0.45, "second worst" |
-| OV | **0.821** | 0.25, "worst performing cancer type" |
-| LUAD | **0.861** | "cluster 0.60–0.80" |
+| HCC_J | **0.157** | not mentioned |
+| BRCA | 0.547 | "cluster 0.60–0.80" |
+| PAAD | 0.483 | 0.45, "second worst" |
+| OV | **0.929** | 0.25, "worst performing cancer type" |
+| LUAD | 0.582 | "cluster 0.60–0.80" |
 
 The source is `results/per_cancer_sens_at_spec.json`, quoted in
-`docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md` §4. HCC_J's OvR AUC is 0.7221
-against a seed mean of 0.7043.
+`docs/CROSS_STUDY_BENCHMARK.md` §4. HCC_J's OvR AUC is 0.7484
+against a seed mean of 0.7238.
+
+**The values above are the headline channel's**, read after the
+representation switch of 2026-12-15 (`docs/beachhead/GC_ARM_DECISION.md`).
+The GC-corrected variant reads 0.146 / 0.566 / 0.567 / 0.821 / 0.861 for
+the same five (`results/cross_study_finallydb_gc_corrected.json`). **The
+switch moved the middle of the ordering**: PAAD is now the second weakest of
+the five, where the variant put BRCA and PAAD level, and LUAD at 0.582 sits
+below the insight's 0.60–0.80 cluster rather than inside it.
 
 **Why.** The insight was written on 2026-09-17 from the 09-13→09-17 session's
 in-session numbers, and no artifact for that per-cancer decomposition was
 committed then. The per-cancer clinical table was first committed six days
 later, and it already put OV at the top of the five and HCC_J at the bottom —
 the opposite order from the insight. The artifact was regenerated on
-2026-11-16; the ordering did not change. So the insight's OV figure never
+2026-11-16; the ordering did not change at that point either. So the insight's OV figure never
 matched anything this repository can produce: **OV is the strongest cancer
 here, and the per-cancer gap v3 has to close is HCC_J.** The one figure the
-insight got roughly right is PAAD, still the third weakest of the five.
+insight got roughly right is PAAD, now the second weakest of the five.
 
 **What this means for v3.** §6's per-cancer floor (≥ 0.50) is missed by
-HCC_J, which sits at 0.146 — a gap of 0.35, not the 0.25 that Insight #4's
+HCC_J, which sits at 0.157 — a gap of 0.34, not the 0.25 that Insight #4's
 OV reading implied. Insight #4 is superseded by this subsection, and the §2
 bullet that repeats it is superseded with it.
 
@@ -858,7 +868,8 @@ one cancer type against a healthy set drawn from both studies, and nothing
 here de-confounds that. That is a question for v3's Layer 1, recorded rather
 than answered.
 
-**The figures are pinned.** HCC_J's Sens@99% (0.146) and its seed-mean AUC
-(0.7043) were already pinned. Its DeLong AUC (0.7221) was quoted by four
+**The figures are pinned.** HCC_J's Sens@99% (0.157) and its seed-mean AUC
+(0.7238) were already pinned, and are re-pinned to the new default. Its
+DeLong AUC (0.7484) was quoted by four
 documents and held to the artifact by one table row, but no pin held the
 documents that quote it; it is pinned now.

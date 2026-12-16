@@ -4,7 +4,7 @@
 The question
 ------------
 On the cohort the 6-mer end profile reads 0.9875 when it is added to the
-GC-corrected 5-channel profile, which reads 0.9684 on its own. That
+5-channel profile, which reads 0.9770 on its own. That
 number does not say which of the two things happened:
 
 * the 6-mer profile **replaces** the 5-channel profile -- it carries the
@@ -213,6 +213,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("--nas-root", default=(str(NAS_ROOT)
                                               if NAS_ROOT else None))
+    parser.add_argument("--representation",
+                        choices=("gc-corrected", "per-sample-normalised"),
+                        default="per-sample-normalised",
+                        help="which coverage channel the base matrix is "
+                             "measured on "
+                             "(docs/beachhead/GC_ARM_DECISION.md)")
     parser.add_argument("--family", default=FAMILY,
                         help="the family to measure (default: motif6)")
     parser.add_argument("--feature-dir", default=None,
@@ -235,7 +241,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                         load_labels_multiclass)
     from cross_study_model_design import paired_test
     from fragment_feature_families import load_family
-    from load5_gc_corrected import load5_gc_corrected_cv
+    from load5_gc_corrected import (load5_gc_corrected,
+                                     load5_gc_corrected_cv)
     from load5_with_motifs import _motif_block
 
     labels, studies, disease_class, publication = \
@@ -244,7 +251,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     legacy_dir = Path(str(FEATURES_DIR))
     _, order = _motif_block(labels, str(legacy_dir), "zero_fill")
-    X_base, y_all, st_all = load5_gc_corrected_cv(
+    if args.representation == "per-sample-normalised":
+        X_base, y_all, st_all = load5_gc_corrected(
+            labels, studies, str(FEATURES_DIR), gc_corrected=False)
+    else:
+        X_base, y_all, st_all = load5_gc_corrected_cv(
         labels, studies, str(legacy_dir), seeds=SEEDS)
     position = {sample: index for index, sample in enumerate(order)}
 
@@ -340,6 +351,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
+        "representation": args.representation,
         "question": "Does the 6-mer end profile replace the GC-corrected "
                     "5-channel profile, or does it add to it?",
         "cohort": {

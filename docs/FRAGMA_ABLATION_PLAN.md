@@ -48,7 +48,7 @@ The fusion lives in two places, and they differ:
 
 ### R1 — The two fusion families are not measured under the same protocol (highest severity)
 
-`scripts/cross_study_finallydb.py` (the headline 0.9684 benchmark) and
+`scripts/cross_study_finallydb.py` (the headline 0.9770 benchmark) and
 `src/fragmentomics/fusion_ablation.py` (the 0.9884 naive average) both
 use **`StratifiedKFold(5, shuffle=True)` — per-sample folds**. The
 foundation family uses **`GroupKFold`** — per-patient folds — after the

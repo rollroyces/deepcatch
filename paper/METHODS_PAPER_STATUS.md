@@ -5,13 +5,15 @@
 > are regenerated from the seeded pipeline, and it is compiled to
 > `paper/biorxiv_submission_v2.6.2.pdf` (11 pages). The per-cohort and
 > pooled figures quoted below are the September values and have been
-> superseded — the current ones are in `paper/METHODS_PAPER.md` §3 and
-> `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`, each tied to the
-> artifact it comes from (`scripts/benchmark_numbers.py` prints them all).
-> The §3.2 rows below read Jiang 0.9791 ± 0.0028 / Cristiano 0.9693 ±
-> 0.0022 and a pooled 0.9738; the current GC-corrected figures are
-> **Jiang 0.9661 ± 0.0031 / Cristiano 0.9698 ± 0.0016, pooled 0.9684 ±
-> 0.0027**.
+> superseded — the current ones are in `paper/METHODS_PAPER.md` §3,
+> `docs/CROSS_STUDY_BENCHMARK.md` and `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`,
+> each tied to the artifact it comes from (`scripts/benchmark_numbers.py`
+> prints them all). The §3.2 rows below read Jiang 0.9791 ± 0.0028 /
+> Cristiano 0.9693 ± 0.0022 and a pooled 0.9738; the current figures on
+> the default per-sample-normalised channel are **Jiang 0.9789 ± 0.0027
+> / Cristiano 0.9704 ± 0.0023, pooled 0.9770 ± 0.0013**, and the
+> GC-corrected variant reads **Jiang 0.9661 ± 0.0031 / Cristiano 0.9698
+> ± 0.0016, pooled 0.9684 ± 0.0027**.
 
 **File:** `paper/METHODS_PAPER.md`
 **Date:** 2026-09-23 (HKT, UTC+08:00)
@@ -31,7 +33,7 @@
 | 2.3 Panel-based detection | ✅ drafted | ~80 | pointer to companion paper |
 | 2.4 Validation protocol | ✅ drafted | ~270 | 5-seed × 5-fold GroupKFold + shuffled-label + true-confound + DeLong CIs + bit-identical sanity |
 | 3.1 Honest baseline AUC on paired synthetic cohort | ✅ filled | ~220 | n=20, AUC ≈ 0.55 honest under GroupKFold |
-| 3.2 Cross-study AUC on FinaleDB pub 6+8 | ✅ filled | ~430 | pooled 0.968 ± 0.003, sens@99=0.700; Jiang alone 0.966, Cristiano alone 0.970; true-confound table (0.48 vs 1.00) |
+| 3.2 Cross-study AUC on FinaleDB pub 6+8 | ✅ filled | ~430 | pooled 0.977 ± 0.001, sens@99=0.785 on the default per-sample-normalised channel; Jiang alone 0.979, Cristiano alone 0.970; true-confound table (0.50 vs 1.00) |
 | 3.3 Per-cancer sens@spec (DeLong CIs + PPV@prev) | ✅ filled | ~470 | top-5 cancers, DeLong CIs at 95/98/99% specificity; prevalence-floor PPV summary table |
 | 3.4 Honest null/negative ablations | ✅ filled | ~190 | focal-BCE null, sparse-aware negative/marginal, harmonization re-classified MIXED/PROTECTIVE on the cross-study confound control |
 | 3.4.1 A cleavage-inferred channel (FRAGMA) | ✅ NEW | ~640 | the bisulfite-free substitution measured on the same 31 samples: exact equivalence (all modes LOO AUC 0.9444), the depth-matched pass that identifies the observation depth as the carrier, and the depth sweep whose curve is flat from 1.0x to 0.1x |
@@ -47,10 +49,10 @@
 **Total: ~4,470 words** (well under the 5,000-word ceiling; measured by `wc -w paper/METHODS_PAPER.md` = 4,428 at that time — `wc -w` under-counts markdown table cells)
 
 > **The word count above is the September snapshot's, and the manuscript has
-> grown since.** Measured on 2026-12-06 by
+> grown since.** Measured on 2026-12-15 by
 > `python3 scripts/count_methods_paper_words.py`: the whole file reads
-> **10,924 words** (what `wc -w` reads, which counts every table cell and
-> code block) and the prose is **9,333 words** (the same count with the
+> **11,391 words** (what `wc -w` reads, which counts every table cell and
+> code block) and the prose is **9,805 words** (the same count with the
 > fenced code blocks and the table rows removed — what a reviewer reads).
 > The earlier figures here were written by hand and were wrong in both
 > forms: the whole-file count was given as 9,780 and the prose as ~7,800.
@@ -80,7 +82,7 @@
 - ~~**Figure 2** — the validation protocol schematic (5-seed × 5-fold GroupKFold + shuffled-label control).~~ ✅ **done 2026-11-26**: `docs/figures/fig6_validation_protocol.html` (+ `.png`) — the split, the out-of-fold scores, the reported metrics, and the three controls (true-confound, shuffled-label, bit-identical sanity); the manuscript's §2.4 references it.
 - ~~**Table 1** — the six-modality schema with concrete per-modality dim and example feature.~~ ✅ **done 2026-11-26**: the table is in §2.1 with the dims from `MODALITY_DIMS` (`src/foundation/config.py`), and it is now a numbered table with a caption.
 - ~~**LaTeX port** (`paper/METHODS_PAPER.tex`) for the venue submission (Bioinformatics Advances requires LaTeX; PLOS Comp Bio accepts either).~~ ✅ **done 2026-11-26**: `paper/METHODS_PAPER.tex` is **generated** from `paper/METHODS_PAPER.md` by `scripts/markdown_to_latex_paper.py` — not transcribed, so the two cannot drift apart. The generator carries every sentence, table, list, reference and figure across (all six figures are embedded, with the manuscript's own figure numbers), compiles to 25 pages under pdfTeX and tectonic, and CI compiles it in the "Compile Paper PDF" workflow. `--check` compares the committed `.tex` with a fresh generation **and** compares the two documents' texts word for word, so a converter that drops a sentence or changes a number is caught.
-- **The venue-specific variant of this manuscript.** The venue is undecided (PLOS Computational Biology or Bioinformatics Advances), and both venues' own guidelines ask for things the generated `.tex` does not yet do. PLOS: their **template**, the **figure legends as paragraphs with the figures uploaded separately** ("Do not include figures in your PDF"), and an **abstract of at most 300 words** -- the abstract here measures 494 (`python3 scripts/count_manuscript_abstract.py`; it was recorded as 414, which was wrong when it was recorded). A **candidate** abstract that fits the cap -- 288 words, a strict compression with no added claim -- is in `paper/METHODS_PAPER_PLOS_ABSTRACT.md`, with what it dropped listed beside it; it is prepared, not applied. Bioinformatics Advances: **all tables at the end of the main text**, the **figure titles and legends inside the manuscript file** rather than the image file, and the figures as individual image files at the production stage (its abstract has no word limit). The manuscript as written compiles and is 25 pages; the venue variant is a different document, and it is queued behind the preprint (`docs/JOURNAL_SUBMISSION.md` §3's PLOS Computational Biology / Bioinformatics Advances rows).
+- **The venue-specific variant of this manuscript.** The venue is undecided (PLOS Computational Biology or Bioinformatics Advances), and both venues' own guidelines ask for things the generated `.tex` does not yet do. PLOS: their **template**, the **figure legends as paragraphs with the figures uploaded separately** ("Do not include figures in your PDF"), and an **abstract of at most 300 words** -- the abstract here measures 494 (`python3 scripts/count_manuscript_abstract.py`; it was recorded as 414, which was wrong when it was recorded). A **candidate** abstract that fits the cap -- 291 words, a strict compression with no added claim -- is in `paper/METHODS_PAPER_PLOS_ABSTRACT.md`, with what it dropped listed beside it; it is prepared, not applied. Bioinformatics Advances: **all tables at the end of the main text**, the **figure titles and legends inside the manuscript file** rather than the image file, and the figures as individual image files at the production stage (its abstract has no word limit). The manuscript as written compiles and is 25 pages; the venue variant is a different document, and it is queued behind the preprint (`docs/JOURNAL_SUBMISSION.md` §3's PLOS Computational Biology / Bioinformatics Advances rows).
 
 ## What's intentionally NOT in this draft
 

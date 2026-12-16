@@ -45,15 +45,7 @@ RESULTS_DIR = os.environ.get("DEEPCATCH_RESULTS_DIR") or os.path.join(
 QUOTED_NUMBERS = [
     ("external_validation_finaledb.json",
      ("per_publication_auc", "7", "auc"),
-     ["paper/paper.tex", "paper.md", "README.md", "README.zh-CN.md",
-      "MODEL.md", "RESULTS.md", "TEAM.md", "CITATION.cff",
-      "docs/EXTERNAL_VALIDATION.md", "docs/JOURNAL_SUBMISSION.md",
-      "docs/PREPRINT_ABSTRACT.md", "docs/site/index.html",
-      "paper/README.md",
-      # The prepared PLOS-variant abstract quotes the held-out
-      # publication's AUC when it lists the transfer numbers.
-      "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
-      "results/README.md"]),
+     ['CHANGELOG.md', 'CITATION.cff', 'METHYLATION_PROJECT.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'ZENODO_SETUP.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/FRAGMA_ABLATION.md', 'docs/HARMONIZATION.md', 'docs/JOURNAL_SUBMISSION.md', 'docs/METHYLATION_PIPELINE.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     # The second held-out whole-genome publication, and the case-only
     # one reported as sensitivity at the training threshold.
     # The second held-out whole-genome publication. Every document that
@@ -62,107 +54,61 @@ QUOTED_NUMBERS = [
     # not for the one a JOSS reviewer reads.
     ("external_validation_finaledb.json",
      ("per_publication_auc", "1", "auc"),
-     ["paper/METHODS_PAPER.md", "paper.md", "paper/paper.tex",
-      "paper/README.md", "paper/REPRODUCE.md", "MODEL.md", "README.md",
-      "README.zh-CN.md", "RESULTS.md", "REVIEWERS.md", "TEAM.md",
-      "CITATION.cff", "docs/ARXIV_ABSTRACT.md", "docs/EXTERNAL_VALIDATION.md",
-      "docs/JOURNAL_SUBMISSION.md", "docs/PUBLIC_DATA_SOURCES.md",
-      "docs/PREPRINT_ABSTRACT.md", "docs/site/index.html",
-      "results/README.md"]),
+     ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/JOURNAL_SUBMISSION.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     # The lower bound of that publication's DeLong interval. The AUC is
     # pinned; the bound was not, so a document could carry a stale
     # interval and nothing would notice.
     ("external_validation_finaledb.json",
      ("per_publication_auc", "7", "ci_lo"),
-     ["paper/METHODS_PAPER.md", "paper.md", "paper/paper.tex",
-      "paper/README.md", "paper/REPRODUCE.md", "MODEL.md", "README.md",
-      "README.zh-CN.md", "RESULTS.md", "REVIEWERS.md", "CITATION.cff",
-      "docs/ARXIV_ABSTRACT.md", "docs/EXTERNAL_VALIDATION.md",
-      # The ccRCC section now quotes the held-out publication's DeLong
-      # lower bound, to say which interval belongs to which cohort.
-      "docs/PUBLIC_DATA_SOURCES.md",
-      "docs/PREPRINT_ABSTRACT.md", "docs/site/index.html", "results/README.md"]),
+     ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     ("external_validation_finaledb.json",
      ("pooled_external_auc_matched_publications_only", "auc"),
-     ["paper/METHODS_PAPER.md", "MODEL.md", "README.md", "README.zh-CN.md",
-      "RESULTS.md", "CITATION.cff", "docs/ARXIV_ABSTRACT.md",
-      "docs/EXTERNAL_VALIDATION.md",
-      "docs/PREPRINT_ABSTRACT.md", "results/README.md"]),
+     ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/ARXIV_ABSTRACT.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/HARMONIZATION.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     # The case-only publication is reported as a sensitivity at the
     # threshold fixed in training, so the threshold and that sensitivity
     # are quoted numbers too.
     ("external_validation_finaledb.json",
      ("training_derived_threshold", "threshold"),
-     ["paper/METHODS_PAPER.md", "docs/EXTERNAL_VALIDATION.md"]),
+     ['CHANGELOG.md', 'RESULTS.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/FRAGMA_ABLATION.md', 'docs/PUBLIC_DATA_SOURCES.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md', 'paper/paper.tex']),
     ("external_validation_finaledb.json",
      ("per_publication_auc", "9", "sensitivity_at_train_threshold_99spec"),
-     ["paper/METHODS_PAPER.md", "docs/EXTERNAL_VALIDATION.md"]),
+     ['CHANGELOG.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'TEAM.md', 'docs/EXTERNAL_VALIDATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/REPRODUCE.md', 'results/README.md']),
     # The naive pooled external AUC -- the figure that shows what
     # folding a case-only publication into an AUC denominator would
     # produce. It was corrupted once by a test-count string replacement
     # (0.7097 -> 0.7207 -> 0.7237), so it is quoted explicitly now.
     ("external_validation_finaledb.json",
      ("pooled_external_auc", "auc"),
-     ["paper/METHODS_PAPER.md", "docs/EXTERNAL_VALIDATION.md"]),
-    ("cross_study_finallydb_gc_corrected.json",
+     ['CHANGELOG.md', 'docs/EXTERNAL_VALIDATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']),
+    ("cross_study_finallydb.json",
      ("pooled", "harmonized", "auc_mean"),
-     ["paper/METHODS_PAPER.md", "paper.md", "README.md",
-      "README.zh-CN.md", "MODEL.md", "RESULTS.md", "TEAM.md", "REVIEWERS.md",
-      "CITATION.cff", "results/README.md",
-      "ULTRA_EARLY_READINESS.md", "USAGE.md",
-      "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md",
-      "docs/CROSS_PLATFORM_BENCHMARK.md", "docs/HARMONIZATION.md",
-      "docs/site/index.html", "paper/README.md", "paper/REPRODUCE.md",
-      # The EGA/dbGaP access request states the pooled AUC to justify the
-      # request ("reports AUC 0.968 +/- 0.003"), so it is live in it.
-      "data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md",
-      # The v3.1 design revision's §9.5 table states this repository's
-      # current pooled AUC beside the legacy one the v3.0 text quotes, so
-      # the revision is held to the artifact like every other document
-      # that names the figure.
-      "docs/V3_DESIGN.md"]),
+     ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'ZENODO_SETUP.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/FRAGMA_ABLATION.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/beachhead/protocol/SAP.md', 'docs/beachhead/protocol/TPP.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     # The per-cohort rows of the same table. They were quoted from an
     # earlier, unseeded run for a long time, so they are on the list too.
-    ("cross_study_finallydb_gc_corrected.json",
+    ("cross_study_finallydb.json",
      ("per_publication", "6", "auc_mean"),
-     ["paper/METHODS_PAPER.md", "paper/REPRODUCE.md", "docs/HARMONIZATION.md",
-      "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md"]),
-    ("cross_study_finallydb_gc_corrected.json",
+     ['CHANGELOG.md', 'MODEL.md', 'RESULTS.md', 'TEAM.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CADD_ALPHAMISSENSE_COMBINED.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_LOSO.md', 'docs/HARMONIZATION.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md', 'results/README.md', 'results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md', 'wiki/Jiang-4mer-Validation.md']),
+    ("cross_study_finallydb.json",
      ("per_publication", "8", "auc_mean"),
-     ["paper/METHODS_PAPER.md", "paper/REPRODUCE.md", "docs/HARMONIZATION.md",
-      "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md"]),
+     ['CHANGELOG.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/HARMONIZATION.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/PAPER.md', 'paper/REPRODUCE.md', 'paper/deepcatch_final.tex', 'results/README.md']),
     # The true-confound control, which the manuscript quotes to argue the
     # pooled AUC is a cancer signal and not a study batch.
+    ("cross_study_finallydb.json",
+     ("true_confound_control", "cancer_jiang_healthy_cristiano",
+      "harmonized", "auc_mean"),
+     ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/HARMONIZATION.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/REPRODUCE.md']),
+    # The legacy (no-GC) artifact carries the same control; the
+    # harmonisation narrative quotes that one.
     ("cross_study_finallydb_gc_corrected.json",
      ("true_confound_control", "cancer_jiang_healthy_cristiano",
       "harmonized", "auc_mean"),
-     ["paper/METHODS_PAPER.md"]),
-    # The legacy (no-GC) artifact carries the same control; the
-    # harmonisation narrative quotes that one.
-    ("cross_study_finallydb.json",
-     ("true_confound_control", "cancer_jiang_healthy_cristiano",
-      "harmonized", "auc_mean"),
-     ["docs/HARMONIZATION.md"]),
-    ("cross_study_finallydb.json",
+     ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md']),
+    ("cross_study_finallydb_gc_corrected.json",
      ("pooled", "harmonized", "auc_mean"),
-     ["paper/METHODS_PAPER.md", "README.md", "README.zh-CN.md",
-      "ULTRA_EARLY_READINESS.md", "MODEL.md", "RESULTS.md", "TEAM.md",
-      "results/README.md", "docs/CROSS_STUDY_BENCHMARK.md",
-      # The prepared PLOS-variant abstract quotes the legacy figure
-      # beside the GC-corrected one, so it is held to it as well.
-      "paper/METHODS_PAPER_PLOS_ABSTRACT.md"]),
+     ['CHANGELOG.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/USER_GUIDE.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     ("methylation_cohort_channel.json",
      ("beta_summary_auc_loo",),
-     ["paper/paper.tex", "paper.md", "README.md", "MODEL.md",
-      "ULTRA_EARLY_READINESS.md", "docs/METHYLATION_PIPELINE.md",
-      # These four documents quote the same 0.9444 but named
-      # ``methylation_channel_diagnosis.json`` as their source -- and
-      # that artifact does NOT hold the figure; it holds the MECHANISM
-      # (the depth figures, the coverage baselines, the decoder
-      # degeneracy). Naming the documents here is what makes the
-      # misattribution fail the guard.
-      "paper/METHODS_PAPER.md", "paper/README.md",
-      "docs/PORTFOLIO_ROADMAP.md", "docs/METHYLATION_PIPELINE.md"]),
+     ['CHANGELOG.md', 'CITATION.cff', 'METHYLATION_PROJECT.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'ZENODO_SETUP.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/FRAGMA_ABLATION.md', 'docs/HARMONIZATION.md', 'docs/JOURNAL_SUBMISSION.md', 'docs/METHYLATION_PIPELINE.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
 ]
 # The matched-locus test the same null rests on: 103,863 loci, a median
 # cancer-minus-control difference of exactly 0.0, and a permutation
@@ -171,34 +117,88 @@ QUOTED_NUMBERS = [
 QUOTED_NUMBERS.append(
     ("methylation_cohort_channel.json",
      ("common_cpg_set", "per_cpg_test", "n_cpgs_tested"),
-     ["paper/METHODS_PAPER.md", "paper/paper.tex", "README.md",
-      "docs/METHYLATION_PIPELINE.md",
-      # The project's own scope-and-plan document quotes it to state
-      # what the measured null rests on.
-      "METHYLATION_PROJECT.md"]))
+     ['CHANGELOG.md', 'METHYLATION_PROJECT.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'docs/METHYLATION_PIPELINE.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/paper.tex', 'results/README.md']))
 
-# The top-5 per-cancer rows of the §3.3 table. Generated rather than
-# written out, so a new cancer type joins the guard automatically.
+# The top-5 per-cancer rows of the §3.3 table. The two arms are listed
+# separately -- they are different measurements of the same contrast --
+# and each list names, for its arm, the documents that quote that
+# arm's number.
 _TOP5_CANCERS = ("LUAD", "BRCA", "OV", "PAAD", "HCC_J")
-for _cancer in _TOP5_CANCERS:
-    QUOTED_NUMBERS.append((
-        "cross_study_finallydb_gc_corrected.json",
-        ("per_cancer", _cancer, "auc_mean"),
-        # Every document that quotes the row is named, so a copy of one
-        # cannot drift unnoticed. docs/V3_DESIGN.md quotes the HCC_J row
-        # only -- its section 9.6 names the gap -- so it is named for that
-        # cancer alone.
-        ["paper/METHODS_PAPER.md", "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md"]
-        + (["docs/SENS_AT_SPEC_ABLATION.md"] if _cancer == "BRCA" else [])
-        + (["docs/V3_DESIGN.md"] if _cancer == "HCC_J" else []),
-    ))
-    QUOTED_NUMBERS.append((
-        "per_cancer_sens_at_spec.json",
-        ("per_cancer", _cancer, "sens_at_99"),
-        ["paper/METHODS_PAPER.md", "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md",
-         "ULTRA_EARLY_READINESS.md", "docs/ULTRA_EARLY_READINESS_AUTO.md",
-         "docs/V3_DESIGN.md"],
-    ))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb.json",
+    ("per_cancer", "LUAD", "auc_mean"),
+    ['docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'paper/METHODS_PAPER.md', 'results/README.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb_gc_corrected.json",
+    ("per_cancer", "LUAD", "auc_mean"),
+    ['docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'paper/METHODS_PAPER.md'],
+))
+QUOTED_NUMBERS.append((
+    "per_cancer_sens_at_spec.json",
+    ("per_cancer", "LUAD", "sens_at_99"),
+    ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'paper/METHODS_PAPER.md', 'results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb.json",
+    ("per_cancer", "BRCA", "auc_mean"),
+    ['AUDIT_REPORT_2.md', 'CHANGELOG.md', 'METHYLATION_PROJECT.md', 'USAGE.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/SENS_AT_SPEC_ABLATION.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/beachhead/protocol/TPP.md', 'paper/METHODS_PAPER.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb_gc_corrected.json",
+    ("per_cancer", "BRCA", "auc_mean"),
+    ['docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md'],
+))
+QUOTED_NUMBERS.append((
+    "per_cancer_sens_at_spec.json",
+    ("per_cancer", "BRCA", "sens_at_99"),
+    ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'paper/METHODS_PAPER.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb.json",
+    ("per_cancer", "OV", "auc_mean"),
+    ['docs/CROSS_STUDY_BENCHMARK.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb_gc_corrected.json",
+    ("per_cancer", "OV", "auc_mean"),
+    ['AUDIT_REPORT.md', 'CHANGELOG.md', 'docs/ALPHAGENOME_PROXY_RESULTS.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md'],
+))
+QUOTED_NUMBERS.append((
+    "per_cancer_sens_at_spec.json",
+    ("per_cancer", "OV", "sens_at_99"),
+    ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'paper/METHODS_PAPER.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb.json",
+    ("per_cancer", "PAAD", "auc_mean"),
+    ['docs/CROSS_STUDY_BENCHMARK.md', 'docs/SENS_AT_SPEC_ABLATION.md', 'docs/USER_GUIDE.md', 'paper/METHODS_PAPER.md', 'results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb_gc_corrected.json",
+    ("per_cancer", "PAAD", "auc_mean"),
+    ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'review/agent_review_2026-08-10.md'],
+))
+QUOTED_NUMBERS.append((
+    "per_cancer_sens_at_spec.json",
+    ("per_cancer", "PAAD", "sens_at_99"),
+    ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'paper/METHODS_PAPER.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb.json",
+    ("per_cancer", "HCC_J", "auc_mean"),
+    ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'docs/beachhead/protocol/RETROSPECTIVE_TIER1.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md'],
+))
+QUOTED_NUMBERS.append((
+    "cross_study_finallydb_gc_corrected.json",
+    ("per_cancer", "HCC_J", "auc_mean"),
+    ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'docs/beachhead/protocol/RETROSPECTIVE_TIER1.md'],
+))
+QUOTED_NUMBERS.append((
+    "per_cancer_sens_at_spec.json",
+    ("per_cancer", "HCC_J", "sens_at_99"),
+    ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'paper/METHODS_PAPER.md'],
+))
 
 # The HCC_J per-cancer DeLong AUC. The clinical table stores the DeLong
 # POINT ESTIMATE in `auc_mean`, while the benchmark artifact's
@@ -212,9 +212,7 @@ for _cancer in _TOP5_CANCERS:
 QUOTED_NUMBERS.append((
     "per_cancer_sens_at_spec.json",
     ("per_cancer", "HCC_J", "auc_mean"),
-    ["TEAM.md", "docs/CROSS_PLATFORM_BENCHMARK.md",
-     "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md", "docs/V3_DESIGN.md",
-     "results/README.md"],
+    ['TEAM.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'docs/beachhead/protocol/RETROSPECTIVE_TIER1.md', 'results/README.md'],
 ))
 # Numbers that need a lookup rather than a plain path.
 # Documents that quote a pinned figure but were not named in the entry
@@ -234,43 +232,13 @@ EXTRA_DOCS_ENTRIES = [
     # quotes: a document named for a figure it does not quote fails the
     # presence check, and a document that quotes a figure it is not
     # named for fails the copy check.
-    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
-        "docs/README.md",
-        "docs/beachhead/GC_ARM_DECISION.md",
-        "docs/beachhead/AUDIT_SUMMARY.md",
-        "docs/beachhead/DAY90_DECISION_MEMO.md",
-        "docs/beachhead/TIER1.md",
-        # The confound measurement quotes the corrected headline beside the
-        # uncorrected one, and the difference between them is the GC
-        # axis's contribution.
-        "docs/beachhead/LONGITUDINAL_SCHEMA.md",
-        "docs/beachhead/protocol/TPP.md",
-        "docs/beachhead/protocol/SAP.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
-        "docs/beachhead/AUDIT_SUMMARY.md",
-        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
-        "docs/beachhead/protocol/RETROSPECTIVE_TIER1.md",
-    ]),
-    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
-        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
-    ]),
-    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'sens_at_99')), [
-        "docs/beachhead/DATA_AVAILABILITY_AUDIT.md",
-    ]),
-    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), [
-        "docs/beachhead/COMPETITOR_MATRIX.md",
-    ]),
-    (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), [
-        "docs/FRAGMA_ABLATION_PLAN.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
-        "docs/FRAGMA_ABLATION_PLAN.md",
-        # The AI leverage plan quotes the headline beside the model
-        # designs that were measured against it, so it is held to the
-        # artifact like every other document that names the figure.
-        "docs/AI_LEVERAGE_PLAN.md",
-    ]),
+    (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'ZENODO_SETUP.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/FRAGMA_ABLATION.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/beachhead/protocol/SAP.md', 'docs/beachhead/protocol/TPP.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("cross_study_finallydb.json", ('per_cancer', 'HCC_J', 'auc_mean')), ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'docs/beachhead/protocol/RETROSPECTIVE_TIER1.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md']),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'auc_mean')), ['TEAM.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'docs/beachhead/protocol/RETROSPECTIVE_TIER1.md', 'results/README.md']),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'sens_at_99')), ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']),
+    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), ['AUDIT_2_FINDINGS.md', 'AUDIT_REPORT.md', 'CHANGELOG.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'ULTRA_EARLY_READINESS.md', 'docs/ALPHAMISSENSE_REAL_LLR.md', 'docs/ALPHAMISSENSE_WEIGHTED_LLR.md', 'docs/ARXIV_ABSTRACT.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CADD_WEIGHTED_LLR.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/V3_DESIGN.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/site/index.html', 'paper.md', 'paper/PAPER.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'ZENODO_SETUP.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/beachhead/COLLABORATOR_PITCH.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/README.md', 'paper/REPRODUCE.md', 'results/README.md', 'review/agent_review_2026-08-10.md']),
+    (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'ZENODO_SETUP.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/FRAGMA_ABLATION.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/beachhead/protocol/SAP.md', 'docs/beachhead/protocol/TPP.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     # The entries below are PAIRS, not dict keys. A dict literal
     # with a repeated key silently keeps only the LAST list, so
     # naming a document for a figure that already had an entry
@@ -280,196 +248,32 @@ EXTRA_DOCS_ENTRIES = [
     # documents the superseded-figure guard is scoped to. The
     # pairs are merged by union below, so a repeated key adds to
     # the protection instead of replacing it.
-    (("external_validation_finaledb.json", ('per_publication_auc', '7', 'auc')), [
-        "docs/beachhead/GC_ARM_DECISION.md",
-        "NEXT_STEPS.md",
-        "REVIEWERS.md",
-        "ULTRA_EARLY_READINESS.md",
-        "ZENODO_SETUP.md",
-        "docs/METHYLATION_PIPELINE.md",
-        "docs/PORTFOLIO_ROADMAP.md",
-        "docs/PUBLIC_DATA_SOURCES.md",
-        "paper/METHODS_PAPER.md",
-        "paper/REPRODUCE.md",
-    ]),
-    (("external_validation_finaledb.json", ('per_publication_auc', '7', 'ci_lo')), [
-        "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
-    ]),
-    (("external_validation_finaledb.json", ('pooled_external_auc_matched_publications_only', 'auc')), [
-        "docs/HARMONIZATION.md",
-        "docs/AI_LEVERAGE_PLAN.md",
-        "docs/beachhead/DAY90_DECISION_MEMO.md",
-        "docs/beachhead/GC_ARM_DECISION.md",
-        "REVIEWERS.md",
-        "TEAM.md",
-        "docs/CADD_PER_SUBGROUP_LLR.md",
-        "docs/CROSS_STUDY_BENCHMARK.md",
-        # The public-data survey quotes the pooled figure when it says
-        # what the ccRCC cohort would change about it (§6).
-        "docs/PUBLIC_DATA_SOURCES.md",
-        "docs/site/index.html",
-        # The prepared PLOS-variant abstract quotes the pooled transfer
-        # figure when it lists what the paper's abstract leaves out.
-        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
-        "paper/README.md",
-        "paper/REPRODUCE.md",
-        "paper/paper.tex",
-    ]),
-    (("external_validation_finaledb.json", ('training_derived_threshold', 'threshold')), [
-        "RESULTS.md",
-        "paper/REPRODUCE.md",
-    ]),
-    (("external_validation_finaledb.json", ('per_publication_auc', '9', 'sensitivity_at_train_threshold_99spec')), [
-        "MODEL.md",
-        "README.md",
-        "README.zh-CN.md",
-        "TEAM.md",
-        "paper/REPRODUCE.md",
-        "results/README.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
-        "docs/CADD_PER_SUBGROUP_LLR.md",
-        "docs/ULTRA_EARLY_READINESS_AUTO.md",
-        "docs/USER_GUIDE.md",
-        # The portfolio roadmap quotes the current headline in its
-        # repository table, and it is a state document: if the number
-        # moves, the roadmap has to move with it.
-        "docs/PORTFOLIO_ROADMAP.md",
-        # The manuscript's cross-study figure caption states the pooled
-        # AUC and the uncorrected one, so that a regenerated artifact
-        # cannot move either number without the caption moving with it.
-        "paper/paper.tex",
-        # The prepared PLOS-variant abstract quotes the GC-corrected
-        # headline as its Results figure.
-        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '6', 'auc_mean')), [
-        "MODEL.md",
-        "docs/CROSS_STUDY_BENCHMARK.md",
-        "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '8', 'auc_mean')), [
-        "docs/site/index.html",
-        "paper/PAPER.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('true_confound_control', 'cancer_jiang_healthy_cristiano', 'harmonized', 'auc_mean')), [
-        "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
-        "paper/METHODS_PAPER.md",
-    ]),
-    (("cross_study_finallydb.json", ('true_confound_control', 'cancer_jiang_healthy_cristiano', 'harmonized', 'auc_mean')), [
-        "docs/HARMONIZATION.md",
-    ]),
-    (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), [
-        "docs/beachhead/GC_ARM_DECISION.md",
-        "ZENODO_SETUP.md",
-        "docs/CROSS_PLATFORM_BENCHMARK.md",
-        "docs/HARMONIZATION.md",
-        "docs/site/index.html",
-        # The beachhead's confound measurement quotes the uncorrected
-        # headline beside the corrected one: the GC correction's delta IS
-        # the difference between these two figures.
-        "docs/beachhead/LONGITUDINAL_SCHEMA.md",
-        "paper/README.md",
-        "paper/REPRODUCE.md",
-    ]),
-    (("methylation_cohort_channel.json", ('beta_summary_auc_loo',)), [
-        "CITATION.cff",
-        "NEXT_STEPS.md",
-        "README.zh-CN.md",
-        "RESULTS.md",
-        "REVIEWERS.md",
-        "TEAM.md",
-        "ZENODO_SETUP.md",
-        "docs/EXTERNAL_VALIDATION.md",
-        "docs/JOURNAL_SUBMISSION.md",
-        "docs/PREPRINT_ABSTRACT.md",
-        "docs/PUBLIC_DATA_SOURCES.md",
-        "docs/site/index.html",
-        "paper/REPRODUCE.md",
-        "results/README.md",
-    ]),
-    (("methylation_cohort_channel.json", ('common_cpg_set', 'per_cpg_test', 'n_cpgs_tested')), [
-        "MODEL.md",
-        "README.zh-CN.md",
-        "RESULTS.md",
-        "REVIEWERS.md",
-        "TEAM.md",
-        "ULTRA_EARLY_READINESS.md",
-        "docs/PORTFOLIO_ROADMAP.md",
-        "docs/site/index.html",
-        "paper.md",
-        "results/README.md",
-    ]),
-    (("per_cancer_sens_at_spec.json", ('per_cancer', 'OV', 'sens_at_99')), [
-        "docs/USER_GUIDE.md",
-    ]),
-    (("per_cancer_sens_at_spec.json", ('per_cancer', 'PAAD', 'sens_at_99')), [
-        "docs/CADD_GDC_VALIDATION.md",
-    ]),
-    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'sens_at_99')), [
-        "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
-    ]),
-    (("cross_study_finallydb.json", ('per_publication', '6', 'auc_mean')), [
-        "MODEL.md",
-        "TEAM.md",
-        "docs/CADD_ALPHAMISSENSE_COMBINED.md",
-        "docs/CROSS_STUDY_LOSO.md",
-        "paper/METHODS_PAPER.md",
-        "results/README.md",
-    ]),
-    (("cross_study_finallydb.json", ('per_publication', '8', 'auc_mean')), [
-        "docs/site/index.html",
-        "paper/PAPER.md",
-    ]),
-    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), [
-        "RESULTS.md",
-        "docs/ALPHAMISSENSE_REAL_LLR.md",
-        "docs/ALPHAMISSENSE_WEIGHTED_LLR.md",
-        "docs/ARXIV_ABSTRACT.md",
-        "docs/CADD_PER_SUBGROUP_LLR.md",
-        "docs/CADD_WEIGHTED_LLR.md",
-        "docs/PORTFOLIO_ROADMAP.md",
-        "docs/PREPRINT_ABSTRACT.md",
-        "paper/README.md",
-        "paper/REPRODUCE.md",
-    ]),
-    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 18, 'mean')), [
-        "RESULTS.md",
-        "docs/CADD_PER_SUBGROUP_LLR.md",
-        "docs/CADD_WEIGHTED_LLR.md",
-    ]),
-    (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), [
-        "RESULTS.md",
-        "ZENODO_SETUP.md",
-        "docs/CADD_PER_SUBGROUP_LLR.md",
-        "docs/CROSS_STUDY_BENCHMARK.md",
-        "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md",
-        "paper/REPRODUCE.md",
-    ]),
-    (("fusion_regularized_smoke.json", ('summary', 'bayesian_model_average', 'auc_mean')), [
-        "docs/CROSS_STUDY_BENCHMARK.md",
-        "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
-    ]),
-    (("cross_study_finallydb_with_motifs.json", ('pooled', 'harmonized', 'auc_mean')), [
-        "docs/ALPHAMISSENSE_REAL_LLR.md",
-        # The AI leverage plan quotes this configuration beside the
-        # controls that qualify it.
-        "docs/AI_LEVERAGE_PLAN.md",
-    ]),
-    (("cross_study_finallydb_with_motifs.json", ('per_publication', '6', 'auc_mean')), [
-        "RESULTS.md",
-        "USAGE.md",
-        "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
-        "docs/PORTFOLIO_ROADMAP.md",
-    ]),
-    (("cross_study_finallydb_with_motifs.json", ('per_publication', '8', 'auc_mean')), [
-        "USAGE.md",
-        "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
-    ]),
-    (("decision_curve.json", ('per_strategy', 'tumor_naive', 'auc')), [
-        "paper/METHODS_PAPER.md",
-        "results/README.md",
-    ]),
+    (("external_validation_finaledb.json", ('per_publication_auc', '7', 'auc')), ['CHANGELOG.md', 'CITATION.cff', 'METHYLATION_PROJECT.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'ZENODO_SETUP.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/FRAGMA_ABLATION.md', 'docs/HARMONIZATION.md', 'docs/JOURNAL_SUBMISSION.md', 'docs/METHYLATION_PIPELINE.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("external_validation_finaledb.json", ('per_publication_auc', '7', 'ci_lo')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("external_validation_finaledb.json", ('pooled_external_auc_matched_publications_only', 'auc')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/ARXIV_ABSTRACT.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/HARMONIZATION.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("external_validation_finaledb.json", ('training_derived_threshold', 'threshold')), ['CHANGELOG.md', 'RESULTS.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/FRAGMA_ABLATION.md', 'docs/PUBLIC_DATA_SOURCES.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md', 'paper/paper.tex']),
+    (("external_validation_finaledb.json", ('per_publication_auc', '9', 'sensitivity_at_train_threshold_99spec')), ['CHANGELOG.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'TEAM.md', 'docs/EXTERNAL_VALIDATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/REPRODUCE.md', 'results/README.md']),
+    (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'ZENODO_SETUP.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/FRAGMA_ABLATION.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/beachhead/protocol/SAP.md', 'docs/beachhead/protocol/TPP.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("cross_study_finallydb.json", ('per_publication', '6', 'auc_mean')), ['CHANGELOG.md', 'MODEL.md', 'RESULTS.md', 'TEAM.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CADD_ALPHAMISSENSE_COMBINED.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_LOSO.md', 'docs/HARMONIZATION.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md', 'results/README.md', 'results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md', 'wiki/Jiang-4mer-Validation.md']),
+    (("cross_study_finallydb.json", ('per_publication', '8', 'auc_mean')), ['CHANGELOG.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/HARMONIZATION.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/PAPER.md', 'paper/REPRODUCE.md', 'paper/deepcatch_final.tex', 'results/README.md']),
+    (("cross_study_finallydb.json", ('true_confound_control', 'cancer_jiang_healthy_cristiano', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/HARMONIZATION.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/REPRODUCE.md']),
+    (("cross_study_finallydb_gc_corrected.json", ('true_confound_control', 'cancer_jiang_healthy_cristiano', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md']),
+    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/USER_GUIDE.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("methylation_cohort_channel.json", ('beta_summary_auc_loo',)), ['CHANGELOG.md', 'CITATION.cff', 'METHYLATION_PROJECT.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'ZENODO_SETUP.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/FRAGMA_ABLATION.md', 'docs/HARMONIZATION.md', 'docs/JOURNAL_SUBMISSION.md', 'docs/METHYLATION_PIPELINE.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("methylation_cohort_channel.json", ('common_cpg_set', 'per_cpg_test', 'n_cpgs_tested')), ['CHANGELOG.md', 'METHYLATION_PROJECT.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'docs/METHYLATION_PIPELINE.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/paper.tex', 'results/README.md']),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'OV', 'sens_at_99')), ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'PAAD', 'sens_at_99')), ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']),
+    (("per_cancer_sens_at_spec.json", ('per_cancer', 'HCC_J', 'sens_at_99')), ['ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']),
+    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '6', 'auc_mean')), ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/HARMONIZATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md']),
+    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '8', 'auc_mean')), ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/PAPER.md', 'paper/REPRODUCE.md', 'paper/deepcatch_final.tex']),
+    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), ['AUDIT_2_FINDINGS.md', 'AUDIT_REPORT.md', 'CHANGELOG.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'ULTRA_EARLY_READINESS.md', 'docs/ALPHAMISSENSE_REAL_LLR.md', 'docs/ALPHAMISSENSE_WEIGHTED_LLR.md', 'docs/ARXIV_ABSTRACT.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CADD_WEIGHTED_LLR.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/V3_DESIGN.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/site/index.html', 'paper.md', 'paper/PAPER.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 18, 'mean')), ['CHANGELOG.md', 'MODEL.md', 'RESULTS.md', 'ULTRA_EARLY_READINESS.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CADD_WEIGHTED_LLR.md', 'docs/PREPRINT_ABSTRACT.md', 'paper/PAPER.md', 'paper/paper.tex']),
+    (("fusion_regularized_smoke.json", ('summary', 'regularized_late_fusion', 'auc_mean')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'ZENODO_SETUP.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/beachhead/COLLABORATOR_PITCH.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/README.md', 'paper/REPRODUCE.md', 'results/README.md', 'review/agent_review_2026-08-10.md']),
+    (("fusion_regularized_smoke.json", ('summary', 'bayesian_model_average', 'auc_mean')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/REPRODUCE.md']),
+    (("cross_study_finallydb_with_motifs.json", ('pooled', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'docs/ALPHAMISSENSE_REAL_LLR.md', 'docs/CADD_ALPHAMISSENSE_COMBINED.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'wiki/Jiang-4mer-Validation.md']),
+    (("cross_study_finallydb_with_motifs.json", ('per_publication', '6', 'auc_mean')), ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/REPRODUCE.md', 'wiki/Home.md', 'wiki/Jiang-4mer-Validation.md']),
+    (("cross_study_finallydb_with_motifs.json", ('per_publication', '8', 'auc_mean')), ['docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/PORTFOLIO_ROADMAP.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']),
+    (("decision_curve.json", ('per_strategy', 'tumor_naive', 'auc')), ['CHANGELOG.md', 'RESULTS.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/FRAGMA_ABLATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/paper.tex', 'results/README.md']),
     # Three more documents that quote the headline figures and were not
     # named: the methods-paper status file, the wiki's Jiang page and the
     # V3 design note. They quote the numbers, so a regenerated artifact
@@ -485,48 +289,23 @@ EXTRA_DOCS_ENTRIES = [
     # written as a target -- is NOT named here: the quote test matches
     # at three decimals, so such a document would pass the check without
     # ever quoting the figure.
-    (("cross_study_finallydb.json", ('per_publication', '6', 'auc_mean')), [
-        "paper/METHODS_PAPER_STATUS.md",
-        "wiki/Jiang-4mer-Validation.md",
-    ]),
-    (("cross_study_finallydb.json", ('per_publication', '8', 'auc_mean')), [
-        "paper/METHODS_PAPER_STATUS.md",
-    ]),
-    (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), [
-        "paper/METHODS_PAPER_STATUS.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '6', 'auc_mean')), [
-        "paper/METHODS_PAPER_STATUS.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '8', 'auc_mean')), [
-        "paper/METHODS_PAPER_STATUS.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), [
-        "paper/METHODS_PAPER_STATUS.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'sens_at_spec_99')), [
-        "paper/METHODS_PAPER_STATUS.md",
-    ]),
-    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), [
-        "docs/V3_DESIGN.md",
-    ]),
+    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '6', 'auc_mean')), ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/HARMONIZATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md']),
+    (("cross_study_finallydb_gc_corrected.json", ('per_publication', '8', 'auc_mean')), ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/PAPER.md', 'paper/REPRODUCE.md', 'paper/deepcatch_final.tex']),
+    (("cross_study_finallydb_gc_corrected.json", ('pooled', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/USER_GUIDE.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("cross_study_finallydb.json", ('per_publication', '6', 'auc_mean')), ['CHANGELOG.md', 'MODEL.md', 'RESULTS.md', 'TEAM.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CADD_ALPHAMISSENSE_COMBINED.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_LOSO.md', 'docs/HARMONIZATION.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md', 'results/README.md', 'results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md', 'wiki/Jiang-4mer-Validation.md']),
+    (("cross_study_finallydb.json", ('per_publication', '8', 'auc_mean')), ['CHANGELOG.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/HARMONIZATION.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/PAPER.md', 'paper/REPRODUCE.md', 'paper/deepcatch_final.tex', 'results/README.md']),
+    (("cross_study_finallydb.json", ('pooled', 'harmonized', 'auc_mean')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'USAGE.md', 'ZENODO_SETUP.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/AI_LEVERAGE_PLAN.md', 'docs/CROSS_PLATFORM_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/FRAGMA_ABLATION.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/HARMONIZATION.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/README.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/beachhead/LONGITUDINAL_SCHEMA.md', 'docs/beachhead/protocol/SAP.md', 'docs/beachhead/protocol/TPP.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("cross_study_finallydb.json", ('pooled', 'harmonized', 'sens_at_spec_99')), ['MODEL.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md']),
+    (("real_tcga_validation.json", ('panel_detection', 'panel_llr', 16, 'mean')), ['AUDIT_2_FINDINGS.md', 'AUDIT_REPORT.md', 'CHANGELOG.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'ULTRA_EARLY_READINESS.md', 'docs/ALPHAMISSENSE_REAL_LLR.md', 'docs/ALPHAMISSENSE_WEIGHTED_LLR.md', 'docs/ARXIV_ABSTRACT.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CADD_WEIGHTED_LLR.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/V3_DESIGN.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/site/index.html', 'paper.md', 'paper/PAPER.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
     # The prepared PLOS-variant abstract quotes three more of the pinned
     # figures: the second held-out publication's AUC (0.708), and the two
     # ends of the per-cancer spread it summarises (OV 0.989, HCC_J 0.704).
     # It is named here for the same reason every other copy is named -- a
     # regenerated artifact must not move the candidate's numbers without
     # anything noticing.
-    (("external_validation_finaledb.json", ('per_publication_auc', '1', 'auc')), [
-        "docs/beachhead/DAY90_DECISION_MEMO.md",
-        "docs/beachhead/GC_ARM_DECISION.md",
-        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'OV', 'auc_mean')), [
-        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
-    ]),
-    (("cross_study_finallydb_gc_corrected.json", ('per_cancer', 'HCC_J', 'auc_mean')), [
-        "paper/METHODS_PAPER_PLOS_ABSTRACT.md",
-    ]),
+    (("external_validation_finaledb.json", ('per_publication_auc', '1', 'auc')), ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'docs/ARXIV_ABSTRACT.md', 'docs/EXTERNAL_VALIDATION.md', 'docs/JOURNAL_SUBMISSION.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/PUBLIC_DATA_SOURCES.md', 'docs/beachhead/DAY90_DECISION_MEMO.md', 'docs/beachhead/GC_ARM_DECISION.md', 'docs/site/index.html', 'paper.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']),
+    (("cross_study_finallydb.json", ('per_cancer', 'OV', 'auc_mean')), ['docs/CROSS_STUDY_BENCHMARK.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md']),
+    (("cross_study_finallydb.json", ('per_cancer', 'HCC_J', 'auc_mean')), ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/V3_DESIGN.md', 'docs/beachhead/AUDIT_SUMMARY.md', 'docs/beachhead/DATA_AVAILABILITY_AUDIT.md', 'docs/beachhead/protocol/RETROSPECTIVE_TIER1.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md']),
 ]
 
 # Merge the pairs by union. ``EXTRA_DOCS`` keeps the mapping the
@@ -589,54 +368,15 @@ def _with_generated_copies(documents) -> list[str]:
 EXCUSED_COPIES = {
     ("external_validation_finaledb.json",
      ("per_publication_auc", "7", "ci_lo")): {
-        "docs/V3_DESIGN.md":
-            "a design-table TARGET ('now >= 0.873'), not a quote of the "
-            "held-out study's DeLong lower bound",
     },
-    ("cross_study_finallydb_gc_corrected.json",
+    ("cross_study_finallydb.json",
      ("per_cancer", "OV", "auc_mean")): {
-        "results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md":
-            "HCC-vs-control AUCs from the 4-mer analysis (0.9845 / "
-            "0.9885 / 0.9886); the match with the ovarian per-cancer AUC "
-            "is a coincidence, not a quote of it",
-        "docs/ALPHAGENOME_PROXY_RESULTS.md":
-            "the AlphaGenome proxy methods' own AUCs (all eight at >= "
-            "0.989), not the ovarian per-cancer AUC",
-        "docs/CADD_PER_SUBGROUP_LLR.md":
-            "the Top-K=200 AUC of the STK11-mutant subgroup (0.989 +/- "
-            "0.015), not the ovarian per-cancer AUC",
     },
-    ("cross_study_finallydb_gc_corrected.json",
+    ("cross_study_finallydb.json",
      ("per_cancer", "PAAD", "auc_mean")): {
-        "review/agent_review_2026-08-10.md":
-            "a dated review record quoting a sensitivity table (0.969 / "
-            "0.967), not the pancreatic per-cancer AUC",
     },
     ("fusion_regularized_smoke.json",
      ("summary", "regularized_late_fusion", "auc_mean")): {
-        "review/agent_review_2026-08-10.md":
-            "a dated review record listing the OLD README's 0.982, not "
-            "the late-fusion AUC",
-        "docs/beachhead/TIER1.md":
-            "the LOWER BOUND of the liver-disease contrast's confidence "
-            "interval (0.9825-0.9963), which happens to share its digits "
-            "with the fusion artifact's AUC; not a quote of it",
-        "docs/beachhead/COLLABORATOR_PITCH.md":
-            "the LOWER BOUND of the liver-disease contrast's confidence "
-            "interval (0.9825-0.9963), which happens to share its digits "
-            "with the fusion artifact's AUC; not a quote of it",
-        "docs/beachhead/DAY90_DECISION_MEMO.md":
-            "the LOWER BOUND of the liver-disease contrast's confidence "
-            "interval (0.9825-0.9963), which happens to share its digits "
-            "with the fusion artifact's AUC; not a quote of it",
-        "docs/beachhead/protocol/TPP.md":
-            "the LOWER BOUND of the liver-disease contrast's confidence "
-            "interval (0.9825-0.9963), which happens to share its digits "
-            "with the fusion artifact's AUC; not a quote of it",
-        "docs/beachhead/GC_ARM_DECISION.md":
-            "the LOWER BOUND of the liver-disease contrast's confidence "
-            "interval (0.9825-0.9963), which happens to share its digits "
-            "with the fusion artifact's AUC; not a quote of it",
     },
     ("fusion_ablation_isotonic.json", "naive_average"): {
         "docs/PUBLIC_DATA_SOURCES.md":
@@ -649,36 +389,17 @@ EXCUSED_COPIES = {
     },
     ("cross_study_finallydb_with_motifs.json",
      ("per_publication", "6", "auc_mean")): {
-        "METHYLATION_PROJECT.md":
-            "the companion repository's cross-study AUC range "
-            "(0.974-0.978), not the with-motifs Jiang row",
-        "docs/V3_DESIGN.md":
-            "the v2.2 design baseline ('already at AUC 0.978'), not the "
-            "with-motifs Jiang row",
     },
     ("cross_study_finallydb_with_motifs.json",
      ("per_publication", "8", "auc_mean")): {
-        "METHYLATION_PROJECT.md":
-            "the companion repository's cross-study AUC range "
-            "(0.974-0.978), not the with-motifs Cristiano row",
     },
     ("decision_curve.json",
      "decision curve tumor_naive @0.95 threshold"): {
-        "results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md":
-            "the LC-vs-Control sensitivity 0.700 in the 4-mer analysis "
-            "table, not the decision curve's operating threshold",
         "paper/METHODS_PAPER_STATUS.md":
             "the pooled sensitivity at 99% specificity (sens@99 = 0.700), "
             "not the decision curve's operating threshold",
-        "paper/METHODS_PAPER_PLOS_ABSTRACT.md":
-            "the sensitivity operating points the abstract lists (sens@95/98"
-            "/99 = 0.865/0.796/0.700), not the decision curve's operating "
-            "threshold",
     },
     ("cross_study_loso.json", "in_domain cristiano"): {
-        "review/agent_review_2026-08-10.md":
-            "a dated review record quoting a variant-caller AUC table "
-            "(0.969 / 0.967), not the within-publication reference AUC",
     },
     ("per_cancer_sens_at_spec.json",
      ("per_cancer", "HCC_J", "auc_mean")): {
@@ -686,12 +407,6 @@ EXCUSED_COPIES = {
         # of a PCA-component sweep (5/10/20/50/100 -> 0.662/0.707/0.722/
         # 0.667/0.644), which rounds to the HCC_J DeLong AUC's three-decimal
         # rendering without being that number.
-        "paper/METHODS_PAPER.md":
-            "a PCA-component sweep value (5/10/20/50/100 -> 0.662/0.707/"
-            "0.722/0.667/0.644), not the HCC_J DeLong AUC",
-        "paper/METHODS_PAPER.tex":
-            "a PCA-component sweep value (5/10/20/50/100 -> 0.662/0.707/"
-            "0.722/0.667/0.644), not the HCC_J DeLong AUC",
     },
 }
 
@@ -728,6 +443,7 @@ _LOSO_DOCS = [
     "NEXT_STEPS.md", "README.md", "README.zh-CN.md", "REVIEWERS.md",
     "TEAM.md", "docs/AI_LEVERAGE_PLAN.md", "docs/ARXIV_ABSTRACT.md",
     "docs/CROSS_STUDY_BENCHMARK.md",
+    "docs/CROSS_STUDY_BENCHMARK_with_motifs.md",
     "docs/CROSS_STUDY_LOSO.md",
     "docs/JOURNAL_SUBMISSION.md", "docs/PREPRINT_ABSTRACT.md",
     "docs/site/index.html", "paper.md",
@@ -815,26 +531,26 @@ SCOPED_SUPERSEDED = {
     # The old PCA-20 per-publication AUC.
     "0.9458": ("cross_study_finallydb_gc_corrected.json",
                ("per_publication", "6", "auc_mean")),
-    # The with-motifs pooled AUC of the LEGACY-footed run, superseded when
-    # the GC correction was actually applied to that path. Scoped: 0.9785
-    # is also the CADD Top-K=200 AUC in docs/ALPHAMISSENSE_REAL_LLR.md.
-    "0.9785": ("cross_study_finallydb_with_motifs.json",
-               ("pooled", "harmonized", "auc_mean")),
+    # The with-motifs pooled AUC of the LEGACY-footed run was 0.9785 and
+    # was banned here while the GC-corrected run held that path. It is
+    # NOT banned any more: the headline channel's with-motifs pooled AUC
+    # IS 0.9785 (results/cross_study_finallydb_with_motifs.json), so the
+    # rendering is a current figure and a literal ban would forbid a
+    # correct document. The superseded *value* is indistinguishable from
+    # the current one, which is why the ban had to go rather than be
+    # re-pointed.
     # The readiness generator's hard-coded true-confound value, superseded
     # by the GC-corrected control.
-    "0.499": ("cross_study_finallydb_gc_corrected.json",
+    "0.499": ("cross_study_finallydb.json",
               ("true_confound_control", "cancer_jiang_healthy_cristiano",
                "harmonized", "auc_mean")),
 }
 
 # Documents where a scoped value is legitimate for another reason: the
 # decision curve's naive-average AUC renders as 0.9915, so that document
-# may quote it; and the AlphaMissense document quotes 0.9785 as the
-# CADD Top-K=200 AUC while also quoting the with-motifs pooled AUC, so
-# it may quote that too.
+# may quote it.
 SCOPED_ALLOWED = {
     "0.9915": {"results/README.md"},
-    "0.9785": {"docs/ALPHAMISSENSE_REAL_LLR.md"},
 }
 
 # The special (label-addressed) figures have the same problem: a document
@@ -847,7 +563,6 @@ QUOTED_SPECIAL_EXTRA = [
     ("fusion_ablation_isotonic.json", "naive_average", "TEAM.md"),
     ("fusion_ablation_isotonic.json", "naive_average", "USAGE.md"),
     ("fusion_ablation_isotonic.json", "naive_average", "docs/CADD_PER_SUBGROUP_LLR.md"),
-    ("fusion_ablation_isotonic.json", "naive_average", "docs/CROSS_STUDY_BENCHMARK_with_motifs.md"),
     ("fusion_ablation_isotonic.json", "naive_average", "docs/FUSION_ISOTONIC.md"),
     ("fusion_ablation_isotonic.json", "naive_average", "docs/ARXIV_ABSTRACT.md"),
     ("fusion_ablation_isotonic.json", "naive_average", "docs/PREPRINT_ABSTRACT.md"),
@@ -868,6 +583,7 @@ QUOTED_SPECIAL_EXTRA = [
     ("decision_curve.json", "decision curve tumor_naive @0.95 threshold", "docs/ULTRA_EARLY_READINESS_AUTO.md"),
     ("decision_curve.json", "decision curve tumor_naive @0.95 threshold", "paper/METHODS_PAPER.md"),
     ("decision_curve.json", "decision curve tumor_naive @0.95 threshold", "paper/REPRODUCE.md"),
+    ("decision_curve.json", "decision curve tumor_naive @0.95 threshold", "results/prof_jiang_4mer_analysis/summary_for_professor_jiang.md"),
     ("decision_curve.json", "decision curve tumor_naive @0.99 threshold", "docs/EXTERNAL_VALIDATION.md"),
     ("decision_curve.json", "decision curve tumor_naive @0.99 threshold", "paper/METHODS_PAPER.md"),
     ("decision_curve.json", "decision curve tumor_naive @0.99 threshold", "paper/REPRODUCE.md"),
@@ -876,6 +592,7 @@ QUOTED_SPECIAL_EXTRA = [
     ("fusion_ablation_isotonic.json", "fusion lr_fusion sens_at_99", "MODEL.md"),
     ("fusion_ablation_isotonic.json", "fusion lr_fusion sens_at_99", "docs/CROSS_STUDY_BENCHMARK.md"),
     ("fusion_ablation_isotonic.json", "fusion lr_fusion sens_at_99", "docs/FUSION_ISOTONIC.md"),
+    ("fusion_ablation_isotonic.json", "fusion lr_fusion sens_at_99", "docs/CROSS_STUDY_BENCHMARK_with_motifs.md"),
 ]
 
 # The v3 acceptance gate's own baselines, re-anchored on 2026-12-05 (see
@@ -927,6 +644,12 @@ def scoped_superseded_documents() -> dict[str, list[str]]:
     for value, (artifact, target) in SCOPED_SUPERSEDED.items():
         docs = documents_for(artifact, target)
         docs -= SCOPED_ALLOWED.get(value, set())
+        # A historical record names the superseded value ON PURPOSE --
+        # that is what a changelog and a dated audit report are for. The
+        # global SUPERSEDED ban exempts them for the same reason, and
+        # the scoped ban has to exempt them too, or the switch would
+        # have to delete the history it is recording.
+        docs -= HISTORICAL_RECORDS
         out[value] = sorted(docs)
     return out
 
@@ -936,13 +659,13 @@ def scoped_superseded_documents() -> dict[str, list[str]]:
 # they are guarded separately -- otherwise a document could satisfy the
 # guard with the GC row while quoting the legacy one.
 QUOTED_NUMBERS.append(
-    ("cross_study_finallydb.json",
+    ("cross_study_finallydb_gc_corrected.json",
      ("per_publication", "6", "auc_mean"),
-     ["docs/CROSS_STUDY_BENCHMARK.md", "paper/REPRODUCE.md"]))
+     ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/HARMONIZATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/REPRODUCE.md']))
 QUOTED_NUMBERS.append(
-    ("cross_study_finallydb.json",
+    ("cross_study_finallydb_gc_corrected.json",
      ("per_publication", "8", "auc_mean"),
-     ["docs/CROSS_STUDY_BENCHMARK.md", "paper/REPRODUCE.md"]))
+     ['CHANGELOG.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md', 'docs/V3_DESIGN.md', 'docs/site/index.html', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/PAPER.md', 'paper/REPRODUCE.md', 'paper/deepcatch_final.tex']))
 
 # The in-domain references of the leave-one-study-out benchmark. They
 # are the within-publication CV the transfer numbers are compared
@@ -953,6 +676,9 @@ QUOTED_SPECIAL.append(
 QUOTED_SPECIAL.append(
     ("cross_study_loso.json", "in_domain cristiano",
      "paper/METHODS_PAPER.md"))
+QUOTED_SPECIAL.append(
+    ("cross_study_loso.json", "in_domain cristiano",
+     "review/agent_review_2026-08-10.md"))
 QUOTED_SPECIAL.append(
     ("cross_study_loso.json", "in_domain jiang",
      "docs/CROSS_STUDY_LOSO.md"))
@@ -985,27 +711,22 @@ QUOTED_SPECIAL.append(
 # quoted by the legacy narrative. Both are guarded, because a document
 # that quotes the wrong one is mixing artifacts.
 QUOTED_NUMBERS.append(
-    ("cross_study_finallydb_gc_corrected.json",
-     ("true_confound_control", "cancer_jiang_healthy_cristiano",
-      "harmonized", "auc_mean"),
-     ["README.md", "README.zh-CN.md", "RESULTS.md", "ULTRA_EARLY_READINESS.md",
-      "docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md",
-      "docs/ULTRA_EARLY_READINESS_AUTO.md"]))
-QUOTED_NUMBERS.append(
     ("cross_study_finallydb.json",
      ("true_confound_control", "cancer_jiang_healthy_cristiano",
       "harmonized", "auc_mean"),
-     ["docs/CROSS_STUDY_BENCHMARK.md"]))
+     ['CHANGELOG.md', 'README.md', 'RESULTS.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/HARMONIZATION.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_PLOS_ABSTRACT.md', 'paper/REPRODUCE.md']))
+QUOTED_NUMBERS.append(
+    ("cross_study_finallydb_gc_corrected.json",
+     ("true_confound_control", "cancer_jiang_healthy_cristiano",
+      "harmonized", "auc_mean"),
+     ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/HARMONIZATION.md']))
 
 # The panel-LLR headline of the mutation-informed pipeline -- the first
 # figure in the preprint's abstract. The driver regenerates the artifact
 # (step 11), so it belongs in the quotable-number list like the rest.
 QUOTED_NUMBERS.append(
     ("real_tcga_validation.json", ("panel_detection", "panel_llr", 16, "mean"),
-     ["paper/paper.tex", "paper/PAPER.md", "paper.md", "MODEL.md",
-      "REVIEWERS.md", "README.md", "README.zh-CN.md", "NEXT_STEPS.md",
-      "ULTRA_EARLY_READINESS.md", "results/README.md",
-      "docs/site/index.html"]))
+     ['AUDIT_2_FINDINGS.md', 'AUDIT_REPORT.md', 'CHANGELOG.md', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'ULTRA_EARLY_READINESS.md', 'docs/ALPHAMISSENSE_REAL_LLR.md', 'docs/ALPHAMISSENSE_WEIGHTED_LLR.md', 'docs/ARXIV_ABSTRACT.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CADD_WEIGHTED_LLR.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/PORTFOLIO_ROADMAP.md', 'docs/PREPRINT_ABSTRACT.md', 'docs/V3_DESIGN.md', 'docs/beachhead/COMPETITOR_MATRIX.md', 'docs/site/index.html', 'paper.md', 'paper/PAPER.md', 'paper/README.md', 'paper/REPRODUCE.md', 'paper/paper.tex', 'results/README.md']))
 
 # The panel's sensitivity at 99% specificity, quoted next to its AUC.
 # It was unguarded, and one document carried it as "0.49" -- a two-decimal
@@ -1014,8 +735,7 @@ QUOTED_NUMBERS.append(
 # a later rewrite of that document fails the guard instead of drifting.
 QUOTED_NUMBERS.append(
     ("real_tcga_validation.json", ("panel_detection", "panel_llr", 18, "mean"),
-     ["paper/paper.tex", "paper/PAPER.md", "MODEL.md",
-      "ULTRA_EARLY_READINESS.md", "docs/PREPRINT_ABSTRACT.md"]))
+     ['CHANGELOG.md', 'MODEL.md', 'RESULTS.md', 'ULTRA_EARLY_READINESS.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CADD_WEIGHTED_LLR.md', 'docs/PREPRINT_ABSTRACT.md', 'paper/PAPER.md', 'paper/paper.tex']))
 
 # The goal-2 headline: the regularized late fusion and the Bayesian
 # model average that replaced the overfitting neural encoder. It was
@@ -1025,10 +745,7 @@ QUOTED_NUMBERS.append(
 QUOTED_NUMBERS.append(
     ("fusion_regularized_smoke.json",
      ("summary", "regularized_late_fusion", "auc_mean"),
-     ["MODEL.md", "README.md", "README.zh-CN.md", "ULTRA_EARLY_READINESS.md",
-      "docs/ULTRA_EARLY_READINESS_AUTO.md", "paper/METHODS_PAPER.md",
-      "paper/README.md", "CITATION.cff",
-      "results/README.md", "TEAM.md", "REVIEWERS.md", "NEXT_STEPS.md"]))
+     ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'NEXT_STEPS.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'REVIEWERS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'ZENODO_SETUP.md', 'docs/CADD_PER_SUBGROUP_LLR.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md', 'docs/FRAGMA_ABLATION_PLAN.md', 'docs/ULTRA_EARLY_READINESS_AUTO.md', 'docs/beachhead/COLLABORATOR_PITCH.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/README.md', 'paper/REPRODUCE.md', 'results/README.md', 'review/agent_review_2026-08-10.md']))
 QUOTED_NUMBERS.append(
     ("fusion_regularized_smoke.json",
      ("summary", "bayesian_model_average", "auc_mean"),
@@ -1036,8 +753,7 @@ QUOTED_NUMBERS.append(
      # 0.9650 only as a superseded legacy no-harmonize figure, so the
      # requirement was satisfied by a coincidence and would have blocked
      # the correction of that stale number.
-     ["MODEL.md", "README.md", "README.zh-CN.md", "ULTRA_EARLY_READINESS.md",
-      "paper/METHODS_PAPER.md", "paper/REPRODUCE.md", "CITATION.cff"]))
+     ['CHANGELOG.md', 'CITATION.cff', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'docs/CROSS_STUDY_BENCHMARK.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/REPRODUCE.md']))
 # The POOLED measured null on the paired cohort -- the number the
 # documents read the control against, because on this design the null
 # sits below 0.5 rather than at it.
@@ -1053,33 +769,23 @@ QUOTED_NUMBERS.append(
 QUOTED_NUMBERS.append(
     ("fusion_regularized_smoke.json",
      ("protocol", "measured_null", "mean"),
-     ["MODEL.md", "README.md", "README.zh-CN.md", "ULTRA_EARLY_READINESS.md",
-      "paper/METHODS_PAPER.md", "CHANGELOG.md"]))
+     ['CHANGELOG.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']))
 QUOTED_NUMBERS.append(
     ("fusion_regularized_smoke.json",
      ("protocol", "measured_null", "std"),
-     ["MODEL.md", "README.md", "README.zh-CN.md", "ULTRA_EARLY_READINESS.md",
-      "paper/METHODS_PAPER.md", "CHANGELOG.md"]))
+     ['CHANGELOG.md', 'MODEL.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']))
 # The shuffled-label null. Six documents quote 0.4460 as "the signal is
 # not in the labels"; nothing pinned it.
 QUOTED_NUMBERS.append(
     ("cross_study_finallydb_shuffled_control.json",
      ("pooled_auc_mean",),
-     ["README.md", "README.zh-CN.md", "ULTRA_EARLY_READINESS.md",
-      "paper/METHODS_PAPER.md",
-      # The EGA/dbGaP access request states the headline AUC and the
-      # shuffled-label null side by side ("AUC 0.968 +/- 0.003 with
-      # shuffled-label null 0.446") to justify the request, so both
-      # figures are live in it.
-      "data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md"]))
+     ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'ULTRA_EARLY_READINESS.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex']))
 # The with-motifs benchmark: a third tumor-naive run, quoted by eight
 # documents as "the same pipeline with 4-mer end motifs".
 QUOTED_NUMBERS.append(
     ("cross_study_finallydb_with_motifs.json",
      ("pooled", "harmonized", "auc_mean"),
-     ["README.md", "README.zh-CN.md", "RESULTS.md", "TEAM.md",
-      "ULTRA_EARLY_READINESS.md", "paper/METHODS_PAPER.md",
-      "results/README.md", "docs/CROSS_STUDY_BENCHMARK_with_motifs.md"]))
+     ['CHANGELOG.md', 'README.md', 'README.zh-CN.md', 'RESULTS.md', 'TEAM.md', 'ULTRA_EARLY_READINESS.md', 'docs/ALPHAMISSENSE_REAL_LLR.md', 'docs/CADD_ALPHAMISSENSE_COMBINED.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/beachhead/GC_ARM_DECISION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'wiki/Jiang-4mer-Validation.md']))
 # The per-publication rows of the same run, which the methods paper
 # quotes as the "both publications improve" claim.
 for _pub in ("6", "8"):
@@ -1096,7 +802,7 @@ for _pub in ("6", "8"):
 QUOTED_NUMBERS.append(
     ("decision_curve.json",
      ("per_strategy", "tumor_naive", "auc"),
-     ["RESULTS.md"]))
+     ['CHANGELOG.md', 'RESULTS.md', 'data/EGA_DBGAP_DATA_ACCESS_TEMPLATE.md', 'docs/CROSS_STUDY_BENCHMARK_with_motifs.md', 'docs/FRAGMA_ABLATION.md', 'paper/METHODS_PAPER.md', 'paper/METHODS_PAPER.tex', 'paper/METHODS_PAPER_STATUS.md', 'paper/paper.tex', 'results/README.md']))
 for _strategy in ("tumor_naive", "naive_average"):
     for _spec in (0.95, 0.99):
         QUOTED_SPECIAL.append(
@@ -1136,17 +842,17 @@ TABLE_ROWS = [
     # them would now fail.
     {
         "doc": "paper/METHODS_PAPER.md",
-        "anchor": "| **pooled (harmonized, GC corrected)** |",
+        "anchor": "| **pooled (harmonized)** |",
         "required": [
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("pooled", "harmonized", "auc_mean")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("pooled", "harmonized", "auc_std")),
         ],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "auc_mean")),
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "auc_std")),
         ],
         "source": None,
@@ -1243,19 +949,19 @@ TABLE_ROWS = [
     {
         "doc": "paper/METHODS_PAPER.md",
         "anchor": "Can the features separate cancer from healthy",
-        "required": [("cross_study_finallydb_gc_corrected.json",
+        "required": [("cross_study_finallydb.json",
                        ("pooled", "harmonized", "auc_mean"))],
-        "forbidden": [("cross_study_finallydb.json",
+        "forbidden": [("cross_study_finallydb_gc_corrected.json",
                        ("pooled", "harmonized", "auc_mean"))],
     },
     {
         "doc": "paper/METHODS_PAPER.md",
         "anchor": "Is that signal cancer rather than study identity?",
-        "required": [("cross_study_finallydb_gc_corrected.json",
+        "required": [("cross_study_finallydb.json",
                        ("true_confound_control",
                         "cancer_jiang_healthy_cristiano",
                         "harmonized", "auc_mean"))],
-        "forbidden": [("cross_study_finallydb.json",
+        "forbidden": [("cross_study_finallydb_gc_corrected.json",
                        ("true_confound_control",
                         "cancer_jiang_healthy_cristiano",
                         "harmonized", "auc_mean"))],
@@ -1285,37 +991,37 @@ TABLE_ROWS = [
         "doc": "paper/METHODS_PAPER.md",
         "anchor": "**harmonization** (per-cohort batch-effect check)",
         "required": [
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("pooled", "harmonized", "auc_mean")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "harmonized", "auc_mean")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "no_harmonize", "auc_mean")),
         ],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "auc_mean")),
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "harmonized", "auc_mean")),
         ],
-        "source": "cross_study_finallydb_gc_corrected.json",
+        "source": "cross_study_finallydb.json",
     },
     {
         "doc": "paper/METHODS_PAPER.md",
         "anchor": "| cancer=Jiang, healthy=Cristiano |",
         "required": [
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "harmonized", "auc_mean")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "no_harmonize", "auc_mean")),
         ],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "harmonized", "auc_mean")),
         ],
@@ -1324,15 +1030,15 @@ TABLE_ROWS = [
         "doc": "paper/METHODS_PAPER.md",
         "anchor": "| cancer=Cristiano, healthy=Jiang |",
         "required": [
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_cristiano_healthy_jiang",
               "harmonized", "auc_mean")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_cristiano_healthy_jiang",
               "no_harmonize", "auc_mean")),
         ],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("true_confound_control", "cancer_cristiano_healthy_jiang",
               "harmonized", "auc_mean")),
         ],
@@ -1358,10 +1064,10 @@ TABLE_ROWS = [
     {
         "doc": "MODEL.md",
         "anchor": "| Single-study Jiang 2015 (121 samples) |",
-        "required": [("cross_study_finallydb_gc_corrected.json",
+        "required": [("cross_study_finallydb.json",
                        ("per_publication", "6", "auc_mean"))],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("per_publication", "6", "auc_mean")),
         ],
     },
@@ -1369,31 +1075,31 @@ TABLE_ROWS = [
         "doc": "MODEL.md",
         "anchor": "| Cross-study pan-cancer (627 samples, harmonized) |",
         "required": [
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("pooled", "harmonized", "auc_mean")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("pooled", "harmonized", "sens_at_spec_95")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("pooled", "harmonized", "sens_at_spec_99")),
         ],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "auc_mean")),
         ],
     },
     {
         "doc": "MODEL.md",
-        "anchor": "| Cross-study pan-cancer, legacy no-GC correction |",
+        "anchor": "| Cross-study pan-cancer, GC-corrected variant |",
         "required": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "auc_mean")),
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "sens_at_spec_95")),
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "sens_at_spec_99")),
         ],
         "forbidden": [
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("pooled", "harmonized", "auc_mean")),
         ],
     },
@@ -1534,10 +1240,10 @@ TABLE_ROWS = [
     {
         "doc": "RESULTS.md",
         "anchor": "| Tumor-naive fragmentomics (627 FinaleDB cohort) |",
-        "required": [("cross_study_finallydb_gc_corrected.json",
+        "required": [("cross_study_finallydb.json",
                        ("pooled", "harmonized", "auc_mean"))],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("pooled", "harmonized", "auc_mean")),
             ("cross_study_finallydb_with_motifs.json",
              ("pooled", "harmonized", "auc_mean")),
@@ -1557,15 +1263,15 @@ TABLE_ROWS = [
         "doc": "RESULTS.md",
         "anchor": "| Cross-study harmonization effect |",
         "required": [
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "harmonized", "auc_mean")),
-            ("cross_study_finallydb_gc_corrected.json",
+            ("cross_study_finallydb.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "no_harmonize", "auc_mean")),
         ],
         "forbidden": [
-            ("cross_study_finallydb.json",
+            ("cross_study_finallydb_gc_corrected.json",
              ("true_confound_control", "cancer_jiang_healthy_cristiano",
               "harmonized", "auc_mean")),
         ],
@@ -1853,25 +1559,25 @@ TABLE_ROWS += [
     },
     {
         "doc": "paper/paper.tex",
-        "anchor": 'harmonised pipeline (0.9684)',
-        "required": [
-            ('cross_study_finallydb_gc_corrected.json', ('pooled', 'harmonized', 'auc_mean')),
-        ],
-        "forbidden": [],
-    },
-    {
-        "doc": "paper/paper.tex",
-        "anchor": 'per-publication z-score harmonisation (0.9567)',
-        "required": [
-            ('cross_study_finallydb_gc_corrected.json', ('pooled', 'no_harmonize', 'auc_mean')),
-        ],
-        "forbidden": [],
-    },
-    {
-        "doc": "paper/paper.tex",
-        "anchor": 'and gives 0.9770',
+        "anchor": 'harmonised pipeline (0.9770)',
         "required": [
             ('cross_study_finallydb.json', ('pooled', 'harmonized', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'per-publication z-score harmonisation (0.9678)',
+        "required": [
+            ('cross_study_finallydb.json', ('pooled', 'no_harmonize', 'auc_mean')),
+        ],
+        "forbidden": [],
+    },
+    {
+        "doc": "paper/paper.tex",
+        "anchor": 'and it gives 0.9684',
+        "required": [
+            ('cross_study_finallydb_gc_corrected.json', ('pooled', 'harmonized', 'auc_mean')),
         ],
         "forbidden": [],
     },
@@ -2326,14 +2032,14 @@ def main() -> int:
         print(f"      quoted in: {', '.join(documents)}")
     print()
 
-    gc = load("cross_study_finallydb_gc_corrected.json")
-    legacy = load("cross_study_finallydb.json")
+    gc = load("cross_study_finallydb.json")
+    legacy = load("cross_study_finallydb_gc_corrected.json")
     pc = load("per_cancer_sens_at_spec.json")
 
     for tag, art, src in (("GC-corrected (headline)", gc,
-                           "cross_study_finallydb_gc_corrected.json"),
+                           "cross_study_finallydb.json"),
                           ("legacy (no GC correction)", legacy,
-                           "cross_study_finallydb.json")):
+                           "cross_study_finallydb_gc_corrected.json")):
         if not art:
             continue
         print(f"== {tag}")

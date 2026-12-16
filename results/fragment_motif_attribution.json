@@ -16,7 +16,7 @@
     ],
     "statistics": "per feature: the univariate AUC of the frequency as a score, the point-biserial correlation with the class, and the frequency gap in pooled standard deviations"
   },
-  "generated_at": "2026-12-12T21:08:02+0800",
+  "generated_at": "2026-12-15T18:58:23+0800",
   "observed": {
     "concentration": {
       "max": 0.514547,
@@ -336,5 +336,5 @@
       "univariate_auc": 0.7304
     }
   ],
-  "wall_seconds": 118.8
+  "wall_seconds": 22.7
 }

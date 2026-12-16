@@ -4,7 +4,7 @@
 The question
 ------------
 The family was measured on the cohort's own protocol, where it reads
-0.9917 against the GC-corrected 5-channel profile's 0.9684 -- and then
+0.9917 against the 5-channel profile's 0.9770 -- and then
 it was measured on the leave-one-study-out benchmark, where it reads
 0.55-0.61 against the base's 0.9361 and 0.6805, indistinguishable
 from its own permuted control. So the in-domain lift is not a better
@@ -132,6 +132,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("--nas-root", default=(str(NAS_ROOT)
                                               if NAS_ROOT else None))
+    parser.add_argument("--representation",
+                        choices=("gc-corrected", "per-sample-normalised"),
+                        default="per-sample-normalised",
+                        help="which coverage channel the arm is fitted on "
+                             "(docs/beachhead/GC_ARM_DECISION.md)")
     parser.add_argument("--feature-dir", default=None,
                         help="the family cache (default: <nas>/projects/"
                              "deepcatch/fragment_features)")
@@ -156,7 +161,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                         load_labels_multiclass)
     from cross_study_model_design import run_protocol
     from fragment_family_transfer import _family_matrix
-    from load5_gc_corrected import load5_gc_corrected_cv
+    from load5_gc_corrected import (load5_gc_corrected,
+                                     load5_gc_corrected_cv)
     from load5_with_motifs import _motif_block
     from sklearn.metrics import roc_auc_score
 
@@ -176,9 +182,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     family = family[[s in configs for s in samples]]
     samples = with_config
 
-    X_fine, y_all, st_all = load5_gc_corrected_cv(
-        labels, studies, str(FEATURES_DIR), seeds=SEEDS,
-        gc_npy=args.gc_reference)
+    if args.representation == "per-sample-normalised":
+        X_fine, y_all, st_all = load5_gc_corrected(
+            labels, studies, str(FEATURES_DIR), gc_corrected=False)
+    else:
+        X_fine, y_all, st_all = load5_gc_corrected_cv(
+            labels, studies, str(FEATURES_DIR), seeds=SEEDS,
+            gc_npy=args.gc_reference)
     X_fine, y, st = X_fine[rows], y_all[rows], st_all[rows]
 
     import importlib
@@ -243,6 +253,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
+        "representation": args.representation,
         "question": "What is the end-motif family's in-domain signal, and "
                     "how much of it sits in the cohort's confounded "
                     "subset?",

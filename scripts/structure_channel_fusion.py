@@ -46,7 +46,9 @@ answers "can the fusion layer carry the channel?", not "what does the
 channel add to the multi-modal model?".
 
 **Part B -- the cross-study benchmark gate.** The benchmark itself is
-re-measured (the committed headline is 0.9684 +/- 0.0027), and the
+re-measured (the committed headline of the channel it runs on --
+0.9770 +/- 0.0013 on the per-sample-normalised channel, 0.9684 +/-
+0.0027 on the GC-corrected variant), and the
 overlap between the benchmark's sample ids and every methylation cohort in
 this repository is measured. That overlap is **zero**, so the benchmark
 cohort cannot carry a methylation channel at all: the benchmark is the
@@ -148,6 +150,16 @@ CONTROL_REPEATS = 20
 N_PERMUTATIONS = 20
 #: The publications the cross-study benchmark is built from.
 BENCHMARK_PUBLICATIONS = ("6", "8")
+
+# The committed pooled headline of each coverage channel. The gate
+# re-measures the benchmark on the channel this run uses and compares it
+# against that channel's own committed number: a run on the other
+# channel could not reach it, so comparing across channels would be
+# meaningless.
+COMMITTED_HEADLINE = {
+    "per-sample-normalised": {"mean": 0.9770, "std": 0.0013},
+    "gc-corrected": {"mean": 0.9684, "std": 0.0027},
+}
 #: The GSE124600 burden AUC this script has to reproduce before its
 #: numbers may be read (the committed value, from
 #: ``results/methylation_cohort_geo_gse124600.json``).
@@ -463,7 +475,9 @@ def _spread(values: Sequence[float]) -> Dict[str, object]:
     """The mean and the population standard deviation (ddof=0).
 
     The repository's convention for a per-seed AUC spread is ddof=0; the
-    committed benchmark artifact reads 0.9684 +/- 0.0027.
+    committed benchmark artifact of the channel it runs on reads
+    0.9770 +/- 0.0013 (per-sample-normalised) or 0.9684 +/- 0.0027
+    (GC-corrected).
     """
     array = np.asarray(list(values), dtype=float)
     return {
@@ -723,7 +737,9 @@ def depth_matched_calls(calls: np.ndarray) -> np.ndarray:
 def benchmark_gate() -> Dict[str, object]:
     """Re-measure the cross-study benchmark.
 
-    The committed headline is 0.9684 +/- 0.0027 over five seeds; if this
+    The committed headline of the channel this run uses is 0.9770
+    +/- 0.0013 (per-sample-normalised) or 0.9684 +/- 0.0027 (GC-corrected)
+    over five seeds; if this
     re-measurement does not reproduce it, the benchmark is not the ruler
     this script claims it is.
     """
@@ -737,20 +753,29 @@ def benchmark_gate() -> Dict[str, object]:
                                            set(BENCHMARK_PUBLICATIONS))
     cross_study.apply_cell_line_filter(labels, studies, disease_class,
                                         publication)
-    X, y, st = load5_gc.load5_gc_corrected_cv(labels, studies,
+    representation = os.environ.get("DEEPCATCH_REPRESENTATION",
+                                    "per-sample-normalised")
+    if representation == "per-sample-normalised":
+        X, y, st = load5_gc.load5_gc_corrected(labels, studies,
                                                str(FEATURES_DIR),
-                                               seeds=SEEDS)
+                                               gc_corrected=False)
+    else:
+        X, y, st = load5_gc.load5_gc_corrected_cv(labels, studies,
+                                                  str(FEATURES_DIR),
+                                                  seeds=SEEDS)
     _, _, seed_aucs = cross_study.pooled_oof(X, y, st, SEEDS, PCA_N, True)
     spread = _spread(seed_aucs)
+    committed = COMMITTED_HEADLINE[representation]
     return {
         "n_samples": int(len(y)),
         "publications": list(BENCHMARK_PUBLICATIONS),
+        "representation": representation,
         "per_seed_auc": [round(float(a), 4) for a in seed_aucs],
         "spread": spread,
-        "committed_headline": {"mean": 0.9684, "std": 0.0027},
+        "committed_headline": committed,
         "matches_committed_headline": (
-            abs(spread["mean"] - 0.9684) < 5e-4
-            and abs(spread["std"] - 0.0027) < 5e-4),
+            abs(spread["mean"] - committed["mean"]) < 5e-4
+            and abs(spread["std"] - committed["std"]) < 5e-4),
         "sample_ids": sorted(labels),
     }
 
@@ -1076,6 +1101,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
+        "representation": os.environ.get("DEEPCATCH_REPRESENTATION",
+                                         "per-sample-normalised"),
         "question": "Does the methylation structure channel add anything to "
                     "the repository's fusion layer, and does the gain "
                     "survive the shuffled-channel, noise-channel and "

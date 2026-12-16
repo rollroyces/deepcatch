@@ -1,13 +1,14 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-08T16:22:04.850583+00:00",
+  "generated_at": "2026-12-15T11:37:42.029939+00:00",
   "question": "Does an AI-driven model design raise the cross-study fragmentomics AUC over the repository's PCA + logistic regression baseline, on the same features, the same folds and the same protocol?",
   "protocol": {
     "cohort": "FinaleDB publications 6 (Jiang 2015) + 8 (Cristiano 2019)",
     "n_samples": 627,
     "n_cancer": 363,
     "n_healthy": 264,
-    "feature_set": "5-channel DELFI with the GC-corrected 100 kb coverage channel + the 256-dim 4-mer end-motif block",
+    "feature_set": "5-channel DELFI with the per-sample-normalised 100 kb coverage channel + the 256-dim 4-mer end-motif block",
+    "coverage_channel": "per-sample-normalised",
     "harmonization": "per-study z-score, fitted on the train fold",
     "representation": "PCA-200 fitted inside every fold",
     "cv": "5-fold StratifiedKFold, pooled over seeds",
@@ -20,6 +21,10 @@
     ],
     "arms": [
       "lr",
+      "ranking",
+      "lda",
+      "pls",
+      "gbm",
       "blend",
       "blend_models",
       "blend_clean"
@@ -29,27 +34,47 @@
   },
   "headline_auc_mean_per_seed": {
     "lr": {
-      "mean": 0.976,
-      "std": 0.0034
+      "mean": 0.9787,
+      "std": 0.0019
+    },
+    "ranking": {
+      "mean": 0.9677,
+      "std": 0.001
+    },
+    "lda": {
+      "mean": 0.9749,
+      "std": 0.0014
+    },
+    "pls": {
+      "mean": 0.9726,
+      "std": 0.0039
+    },
+    "gbm": {
+      "mean": 0.9584,
+      "std": 0.0037
     },
     "blend": {
-      "mean": 0.976,
-      "std": 0.0034
+      "mean": 0.9798,
+      "std": 0.0008
     },
     "blend_models": {
-      "mean": 0.976,
-      "std": 0.0034
+      "mean": 0.9798,
+      "std": 0.0008
     },
     "blend_clean": {
-      "mean": 0.976,
-      "std": 0.0034
+      "mean": 0.9779,
+      "std": 0.0007
     }
   },
   "pooled_score_auc": {
-    "lr": 0.9795,
-    "blend": 0.9795,
-    "blend_models": 0.9795,
-    "blend_clean": 0.9795
+    "lr": 0.9829,
+    "ranking": 0.969,
+    "lda": 0.9771,
+    "pls": 0.9802,
+    "gbm": 0.9734,
+    "blend": 0.9818,
+    "blend_models": 0.9818,
+    "blend_clean": 0.9798
   },
   "motif_availability": {
     "n_samples": 627,
@@ -59,62 +84,130 @@
     "availability_bit_auc_as_a_cancer_score": 0.522,
     "reading": "0.5 means the availability bit carries no class information, so it is not a label proxy."
   },
+  "availability_group_auc": {
+    "with_a_cached_motif_vector": {
+      "n": 98,
+      "n_cancer": 50,
+      "auc": 0.9908
+    },
+    "without_one": {
+      "n": 529,
+      "n_cancer": 313,
+      "auc": 0.9825
+    }
+  },
   "per_seed_auc": {
     "lr": [
-      0.975927,
-      0.979099,
-      0.976866,
-      0.969655,
-      0.978598
+      0.979078,
+      0.978838,
+      0.98057,
+      0.974967,
+      0.979871
+    ],
+    "ranking": [
+      0.969259,
+      0.9669,
+      0.967078,
+      0.966963,
+      0.968497
+    ],
+    "lda": [
+      0.976751,
+      0.974528,
+      0.974069,
+      0.972932,
+      0.976073
+    ],
+    "pls": [
+      0.967391,
+      0.968716,
+      0.977638,
+      0.974372,
+      0.974977
+    ],
+    "gbm": [
+      0.965179,
+      0.955808,
+      0.958907,
+      0.954295,
+      0.958052
     ],
     "blend": [
-      0.975927,
-      0.979099,
-      0.976866,
-      0.969655,
-      0.978598
+      0.980695,
+      0.978645,
+      0.980753,
+      0.979208,
+      0.979777
     ],
     "blend_models": [
-      0.975927,
-      0.979099,
-      0.976866,
-      0.969655,
-      0.978598
+      0.980695,
+      0.978645,
+      0.980753,
+      0.979208,
+      0.979777
     ],
     "blend_clean": [
-      0.975927,
-      0.979099,
-      0.976866,
-      0.969655,
-      0.978598
+      0.977549,
+      0.977544,
+      0.979057,
+      0.977074,
+      0.978217
     ]
   },
   "paired_vs_baseline": {
-    "blend": {
-      "mean_delta": 0.0,
-      "t": null,
-      "p": null,
+    "ranking": {
+      "mean_delta": -0.010925,
+      "t": -11.6546,
+      "p": 0.00031,
       "wins": 0,
+      "n_seeds": 5
+    },
+    "lda": {
+      "mean_delta": -0.003794,
+      "t": -4.7352,
+      "p": 0.009069,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "pls": {
+      "mean_delta": -0.006046,
+      "t": -2.8633,
+      "p": 0.045777,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "gbm": {
+      "mean_delta": -0.020217,
+      "t": -12.4554,
+      "p": 0.000239,
+      "wins": 0,
+      "n_seeds": 5
+    },
+    "blend": {
+      "mean_delta": 0.001151,
+      "t": 1.3725,
+      "p": 0.241832,
+      "wins": 3,
       "n_seeds": 5
     },
     "blend_models": {
-      "mean_delta": 0.0,
-      "t": null,
-      "p": null,
-      "wins": 0,
+      "mean_delta": 0.001151,
+      "t": 1.3725,
+      "p": 0.241832,
+      "wins": 3,
       "n_seeds": 5
     },
     "blend_clean": {
-      "mean_delta": 0.0,
-      "t": null,
-      "p": null,
-      "wins": 0,
+      "mean_delta": -0.000776,
+      "t": -1.0732,
+      "p": 0.343596,
+      "wins": 1,
       "n_seeds": 5
     }
   },
   "controls": {
     "foldwise_permuted_label_null_auc": {
-      "lr": 0.4586
+      "lr": 0.4698
     },
     "true_confound": {
       "definition": "cancer = one study, healthy = the other",
@@ -124,14 +217,22 @@
       ],
       "arms": {
         "cancer_cristiano_healthy_jiang": {
-          "lr": 0.4636,
-          "blend_models": 0.4636,
-          "blend_clean": 0.4636
+          "lr": 0.4674,
+          "ranking": 0.3937,
+          "lda": 0.4643,
+          "pls": 0.4619,
+          "gbm": 0.6114,
+          "blend_models": 0.469,
+          "blend_clean": 0.4369
         },
         "cancer_jiang_healthy_cristiano": {
-          "lr": 0.4772,
-          "blend_models": 0.4772,
-          "blend_clean": 0.4772
+          "lr": 0.4799,
+          "ranking": 0.51,
+          "lda": 0.4814,
+          "pls": 0.4759,
+          "gbm": 0.9676,
+          "blend_models": 0.6179,
+          "blend_clean": 0.4848
         }
       }
     },

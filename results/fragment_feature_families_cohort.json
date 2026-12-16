@@ -2,29 +2,29 @@
   "base": {
     "label_null": {
       "draws": 5,
-      "max_auc": 0.5295,
-      "mean_auc": 0.4987,
+      "max_auc": 0.5169,
+      "mean_auc": 0.5033,
       "per_draw_mean_auc": [
-        0.4975,
-        0.4875,
-        0.4837,
-        0.4951,
-        0.5295
+        0.501,
+        0.4849,
+        0.506,
+        0.5078,
+        0.5169
       ],
-      "std_auc": 0.0162
+      "std_auc": 0.0105
     },
-    "mean_auc": 0.9684,
+    "mean_auc": 0.977,
     "per_seed_auc": [
-      0.9685,
-      0.972,
-      0.9701,
-      0.9638,
-      0.9678
+      0.9778,
+      0.9785,
+      0.9768,
+      0.9746,
+      0.9774
     ],
-    "std_auc": 0.0027,
+    "std_auc": 0.0013,
     "true_confound": {
-      "cancer_cristiano_healthy_jiang": 0.4605,
-      "cancer_jiang_healthy_cristiano": 0.4747
+      "cancer_cristiano_healthy_jiang": 0.4748,
+      "cancer_jiang_healthy_cristiano": 0.4755
     }
   },
   "chrom_gc_alignment": {
@@ -62,314 +62,315 @@
     "chrom_gc": {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5294,
-        "mean_auc": 0.4992,
+        "max_auc": 0.5164,
+        "mean_auc": 0.5033,
         "per_draw_mean_auc": [
-          0.4964,
-          0.4905,
-          0.485,
-          0.4946,
-          0.5294
+          0.5,
+          0.4847,
+          0.5065,
+          0.5087,
+          0.5164
         ],
-        "std_auc": 0.0156
+        "std_auc": 0.0107
       },
-      "mean_auc": 0.968,
+      "mean_auc": 0.9771,
       "n_features": 25,
       "paired_vs_shuffled": {
-        "mean_delta": -6e-05,
+        "mean_delta": 0.00048,
         "n_seeds": 5,
-        "p": 0.872261,
-        "t": -0.1714,
-        "wins": 2
+        "p": 0.101663,
+        "t": 2.1172,
+        "wins": 4
       },
       "per_seed_auc": [
-        0.9683,
-        0.9717,
-        0.9686,
-        0.9633,
-        0.9681
+        0.9779,
+        0.9786,
+        0.9767,
+        0.9745,
+        0.9778
       ],
-      "shuffled_mean_auc": 0.9681,
+      "shuffled_mean_auc": 0.9766,
       "shuffled_per_seed_auc": [
-        0.9671,
-        0.9722,
-        0.9693,
-        0.9638,
-        0.9679
+        0.9776,
+        0.9778,
+        0.9766,
+        0.9733,
+        0.9778
       ],
-      "std_auc": 0.0027,
+      "std_auc": 0.0014,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4687,
-        "cancer_jiang_healthy_cristiano": 0.4733
+        "cancer_cristiano_healthy_jiang": 0.4601,
+        "cancer_jiang_healthy_cristiano": 0.4742
       }
     },
     "end_gc": {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5294,
-        "mean_auc": 0.4986,
+        "max_auc": 0.5168,
+        "mean_auc": 0.5033,
         "per_draw_mean_auc": [
-          0.4974,
-          0.4876,
-          0.4837,
-          0.495,
-          0.5294
+          0.501,
+          0.4848,
+          0.5062,
+          0.5079,
+          0.5168
         ],
-        "std_auc": 0.0162
+        "std_auc": 0.0106
       },
-      "mean_auc": 0.9683,
+      "mean_auc": 0.9771,
       "n_features": 2,
       "paired_vs_shuffled": {
-        "mean_delta": 0.0001,
+        "mean_delta": -0.0001,
         "n_seeds": 5,
-        "p": 0.528103,
-        "t": 0.6901,
-        "wins": 4
+        "p": 0.2302,
+        "t": -1.4142,
+        "wins": 1
       },
       "per_seed_auc": [
-        0.9683,
-        0.9719,
-        0.9699,
-        0.9637,
-        0.9679
+        0.9779,
+        0.9786,
+        0.9767,
+        0.9747,
+        0.9774
       ],
-      "shuffled_mean_auc": 0.9682,
+      "shuffled_mean_auc": 0.9772,
       "shuffled_per_seed_auc": [
-        0.9682,
-        0.9723,
-        0.9698,
-        0.9632,
-        0.9677
+        0.9779,
+        0.9787,
+        0.9769,
+        0.9746,
+        0.9777
       ],
-      "std_auc": 0.0027,
+      "std_auc": 0.0013,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4617,
-        "cancer_jiang_healthy_cristiano": 0.4783
+        "cancer_cristiano_healthy_jiang": 0.4746,
+        "cancer_jiang_healthy_cristiano": 0.4715
       }
     },
     "length": {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5302,
-        "mean_auc": 0.4989,
+        "max_auc": 0.5173,
+        "mean_auc": 0.5038,
         "per_draw_mean_auc": [
-          0.497,
-          0.4879,
-          0.4838,
-          0.4955,
-          0.5302
+          0.5012,
+          0.4854,
+          0.5069,
+          0.508,
+          0.5173
         ],
-        "std_auc": 0.0164
+        "std_auc": 0.0105
       },
-      "mean_auc": 0.9701,
+      "mean_auc": 0.9784,
       "n_features": 24,
       "paired_vs_shuffled": {
-        "mean_delta": 0.0031,
+        "mean_delta": 0.0021,
         "n_seeds": 5,
-        "p": 0.00055,
-        "t": 10.0577,
+        "p": 0.002147,
+        "t": 7.0392,
         "wins": 5
       },
       "per_seed_auc": [
-        0.9701,
-        0.9732,
-        0.972,
-        0.9662,
-        0.9689
+        0.9793,
+        0.9801,
+        0.9779,
+        0.9759,
+        0.9787
       ],
-      "shuffled_mean_auc": 0.967,
+      "shuffled_mean_auc": 0.9763,
       "shuffled_per_seed_auc": [
-        0.9668,
-        0.9703,
-        0.9683,
-        0.9626,
-        0.9669
+        0.9774,
+        0.9774,
+        0.9765,
+        0.973,
+        0.9771
       ],
-      "std_auc": 0.0024,
+      "std_auc": 0.0014,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.473,
-        "cancer_jiang_healthy_cristiano": 0.4788
+        "cancer_cristiano_healthy_jiang": 0.4676,
+        "cancer_jiang_healthy_cristiano": 0.4787
       }
     },
     "motif3": {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5303,
-        "mean_auc": 0.4985,
+        "max_auc": 0.5142,
+        "mean_auc": 0.5043,
         "per_draw_mean_auc": [
-          0.4927,
-          0.49,
-          0.4848,
-          0.4947,
-          0.5303
+          0.5033,
+          0.487,
+          0.5083,
+          0.5086,
+          0.5142
         ],
-        "std_auc": 0.0162
+        "std_auc": 0.0093
       },
-      "mean_auc": 0.9741,
+      "mean_auc": 0.9775,
       "n_features": 64,
       "paired_vs_shuffled": {
-        "mean_delta": 0.00874,
+        "mean_delta": 0.00192,
         "n_seeds": 5,
-        "p": 0.000978,
-        "t": 8.6598,
-        "wins": 5
+        "p": 0.045153,
+        "t": 2.8769,
+        "wins": 4
       },
       "per_seed_auc": [
-        0.9746,
-        0.9778,
-        0.973,
-        0.9699,
-        0.9753
+        0.9781,
+        0.9787,
+        0.9772,
+        0.9748,
+        0.9788
       ],
-      "shuffled_mean_auc": 0.9654,
+      "shuffled_mean_auc": 0.9756,
       "shuffled_per_seed_auc": [
-        0.9666,
-        0.9699,
-        0.9649,
-        0.9629,
-        0.9626
+        0.974,
+        0.9765,
+        0.9759,
+        0.9748,
+        0.9768
       ],
-      "std_auc": 0.0026,
+      "std_auc": 0.0015,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4781,
-        "cancer_jiang_healthy_cristiano": 0.4768
+        "cancer_cristiano_healthy_jiang": 0.4698,
+        "cancer_jiang_healthy_cristiano": 0.4733
       }
     },
     "motif4": {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5288,
-        "mean_auc": 0.4967,
+        "max_auc": 0.5169,
+        "mean_auc": 0.5049,
         "per_draw_mean_auc": [
-          0.4918,
-          0.4881,
-          0.483,
-          0.492,
-          0.5288
+          0.5012,
+          0.4878,
+          0.5083,
+          0.5101,
+          0.5169
         ],
-        "std_auc": 0.0164
+        "std_auc": 0.0099
       },
-      "mean_auc": 0.9788,
+      "mean_auc": 0.9789,
       "n_features": 256,
       "paired_vs_shuffled": {
-        "mean_delta": 0.01566,
+        "mean_delta": 0.00558,
         "n_seeds": 5,
-        "p": 0.002964,
-        "t": 6.4556,
+        "p": 0.008469,
+        "t": 4.8287,
         "wins": 5
       },
       "per_seed_auc": [
-        0.9801,
-        0.9775,
-        0.9768,
-        0.9789,
-        0.9807
+        0.9798,
+        0.98,
+        0.9787,
+        0.9753,
+        0.9805
       ],
-      "shuffled_mean_auc": 0.9631,
+      "shuffled_mean_auc": 0.9733,
       "shuffled_per_seed_auc": [
-        0.9638,
-        0.9672,
-        0.9662,
-        0.9611,
-        0.9574
+        0.9747,
+        0.9713,
+        0.9735,
+        0.9735,
+        0.9734
       ],
-      "std_auc": 0.0015,
+      "std_auc": 0.0019,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4656,
-        "cancer_jiang_healthy_cristiano": 0.4777
+        "cancer_cristiano_healthy_jiang": 0.4667,
+        "cancer_jiang_healthy_cristiano": 0.4728
       }
     },
     "motif5": {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5301,
-        "mean_auc": 0.4978,
+        "max_auc": 0.5223,
+        "mean_auc": 0.5048,
         "per_draw_mean_auc": [
-          0.4968,
-          0.4875,
-          0.4851,
-          0.4896,
-          0.5301
+          0.4996,
+          0.4876,
+          0.5049,
+          0.5095,
+          0.5223
         ],
-        "std_auc": 0.0166
+        "std_auc": 0.0114
       },
-      "mean_auc": 0.9835,
+      "mean_auc": 0.9819,
       "n_features": 1024,
       "paired_vs_shuffled": {
-        "mean_delta": 0.02274,
+        "mean_delta": 0.0104,
         "n_seeds": 5,
-        "p": 0.000648,
-        "t": 9.6391,
+        "p": 0.000624,
+        "t": 9.732,
         "wins": 5
       },
       "per_seed_auc": [
-        0.9823,
-        0.9816,
-        0.9844,
-        0.986,
-        0.9831
+        0.9821,
+        0.9819,
+        0.9827,
+        0.9792,
+        0.9834
       ],
-      "shuffled_mean_auc": 0.9607,
+      "shuffled_mean_auc": 0.9715,
       "shuffled_per_seed_auc": [
-        0.9608,
-        0.9663,
-        0.9623,
-        0.9609,
-        0.9534
+        0.9734,
+        0.97,
+        0.9718,
+        0.9719,
+        0.9702
       ],
-      "std_auc": 0.0016,
+      "std_auc": 0.0014,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4741,
-        "cancer_jiang_healthy_cristiano": 0.4741
+        "cancer_cristiano_healthy_jiang": 0.4556,
+        "cancer_jiang_healthy_cristiano": 0.4705
       }
     },
     "motif6": {
       "label_null": {
         "draws": 5,
-        "max_auc": 0.5276,
-        "mean_auc": 0.5004,
+        "max_auc": 0.5194,
+        "mean_auc": 0.5024,
         "per_draw_mean_auc": [
-          0.5029,
-          0.4893,
-          0.4949,
-          0.4875,
-          0.5276
+          0.5016,
+          0.4826,
+          0.5001,
+          0.5085,
+          0.5194
         ],
-        "std_auc": 0.0146
+        "std_auc": 0.012
       },
-      "mean_auc": 0.9875,
+      "mean_auc": 0.9858,
       "n_features": 4096,
       "paired_vs_shuffled": {
-        "mean_delta": 0.03454,
+        "mean_delta": 0.0176,
         "n_seeds": 5,
-        "p": 0.000634,
-        "t": 9.6912,
+        "p": 4.3e-05,
+        "t": 19.2491,
         "wins": 5
       },
       "per_seed_auc": [
-        0.9837,
-        0.9862,
-        0.99,
-        0.9893,
-        0.9881
+        0.9873,
+        0.9847,
+        0.9867,
+        0.985,
+        0.9853
       ],
-      "shuffled_mean_auc": 0.9529,
+      "shuffled_mean_auc": 0.9682,
       "shuffled_per_seed_auc": [
-        0.9584,
-        0.9574,
-        0.951,
-        0.955,
-        0.9428
+        0.9673,
+        0.9691,
+        0.9705,
+        0.9684,
+        0.9657
       ],
-      "std_auc": 0.0023,
+      "std_auc": 0.001,
       "true_confound": {
-        "cancer_cristiano_healthy_jiang": 0.4534,
-        "cancer_jiang_healthy_cristiano": 0.4718
+        "cancer_cristiano_healthy_jiang": 0.4556,
+        "cancer_jiang_healthy_cristiano": 0.474
       }
     }
   },
-  "generated_at": "2026-12-12T03:11:17+0800",
+  "generated_at": "2026-12-15T18:42:15+0800",
   "question": "Which fragment-derived feature family carries the signal the motif block carries, and is there a third candidate representation?",
+  "representation": "per-sample-normalised",
   "schema_version": "1.0",
   "subset": {
     "dropped_no_base_row": [
@@ -1712,5 +1713,5 @@
     ],
     "seed": 20261211
   },
-  "wall_seconds": 1124.7
+  "wall_seconds": 1236.3
 }

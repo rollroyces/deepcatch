@@ -11,8 +11,8 @@
 
 | Layer | Status | Honest scope |
 |---|---|---|
-| **Fragmentomics 5-channel cross-study pooled AUC** (FinaleDB pubs 6+8, n=627) | **Ready** | AUC 0.9684 ± 0.0027 with GC correction; shuffled-label null 0.446; true-confound control collapses to 0.484. |
-| **Per-cancer sens@99% spec on the same cohort** | **Ready** | Pooled sens@99% = 0.700 (DeLong CI logged in `results/per_cancer_sens_at_spec.json`); per-cancer types: LUAD 0.861, OV 0.821, PAAD 0.567, CRC 0.815, HCC (Jiang) 0.146, BRCA 0.566, OTHER_C 0.630. |
+| **Fragmentomics 5-channel cross-study pooled AUC** (FinaleDB pubs 6+8, n=627) | **Ready** | AUC 0.9770 ± 0.0013 on the per-sample-normalised channel, the default since 2026-12-15; shuffled-label null 0.446; true-confound control collapses to 0.496. The GC-corrected variant reads 0.9684 ± 0.0027 with a true-confound of 0.484. |
+| **Per-cancer sens@99% spec on the same cohort** | **Ready** | Pooled sens@99% = 0.785 (DeLong CI logged in `results/per_cancer_sens_at_spec.json`); per-cancer types: LUAD 0.582, OV 0.929, PAAD 0.483, CRC 0.815, HCC (Jiang) 0.157, BRCA 0.547, OTHER_C 0.667. On the GC-corrected variant: pooled 0.700, LUAD 0.861, OV 0.821, PAAD 0.567, CRC 0.815, HCC 0.146, BRCA 0.566, OTHER_C 0.630 (`results/cross_study_finallydb_gc_corrected.json`). |
 | **Screening-grade sens@99.5% / @99.9% spec** | **Ready** *(offline computation)* | New CLI `--specificities 0.95 0.98 0.99 0.995 0.999` (see `scripts/per_cancer_sens_at_spec.py`) emits the full screening-grade grid; pooled sens@99.5% = 0.582. |
 | **Stage I vs late-stage breakdown** | **Measured** *(n=142 stage-graded plasma samples, GSE124600)* | The breakdown is no longer an n=0 gap. `results/methylation_cohort_geo_gse124600.json` measures it on the public GSE124600 plasma cohort -- 142 cancer samples carrying `crc grade: Stage_I/II/III/IV` (30/65/42/5) against 132 healthy plasma samples. On the methylation called-loci summary the per-stage AUCs against healthy are Stage I 0.713 (n=30), Stage II 0.8223 (n=65), Stage III 0.7188 (n=42), Stage IV 0.8288 (n=5) -- and the called-CpG count **does not rise with stage** (Spearman rho = 0.096, p = 0.255, n = 142), so this cohort does **not** deliver a stage-stratified early-detection result. The per-stage arms are small and the AUCs are noisy; the honest reading is the negative one. **A model reads more than the count does** (`results/geo_gse124600_ai_early_detection.json`, 2026-12-08): the burden-residualised structure score reads **0.8558** (CI95 0.7892-0.9187) on the Stage I arm against the count's 0.7130, and it carries a stage trend the count does not (Spearman **0.2414**, p = 0.0038, against 0.0961, p = 0.26) -- while its tumour origin is unverified (the tissue-trained classifier transfers to plasma at 0.5508, and the two tissue classes sit in disjoint SRA accession blocks). The breakdown machinery is in `src/per_cancer_sens_at_spec.py` (`build_stage_breakdown_table`) and is exercised by tests |
 | **Panel-LLR ultra-low-VAF sweep** (TCGA-LUAD 5,738 mutations, *spike-in simulation*) | **Ready (in silico only)** | At 0.1% ctDNA, AUC 0.921 / sens@95% = 0.770 / sens@99% = 0.460; at 0.05% the curve still passes the gate; at 0.01% the panel is information-limited. |
@@ -32,14 +32,31 @@ The auditable ground-truth numbers below are all reproducible from `bash paper/R
 
 | Setting | Pooled AUC | sens@99% spec | Notes |
 |---|---:|---:|---|
-| Baseline (5-channel, no GC) | 0.9770 ± 0.0013 | 0.785 | legacy; **inflated ~0.009 by GC-axis proxy** |
-| **+ GC correction (default)** | **0.9684 ± 0.0027** | **0.700** | honest, removes batch proxy |
-| + 4-mer motifs (`--include-motifs`) | **0.9761 ± 0.0030** | — | +0.0077 over the GC-corrected baseline; the lift is larger once the GC-axis proxy is removed |
+| **Baseline (5-channel, per-sample-normalised — default)** | **0.9770 ± 0.0013** | **0.785** | the representation the project stands behind since 2026-12-15 |
+| GC-corrected variant (`--gc-correction`) | 0.9684 ± 0.0027 | 0.700 | superseded as the default, kept as a reported variant |
+| + 4-mer motifs (`--include-motifs`) | 0.9785 (lr mean) / 0.9833 (pooled score) | — | the motif configuration on the default channel; the GC-corrected variant reads 0.9761 ± 0.0030 |
 | **Shuffled-label null** | **0.4460** | 0.0 | passes the <0.55 gate |
-| **True-confound (cancer=A, healthy=B)** | **0.484** | — | signal is cancer-vs-healthy, not batch |
+| **True-confound (cancer=A, healthy=B)** | **0.496** | — | signal is cancer-vs-healthy, not batch (0.484 on the GC-corrected variant) |
 
-Source: `results/cross_study_finallydb_gc_corrected.json` and `results/cross_study_finallydb.json`.
-Reproduce: `bash paper/REPRODUCE.sh` or `python scripts/cross_study_finallydb.py --publications 6 8 --seeds 42 13 7 99 1234 --gc-correction`.
+Source: `results/cross_study_finallydb.json` (headline) and
+`results/cross_study_finallydb_gc_corrected.json` (GC-corrected variant).
+Reproduce: `bash paper/REPRODUCE.sh` or `python scripts/cross_study_finallydb.py --publications 6 8 --seeds 42 13 7 99 1234`; add `--gc-correction` for the variant.
+
+**The default changed on 2026-12-15, and neither arm wins outright.**
+The coverage channel's default flipped from the GC-corrected
+representation to the per-sample-normalised one (`cn = c100 /
+median(c100)`). The GC axis carries no class signal — the GC loading
+separates the classes at chance, 0.4506 in the mixed cohort and 0.5098
+inside one study — and what the correction actually changed was to drop
+the per-sample median normalisation as a side effect. On the held-out
+publication 7 the default arm reads 0.9444 and the GC-corrected arm
+0.2991: the corrected arm inverts. Neither arm dominates. The default
+transfers and calibrates badly — its slope against the beachhead's
+liver-disease controls is 0.5092, against the variant's 0.9821 — while
+the variant calibrates and inverts. The protocol's recalibration step
+exists to repair the default's calibration; an inversion is not
+repairable that way. The reasoning and the artifacts are in
+`docs/HARMONIZATION.md` §3.
 
 **Why this is ultra-early-grade evidence**:
 - n=627 samples with 363 cancer + 264 healthy (FinaleDB pubs 6 + 8; **Jiang 2015 PNAS** + **Cristiano 2019 Nature**). The labels file offers 658 candidates (364 cancer + 294 healthy); 31 are dropped for missing features.

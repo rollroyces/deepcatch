@@ -197,6 +197,7 @@ ARTIFACTS=(
     cross_study_finallydb_gc_corrected.json
     cross_study_finallydb_with_motifs.json
     per_cancer_sens_at_spec.json
+    per_cancer_sens_at_spec_gc_corrected.json
     cross_study_finallydb_shuffled_control.json
     cross_study_loso.json
     external_validation_finaledb.json
@@ -256,20 +257,19 @@ fi
 
 echo
 echo "================================================================"
-echo "[1/17] Cross-study FinaleDB sweep — legacy (no GC correction)"
+echo "[1/17] Cross-study FinaleDB sweep — headline (per-sample-normalised)"
 echo "================================================================"
-# `--gc-correction` DEFAULTS TO ON, so a driver that passes no flag writes
-# the GC-corrected run into the legacy path. That silently replaced the
-# legacy baseline and broke the comparison the paper quotes; hence the two
-# explicit runs below.
+# `--gc-correction` now DEFAULTS TO OFF, and the default is the
+# representation this project stands behind: the channel as the DELFI
+# loader builds it, `cn = c100 / median(c100)`. The flag is passed
+# EXPLICITLY here anyway, so that a future flip of the default cannot
+# silently move this run off the headline channel -- which is the
+# failure mode this driver was hardened against in the first place.
 #
-# `--out-per-cancer-json ""` on THIS run is load-bearing. The script's
-# default for that flag is the published `results/per_cancer_sens_at_spec.json`,
-# which belongs to the GC-corrected run below. Leaving the flag off here
-# made the legacy sweep overwrite the committed artifact with legacy
-# per-cancer numbers (BRCA 0.9738 -> 0.9794) — a silent drift of the very
-# artifact the paper quotes. The legacy run's own per-cancer numbers live in
-# its main JSON (`per_cancer`), which is what the legacy narrative quotes.
+# `--out-per-cancer-json` on THIS run is load-bearing. It writes the
+# published `results/per_cancer_sens_at_spec.json`, which belongs to the
+# headline channel; the GC-corrected run below writes the variant's own
+# per-cancer artifact. The two runs used to fight over that one path.
 echo "      seeds: ${SEEDS[*]}"
 "${PYTHON}" scripts/cross_study_finallydb.py \
     --features-dir "${FEATURES_DIR}" \
@@ -277,14 +277,14 @@ echo "      seeds: ${SEEDS[*]}"
     --no-gc-correction \
     --out-json    "${RESULTS_DIR}/cross_study_finallydb.json" \
     --out-md      "${DOCS_DIR}/CROSS_STUDY_BENCHMARK.md" \
-    --out-per-cancer-json "" \
+    --out-per-cancer-json "${RESULTS_DIR}/per_cancer_sens_at_spec.json" \
     --shuffled-label-control-out "" \
     --top-cancer-n 5 \
     "${SEED_ARGS[@]}"
 
 echo
 echo "================================================================"
-echo "[2/17] Cross-study FinaleDB sweep — GC-corrected (headline)"
+echo "[2/17] Cross-study FinaleDB sweep — GC-corrected (variant)"
 echo "================================================================"
 # `--include-screening` is deliberately OFF here. The committed
 # `results/per_cancer_sens_at_spec.json` was produced on the legacy
@@ -301,7 +301,7 @@ echo "================================================================"
     --gc-correction \
     --out-json    "${RESULTS_DIR}/cross_study_finallydb_gc_corrected.json" \
     --out-md      "${DOCS_DIR}/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md" \
-    --out-per-cancer-json "${RESULTS_DIR}/per_cancer_sens_at_spec.json" \
+    --out-per-cancer-json "${RESULTS_DIR}/per_cancer_sens_at_spec_gc_corrected.json" \
     --shuffled-label-control-out "" \
     --top-cancer-n 5 \
     "${SEED_ARGS[@]}"
@@ -572,8 +572,8 @@ GC_AUC="$(read_harm "${RESULTS_DIR}/cross_study_finallydb_gc_corrected.json")"
 LEGACY_OK=$("${PYTHON}" -c "print(1 if 0.965 <= float('${LEGACY_AUC}') <= 0.985 else 0)")
 CONF_OK=$("${PYTHON}" -c "print(1 if 0.48 <= float('${LEGACY_CONF}') <= 0.51 else 0)")
 GC_OK=$("${PYTHON}" -c "print(1 if 0.960 <= float('${GC_AUC}') <= 0.980 else 0)")
-echo "  legacy  pooled-harmonized AUC = ${LEGACY_AUC}  (floor [0.965, 0.985]): ${LEGACY_OK}"
-echo "  legacy  true-confound AUC     = ${LEGACY_CONF}  (floor [0.480, 0.510]): ${CONF_OK}"
+echo "  headline pooled-harmonized AUC = ${LEGACY_AUC}  (floor [0.965, 0.985]): ${LEGACY_OK}"
+echo "  headline true-confound AUC     = ${LEGACY_CONF}  (floor [0.480, 0.510]): ${CONF_OK}"
 echo "  GC-corr pooled-harmonized AUC = ${GC_AUC}  (floor [0.960, 0.980]): ${GC_OK}"
 if [[ "${LEGACY_OK}" != "1" || "${CONF_OK}" != "1" || "${GC_OK}" != "1" ]]; then
     echo "[REPRODUCE] !! acceptance floor failed; the §3 numbers are not cite-able yet." >&2
@@ -691,8 +691,8 @@ echo
 echo "================================================================"
 echo "[REPRODUCE] Done."
 echo "================================================================"
-echo "  ${RESULTS_DIR}/cross_study_finallydb.json              (legacy, no GC)"
-echo "  ${RESULTS_DIR}/cross_study_finallydb_gc_corrected.json (headline)"
+echo "  ${RESULTS_DIR}/cross_study_finallydb.json              (headline, per-sample-normalised)"
+echo "  ${RESULTS_DIR}/cross_study_finallydb_gc_corrected.json (GC-corrected variant)"
 echo "  ${RESULTS_DIR}/cross_study_finallydb_with_motifs.json   (with 4-mer motifs)"
 echo "  ${RESULTS_DIR}/per_cancer_sens_at_spec.json"
 echo "  ${RESULTS_DIR}/cross_study_finallydb_shuffled_control.json"

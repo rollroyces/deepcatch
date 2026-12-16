@@ -23,7 +23,9 @@ Fragmentomics cross-validated on independent real cfDNA (FLARE/GSE317007).
 - **Panel LLR** AUC 0.921 at 0.1% ctDNA on 20 real TCGA-LUAD patients.
   Duplex-UMI (1e-4 error) + 50k× depth → sens@95% = 1.000.
 - **Tumor-naive fragmentomics** (627 open FinaleDB samples): pooled OOF
-  AUC 0.9684 ± 0.0027, and **0.9444 [0.8731–1.0000]** on a held-out
+  AUC 0.9770 ± 0.0013 on the per-sample-normalised coverage channel, the
+  default since 2026-12-15 (the GC-corrected variant reads 0.9684 ±
+  0.0027), and **0.9444 [0.8731–1.0000]** on a held-out
   publication that contributes no training data (0.708 on a second, 0.7385
   pooled over the held-out studies carrying both classes).
 - **Transfer, measured**: holding one publication out of *training* costs
@@ -38,7 +40,7 @@ Fragmentomics cross-validated on independent real cfDNA (FLARE/GSE317007).
 
 All code open source. All data from GDC (TCGA-LUAD MAFs), GEO
 (GSE317007, GSE185307) and the public FinaleDB API/S3 (no IRB, no data-use
-agreement).  1154 tests across the two CI jobs (968 core + 186 deep-learning).
+agreement).  1161 tests across the two CI jobs (975 core + 186 deep-learning).
 
 ---
 
@@ -206,7 +208,7 @@ Output: `results/real_tcga_validation.json` with all AUCs, sweep, and
 per-seed metrics.  Requires only numpy/scipy/scikit-learn — the GDC MAFs
 are downloaded automatically on first run (open access).
 
-Full test suite: `pytest src test -q` — 1154 collected on Python 3.11-3.14,
+Full test suite: `pytest src test -q` — 1161 collected on Python 3.11-3.14,
 torch 2.13, torch_geometric.
 
 ---

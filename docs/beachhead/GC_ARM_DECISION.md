@@ -1,24 +1,27 @@
-# Which representation does this project stand behind: 0.9684 or 0.9770?
+# The representation decision: the per-sample-normalised channel (0.9770), not the GC-corrected one (0.9684)
 
-**Status: a measurement, and a recommendation that changes the project's
-headline. Nothing has been switched yet.** This document records what was
-measured, why the question was open, and what has to be re-measured before
-the answer can be acted on.
+**Status: a decision, taken on 2026-12-15.** The pipeline's default
+coverage channel was flipped from the GC-corrected arm to the
+per-sample-normalised arm (`cn = c100 / median(c100)`) on 2026-12-15. The
+GC-corrected channel is now the **variant**: it is still measured, it is
+still published, and it is the arm the documents that are *about* it quote.
+This document records what was measured, the decision that was taken on the
+strength of it, and what it did and did not change.
 
 ---
 
 ## 1. Why the question was open
 
-The repository carries **two** headline configurations of the same
-representation, and it has been quoting both:
+The repository carried **two** headline configurations of the same
+representation, and it quoted both:
 
 | configuration | cohort AUC | what it is |
 |---|---|---|
 | the **GC-corrected** arm | **0.9684** | the coverage channel with the GC-vs-coverage curve subtracted, fitted on the train folds |
-| the **uncorrected** arm | **0.9770** | the coverage channel as the DELFI loader builds it: `counts / median(counts)` |
+| the **per-sample-normalised** arm | **0.9770** | the coverage channel as the DELFI loader builds it: `counts / median(counts)` |
 
 The repository's own explanation for the difference was written down in
-`docs/HARMONIZATION.md` and repeated in both READMEs: the uncorrected
+`docs/HARMONIZATION.md` and repeated in both READMEs: the per-sample-normalised
 number is *"inflated by ~0.009 of GC-axis proxy detection"* — the GC axis
 carrying a proxy for cancer signal. **That explanation is now measured to
 be wrong**, and the difference turns out to be something else entirely.
@@ -73,25 +76,27 @@ The difference is not a study effect and not a library-depth effect:
 
 | | cohort | inside Jiang alone | depth-orthogonalised |
 |---|---|---|---|
-| the uncorrected arm's advantage | +0.0086 | +0.0135 | +0.0106 |
+| the per-sample-normalised arm's advantage | +0.0086 | +0.0135 | +0.0106 |
 
 ### 2.3 On a held-out publication, the two arms are not close (`results/gc_arm_external_transfer.json`)
 
 The decisive measurement. The same external protocol, the same seeds, the
-same folds, the only difference the coverage channel:
+same folds, the only difference the coverage channel. The artifact's two
+arms are named `uncorrected` (the per-sample-normalised channel) and
+`gc_corrected`:
 
 | | publication 1 | publication 7 | pooled (both classes) |
 |---|---|---|---|
-| **uncorrected** (per-sample-normalised) | 0.708 | **0.9444** | **0.7385** |
+| **per-sample-normalised** (`uncorrected`) | 0.708 | **0.9444** | **0.7385** |
 | **GC-corrected** | 0.7752 | **0.2991** | 0.5261 |
 
-The uncorrected arm **reproduces the repository's committed external
-numbers exactly** (0.708 / 0.9444 / 0.7385), which is what makes this a
-controlled comparison rather than a different protocol.
+The per-sample-normalised arm **reproduces the repository's committed
+external numbers exactly** (0.708 / 0.9444 / 0.7385), which is what makes
+this a controlled comparison rather than a different protocol.
 
 And the corrected arm **inverts on publication 7**: its AUC is 0.2991
 with a 95% interval of 0.1108–0.4874, which excludes 0.5. The
-representation the repository's headline is measured on ranks that
+representation the repository's headline *was* measured on ranks that
 publication's controls as more cancer-like than its cases.
 
 ## 3. What this means
@@ -102,26 +107,30 @@ publication's controls as more cancer-like than its cases.
    effect is to drop the per-sample median normalisation — and that effect
    costs 0.0086 in cohort and breaks the transfer on publication 7.
 3. **The repository's headline and its external validation were measured
-   on different representations.** The headline (0.9684) is the corrected
-   arm; the external validation (0.9444 / 0.708 / 0.7385) is the
-   uncorrected one. The external numbers are the ones that belong to the
-   representation that transfers.
-4. **The likely mechanism of the inversion** is that the corrected
-   channel keeps each library's absolute depth scale, so the model's
-   depth-linked direction — fitted on a cohort whose cancers are the
-   deeper libraries — is applied to a cohort whose library-depth
-   distribution differs. This is a hypothesis, not a measurement: what is
-   measured is the inversion itself, and that the depth-orthogonalised
-   in-cohort arm does not change it.
+   on different representations.** The headline (0.9684) was the
+   corrected arm; the external validation (0.9444 / 0.708 / 0.7385) was
+   the per-sample-normalised one. **The switch has put them on the same
+   representation**, which is the point of making it.
+4. **The mechanism is measured, not hypothesised.** Dividing a library by
+   its own median coverage removes the depth axis from the representation,
+   so the per-sample-normalised channel is depth-invariant by construction
+   and the corrected channel carries the depth. On the per-sample-normalised
+   channel the depth-orthogonalised headline is 0.9774 against a base of
+   0.9770 — the signal does not move when the depth axis is removed at
+   all — while on the corrected channel it is 0.9668 against a base of
+   0.9684, and the inversion on the held-out publication survives
+   depth-orthogonalisation.
 
-## 3b. The beachhead's own arms, re-measured on the per-sample-normalised channel
+## 3b. The beachhead's own arms, on both channels
 
-`results/beachhead_arms_per_sample_normalised.json` — the same four
-contrasts, the same protocol, the same folds, **both cohorts loaded
-through the same channel** (a control set loaded through the other
-channel is not a harder control set; it is a different measurement):
+`results/beachhead_arms.json` — the **headline**, the per-sample-normalised
+channel — and `results/beachhead_arms_gc_corrected.json` — the **variant**,
+the GC-corrected channel. The same four contrasts, the same protocol, the
+same folds, **both cohorts loaded through the same channel** (a control
+set loaded through the other channel is not a harder control set; it is a
+different measurement):
 
-| contrast | per-sample-normalised | GC-corrected |
+| contrast | headline: per-sample-normalised | variant: GC-corrected |
 |---|---|---|
 | HCC vs healthy | **0.9813** (0.9732–0.9894) | 0.9715 (0.9604–0.9826) |
 | HCC vs the Jiang healthy controls | **0.9819** (0.9685–0.9953) | 0.9581 (0.9373–0.9789) |
@@ -130,15 +139,15 @@ channel is not a harder control set; it is a different measurement):
 | held-out publication 7 | **0.9444** | 0.2991 (inverted) |
 
 **Neither arm dominates, and each fails a different contrast.** That is
-the whole finding, and it is why this is a decision with a caveat rather
-than a switch:
+the whole finding, and it is why this was a decision with a caveat rather
+than a clean win:
 
 * the **GC-corrected** channel fails the **transfer** — it inverts on a
   publication it was never trained on, and an inversion is not something a
   recalibration can repair;
 * the **per-sample-normalised** channel fails the **calibration** — its
   discrimination is fine on all four contrasts (0.9590–0.9819), but the
-  calibration slope against the liver-disease controls is 0.509 against
+  calibration slope against the liver-disease controls is 0.5092 against
   the corrected arm's 0.9821, i.e. the scores are far too extreme. A
   calibration defect is repairable, and the beachhead's protocol already
   requires the threshold to be recalibrated in the population it will run
@@ -147,12 +156,16 @@ than a switch:
 
 So the two channels fail in different places, and the failure the
 per-sample-normalised channel has is the one the protocol already has a
-remedy for.
+remedy for. **The headline is weaker than the variant on the liver-disease
+contrast (0.9590 against 0.9894) and this is stated here rather than
+glossed**: the headline was chosen for its transfer, and it pays for it
+there.
 
-## 4. The recommendation
+## 4. The decision
 
-**Stand on the per-sample-normalised channel (the uncorrected arm), and
-re-measure the project's artifacts on it.** The argument:
+**The pipeline's default representation was flipped on 2026-12-15 to the
+per-sample-normalised channel, and the project's artifacts were re-measured
+on it.** The argument:
 
 - it reads **higher** in cohort (0.9770 against 0.9684), not lower;
 - it is the arm the committed external validation was measured on, and it
@@ -170,17 +183,17 @@ re-measure the project's artifacts on it.** The argument:
   fix. The corrected channel's inversion on a held-out publication is not
   fixable that way.
 
-**What has to be re-measured before this can be acted on.** Every artifact
-that is currently on the corrected arm and is quoted in a document (the
-beachhead's own arms are already done — see §3b):
+**What the switch required.** Every artifact that was on the corrected arm
+and is quoted in a document has been re-measured on the per-sample-normalised
+arm (the beachhead's own arms were done first — see §3b):
 
 | artifact | on the corrected arm | on the per-sample-normalised arm |
 |---|---|---|
-| the headline | 0.9684 | **0.9770** (already committed as `results/cross_study_finallydb.json`) |
+| the headline | 0.9684 | **0.9770** (committed as `results/cross_study_finallydb.json`) |
 | the depth-orthogonalised headline | 0.9668 | **0.9774** — the signal does not move when the depth axis is removed |
 | the deep-to-shallow transfer | 0.9097 | **0.9432** |
 | the depth-specific part of the drop | 0.0367 | **0.0222** |
-| the motif block | 0.9779 | **0.9833** (pooled) |
+| the motif block | 0.9797 pooled `lr` (0.9761 ± 0.0030) | **0.9833** pooled `lr` (0.9785 ± 0.0020) |
 | the leave-one-study-out transfer | 0.6805 | **already on this arm** ✓ |
 | the fragment-family transfer | 0.5460 / 0.5776 | **already on this arm** ✓ |
 | the beachhead's liver-disease contrast | 0.9894 | **0.9590** — the discrimination holds, the calibration does not |
@@ -203,34 +216,104 @@ the first place, so the representation was never the cause of it: the
 motif family's failure to transfer is a real failure of that family, and
 switching channels does not change it.
 
-## 4b. What the switch actually involves
+## 4b. What the switch involved
 
-It is not a number replacement, and it is worth knowing the size of it
-before it is decided. Measured:
+It was not a number replacement, and it was worth knowing the size of it
+before it was made. Measured against the tree as it stood:
 
-* **35 tracked documents** quote 0.9684, from the README and the Chinese
+* **35 tracked documents** quoted 0.9684, from the README and the Chinese
   README through the manuscripts, the model card, the citation file and
   the site;
-* **24 files** name `results/cross_study_finallydb_gc_corrected.json`,
-  and the figure guard's registrations are keyed to that file name;
-* the canonical artifacts would have to change **names**, not just
+* **24 files** named `results/cross_study_finallydb_gc_corrected.json`,
+  and the figure guard's registrations were keyed to that file name;
+* the canonical artifacts had to change **names**, not just
   numbers: `cross_study_finallydb.json` (the per-sample-normalised
-  headline, 0.9770) would become the headline and the GC-corrected
+  headline, 0.9770) became the headline and the GC-corrected
   artifact the variant, which means every pinned path in
   `scripts/benchmark_numbers.py` and every registration in the guards
   moves with them;
 * the arXiv bundle and the submission PDF are built from the
   manuscripts, so they are rebuilt too.
 
-That is a review-sized change, and it belongs in front of a reviewer
+That was a review-sized change, and it belonged in front of a reviewer
 rather than in a commit that lands silently. The evidence is in this
-document; the switch itself has not been made.
+document; the switch has been made on a branch, in front of a reviewer,
+and the document pass that followed it is the one this repository's
+remaining documents now carry.
+
+## 4c. The switch runbook
+
+The switch is not a find-and-replace, and pretending otherwise is how a
+headline gets quietly wrong. This is what it actually took, measured
+against the tree as it stands.
+
+### The code
+
+| where | what changed |
+|---|---|
+| `scripts/cross_study_finallydb.py` | `--gc-correction` defaults to **OFF**; the ON branch keeps the corrected channel, the OFF branch the per-sample-normalised one |
+| `scripts/cross_study_model_design.py`, `scripts/fragment_depth_invariance.py`, `scripts/beachhead_evaluate.py` | `--representation` now defaults to `per-sample-normalised` |
+| `scripts/fragment_feature_families.py`, `scripts/fragment_signal_mechanism.py`, `scripts/cross_study_extra_cohort.py` | `--representation` added, defaulting to `per-sample-normalised` |
+| `scripts/load5_with_motifs.py` | already has `load5_per_sample_normalised_with_motifs_cv`; the default picks it |
+
+### The artifacts, and what each one is now
+
+Every artifact that was measured on the corrected channel, and what it is
+after the switch:
+
+| artifact | what it is now |
+|---|---|
+| `results/cross_study_finallydb.json` | the **headline** — the per-sample-normalised channel, pooled harmonised AUC **0.9770 ± 0.0013** |
+| `results/cross_study_finallydb_gc_corrected.json` | the **variant** — the GC-corrected channel, 0.9684 ± 0.0027 |
+| `results/beachhead_arms.json` | the **headline** — the four contrasts read 0.9813 / 0.9819 / 0.9590 / 0.9750 |
+| `results/beachhead_arms_gc_corrected.json` | the **variant** — 0.9715 / 0.9581 / 0.9894 / 0.9765 |
+| `results/fragment_depth_invariance.json` | the **headline** — depth-orthogonalised 0.9774, deep-to-shallow transfer 0.9432, depth-specific drop 0.0222 |
+| `results/fragment_depth_invariance_gc_corrected.json` | the **variant** — 0.9668 / 0.9097 / 0.0367 |
+| `results/cross_study_model_design_motifs.json` | the **headline** motif block — pooled `lr` 0.9833 |
+| `results/cross_study_model_design_motifs_gc_corrected.json` | the **variant** motif block — pooled `lr` 0.9797 |
+| `results/per_cancer_sens_at_spec.json` | the **headline** per-cancer table, regenerated on the new default |
+| `results/fragment_feature_families.json` | the **headline** — regenerated on the per-sample-normalised channel on 2026-12-15 |
+| `results/fragment_feature_families_cohort.json`, `results/fragment_representation_role.json`, `results/fragment_signal_mechanism.json`, `results/cross_study_extra_cohort.json` | **still the corrected arm's readings** (base 0.9684) — each has a `_gc_corrected.json` copy of the same run beside it, and none has been re-measured on the new default |
+| `results/cross_study_finallydb_with_motifs.json` | **still the corrected arm** (`gc_correction_applied: true`); the per-sample-normalised motif block is `results/cross_study_model_design_motifs.json` |
+| `results/beachhead_confound_stress.json` | **still the corrected arm** — it holds 0.9684 with the correction and 0.9770 without, and its liver-severity reading (0.3560) has **not** been re-measured on the new default |
+| `results/gc_axis_attribution.json`, `results/gc_arm_external_transfer.json` | the evidence trail for this decision; they measure **both** arms and do not change |
+| `results/cross_study_loso.json`, `results/fragment_family_transfer.json`, `results/external_validation_finaledb.json` | unchanged — already on the per-sample-normalised arm |
+
+**One artifact the switch does not yet have.** The variant's own per-cancer
+table, `results/per_cancer_sens_at_spec_gc_corrected.json`, is **not
+committed**. The variant's per-cancer readings live in
+`results/cross_study_finallydb_gc_corrected.json` → `.per_cancer`; the
+per-sample-normalised per-cancer table is `results/per_cancer_sens_at_spec.json`.
+A document that quotes a variant per-cancer number names the artifact it
+read it from.
+
+### The documents
+
+35 tracked documents quoted 0.9684, and they do not all mean the same
+thing by it: the headline, the corrected arm's own reading, the motif
+block's base, the depth measurement's base. Each occurrence had to be
+read before it was changed, and the ones that are *about* the corrected
+arm stay as they are -- that is the point of having measured both arms
+separately.
+
+The figure guard's registrations moved with the headline: the documents
+that quote it are named against `cross_study_finallydb.json` instead of
+`cross_study_finallydb_gc_corrected.json`, and the numbers themselves
+are pinned in both places.
+
+### The cost
+
+Roughly two hours of compute (the motif, family, depth and extra-cohort
+arms are ten minutes each), plus the document pass, plus the LaTeX, the
+arXiv bundle and the submission PDF, plus one full suite. It was a
+morning, not an afternoon -- and it is the reason the switch belongs in
+a branch with a diff rather than in a commit that lands silently.
 
 ## 5. What did not change
 
 - The **external validation artifact** is unchanged: the script now
   reproduces it exactly, and the GC correction is available behind a
-  `--gc-corrected` flag for anyone who wants to measure the other arm.
+  `--gc-correction` flag for anyone who wants to measure the other arm.
 - Nothing about the **beachhead's protocol** changes: the success
   criteria, the LR-4 rule, the repeat window, the primary-control
   definition and the pilot decision are locked and are about the
@@ -252,8 +335,8 @@ Both scripts now **recover the row order by matching the matrix's own
 copy of the channel against the candidates, and refuse to write if no
 candidate matches**. The error was found by a disagreement between two
 scripts, and it is the reason the artifacts here carry a control: the
-uncorrected arm has to reproduce the committed external numbers, or the
-corrected arm's numbers are not comparable with anything and the run
+per-sample-normalised arm has to reproduce the committed external numbers,
+or the corrected arm's numbers are not comparable with anything and the run
 reports that instead of a conclusion.
 
 ---

@@ -244,6 +244,98 @@ The work that has not been released yet goes here.
   they are the first liver-disease control set this project could ever
   have used.
 
+### Changed
+
+- **The default representation flipped: the per-sample-normalised channel
+  is the headline (0.9770), the GC-corrected channel is the variant
+  (0.9684).** `scripts/cross_study_finallydb.py`'s `--gc-correction`
+  now defaults to **OFF**, and the channel the pipeline stands behind is
+  the one the DELFI loader builds: `cn = c100 / median(c100)`. The
+  decision was recorded in `docs/beachhead/GC_ARM_DECISION.md` and taken
+  on 2026-12-15; this entry records what it changed.
+  **The reason is transfer, not the in-cohort number.** On the held-out
+  publications the per-sample-normalised arm reads **0.9444** on
+  publication 7 and **0.7385** pooled over the publications carrying both
+  classes, while the GC-corrected arm reads **0.2991** and **0.5261** --
+  the variant *inverts* on publication 7, with an interval that excludes
+  chance. Mechanistically, dividing a library by its own median coverage
+  removes the depth axis from the representation, so the headline channel
+  is depth-invariant by construction (depth-orthogonalised headline
+  **0.9774** against the base's 0.9770, deep-to-shallow transfer
+  **0.9432** against a size-matched random split's **0.9653**, depth-specific
+  drop **0.0222**, and the shallowest depth stratum separating at **0.9812**)
+  while the variant carries the depth (0.9668 against 0.9684, 0.9097, 0.0367,
+  0.9722).
+  **What the switch cost, stated plainly.** The GC axis still carries no
+  class signal (0.4506 in the mixed cohort, 0.5098 inside one study), so
+  the 0.0086 between the two arms was never a GC-axis proxy; it was the
+  per-sample median normalisation the correction drops as a side effect.
+  And **neither arm dominates**: the headline channel separates the
+  beachhead's four contrasts well (HCC vs healthy **0.9813**, vs the
+  Jiang healthy controls **0.9819**, vs hepatitis B and cirrhosis
+  **0.9590**, vs every control **0.9750**) but its calibration slope
+  against the liver-disease controls is **0.5092** against the variant's
+  0.9821, and the liver-disease contrast is now the *weaker* of the two
+  (0.9590 against 0.9813, where the variant read 0.9894 against 0.9715).
+  The headline is the right arm because an inversion on a held-out
+  publication is not repairable by a recalibration and an over-confident
+  score is; the protocol's recalibration step exists to repair the
+  calibration.
+  **The artifacts are renamed by the arm they measure.** The canonical
+  file name is now the headline channel's measurement and the
+  `_gc_corrected` suffix marks the variant:
+  `results/cross_study_finallydb.json` (0.9770) beside
+  `results/cross_study_finallydb_gc_corrected.json` (0.9684),
+  `results/beachhead_arms.json` beside
+  `results/beachhead_arms_gc_corrected.json`,
+  `results/fragment_depth_invariance.json` beside
+  `results/fragment_depth_invariance_gc_corrected.json`, and so on for
+  the model-design, feature-family, representation-role, signal-mechanism,
+  extra-cohort, split-balance and fusion measurements. The three
+  `*_per_sample_normalised.json` files that held the same measurements
+  under a suffix are superseded by the canonical names and were removed:
+  two sources of truth for one number is the drift this repository's
+  guards exist to prevent. Every artifact now records the channel it was
+  measured on in a `representation` field.
+  **The negative findings are kept.** The motif block's transfer failure
+  is still a failure -- and it was never a representation artefact,
+  because it was measured against a per-sample-normalised base from the
+  start; the 6-mer family's in-domain margin narrows (it fits the
+  cohort better than the base, 0.9917 against 0.9770, but the base is
+  stronger than it was) and its transfer is still at the null; the
+  family's own permutation still reads 0.4840. On the 120-sample
+  subset the family's advantage is gone on this channel: the 6-mer end
+  profile reads **0.9082** against the base's **0.9089**, where the
+  GC-corrected channel read 0.9238 against 0.8834 -- the family's
+  apparent lift was partly the per-sample median normalisation it was
+  competing with. On the cohort the same reading is +0.0088 for the
+  6-mer family over the base (0.9858 against 0.9770), against +0.0191
+  on the variant: the carrier is the same and its size as a
+  representation gain is not. The permuted family falls to 0.9682 on the
+  headline channel (0.9529 on the variant), so the lift is in the
+  assignment of the values to the samples and not in the width of the
+  block.
+  **The model-design comparison, re-measured on the headline channel.**
+  The baseline reads **0.9770**, the rank-mean ensemble of the arms
+  that pass the true-confound control **0.9756** (below the baseline),
+  and the ensemble of every arm **0.9806** -- a lift of +0.0035 that the
+  control catches: the ensemble reads 0.6145 against the baseline's
+  0.4755 in the study-confounded direction, because the
+  gradient-boosting arm inside it separates the two studies (0.9768).
+  The 1D convolutional network over the 5 Mb profile reads 0.9289
+  against the flat profile's 0.9522, unchanged by the switch -- that arm
+  does not touch the 100 kb coverage channel the correction rewrites.
+  The motif block's configuration reads **0.9785** with a permuted-label
+  null of 0.4703 and a true-confound control at 0.4587; permuting the
+  motif vectors among the samples gives 0.9787, and 256 noise columns
+  give 0.9781, and a sparse-noise control gives 0.9780 -- so the
+  motif block's in-domain margin is not a representation gain on this
+  channel either.
+  **The depth split's class-balance check, re-measured.** The
+  unstratified split reads 0.9386 and overstates the depth-specific
+  part of the drop as 0.0267; the label-stratified split reads 0.9432
+  and the depth-specific part is **0.0221**.
+
 ### Fixed
 
 - **The API served a cancer verdict from random weights.** With the

@@ -16,7 +16,7 @@ is waiting on it.
 | `biorxiv_submission_v2.6.2.pdf` | Compiled submission PDF (11 pages, 2 figures) | ✓ current — regenerated from `paper.tex` after the v2.6.2 release |
 | `METHODS_PAPER.md` | The long-form methods manuscript (the PLOS Computational Biology / Bioinformatics Advances article; JOSS gets the root `paper.md`). Same evidence, more detail, per-cancer tables and a reproducibility paragraph. | ✓ numbers regenerated from the seeded benchmark |
 | `METHODS_PAPER.tex` | The methods manuscript as LaTeX — **generated** from `METHODS_PAPER.md` by `scripts/markdown_to_latex_paper.py`, not transcribed. Do not hand-edit it: the next generation erases the edit. | ✓ compiles under pdfTeX and tectonic; CI compiles it and uploads the PDF. **Not yet a PLOS submission file**: it uses the `article` class, and PLOS Comp Bio requires its own template (see `docs/JOURNAL_SUBMISSION.md`) |
-| `METHODS_PAPER_PLOS_ABSTRACT.md` | A **candidate** abstract for the PLOS variant: the methods manuscript's own abstract compressed to 288 words, under PLOS's 300-word cap, with nothing added and no number it does not already state. | ✓ measured by `scripts/count_manuscript_abstract.py`; **not applied** — the manuscript still carries the 494-word abstract |
+| `METHODS_PAPER_PLOS_ABSTRACT.md` | A **candidate** abstract for the PLOS variant: the methods manuscript's own abstract compressed to 291 words, under PLOS's 300-word cap, with nothing added and no number it does not already state. | ✓ measured by `scripts/count_manuscript_abstract.py`; **not applied** — the manuscript still carries the 494-word abstract |
 | `BIORXIV_SUBMISSION.md` | Submission-form metadata: what the preprint claims, what it must not claim, and what still needs the author | ✓ (gitignored — it holds personal details) |
 | `METHODS_PAPER_STATUS.md` | Section-by-section status meta-doc for the methods manuscript | ✓ updated with the v2.5.0 numbers |
 | `PAPER.md` | The earlier panel-only manuscript, kept for reference | superseded by `paper.tex` |
@@ -31,7 +31,8 @@ Everything below is backed by a committed artifact under `results/`:
 | Claim | Number | Artifact |
 |---|---|---|
 | Panel LLR at 0.1% ctDNA | AUC 0.921 (Sens@95% 0.770) | `results/real_tcga_validation.json` |
-| Tumor-naive fragmentomics, pooled, GC-corrected | 0.9684 ± 0.0027 | `results/cross_study_finallydb_gc_corrected.json` |
+| Tumor-naive fragmentomics, pooled, per-sample-normalised (the default since 2026-12-15) | 0.9770 ± 0.0013 | `results/cross_study_finallydb.json` |
+| Tumor-naive fragmentomics, pooled, GC-corrected variant | 0.9684 ± 0.0027 | `results/cross_study_finallydb_gc_corrected.json` |
 | Held-out external cohorts (never trained on) | 0.9444 [0.8731–1.0000] (pub 7), 0.708 (pub 1), pooled 0.7385 | `results/external_validation_finaledb.json` |
 | Leave-one-study-out transfer | 0.6805 / 0.9361 | `results/cross_study_loso.json` |
 | Late fusion vs the neural encoder | 0.9825 ± 0.0094 vs 0.554 | `results/fusion_regularized_smoke.json` |
@@ -138,7 +139,7 @@ on 2026-11-17, on an isolated worktree at that repository's HEAD (its
 uncommitted work untouched): the unseeded run gave **0.9744 ± 0.0032**
 and raised an lbfgs "failed to converge" warning, while the seeded run
 gives **0.9770 ± 0.0013** with no warning — the same number this
-repository reports for its legacy pooled figure, which is the check that
+repository reports for its pooled headline figure, which is the check that
 the two compute the same thing once both are seeded. Seven more PCA
 calls in that repository were seeded on the same visit, and its
 sens@spec and calibration figures now carry the same pooled OOF AUC.

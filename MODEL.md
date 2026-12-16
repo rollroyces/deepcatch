@@ -129,16 +129,23 @@ a clinical plasma validation.
 
 | Cohort | Headline AUC (5-seed) | Sens@95% | Sens@99% |
 |---|---|---|---|
-| Single-study Jiang 2015 (121 samples) | 0.9661 ± 0.0031 | — | — |
-| Cross-study pan-cancer (627 samples, harmonized) | 0.9684 ± 0.0027 | 0.865 | 0.700 |
-| Cross-study pan-cancer, legacy no-GC correction | 0.9770 ± 0.0013 | 0.912 | 0.785 |
+| Single-study Jiang 2015 (121 samples) | 0.9789 ± 0.0027 | — | — |
+| Cross-study pan-cancer (627 samples, harmonized) | **0.9770 ± 0.0013** | 0.912 | 0.785 |
+| Cross-study pan-cancer, GC-corrected variant | 0.9684 ± 0.0027 | 0.865 | 0.700 |
 
-Source: `results/cross_study_finallydb_gc_corrected.json` (rows 1 and 2) and
-`results/cross_study_finallydb.json` (row 3). The per-publication row carries
-no sensitivity in the artifact, so those cells are left empty rather than
-filled from another run. The two cross-study rows are **different
-benchmarks** — the GC-corrected one is the headline, the legacy one is what
-the same pipeline gives without the GC correction — and they are not
+The headline is the per-sample-normalised channel (`cn = c100 /
+median(c100)`), which is the pipeline's default: the GC correction turns
+out to be a no-op on the harmonised representation and to cost the
+representation its depth-invariance, and the corrected variant *inverts*
+on a held-out publication (0.2991 against 0.9444). See
+[`docs/beachhead/GC_ARM_DECISION.md`](docs/beachhead/GC_ARM_DECISION.md).
+
+Source: `results/cross_study_finallydb.json` (rows 1 and 2) and
+`results/cross_study_finallydb_gc_corrected.json` (row 3). The
+per-publication row carries no sensitivity in the artifact, so those cells
+are left empty rather than filled from another run. The two cross-study rows
+are **different benchmarks** — the per-sample-normalised one is the
+headline, the GC-corrected one is the variant — and they are not
 interchangeable.
 
 (The numbers this table used to carry, 0.9716 and 0.9746, came from the
@@ -263,7 +270,7 @@ measurement: `scripts/cross_study_loso.py` gives 0.6805
 0.9789 / 0.969. The asymmetry is informative — Jiang is HCC-only, so
 training on it yields an HCC-specific boundary, while a pan-cancer
 training set yields a generic one (train-Cristiano → test-Jiang
-0.9361). The pooled 0.9684 does **not** survive a publication
+0.9361). The pooled 0.9770 does **not** survive a publication
 holdout and must not be read as a generalisation claim.
 
 ### Honest negative results preserved
@@ -322,7 +329,7 @@ holdout and must not be read as a generalisation claim.
    sensitivity on the whole-exome publication. What it still lacks: prospective follow-up,
    stage labels, and a large control arm — the held-out non-cancer arm
    is 22 public samples. A leave-one-study-out run inside the training
-   cohort gives 0.6805, so the pooled 0.9684 is a within-cohort
+   cohort gives 0.6805, so the pooled 0.9770 is a within-cohort
    separation number, not a generalisation claim.
 
 5. **Mutation-informed channel in the fusion experiment is

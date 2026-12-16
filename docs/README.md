@@ -57,16 +57,17 @@ that scoped it, and they are the working documents for the protocol.
   fixed in advance
 
 - **[beachhead/GC_ARM_DECISION.md](beachhead/GC_ARM_DECISION.md)** —
-  which representation this project stands behind, 0.9684 or 0.9770: the
-  GC axis carries no class signal, the correction is a no-op after
-  harmonisation, and the arm it produces inverts on a held-out
-  publication
+  the representation decision, **taken 2026-12-15**: the project stands
+  behind the per-sample-normalised channel (0.9770), not the GC-corrected
+  one (0.9684). The GC axis carries no class signal, the correction is a
+  no-op after harmonisation, and the arm it produces inverts on a
+  held-out publication
 - **[beachhead/TIER1.md](beachhead/TIER1.md)** — the
   first three-arm measurement: against hepatitis-B and cirrhosis plasma
-  the fragmentomics signal separates HCC at 0.9894, **higher** than
-  against healthy controls (0.9715), so the headline is not a
-  healthy-control artefact — and the study-matched healthy contrast
-  (0.9581) shows the mixed contrast is the easier one. **The control
+  the fragmentomics signal separates HCC at 0.9590, far above the
+  pre-registered null, so the headline is not a healthy-control artefact
+  — and against healthy controls it reads 0.9813, with the study-matched
+  contrast at 0.9819. **The control
   cohort is complete** (all 103 hepatitis-B and cirrhosis samples); what
   it does not settle is the beachhead's own claim, because these
   controls carry no nodule, no LI-RADS category and no 12-month outcome.

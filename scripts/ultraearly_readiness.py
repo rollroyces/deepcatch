@@ -16,8 +16,9 @@ fabricating a number.
 Headline checks
 ---------------
 1. **Cross-study fragmentomics pooled AUC** (FinaleDB pubs 6+8)
-   - reads ``results/cross_study_finallydb_gc_corrected.json``
-   - expects: AUC ~0.967 with shuffled-null floor and true-confound
+   - reads ``results/cross_study_finallydb.json`` (the headline channel,
+     the per-sample-normalised one)
+   - expects: AUC ~0.977 with shuffled-null floor and true-confound
      collapse.
 2. **Per-cancer sens@spec at 0.99 / 0.995 / 0.999**
    - reads ``results/per_cancer_sens_at_spec.json``
@@ -146,36 +147,36 @@ def _detect_repo_commit() -> str:
 def check_cross_study_pooled_auc(
     path: Path, threshold_target: float, threshold_floor: float,
 ) -> Check:
-    """FinaleDB pooled cross-study fragmentomics AUC (with GC correction).
+    """FinaleDB pooled cross-study fragmentomics AUC (the headline channel).
 
-    Source: ``results/cross_study_finallydb_gc_corrected.json``.
+    Source: ``results/cross_study_finallydb.json``.
     Verdict: ``ready`` if AUC >= target; ``not_ready`` if AUC in [floor,
     target); ``gap`` if artifact missing or AUC < floor.
     """
     d = _load_json(path)
     if d is None:
         return Check(
-            name="cross_study_pooled_auc_gc_corrected",
+            name="cross_study_pooled_auc",
             description=(
-                "FinaleDB pubs 6+8 cross-study pooled AUC with GC/maptaxia "
-                "correction (5-channel fragmentomics)."
+                "FinaleDB pubs 6+8 cross-study pooled AUC on the "
+                "per-sample-normalised channel (5-channel fragmentomics)."
             ),
             source=str(path.relative_to(_REPO_ROOT)) if path.is_relative_to(_REPO_ROOT) else str(path),
             verdict=VERDICT_GAP,
             value=None,
             threshold=f">={threshold_target:.3f}",
             notes="JSON artifact missing. Re-run scripts/cross_study_finallydb.py "
-                  "with --gc-correction to produce.",
+                  "to produce.",
         )
     pooled = d.get("pooled", {}).get("harmonized", {})
     auc = pooled.get("auc_mean")
     auc_std = pooled.get("auc_std")
     if auc is None:
         return Check(
-            name="cross_study_pooled_auc_gc_corrected",
+            name="cross_study_pooled_auc",
             description=(
-                "FinaleDB pubs 6+8 cross-study pooled AUC with GC/maptaxia "
-                "correction (5-channel fragmentomics)."
+                "FinaleDB pubs 6+8 cross-study pooled AUC on the "
+                "per-sample-normalised channel (5-channel fragmentomics)."
             ),
             source=str(path.relative_to(_REPO_ROOT)) if path.is_relative_to(_REPO_ROOT) else str(path),
             verdict=VERDICT_GAP,
@@ -186,9 +187,9 @@ def check_cross_study_pooled_auc(
     verdict = _verdict(auc, threshold_floor, threshold_target)
     # The true-confound control is READ from the same artifact, never
     # hard-coded: it was a literal 0.499 here, which was the value of an
-    # older run (the unseeded artifact of 2026-11-16T05:15). The current
-    # GC-corrected artifact puts it at 0.4836, so the generated report and
-    # docs/ULTRA_EARLY_READINESS_AUTO.md were quoting a number that no
+    # older run (the unseeded artifact of 2026-11-16T05:15). The GC-
+    # corrected variant puts it at 0.4836 and the headline channel at
+    # 0.4958, so a hard-coded literal would be quoting a number that no
     # committed artifact contains. A number in a generated report must
     # come from the artifact it describes.
     confound = (
@@ -204,10 +205,10 @@ def check_cross_study_pooled_auc(
         else "True-confound control not present in this artifact."
     )
     return Check(
-        name="cross_study_pooled_auc_gc_corrected",
+        name="cross_study_pooled_auc",
         description=(
-            "FinaleDB pubs 6+8 cross-study pooled AUC with GC/maptaxia "
-            "correction (5-channel fragmentomics)."
+            "FinaleDB pubs 6+8 cross-study pooled AUC on the "
+            "per-sample-normalised channel (5-channel fragmentomics)."
         ),
         source=str(path.relative_to(_REPO_ROOT)) if path.is_relative_to(_REPO_ROOT) else str(path),
         verdict=verdict,
@@ -627,9 +628,9 @@ def main() -> int:
         repo_commit=_detect_repo_commit(),
     )
 
-    # 1. Cross-study pooled AUC with GC correction.
+    # 1. Cross-study pooled AUC on the headline channel.
     report.checks.append(check_cross_study_pooled_auc(
-        results_dir / "cross_study_finallydb_gc_corrected.json",
+        results_dir / "cross_study_finallydb.json",
         threshold_target=0.95, threshold_floor=0.80,
     ))
     # 3. Per-cancer sens@99%.

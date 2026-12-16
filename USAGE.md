@@ -48,9 +48,11 @@ python run_cross_study.py --parallel 8 --max-mb 500
 python scripts/cross_study_finallydb.py \
     --features-dir <sibling>/data/features \
     --labels-multiclass <sibling>/labels_multiclass.tsv
-# Expect: pooled harmonized AUC 0.9684 ± 0.0027 (GC-corrected, 5-seed
-# pooled OOF) -- and the same numbers on every re-run: the PCA is
-# seeded, and test/test_benchmark_reproducibility.py asserts it.
+# Expect: pooled harmonized AUC 0.9770 ± 0.0013 (per-sample-normalised
+# coverage channel, the default since 2026-12-15; 5-seed pooled OOF) --
+# and the same numbers on every re-run: the PCA is seeded, and
+# test/test_benchmark_reproducibility.py asserts it. Add
+# --gc-correction for the GC-corrected variant (0.9684 ± 0.0027).
 ```
 
 If anything fails, see the [Troubleshooting](#troubleshooting) section.

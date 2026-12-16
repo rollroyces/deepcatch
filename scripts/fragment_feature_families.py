@@ -375,11 +375,24 @@ def choose_subset(labels: Dict[str, int], studies: Dict[str, str],
     return sorted(set(picked))
 
 
-def _base_matrix(labels, studies, features_dir):
-    from load5_gc_corrected import load5_gc_corrected_cv
+def _base_matrix(labels, studies, features_dir,
+                 representation: str = "per-sample-normalised"):
+    """The base matrix the families are measured against.
 
-    X, y, st = load5_gc_corrected_cv(labels, studies, str(features_dir),
-                                    seeds=(42, 13, 7, 99, 1234))
+    The representation is a parameter, not a constant, because the two
+    channels are different representations and the project's headline
+    stands on one of them (docs/beachhead/GC_ARM_DECISION.md).
+    """
+    from load5_gc_corrected import (load5_gc_corrected,
+                                     load5_gc_corrected_cv)
+
+    if representation == "per-sample-normalised":
+        X, y, st = load5_gc_corrected(labels, studies, str(features_dir),
+                                      gc_corrected=False)
+    else:
+        X, y, st = load5_gc_corrected_cv(labels, studies,
+                                         str(features_dir),
+                                         seeds=(42, 13, 7, 99, 1234))
     return X, y, st
 
 
@@ -520,6 +533,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                          help="use every sample of the cohort instead of a "
                               "balanced subset")
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--representation",
+                        choices=("gc-corrected", "per-sample-normalised"),
+                        default="per-sample-normalised",
+                        help="which coverage channel the families are "
+                             "measured against "
+                             "(docs/beachhead/GC_ARM_DECISION.md)")
     parser.add_argument("--seed", type=int, default=20261211)
     parser.add_argument("--measure-only", action="store_true",
                          help="skip the computation and only measure what is "
@@ -621,7 +640,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     legacy_dir = Path(str(FEATURES_DIR))
     _, order = _motif_block(labels, str(legacy_dir), "zero_fill")
-    X_base, y, st = _base_matrix(labels, studies, legacy_dir)
+    X_base, y, st = _base_matrix(labels, studies, legacy_dir,
+                                  args.representation)
     position = {sample: index for index, sample in enumerate(order)}
     # A subset sample without the five DELFI channels (or without the FSD
     # profile) has no row in the base matrix: it cannot be measured. The
@@ -711,6 +731,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
+        "representation": args.representation,
         "question": "Which fragment-derived feature family carries the "
                     "signal the motif block carries, and is there a third "
                     "candidate representation?",

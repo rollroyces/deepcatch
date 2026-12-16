@@ -442,6 +442,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "schema_version": "1.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "wall_seconds": round(time.time() - started, 1),
+        "representation": "gc-corrected",
         "question": "Does the motif configuration's +0.0077 survive a "
                     "complete motif cache, and what was the lift made of?",
         "cohort": {

@@ -29,8 +29,8 @@ The driver does three things, in this order:
 
 | # | Script | Writes | Paper section it backs |
 |---|---|---|---|
-| 1 | `scripts/cross_study_finallydb.py --no-gc-correction` | `results/cross_study_finallydb.json`, `docs/CROSS_STUDY_BENCHMARK.md` | §3.2 legacy pooled rows, true-confound control |
-| 2 | `scripts/cross_study_finallydb.py --gc-correction` | `results/cross_study_finallydb_gc_corrected.json`, `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`, `results/per_cancer_sens_at_spec.json` | §3.2 headline, §3.3 |
+| 1 | `scripts/cross_study_finallydb.py --no-gc-correction` (the default representation) | `results/cross_study_finallydb.json`, `docs/CROSS_STUDY_BENCHMARK.md`, `results/per_cancer_sens_at_spec.json` | §3.2 headline pooled rows, true-confound control, §3.3 |
+| 2 | `scripts/cross_study_finallydb.py --gc-correction` | `results/cross_study_finallydb_gc_corrected.json`, `docs/CROSS_STUDY_BENCHMARK_GC_CORRECTED.md`, `results/per_cancer_sens_at_spec_gc_corrected.json` | §3.2 GC-corrected variant rows |
 | 3 | `scripts/cross_study_finallydb.py --include-motifs` | `results/cross_study_finallydb_with_motifs.json`, `docs/CROSS_STUDY_BENCHMARK_with_motifs.md` | §2.1 the with-motifs benchmark — **skipped without the cached motif features** (see below) |
 | 4 | `scripts/cross_study_finallydb_shuffled_control.py` | `results/cross_study_finallydb_shuffled_control.json` | §3.2 shuffled-label null control |
 | 5 | `scripts/cross_study_loso.py` | `results/cross_study_loso.json`, `docs/CROSS_STUDY_LOSO.md` | §3.2.1 leave-one-study-out transfer |
@@ -63,11 +63,18 @@ the **reproduction check**.
 > without it, and the check then reports
 > `results/sens_at_spec_ce_n20.json` as not regenerated.
 
-> **Why two cross-study runs?** `--gc-correction` defaults to ON, so a driver
-> that passes no flag writes the GC-corrected run into the legacy path. That
-> silently replaced the legacy baseline and broke the comparison the paper
-> quotes. The driver therefore runs the sweep twice, with the flags stated
-> explicitly, and the two configurations never overwrite each other.
+> **Why two cross-study runs?** The two representations are different
+> channels and they write to different paths, so the driver runs the
+> sweep twice, with the flags stated explicitly. `--gc-correction` now
+> defaults to OFF — the default is the representation this project
+> stands behind, the per-sample-normalised channel — but the flag is
+> passed EXPLICITLY on both runs so that a future flip of the default
+> cannot silently move either run off its channel. The two runs write
+> their own artifacts: step 1 writes
+> `results/per_cancer_sens_at_spec.json` (the headline channel's
+> per-cancer rows) and step 2 writes
+> `results/per_cancer_sens_at_spec_gc_corrected.json` (the variant's).
+> The two used to fight over the one per-cancer path.
 
 > **The methylation step can be skipped.** It needs `java`, the FinaleMe 0.58
 > jar and the cached per-sample CpG matrices. When any of those is missing the
@@ -122,8 +129,8 @@ The external cohort is fetched from the public FinaleDB API + S3 by
 `cross_study_finallydb.py --include-screening` extends the per-cancer
 sens@spec grid with the screening-grade operating points {0.995, 0.999}.
 The driver leaves that flag **off**, because the committed
-`results/per_cancer_sens_at_spec.json` was produced on the legacy grid
-{0.95, 0.98, 0.99}; turning the flag on adds fields, and the regenerated
+`results/per_cancer_sens_at_spec.json` was produced on the {0.95, 0.98,
+0.99} grid; turning the flag on adds fields, and the regenerated
 artifact would then no longer match the committed one.
 
 The screening-grade numbers the readiness doc quotes come from the other
@@ -147,9 +154,9 @@ After the steps, the driver asserts three floors on the regenerated numbers:
 
 | Floor | Range | Meaning |
 |---|---|---|
-| legacy pooled-harmonized AUC | `[0.965, 0.985]` | the §3.2 legacy row is in the right place |
-| legacy true-confound AUC | `[0.480, 0.510]` | the study-vs-cancer confound still collapses |
-| GC-corrected pooled-harmonized AUC | `[0.960, 0.980]` | the headline row is in the right place |
+| headline pooled-harmonized AUC (per-sample-normalised) | `[0.965, 0.985]` | the §3.2 headline row is in the right place |
+| headline true-confound AUC | `[0.480, 0.510]` | the study-vs-cancer confound still collapses |
+| GC-corrected pooled-harmonized AUC (variant) | `[0.960, 0.980]` | the variant row is in the right place |
 
 Then the reproduction check compares the regenerated artifacts against the
 committed ones:
@@ -192,12 +199,12 @@ same numbers, to the last digit.
 |---|---|---|
 | §3.1 (paired synthetic-plasma) | `results/sens_at_spec_ce_n20.json` | foundation AUC 0.5635 ± 0.0113 (n=20 paired seeds) |
 | §3.1.1 (estimator class) | `results/fusion_regularized_smoke.json` | late fusion 0.9825 ± 0.0094, BMA 0.9650 ± 0.0089 |
-| §3.2 per-cohort rows | `results/cross_study_finallydb_gc_corrected.json:per_cohort` (headline) / `results/cross_study_finallydb.json:per_cohort` (legacy) | GC-corrected: jiang 0.9661 ± 0.0031, cristiano 0.9698 ± 0.0016; legacy: jiang 0.9789 ± 0.0027, cristiano 0.9704 ± 0.0023 |
-| §3.2 pooled rows | `results/cross_study_finallydb_gc_corrected.json:pooled` (headline) / `results/cross_study_finallydb.json:pooled` (legacy) | GC-corrected harmonized 0.9684 ± 0.0027, sens@99 = 0.700; legacy 0.9770 ± 0.0013, sens@99 = 0.785 |
-| §3.2 true-confound control | `results/cross_study_finallydb.json:true_confound_control` | harmonized 0.49 vs no_harmonize 1.00 |
+| §3.2 per-cohort rows | `results/cross_study_finallydb.json:per_publication` (headline) / `results/cross_study_finallydb_gc_corrected.json:per_publication` (GC-corrected variant) | headline: jiang 0.9789 ± 0.0027, cristiano 0.9704 ± 0.0023; variant: jiang 0.9661 ± 0.0031, cristiano 0.9698 ± 0.0016 |
+| §3.2 pooled rows | `results/cross_study_finallydb.json:pooled` (headline) / `results/cross_study_finallydb_gc_corrected.json:pooled` (GC-corrected variant) | headline harmonized 0.9770 ± 0.0013, sens@99 = 0.785; variant 0.9684 ± 0.0027, sens@99 = 0.700 |
+| §3.2 true-confound control | `results/cross_study_finallydb.json:true_confound_control` | harmonized 0.496 vs no_harmonize 0.999 |
 | §3.2.1 LOSO transfer | `results/cross_study_loso.json` | jiang → cristiano 0.6805, cristiano → jiang 0.9361 |
 | §3.2.2 external validation | `results/external_validation_finaledb.json` | pub 7 (Sun 2019) AUC 0.9444 [0.8731–1.0000]; pub 1 (Snyder 2016) 0.708 [0.5148, 0.9012]; pooled 0.7385 [0.6281, 0.8488]; case-only pub 9 reported as sensitivity 0.6569 at the training-derived threshold 0.9766 |
-| §3.2.4 methylation channel | `results/methylation_cohort_channel.json` | **null**: decoded β AUC 0.9444 = coverage baseline 0.9444 || §3.3 per-cancer (bootstrap CIs) | `results/cross_study_finallydb_gc_corrected.json:per_cancer` | top-5 OvR AUC + sens@spec |
+| §3.2.4 methylation channel | `results/methylation_cohort_channel.json` | **null**: decoded β AUC 0.9444 = coverage baseline 0.9444 || §3.3 per-cancer (bootstrap CIs) | `results/cross_study_finallydb.json:per_cancer` | top-5 OvR AUC + sens@spec |
 | §3.3 per-cancer (DeLong CIs + PPV) | `results/per_cancer_sens_at_spec.json` | top-5 OvR with DeLong 95% CIs + ppv_at_prevalence |
 | §3.4 ablations | `results/sens_at_spec_ablation_n20.json`, `results/sparse_aware_ablation.json`, `results/cross_study_finallydb.json:true_confound_control` | see §3.4 of the paper |
 

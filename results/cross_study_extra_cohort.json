@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-09T03:12:51.731032+00:00",
+  "generated_at": "2026-12-15T11:03:48.324329+00:00",
+  "representation": "per-sample-normalised",
   "question": "Does the 322 samples from publications 1, 7 and 9 move the pooled cross-study AUC, and is any movement the extra data's labels or its features?",
   "cohorts": {
     "evaluated": {
@@ -39,22 +40,22 @@
     "extra_rows_preprocessing": "the extra rows' coverage channel is corrected with a cohort-level GC curve (label-free, and it touches only the extra rows); the benchmark's own matrix carries a fold-averaged correction"
   },
   "gate": {
-    "baseline_mean": 0.9684,
-    "committed_headline": 0.9684,
+    "baseline_mean": 0.977,
+    "committed_headline": 0.977,
     "matches": true
   },
   "arms": {
     "baseline": {
-      "mean_auc_per_seed": 0.9684,
-      "std_auc_per_seed": 0.0027,
+      "mean_auc_per_seed": 0.977,
+      "std_auc_per_seed": 0.0013,
       "per_seed_auc": [
-        0.968466,
-        0.972003,
-        0.970052,
-        0.963791,
-        0.967819
+        0.977763,
+        0.978504,
+        0.976834,
+        0.974622,
+        0.977367
       ],
-      "pooled_auc": 0.9715,
+      "pooled_auc": 0.9813,
       "paired_vs_baseline": {
         "mean_delta": 0.0,
         "t": null,
@@ -64,87 +65,87 @@
       }
     },
     "extra_repr": {
-      "mean_auc_per_seed": 0.9667,
-      "std_auc_per_seed": 0.0039,
+      "mean_auc_per_seed": 0.9765,
+      "std_auc_per_seed": 0.0033,
       "per_seed_auc": [
-        0.966713,
-        0.963916,
-        0.964949,
-        0.963572,
-        0.974153
+        0.978661,
+        0.976897,
+        0.97864,
+        0.969947,
+        0.978181
       ],
-      "pooled_auc": 0.9729,
+      "pooled_auc": 0.9804,
       "paired_vs_baseline": {
-        "mean_delta": -0.001766,
-        "t": -0.7235,
-        "p": 0.509396,
-        "wins": 1,
+        "mean_delta": -0.000553,
+        "t": -0.4705,
+        "p": 0.662507,
+        "wins": 3,
         "n_seeds": 5
       }
     },
     "extra_train": {
-      "mean_auc_per_seed": 0.9498,
-      "std_auc_per_seed": 0.0033,
+      "mean_auc_per_seed": 0.9484,
+      "std_auc_per_seed": 0.0024,
       "per_seed_auc": [
-        0.950998,
-        0.95394,
-        0.95081,
-        0.943912,
-        0.949474
+        0.945363,
+        0.951363,
+        0.950392,
+        0.946062,
+        0.948858
       ],
-      "pooled_auc": 0.9551,
+      "pooled_auc": 0.9557,
       "paired_vs_baseline": {
-        "mean_delta": -0.018599,
-        "t": -43.3488,
-        "p": 2e-06,
+        "mean_delta": -0.02861,
+        "t": -27.7645,
+        "p": 1e-05,
         "wins": 0,
         "n_seeds": 5
       }
     },
     "extra_both": {
-      "mean_auc_per_seed": 0.9519,
-      "std_auc_per_seed": 0.0031,
+      "mean_auc_per_seed": 0.9541,
+      "std_auc_per_seed": 0.0019,
       "per_seed_auc": [
-        0.95129,
-        0.953126,
-        0.948044,
-        0.949871,
-        0.957071
+        0.95394,
+        0.957185,
+        0.953638,
+        0.951331,
+        0.954504
       ],
-      "pooled_auc": 0.9603,
+      "pooled_auc": 0.9589,
       "paired_vs_baseline": {
-        "mean_delta": -0.016546,
-        "t": -8.4784,
-        "p": 0.001061,
+        "mean_delta": -0.022898,
+        "t": -54.01,
+        "p": 1e-06,
         "wins": 0,
         "n_seeds": 5
       }
     },
     "extra_train_shuffled": {
-      "mean_auc_per_seed": 0.9517,
-      "std_auc_per_seed": 0.0053,
+      "mean_auc_per_seed": 0.9569,
+      "std_auc_per_seed": 0.0026,
       "per_seed_auc": [
-        0.955558,
-        0.960368,
-        0.948326,
-        0.946563,
-        0.947857
+        0.956518,
+        0.960514,
+        0.956372,
+        0.952573,
+        0.958573
       ],
-      "pooled_auc": 0.9608,
+      "pooled_auc": 0.9694,
       "paired_vs_baseline": {
-        "mean_delta": -0.016692,
-        "t": -8.5509,
-        "p": 0.001027,
+        "mean_delta": -0.020108,
+        "t": -26.6309,
+        "p": 1.2e-05,
         "wins": 0,
         "n_seeds": 5
       }
     }
   },
   "controls": {
-    "permuted_label_null_auc": 0.4827,
+    "permuted_label_null_auc": 0.5162,
     "true_confound_auc": {
-      "baseline": 0.4911,
-      "extra_both": 0.4943
+      "baseline": 0.493,
+      "extra_both": 0.4922
     },
     "reading": "The null has to sit at chance and the true-confound control has to collapse, or the arms' numbers are not cancer numbers."
   }

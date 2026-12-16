@@ -103,32 +103,55 @@ same data under the same protocol. Seven designs were run on the same
 features, the same folds, the same per-study harmonization and the same
 representation; only the model changed:
 
+Every number in this table is measured on the **headline channel** (the
+per-sample-normalised one); the GC-corrected variant's readings are in
+`results/cross_study_model_design_base_gc_corrected.json`.
+
 | Design | AUC (mean ± std over 5 seeds) |
 |---|---|
-| `lr` -- the baseline: logistic regression on fold-internal PCA-200 | **0.9684 ± 0.0027** |
-| `lda` -- a supervised projection (shrinkage LDA) | 0.9664 ± 0.0025 |
-| `pls` -- a supervised projection (PLS, 20 components) | 0.9637 ± 0.0024 |
+| `lr` -- the baseline: logistic regression on fold-internal PCA-200 | **0.9770 ± 0.0013** |
+| `lda` -- a supervised projection (shrinkage LDA) | 0.9719 ± 0.0025 |
+| `pls` -- a supervised projection (PLS, 20 components) | 0.9700 ± 0.0063 |
 | `lr_5mb_flat` -- logistic regression on the 5 Mb profile alone | 0.9522 ± 0.0028 |
-| `ranking` -- the objective: a pairwise AUC-surrogate loss instead of the log-loss | 0.9495 ± 0.0028 |
-| `gbm` -- a nonlinear model (histogram gradient boosting) | 0.9460 ± 0.0063 |
+| `ranking` -- the objective: a pairwise AUC-surrogate loss instead of the log-loss | 0.9645 ± 0.0017 |
+| `gbm` -- a nonlinear model (histogram gradient boosting) | 0.9524 ± 0.0055 |
 | `cnn_5mb` -- a 1D convolutional network over the genome-axis profile | 0.9289 ± 0.0133 |
-| **`blend_clean` -- the rank-mean of the arms that pass the true-confound control** | **0.9683 ± 0.0016** |
+| `blend` -- the rank-mean of every arm | 0.9806 ± 0.0014 |
+| **`blend_clean` -- the rank-mean of the arms that pass the true-confound control** | **0.9756 ± 0.0019** |
 
-**No design raises the AUC.** The convolutional network loses to the linear
-model on the very same profile (0.9289 ± 0.0133 against 0.9522 ± 0.0028), the AUC-surrogate
-objective loses to the log-loss (0.9495 ± 0.0028), the nonlinear model loses to the
-linear one (0.9460 ± 0.0063), and a supervised projection does not beat it either
-(0.9664 ± 0.0025 for shrinkage LDA, 0.9637 ± 0.0024 for PLS).
+**No single design raises the AUC.** The convolutional network loses to the
+linear model on the very same profile (0.9289 ± 0.0133 against 0.9522 ± 0.0028), the AUC-surrogate
+objective loses to the log-loss (0.9645 ± 0.0017), the nonlinear model loses to the
+linear one (0.9524 ± 0.0055), and a supervised projection does not beat it either
+(0.9719 ± 0.0025 for shrinkage LDA, 0.9700 ± 0.0063 for PLS).
 
 **One arm looks like a win, and is not.** The rank-mean ensemble of every
-arm reaches 0.9748 ± 0.0011 -- +0.0063 over the baseline, positive on 5
-of 5 seeds, paired p = 0.006453 -- and that is the number a report
-would quote. It fails the **true-confound control**: with cancer = Jiang and
-healthy = Cristiano the ensemble reads 0.6169 where the baseline
-reads 0.4747, because the gradient-boosting arm inside it separates the
-two studies (0.9724). Drop that arm and the ensemble has no lift at
-all: 0.9683 ± 0.0016, delta -0.0001, p = 0.925741, 3 of
-5 seeds -- and it passes the control (0.4866).
+arm reaches 0.9806 ± 0.0014 -- +0.0035 over the baseline, positive on 5
+of 5 seeds, paired p = 0.009737 -- and that is the number a report
+would quote. It fails the **true-confound control**: with cancer = Jiang
+and healthy = Cristiano the ensemble reads 0.6145 where the baseline
+reads 0.4755, because the gradient-boosting arm inside it separates the
+two studies (0.9768). Drop that arm and the ensemble has no lift at
+all: 0.9756 ± 0.0019, delta -0.0014, p = 0.116321, 1 of 5 seeds -- and
+it passes the control (0.4823).
+
+**The motif block's configuration, and its controls.** On the headline
+channel the motif block reads **0.9785** against the base's 0.9770, with
+a permuted-label null of 0.4703 and a true-confound control at 0.4587.
+The controls say the same thing they said before: permuting the motif
+vectors among the samples gives **0.9787** (the lift survives the
+permutation of the values, so it is not in the assignment), 256 dense
+noise columns give **0.9781**, and a sparse-noise control gives
+**0.9780**. Every one of those is at or below the motif configuration's
+0.9785, so the motif block's in-domain margin is not a representation
+gain on this channel either.
+
+**Two arms are the same on both channels, and that is a check.** The
+`lr_5mb_flat` and `cnn_5mb` arms read the 5 Mb profile, which the GC
+correction does not touch: 0.9522 and 0.9289 on the headline channel
+and on the GC-corrected variant alike. The arms that use the 100 kb
+coverage channel are the ones the switch moves, and they move by exactly
+what the mechanism predicts.
 
 That is the result worth having. **On this cohort the AUC is limited by the
 features, not by the classifier**, and the one apparent gain a model-design
@@ -166,7 +189,7 @@ Three things follow:
 
 The repository holds a second tumour-naive benchmark: the GC-corrected
 5-channel profile **plus** the 256-dimensional 4-mer end-motif block, at
-**0.9761 ± 0.0030** against the headline's 0.9684 ± 0.0027. It reads as "the end-motif
+**0.9761 ± 0.0030** against the GC-corrected base's 0.9684 ± 0.0027. It reads as "the end-motif
 representation adds +0.0077", and that is how the documents describe it.
 Re-measured on the same protocol, the per-seed AUCs reproduce the committed
 artifact exactly.
@@ -218,7 +241,7 @@ clean.** With every sample carrying a vector:
   reads 0.467-0.474 for every configuration, so no arm is separating the
   studies;
 * the library's depth does not carry it either: the per-sample fragment
-  count on the base matrix reads **0.9683 ± 0.0027**, the base to three
+  count on the base matrix reads **0.9770 ± 0.0013**, the base to three
   decimals, and the depths in this cohort span 1.3 million to 148 million
   records.
 
@@ -230,7 +253,7 @@ the shuffled, noise, seed and true-confound controls all clean. But the
 number, and the documents that say so have to change. Two questions stay
 open, and they are the reason the configuration is not the headline yet.
 The depth one is now closed: the per-sample fragment count on the base
-matrix reads **0.9683 ± 0.0027**, the base to three decimals (and the
+matrix reads **0.9770 ± 0.0013**, the base to three decimals (and the
 depth alone reads AUC 0.5006 as a score), so the lift is **not** a depth
 proxy -- and the library depths in this cohort span 1.3 million to 148
 million records, so the control is not a narrow one. The open one is what
@@ -267,7 +290,16 @@ On that subset the base reads 0.8834 -- a subset's level, not the
 headline's -- and the lift rises monotonically with the length of the
 end-motif word: nothing at 3-mers, +0.0098 at 4-mers, +0.0288 at 5-mers,
 +0.0404 at 6-mers, while the end GC (+0.0001), the per-chromosome GC
-(-0.0023) and the fragment-length profile (+0.0026) carry nothing. The
+(-0.0023) and the fragment-length profile (+0.0026) carry nothing.
+
+**That subset reading was the GC-corrected channel's, and on the headline
+channel the family's advantage over the base is gone: the 6-mer end
+profile reads 0.9082 against the base's 0.9089.** The subset is small
+and the levels are a subset's, so this is not a refutation of the
+cohort measurement below -- but it says where the apparent lift came
+from: the family was competing with a base that carried the depth axis,
+and on a channel that does not carry it, the base is already at the
+family's level. The
 4-mer row of that subset is the committed representation recomputed
 genome-wide, and it reads +0.0098 over the base against +0.0095 for the
 motif block on the full cohort: two independent measurements of the same
@@ -277,63 +309,77 @@ block, on 117 samples and on 627, landing on the same lift.
 then streamed and measured on the cohort's own protocol; 627 of them have
 a base-matrix row (the other 31 carry no DELFI/FSD row and are named in
 the artifact), and the base reproduces the committed headline,
-**0.9684 ± 0.0027**, to four decimals.
+**0.9770 ± 0.0013**, to four decimals.
 
 | Family | dims | base + family | vs the base | paired delta (real − permuted) | p | seeds won |
 |---|---|---|---|---|---|---|
-| `motif6` -- the 6-mer end profile | 4096 | **0.9875** | +0.0191 | +0.0345 | 0.00063 | 5/5 |
-| `motif5` -- the 5-mer end profile | 1024 | 0.9835 | +0.0151 | +0.0227 | 0.00065 | 5/5 |
-| `motif4` -- the 4-mer end profile, recomputed genome-wide | 256 | 0.9788 | +0.0104 | +0.0157 | 0.00296 | 5/5 |
-| `motif3` -- the 3-mer end profile | 64 | 0.9741 | +0.0057 | +0.0087 | 0.00098 | 5/5 |
-| `length` -- the fragment-length profile | 24 | 0.9701 | +0.0017 | +0.0031 | 0.00055 | 5/5 |
-| `end_gc` -- the end GC and the CpG-end fraction | 2 | 0.9683 | -0.0001 | +0.0001 | 0.528 | 4/5 |
-| `chrom_gc` -- the end GC per chromosome | 25 | 0.9680 | -0.0004 | -0.0001 | 0.872 | 2/5 |
-| the base, no family | -- | 0.9684 | -- | -- | -- | -- |
+| `motif6` -- the 6-mer end profile | 4096 | **0.9858** | +0.0088 | +0.0176 | 0.000043 | 5/5 |
+| `motif5` -- the 5-mer end profile | 1024 | 0.9819 | +0.0049 | +0.0104 | 0.00062 | 5/5 |
+| `motif4` -- the 4-mer end profile, recomputed genome-wide | 256 | 0.9789 | +0.0019 | +0.00558 | 0.00847 | 5/5 |
+| `length` -- the fragment-length profile | 24 | 0.9784 | +0.0014 | +0.0021 | 0.00215 | 5/5 |
+| `motif3` -- the 3-mer end profile | 64 | 0.9775 | +0.0005 | +0.00192 | 0.0452 | 4/5 |
+| `end_gc` -- the end GC and the CpG-end fraction | 2 | 0.9771 | +0.0001 | -0.0001 | 0.230 | 1/5 |
+| `chrom_gc` -- the end GC per chromosome | 25 | 0.9771 | +0.0001 | +0.00048 | 0.102 | 4/5 |
+| the base, no family | -- | 0.9770 | -- | -- | -- | -- |
 
-**The signal is k-mer-length specific, and it is not GC, not length and
-not the chromosome.** The lift rises monotonically with the length of the
-end-motif word -- +0.0057 at 3-mers, +0.0104 at 4-mers, +0.0151 at
-5-mers, +0.0191 at 6-mers -- and the two families that summarise the ends
-without reading the sequence base by base carry nothing (`end_gc`,
--0.0001; `chrom_gc`, -0.0004), while the fragment-length profile -- the
-nucleosome signal -- carries +0.0017. So what the motif block was
+**The signal is k-mer-length specific, and it is not GC and not the
+chromosome.** The lift rises with the length of the end-motif word --
++0.0019 at 4-mers, +0.0049 at 5-mers, +0.0088 at 6-mers -- while the two
+families that summarise the ends without reading the sequence base by
+base carry nothing (`end_gc`, +0.0001 and a paired p of 0.23;
+`chrom_gc`, +0.0001 and a paired p of 0.10). So what the motif block was
 carrying is **finer end-sequence composition**: the shape of the cleavage
-site at a resolution of 5-6 bases, not the GC of the end, not how long
-the fragment is, and not where in the genome it came from.
+site at a resolution of 4-6 bases, not the GC of the end and not where
+in the genome it came from. The fragment-length profile -- the nucleosome
+signal -- carries +0.0014, which is *more* than the 3-mer family
+(+0.0005) and less than the 4-mer: at the shortest word the family is
+not yet reading anything the length profile does not already carry.
+
+**The switch halved the lift, and that is the finding.** On the
+GC-corrected channel the same table reads 0.9875 / 0.9835 / 0.9788 /
+0.9741 for the 6-, 5-, 4- and 3-mer families against a base of 0.9684 --
+lifts of +0.0191, +0.0151, +0.0104 and +0.0057, with the permuted
+control falling to 0.9529 for the 6-mer. On the headline channel
+the lifts are +0.0088, +0.0049, +0.0019 and +0.0005, with the permuted
+control at 0.9682. **The ordering is the same and the carrier is the
+same; the margin over the base is roughly half.** Part of what the family was adding was information the
+per-sample median normalisation now supplies directly, which is why the
+base rose more than the families did. The carrier's identity survives
+the switch; its size as a *representation gain* does not.
 
 **The 4-mer row is the check that the measurement is the one it claims
 to be.** It is the committed representation, recomputed genome-wide from
-the same fragments, and it reads 0.9788 against the committed
+the same fragments, and it reads 0.9789 against the committed
 configuration's 0.9779 -- the same number to three decimals, from a
 different cache, a different sampling and a different pass.
 
 **The controls, and what each one rules out.**
 
 * *The permuted control* falls **below** the base for the wide families
-  (0.9529 for `motif6`, 0.9607 for `motif5`, 0.9631 for `motif4`; the
+  (0.9682 for `motif6`, 0.9715 for `motif5`, 0.9733 for `motif4`; the
   per-family values are in the artifact). That is the dilution effect
   §4.2 already measured -- 256 uninformative columns on the base read
-  0.9652 against a base of 0.9684 -- and it is the reason the permuted
+  0.9651 against a base of 0.9684 -- and it is the reason the permuted
   column is the right control: adding the width alone does not raise the
   AUC, it lowers it, so the lift is in the assignment of the values to
   the samples and not in the shape of the block.
 * *The label null* -- the repository's shared foldwise permuted labels,
   five draws, each seed's permutation built on that seed's own fold
-  blocks -- reads 0.4967-0.5004 for every arm, the base at 0.4987 with
-  the worst draw at 0.5295. One draw would not have been enough: a
+  blocks -- reads 0.5024-0.5049 for every arm, the base at 0.5033 with
+  the worst draw at 0.5194. One draw would not have been enough: a
   class-count-preserving permutation leaves the AUC of a permuted label
   vector at 0.5 only in expectation, and the spread grows with how well
   the arm scores the real labels, so a single draw reads high for
   exactly the arms that score highest.
 * *The true-confound control* -- the class is the study -- reads
-  0.4534-0.4788 for every arm, in both directions. No arm separates the
+  0.4748-0.4755 for every arm, in both directions. No arm separates the
   studies.
 
 **What this licenses.** The **6-mer end profile is a candidate
 representation**, and it is now a cohort number: added to the base on the
-cohort's own protocol it reads **0.9875** against the base's **0.9684**
-(+0.0191), with the permuted control at 0.9529, the label null at 0.5004
-and the true-confound at 0.4534/0.4718. But whether that is a *second
+cohort's own protocol it reads **0.9858** against the base's **0.9770**
+(+0.0088), with the permuted control at 0.9682, the label null at 0.5024
+and the true-confound at 0.4748/0.4755. But whether that is a *second
 channel* or a *replacement* for the profile it was added to is a
 different question -- and whether either of them is a better
 *representation* is a third question, which is the one that matters:
@@ -346,31 +392,39 @@ that identified the carrier).
 
 ### 4.2b The 6-mer profile fits the training cohort better -- and it does not transfer
 
-§4.2a measured the 6-mer end profile *added to* the GC-corrected
-5-channel profile, because that is how the committed motif block was
-measured. That measurement cannot say what role the family plays: a
-second channel and a replacement read the same way when they are added
-to the same base. The three arms that tell them apart are the family
-alone, the base alone, and the two together, on the cohort's own
-protocol, with the family's own values permuted among the samples as
-the control.
+§4.2a measured the 6-mer end profile *added to* the 5-channel profile,
+because that is how the committed motif block was measured. That
+measurement cannot say what role the family plays: a second channel and
+a replacement read the same way when they are added to the same base.
+The three arms that tell them apart are the family alone, the base
+alone, and the two together, on the cohort's own protocol, with the
+family's own values permuted among the samples as the control. All of
+them are measured on the headline channel -- the per-sample-normalised
+one (`results/fragment_representation_role.json`); the GC-corrected
+variant's readings are in
+`results/fragment_representation_role_gc_corrected.json`.
 
 | PCA budget | the base alone | **the 6-mer alone** | base + 6-mer | the 6-mer permuted |
 |---|---|---|---|---|
-| 200 (the benchmark's) | 0.9684 | **0.9917** | 0.9875 | 0.4840 |
-| 400 | 0.9710 | 0.9922 | 0.9897 | 0.5003 |
-| 800 | 0.9736 | 0.9926 | 0.9896 | 0.4959 |
+| 200 (the benchmark's) | 0.9770 | **0.9917** | 0.9858 | 0.4840 |
+| 400 | 0.9764 | 0.9922 | 0.9854 | 0.5003 |
+| 800 | 0.9772 | 0.9926 | 0.9857 | 0.4959 |
 
 **The 6-mer profile alone reads higher than the base it was added to, and
 higher than the two of them together.** Alone it beats the base by
-+0.0233 (paired p = 0.0002, 5 of 5 seeds) and the base + 6-mer
-configuration by +0.0042; the two together beat the base by +0.0191. Its
-per-seed AUCs are 0.9928, 0.9891, 0.9924, 0.9917 and 0.9926 -- a
-spread of 0.0016, tighter than the base's own 0.0089. And it is not a
-narrow-PCA artefact: the base gains 0.0052 between a 200-component and
-an 800-component budget (0.9684 to 0.9736) while the 6-mer gains 0.0009
-(0.9917 to 0.9926), so its signal is more compact than the base's, not
-merely better fitted.
++0.0147 (paired p = 0.000174, 5 of 5 seeds) and the base + 6-mer
+configuration by +0.0059; the two together beat the base by +0.0088.
+Its per-seed AUCs are 0.9928, 0.9891, 0.9924, 0.9917 and 0.9926 -- a
+spread of 0.0016, tighter than the base's own 0.0039. **The switch
+narrowed the margin without changing the conclusion**: on the
+GC-corrected channel the same comparison read +0.0233 over a base of
+0.9684, and the base's per-seed spread was 0.0089; the family's own
+numbers are unchanged, because the family is the same vector on both
+channels -- what moved is the base it is measured against. And it is
+not a narrow-PCA artefact: between a 200-component and an
+800-component budget the base gains 0.0002 (0.9770 to 0.9772) and the
+6-mer gains 0.0009 (0.9917 to 0.9926). Both are at their own ceiling;
+the family simply sits higher.
 
 **The same holds for every length of the word, not only for the 6-mer.**
 The arms above were measured for the 4-mer and the 5-mer as well, and
@@ -379,15 +433,17 @@ and adding the base to it lowers it.
 
 | family (dimensions) | the family alone | base + family | the family permuted |
 |---|---|---|---|
-| the 4-mer end profile (256) | **0.9860** | 0.9788 | 0.4873 |
-| the 5-mer end profile (1024) | **0.9896** | 0.9835 | 0.4848 |
-| the 6-mer end profile (4096) | **0.9917** | 0.9875 | 0.4840 |
-| the base alone (63,246) | 0.9684 | -- | -- |
+| the 4-mer end profile (256) | **0.9860** | 0.9789 | 0.4873 |
+| the 5-mer end profile (1024) | **0.9896** | 0.9819 | 0.4848 |
+| the 6-mer end profile (4096) | **0.9917** | 0.9858 | 0.4840 |
+| the base alone (63,246) | 0.9770 | -- | -- |
 
 The 4-mer row is worth reading twice: **the configuration this repository
-has quoted as "the profile plus the 4-mer block" reads 0.9788 there, and
+has quoted as "the profile plus the 4-mer block" reads 0.9789 there, and
 the same block on its own reads 0.9860**. The base has been diluting the
-motif block, not helping it.
+motif block, not helping it. (The 5-mer and 4-mer families are
+the same vectors on both channels; what moved is the base they are
+measured against, and so the margin.)
 
 **The controls.** The permuted control reads 0.4840-0.5003, so the lift
 is in the assignment of the values to the samples and not in the shape of
@@ -442,7 +498,7 @@ in-domain +0.0095 does not transfer either.
 of the carrier -- the signal is finer end-sequence composition, not GC,
 not fragment length, not the chromosome -- and it closes the question of
 a third representation: **there is no third representation.** The
-GC-corrected 5-channel profile stays the representation, and the in-domain
+per-sample-normalised 5-channel profile stays the representation, and the in-domain
 lift of the motif block and of the longer end-motif words may not be
 quoted as representation gains. The external cohorts still carry no
 number for the family, and the honest reading of the LOSO table is that
@@ -485,12 +541,12 @@ something local to each study.
   remove. The per-sample GC-axis coordinate (the slope of a sample's own
   coverage profile on the GC reference) reads **0.4697** as a score: it
   does not separate the classes at all, and the family's score barely
-  tracks it (-0.0559, against the legacy base's -0.0777). This was
+  tracks it (-0.0559, against the base's -0.0777). This was
   measured twice, once with the per-chromosome reference the repository
   falls back to and once with the exact per-100kb-bin reference built
   from the genome, and it changes neither the answer nor the headline:
-  the base reads 0.9683 with the exact reference against the committed
-  0.9684, so the headline does not depend on the reference's
+  the base reads 0.9770 with the exact reference, the committed
+  headline, so the headline does not depend on the reference's
   granularity.
 * *The depth and the coverage* -- the number of observed 6-mers reads
   0.5000, exactly chance.
@@ -499,16 +555,17 @@ something local to each study.
 * *The study* -- the true-confound control reads 0.4534/0.4823.
 * *The read length* -- FinaleDB publishes a per-sample configuration, and
   the family's separation survives inside every read-length group (1.0000
-  at 75 bases, 0.9929 at 100).
+  at 75 bases, 0.9929 at 100), while the base's own separation inside
+  those groups is 0.9888 and 0.9795.
 
 **What the cohort's own structure says.** FinaleDB's sample ids show that
 Jiang's controls are a different sample series ("CN") from its cancers
 ("HN", "HOTN"), while Cristiano's two classes share one series ("EGAR").
 The family separates those two series perfectly: inside Jiang it reads
-**0.9999**, inside Cristiano 0.9863, so roughly two thirds of its pooled
-lift (+0.0234 pooled, +0.0166 in Cristiano, +0.0343 in Jiang) sits in
+**0.9999**, inside Cristiano 0.9863, so most of its pooled
+lift (+0.0147 pooled, +0.0159 in Cristiano, +0.0210 in Jiang) sits in
 the study whose class is aligned with its sample series. The base does
-not: it reads 0.9683 pooled, 0.9697 in Cristiano and 0.9656 in Jiang --
+not: it reads 0.9770 pooled, 0.9704 in Cristiano and 0.9789 in Jiang --
 it does not lean on the confounded subset, and the headline is safe.
 
 **What this licenses.** The carrier is not identified, and the honest
@@ -541,27 +598,35 @@ depending on which reading you take
 (`scripts/fragment_depth_invariance.py`).
 
 **The conservative reading -- take the depth out of the score.** Regress the
-score on the depth and score what is left. The base falls from **0.9684**
-to 0.9612, and with the depth axis regressed out of the *features* -- per
+score on the depth and score what is left. The base falls from **0.9770**
+to 0.9738, and with the depth axis regressed out of the *features* -- per
 study, fitted on the train folds only, the same discipline the GC
 correction uses, so the model never sees the depth at all -- the headline
-reads **0.9668** against the base's 0.9684. **The separation is not the
+reads **0.9774** against the base's 0.9770. **The separation is not the
 depth.** The score barely tracks the depth to begin with (correlation
--0.0785, and -0.0408 after the orthogonalisation), and the depth alone
+-0.0388, and -0.0396 after the orthogonalisation), and the depth alone
 reads 0.5018 as a score, with a median of 39,503,181 fragments in the
 cancers against 37,946,867 in the controls -- a 4% difference that
 separates nothing.
+
+**On this channel the depth is not even in the representation to begin
+with.** The headline channel divides each library by its own median
+coverage, so the depth axis is removed from the features by
+construction; that is why the depth-orthogonalised reading (0.9774) is
+*above* the base (0.9770) rather than below it. The GC-corrected
+variant, which keeps the depth, reads 0.9668 against its base of 0.9684,
+and its score tracks the depth twice as closely (-0.0785).
 
 **The reading that decides the product -- can a model trained deep score a
 shallow sample?** The cohort was split *within* each study and *within* each
 class, so both halves contain both studies and both classes, and "deep"
 cannot be confounded with either. A model trained on the deep half and scored
-on the shallow half reads **0.9097**. That looks like a depth penalty, so it
+on the shallow half reads **0.9432**. That looks like a depth penalty, so it
 was controlled: a **random** split of the same size, with the rows chosen
-without looking at the depth, reads **0.9464**. **The depth-specific part
-of the drop is 0.0367; the rest is the cost of halving the training set.**
+without looking at the depth, reads **0.9653**. **The depth-specific part
+of the drop is 0.0222; the rest is the cost of halving the training set.**
 And a model trained and scored entirely inside the shallow half reads
-0.9241 -- so a screen trained at the depth it will run at is not in trouble.
+0.9307 -- so a screen trained at the depth it will run at is not in trouble.
 
 *Why the split is stratified by the class as well as the study, and why that
 was not obvious.* Splitting on the depth alone lets the class balance drift
@@ -571,22 +636,24 @@ against the cohort's 57.9%. The random-split control is stratified by the
 label, so an unstratified depth arm and a stratified control do not have the
 same test-set composition, and the difference between them is not
 attributable to the depth alone. Measured, the unstratified split reads
-0.8897 and overstates the depth-specific part of the drop as 0.0567; the
-stratified split reads 0.9097 and the depth-specific part is 0.0367. The
-committed numbers are the stratified ones, and
+0.9386 and overstates the depth-specific part of the drop as 0.0267; the
+stratified split reads 0.9432 and the depth-specific part is 0.0221. (On
+the GC-corrected variant the same pair reads 0.8897 and 0.0567 against
+0.9097 and 0.0367 -- the variant's depth penalty is nearly twice the
+headline's.) The committed numbers are the stratified ones, and
 `scripts/check_depth_split_balance.py` measures both.
 
 **And the separation does not need the deep samples at all.** Splitting the
 cohort into four depth strata and scoring inside each, the AUC is flat:
-**0.9722** in the shallowest quartile (median depth 30,090,606), 0.9709,
-0.9769 and 0.9686 in the deepest (median 48,914,848). The shallowest
+**0.9812** in the shallowest quartile (median depth 30,090,606), 0.9778,
+0.9858 and 0.9859 in the deepest (median 48,914,848). The shallowest
 samples separate as well as the deepest ones.
 
 **What this licenses.** The flagship number is not a sequencing-depth
 artefact, and the assay can run shallow -- the honest caveat is that a
 model *trained* deep transfers to shallow samples worse than a random split
-of the same size would, so the product has to be trained at the depth it
-runs at. The external publication-7 depth control stands unchanged and is a
+of the same size would (0.9432 against 0.9653), so the product has to be
+trained at the depth it runs at. The external publication-7 depth control stands unchanged and is a
 different cohort with a different answer; the two are not in conflict,
 because one is a depth-trained model on shallow data and the other is the
 model in the training cohort itself.
@@ -625,30 +692,37 @@ first as a gate.
 
 | Arm | What the extra samples join | AUC (mean ± std over 5 seeds) | Paired delta | p |
 |---|---|---|---|---|
-| `baseline` | nothing -- the committed benchmark | 0.9684 | -- | -- |
-| `extra_repr` | the representation (their labels unused) | 0.9667 ± 0.0039 | -0.0018 | 0.51 |
-| `extra_train` | the training set, with their labels | 0.9498 ± 0.0033 | -0.0186 | 0.00000 |
-| `extra_both` | both | 0.9519 ± 0.0031 | -0.0165 | 0.0011 |
-| `extra_train_shuffled` | the training set, with their **labels permuted** | 0.9517 ± 0.0053 | -0.0167 | 0.0010 |
+| `baseline` | nothing -- the committed benchmark | 0.9770 ± 0.0013 | -- | -- |
+| `extra_repr` | the representation (their labels unused) | 0.9765 ± 0.0033 | -0.0006 | 0.66 |
+| `extra_train` | the training set, with their labels | 0.9484 ± 0.0024 | -0.0286 | 0.00001 |
+| `extra_both` | both | 0.9541 ± 0.0019 | -0.0229 | 0.000001 |
+| `extra_train_shuffled` | the training set, with their **labels permuted** | 0.9569 ± 0.0026 | -0.0201 | 0.000012 |
 
 **More data costs the benchmark.** As representation data the effect is
-noise (-0.0018, p = 0.51); as
-training data it costs 0.0186 (p =
-0.00000, worse on every seed). And the
+noise (-0.0006, p = 0.66); as
+training data it costs 0.0286 (p =
+0.00001, worse on every seed). And the
 **shuffled-label control settles what the damage is**: permuting the extra
 cohort's labels leaves the result where it was
-(0.9517 against 0.9498),
+(0.9569 against 0.9484),
 so the loss comes from that cohort's *data*, not from its labels. It is a
 distribution shift -- 93% cancer, mostly breast and prostate, from other
 publications -- and a classifier fitted on it learns a different decision
 boundary from the one the cross-study cohort asks for.
 
 The controls are clean, which is what makes the negative readable: the
-foldwise permuted-label null reads 0.4827 and the true-confound control reads
-0.4911 for the baseline and 0.4943 with the extra cohort
+foldwise permuted-label null reads 0.5162 and the true-confound control reads
+0.4930 for the baseline and 0.4922 with the extra cohort
 in the training set. So the arms' numbers are cancer numbers, and they say
 the extra cohort is not a lever. **Naive multi-cohort training is not the
 answer here**, and the roadmap says so rather than repeating the suggestion.
+
+**The switch did not rescue it, and the shape of the damage is the same.**
+The table above is measured on the headline channel, where the benchmark
+reads 0.9770 instead of 0.9684; on the GC-corrected variant the same arms
+read 0.9684, 0.9667, 0.9498, 0.9519 and 0.9517. The extra cohort costs
+the benchmark on both channels -- by 0.0286 on the headline and 0.0186 on
+the variant -- and the shuffled-label control keeps its verdict on both.
 
 ### 4.4 The structure channel in the fusion layer -- measured
 
@@ -769,7 +843,7 @@ measurement in this repository can close it.
 ### 4.5 The roadmap
 
 1. **Model design on the strong channel -- measured: the model is not the
-   bottleneck.** The headline (0.9684 ± 0.0027) is a *design*: the 5-channel
+   bottleneck.** The headline (0.9770 ± 0.0013) is a *design*: the 5-channel
    DELFI profile, reduced by PCA inside every fold and scored by a logistic
    regression. Seven designs were run on the same features, the same folds
    and the same protocol, changing only the model -- an AUC-surrogate
@@ -866,6 +940,13 @@ the true-confound control before its AUC is a cancer number.
   goes out, which changes what the submission says.
 * **The affiliation question** stays the author's alone: the structure
   channel does not change what may be named on a public record.
+* **Which representation to stand behind -- decided on 2026-12-15, and it
+  is no longer on this list.** The per-sample-normalised channel is the
+  project's representation and the GC-corrected channel is the variant;
+  the decision, the evidence and the artifact rename are in
+  `docs/beachhead/GC_ARM_DECISION.md`. What is still the author's is
+  whether the **motif block** becomes the headline representation, which
+  would move the documents again.
 
 ## 7. The arm table, machine-checked
 
@@ -885,29 +966,29 @@ test_availability_claims.py` requires every arm's evidence cell to name a
 | `src/multimodal_fusion/advanced_fusion.py` | architecture-only | architecture-only: the training and evaluation drivers run on the synthetic cohort |
 | `src/screening_policy/rl_agent.py` | architecture-only | architecture-only: simulated cohort |
 | `src/methylation/structure_channel.py` | measured, and it wins | `results/geo_gse124600_ai_early_detection.json` |
-| `scripts/cross_study_model_design.py` | measured: no model design raises the AUC | `results/cross_study_model_design_base.json` |
+| `scripts/cross_study_model_design.py` | measured: no model design raises the AUC -- the baseline reads 0.9770 and the ensemble of the designs that pass the true-confound control 0.9756, below it | `results/cross_study_model_design_base.json` |
 | `scripts/cross_study_model_design.py` (content control) | measured: the motif configuration's lift does not come from the motif values | `results/cross_study_model_design_motif_control.json` |
 | `scripts/cross_study_model_design.py` (shape control) | measured: 256 noise columns on the base matrix do not reproduce the gap | `results/cross_study_model_design_feature_control.json` |
 | `scripts/cross_study_model_design.py` (structure control) | measured: random content in the same zero-filled positions does not reproduce it either | `results/cross_study_model_design_sparse_control.json` |
 | `scripts/cross_study_motif_cache_complete.py` | measured: the motif configuration's lift was a property of the cache; on a complete cache it is a per-sample signal with every control clean | `results/cross_study_motif_cache_complete.json` |
-| `scripts/fragment_feature_families.py` | measured: the motif block's signal is k-mer-length specific -- the 6-mer end profile carries it (0.9875 on the cohort against the base's 0.9684, the permuted control 0.9529), while the GC and chromosome-level families carry nothing | `results/fragment_feature_families_cohort.json` |
+| `scripts/fragment_feature_families.py` | measured: the motif block's signal is k-mer-length specific -- the 6-mer end profile carries it (0.9858 on the cohort against the base's 0.9770, the permuted control 0.9682), while the GC and chromosome-level families carry nothing. The switch roughly halved the lift (the GC-corrected variant reads 0.9875 against its 0.9684 base), so the carrier is the same and its size as a representation gain is not | `results/fragment_feature_families_cohort.json`, `results/fragment_feature_families_gc_corrected.json` |
 | `scripts/fragment_representation_role.py` | measured: the family fits the training cohort better than the base (0.9917 on its own against the base's 0.9684) and higher than the two together -- at every k | `results/fragment_representation_role.json`, `results/fragment_representation_role_motif5.json`, `results/fragment_representation_role_motif4.json` |
 | `scripts/fragment_family_transfer.py` | measured: and none of it transfers -- the families read 0.52-0.61 on an unseen study, against their own permuted controls, while the base transfers at 0.9361 and 0.6805 | `results/fragment_family_transfer.json`, `results/fragment_family_transfer_motif4.json` |
 | `scripts/fragment_motif_attribution.py` | measured: the signal is spread over the block, not concentrated -- the strongest 6-mer reaches 0.514547 and the top ten hold a share the permuted-label null also produces | `results/fragment_motif_attribution.json` |
-| `scripts/fragment_signal_mechanism.py` | measured: the carrier is not the GC axis (0.4697), not the depth, not the composition, not the study, not the read length -- and two thirds of the lift sits in the study whose classes come from different sample series | `results/fragment_signal_mechanism.json` |
+| `scripts/fragment_signal_mechanism.py` | measured: the carrier is not the GC axis (0.4697), not the depth, not the composition, not the study, not the read length -- and most of the lift sits in the study whose classes come from different sample series (the family reads 0.9999 inside Jiang against the base's 0.9789) | `results/fragment_signal_mechanism.json`, `results/fragment_signal_mechanism_gc_corrected.json` |
 | `scripts/fragment_feature_families.py` (the subset that identified the carrier) | measured: the k-mer trend was legible on 117 samples first -- 0.9238 for the 6-mer profile against the subset base's 0.8834 -- before the cohort confirmed it | `results/fragment_feature_families.json` |
 | `scripts/cross_study_extra_cohort.py` | measured: the 322 extra samples cost the benchmark | `results/cross_study_extra_cohort.json` |
 | `src/methylation/structure_channel.py` (fusion wiring) | measured: the fusion layer carries the channel, and the benchmark cohort cannot host it | `results/structure_channel_fusion.json` |
-| `scripts/fragment_depth_invariance.py` | measured: the flagship number is not a sequencing-depth artefact -- the depth-orthogonalised headline is 0.9668 against the base's 0.9684, the shallowest depth quartile separates at 0.9722, and the depth-specific part of the deep-to-shallow transfer is 0.0367 against a size-matched random split's | `results/fragment_depth_invariance.json` |
-| `scripts/check_depth_split_balance.py` | measured: the depth split has to be stratified by the class as well as the study, because the cancers are the deeper libraries -- the unstratified split overstates the depth-specific part of the drop as 0.0567 against the stratified 0.0367 | `results/depth_split_balance_check.json` |
+| `scripts/fragment_depth_invariance.py` | measured: the flagship number is not a sequencing-depth artefact -- on the headline channel the depth-orthogonalised headline is 0.9774 against the base's 0.9770, the shallowest depth quartile separates at 0.9812, and the depth-specific part of the deep-to-shallow transfer is 0.0222 against a size-matched random split's 0.9653. The GC-corrected variant carries the depth axis and pays for it: 0.9668 against 0.9684, 0.9722, 0.0367 against 0.9464 | `results/fragment_depth_invariance.json`, `results/fragment_depth_invariance_gc_corrected.json` |
+| `scripts/check_depth_split_balance.py` | measured: the depth split has to be stratified by the class as well as the study, because the cancers are the deeper libraries -- the unstratified split overstates the depth-specific part of the drop as 0.0267 against the stratified 0.0221 (the GC-corrected variant's 0.0567 against 0.0367) | `results/depth_split_balance_check.json`, `results/depth_split_balance_check_gc_corrected.json` |
 | `scripts/beachhead_evaluate.py` (the liver-disease contrast) | measured: against hepatitis-B and cirrhosis plasma the signal separates HCC at 0.9894, higher than the 0.9715 against healthy controls, so the headline is not a healthy-control artefact; the study-matched healthy contrast reads 0.9581, so the mixed contrast is the easier one. The control cohort is **complete** -- all 103 hepatitis-B and cirrhosis samples -- and the calibration slope against them is 0.9821 against 0.613 against healthy controls | `results/beachhead_arms.json` |
-| `scripts/beachhead_evaluate.py` | measured: the beachhead's standard evaluator, which reproduces the committed headline (0.9684) before it reports anything else; on the 627-sample cohort it reads 0.9715 (CI 0.9604-0.9826) with sensitivity 0.9421 at 90% specificity, and states every PPV and NPV at the LR-3 malignancy prevalence (0.2407) rather than at the cohort's own | `results/beachhead_arms.json` |
+| `scripts/beachhead_evaluate.py` | measured: the beachhead's standard evaluator, which reproduces the committed headline (0.9770) before it reports anything else; on the 627-sample cohort it reads 0.9813 (CI 0.9732-0.9894) with sensitivity 0.9559 at 90% specificity, and states every PPV and NPV at the LR-3 malignancy prevalence (0.2407) rather than at the cohort's own. The GC-corrected variant reads 0.9715 (CI 0.9604-0.9826) with sensitivity 0.9421 at 90% specificity | `results/beachhead_arms.json`, `results/beachhead_arms_gc_corrected.json` |
 | `scripts/sequencing_cost_model.py` | measured: the assay's cost in reads, computed from the cohort's measured depth (2.1x genome coverage, 77,549,670 reads) against the two panel depths the repository has measured (107,245,509 at 5,000x, 13.829x at 50,000x) | `results/sequencing_cost_model.json` |
 | `scripts/beachhead_longitudinal.py` (the six longitudinal arms) | **simulation, and no real cohort could say otherwise**: no cohort available to this repository contains a patient with two draws, so the arms -- LI-RADS + AFP, GALAD, cfDNA single-sample, clinical + cfDNA, and the calibrated and uncalibrated longitudinal deltas -- are scored on a SYNTHETIC cohort. There the calibrated delta arm reads **0.7209** where the single-sample arm reads **0.5443** (the signal is planted in the delta), and the uncalibrated delta arm's **0.7718** is the same signal plus the batch confound the calibration removes. These are properties of the generator, not findings | `results/beachhead_longitudinal_simulation.json` |
 | `scripts/gc_axis_attribution.py` (what the GC axis carries) | measured: the GC loading separates the classes at chance -- 0.4506 in the mixed cohort and 0.5098 inside one study -- so there is no GC-axis proxy for cancer signal; the corrected channel and the raw per-bin coverage are the SAME representation after harmonisation (both 0.9684 against the per-sample-normalised channel's 0.9770), so the whole 0.0086 is the per-sample median normalisation. The difference survives inside one study and survives depth-orthogonalisation | `results/gc_axis_attribution.json` |
-| `scripts/fragment_depth_invariance.py --representation per-sample-normalised` (the depth measurement on the recommended channel) | measured: the headline reads **0.9770** and the depth-orthogonalised headline **0.9774** -- the signal does not move when the depth axis is removed -- and the deep-to-shallow transfer reads **0.9432** with a depth-specific drop of **0.0222** against the corrected arm's 0.9097 and 0.0367. Dividing a library by its own median coverage removes the depth axis from the representation, and that is why this channel transfers | `results/fragment_depth_invariance_per_sample_normalised.json` |
-| `scripts/cross_study_model_design.py --representation per-sample-normalised` (the motif block on the recommended channel) | measured: the motif configuration reads a pooled **0.9833** against the corrected arm's 0.9797. **The motif block's transfer failure is not a representation artefact**: its transfer was measured against a per-sample-normalised base in the first place, so switching channels does not rescue it | `results/cross_study_model_design_motifs_per_sample_normalised.json` |
-| `scripts/beachhead_evaluate.py --representation per-sample-normalised` (the beachhead's own arms on the recommended channel) | measured: the per-sample-normalised channel separates every one of the four contrasts well -- HCC vs healthy 0.9813, HCC vs the Jiang healthy controls 0.9819, HCC vs hepatitis B and cirrhosis 0.9590, HCC vs every control 0.9750 -- but its calibration slope against the liver-disease controls is 0.5092 against the corrected arm's 0.98211. **Neither arm dominates: the corrected channel fails the transfer (it inverts on a held-out publication) and this one fails the calibration, which the protocol's recalibration step exists to repair** | `results/beachhead_arms_per_sample_normalised.json` |
+| `scripts/fragment_depth_invariance.py` (the depth measurement on the headline channel) | measured: the headline reads **0.9770** and the depth-orthogonalised headline **0.9774** -- the signal does not move when the depth axis is removed -- and the deep-to-shallow transfer reads **0.9432** with a depth-specific drop of **0.0222** against the corrected arm's 0.9097 and 0.0367. Dividing a library by its own median coverage removes the depth axis from the representation, and that is why this channel transfers | `results/fragment_depth_invariance.json` |
+| `scripts/cross_study_model_design.py` (the motif block on the headline channel) | measured: the motif configuration reads a pooled **0.9833** against the corrected arm's 0.9797. **The motif block's transfer failure is not a representation artefact**: its transfer was measured against a per-sample-normalised base in the first place, so switching channels does not rescue it | `results/cross_study_model_design_motifs.json` |
+| `scripts/beachhead_evaluate.py` (the beachhead's own arms on the headline channel) | measured: the per-sample-normalised channel separates every one of the four contrasts -- HCC vs healthy 0.9813, HCC vs the Jiang healthy controls 0.9819, HCC vs hepatitis B and cirrhosis 0.9590, HCC vs every control 0.9750 -- but its calibration slope against the liver-disease controls is 0.5092 against the corrected arm's 0.9821. **Neither arm dominates: the corrected channel fails the transfer (it inverts on a held-out publication) and this one fails the calibration, which the protocol's recalibration step exists to repair** | `results/beachhead_arms.json` |
 | `scripts/gc_arm_external_transfer.py` (which arm transfers) | measured: on the held-out publications the per-sample-normalised arm reads 0.9444 on publication 7 and 0.7385 pooled, while the GC-corrected arm reads 0.2991 and 0.5261 -- the corrected arm **inverts** on publication 7. The control: the uncorrected arm reproduces the committed external numbers exactly | `results/gc_arm_external_transfer.json` |
 | `scripts/beachhead_confound_stress.py` (the confounders, on the real specimens) | measured: the GC correction **costs** 0.0086 AUC (0.9684 with, 0.9770 without) -- and the attribution experiment shows the cost is **not** the GC axis, which carries no class signal, but the per-sample median normalisation the correction drops; 13.2% of the representation's variance is between-study; the liver-disease controls score *below* the healthy ones (0.3560) while HCC scores above both, so the score is monotone in liver severity. The nodule size, LI-RADS, AFP and Child-Pugh **cannot be measured at all** -- no cohort here carries them | `results/beachhead_confound_stress.json` |
 

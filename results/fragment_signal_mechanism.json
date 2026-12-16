@@ -1,13 +1,13 @@
 {
   "arms": {
     "base": {
-      "mean_auc": 0.9683,
+      "mean_auc": 0.977,
       "per_seed_auc": [
-        0.9684,
-        0.9719,
-        0.9698,
-        0.9635,
-        0.9678
+        0.9778,
+        0.9785,
+        0.9768,
+        0.9746,
+        0.9774
       ]
     },
     "family": {
@@ -41,28 +41,28 @@
   },
   "gc_axis": {
     "coordinate_auc_as_a_score": 0.4697,
-    "corr_with_corrected_base_score": -0.1116,
+    "corr_with_corrected_base_score": -0.0777,
     "corr_with_family_score": -0.0559,
     "corr_with_legacy_base_score": -0.0777
   },
-  "generated_at": "2026-12-12T20:47:07+0800",
+  "generated_at": "2026-12-15T18:58:00+0800",
   "per_study": {
     "cristiano": {
-      "base": 0.9697,
+      "base": 0.9704,
       "family": 0.9863,
-      "family_minus_base": 0.0166,
+      "family_minus_base": 0.0159,
       "legacy_base": 0.9704
     },
     "jiang": {
-      "base": 0.9656,
+      "base": 0.9789,
       "family": 0.9999,
-      "family_minus_base": 0.0343,
+      "family_minus_base": 0.021,
       "legacy_base": 0.9789
     },
     "pooled": {
-      "base": 0.9683,
+      "base": 0.977,
       "family": 0.9917,
-      "family_minus_base": 0.0234,
+      "family_minus_base": 0.0147,
       "legacy_base": 0.977
     }
   },
@@ -70,14 +70,14 @@
   "read_length": {
     "groups": {
       "100": {
-        "base_auc_within": 0.974,
+        "base_auc_within": 0.9795,
         "family_auc_within": 0.9929,
         "n_cancer": 274,
         "n_control": 232,
         "n_samples": 506
       },
       "75": {
-        "base_auc_within": 0.9558,
+        "base_auc_within": 0.9888,
         "family_auc_within": 1.0,
         "n_cancer": 89,
         "n_control": 32,
@@ -88,6 +88,7 @@
       "HiSeq 2000"
     ]
   },
+  "representation": "per-sample-normalised",
   "schema_version": "1.0",
-  "wall_seconds": 276.3
+  "wall_seconds": 255.3
 }

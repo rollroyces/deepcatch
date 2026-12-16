@@ -253,7 +253,7 @@ def test_reproduce_check_accepts_identical_artifacts(tmp_path):
 def test_reproduce_check_detects_a_perturbed_number(tmp_path):
     """The red case. If this passes, the check is useless."""
     baseline, current = _seed_two_dirs(tmp_path)
-    target = current / "cross_study_finallydb_gc_corrected.json"
+    target = current / "cross_study_finallydb.json"
     blob = json.loads(target.read_text())
     blob["pooled"]["harmonized"]["auc_mean"] += 0.01
     target.write_text(json.dumps(blob, indent=2))
@@ -264,7 +264,7 @@ def test_reproduce_check_detects_a_perturbed_number(tmp_path):
         f"{proc.stdout[-2000:]!r}"
     )
     assert "DRIFT" in proc.stdout
-    assert "cross_study_finallydb_gc_corrected.json" in proc.stdout
+    assert "cross_study_finallydb.json" in proc.stdout
 
 
 def test_reproduce_check_detects_a_missing_artifact(tmp_path):
@@ -303,7 +303,7 @@ def test_threshold_statistics_get_their_own_tolerance(tmp_path):
     distribution, so it is far more seed-sensitive than an AUC. It must
     be judged against the threshold tolerance, not the smooth one."""
     baseline, current = _seed_two_dirs(tmp_path)
-    target = current / "cross_study_finallydb_gc_corrected.json"
+    target = current / "cross_study_finallydb.json"
     blob = json.loads(target.read_text())
     blob["pooled"]["harmonized"]["sens_at_spec_95"] += 0.02
     target.write_text(json.dumps(blob, indent=2))
@@ -328,7 +328,7 @@ def test_threshold_statistics_get_their_own_tolerance(tmp_path):
 def test_an_auc_shift_is_not_absorbed_by_the_threshold_tolerance(tmp_path):
     """The wide threshold band must not become a loophole for the AUCs."""
     baseline, current = _seed_two_dirs(tmp_path)
-    target = current / "cross_study_finallydb_gc_corrected.json"
+    target = current / "cross_study_finallydb.json"
     blob = json.loads(target.read_text())
     blob["pooled"]["harmonized"]["auc_mean"] += 0.02
     target.write_text(json.dumps(blob, indent=2))

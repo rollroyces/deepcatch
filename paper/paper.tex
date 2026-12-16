@@ -95,7 +95,7 @@ FLARE dataset (GSE317007; 12 plasma cfDNA samples, 6 HNSCC patients, ONT sequenc
 
 \subsection{Implementation}
 
-Python (numpy, scipy, scikit-learn, torch, torch\_geometric), MIT license, 1154 tests across the two CI jobs (968 core + 186 deep-learning). Reproduce: \texttt{python real\_tcga\_validation.py --n-patients 20 --seeds 5 --cancer-types LUAD}.
+Python (numpy, scipy, scikit-learn, torch, torch\_geometric), MIT license, 1161 tests across the two CI jobs (975 core + 186 deep-learning). Reproduce: \texttt{python real\_tcga\_validation.py --n-patients 20 --seeds 5 --cancer-types LUAD}.
 
 \section{Results}
 \label{sec:results}
@@ -189,16 +189,16 @@ A third external cohort, with a graded rather than binary label, gives the same 
 \centering
 \includegraphics[width=0.95\textwidth]{../docs/figures/paper_crossstudy.png}
 \caption{Cross-study fragmentomics channel on the open-data cohort
-(FinaleDB publications 6+8, n=627 with features, GC-corrected).
-(a) Pooled out-of-fold AUC per seed: the GC-corrected, per-publication
-harmonised pipeline (0.9684) against the same run without the
-per-publication z-score harmonisation (0.9567); points are individual seeds
-and the bar their mean. The run without the GC correction is the legacy one
-and gives 0.9770.
+(FinaleDB publications 6+8, n=627 with features, per-sample-normalised).
+(a) Pooled out-of-fold AUC per seed: the per-sample-normalised,
+per-publication harmonised pipeline (0.9770) against the same run
+without the per-publication z-score harmonisation (0.9678); points are
+individual seeds and the bar their mean.
+The GC-corrected variant is the one that carries the depth axis, and it gives 0.9684.
 (b) Pooled sensitivity at three fixed specificity levels.
 (c) The same for the five largest cancers by sample count --- HCC\_J, LUAD,
-PAAD, BRCA and OV --- in the GC-corrected run with the 4-mer motifs off,
-which is the committed default. Every number is read from
+PAAD, BRCA and OV --- in the per-sample-normalised run with the 4-mer
+motifs off, which is the committed default. Every number is read from
 the committed artifacts by \texttt{scripts/plot\_figures.py}.}
 \label{fig:crossstudy}
 \end{figure}
