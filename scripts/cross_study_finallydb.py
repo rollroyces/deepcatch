@@ -65,6 +65,15 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "scripts"))
 from _paths import FEATURES_DIR, LABELS_TSV, SIBLING_PIPELINE  # noqa: E402
 
+# The two coverage channels and the one way to ask for one. The channel
+# names here are the same strings the downstream scripts take, and the
+# same suffixes the variant's artifacts carry.
+from representation import (  # noqa: E402
+    DEFAULT_REPRESENTATION,
+    REPRESENTATIONS,
+    resolve_representation,
+)
+
 
 import argparse
 import json
@@ -749,6 +758,7 @@ def build_per_cancer_standalone_payload(
     pooled_n_pos=None,
     pooled_n_neg=None,
     specificities_grid=None,
+    representation=None,
 ):
     """Build the standalone JSON from a pre-computed OvR artifact map.
 
@@ -931,10 +941,15 @@ def build_per_cancer_standalone_payload(
             "prevalences": list(DEFAULT_PREVALENCES),
             "ppv_at_spec": PPV_AT_SPEC,
             "min_positives_for_ci": MIN_POSITIVES_FOR_CI,
+            # The channel the table was measured on, by name -- so the
+            # table says which arm it is without the reader having to
+            # infer it from the file name.
+            "representation": representation,
         },
     }
     table["provenance"] = {
         "source": "cross_study_finallydb.py",
+        "representation": representation,
         "n_samples": sum(
             int(art.get("n_cancer", 0)) + int(art.get("n_healthy", 0))
             for art in ovr_artifacts.values()
@@ -1407,16 +1422,17 @@ def main():
                          "have motifs cached locally, so the strict "
                          "cohort is much smaller.")
     ap.add_argument(
-        "--gc-correction",
-        action=argparse.BooleanOptionalAction,
-        default=False,
+        "--representation",
+        choices=REPRESENTATIONS,
+        default=None,
         help=(
-            "Apply the per-bin GC bias correction to the 100kb coverage "
-            "channel. DEFAULT: OFF, and the default is the representation "
-            "this project stands behind: the channel as the DELFI loader "
-            "builds it, `cn = c100 / median(c100)`. When ON, the 4th channel "
-            "becomes `c100_gc_corrected` instead (subtract the polynomial "
-            "fit E[c100 | GC] on the TRAIN fold, divide by the residual "
+            "Which coverage channel the run measures on. DEFAULT: "
+            f"`{DEFAULT_REPRESENTATION}`, the channel this project "
+            "stands behind: the coverage channel as the DELFI loader "
+            "builds it, `cn = c100 / median(c100)`. The other choice, "
+            "`gc-corrected`, is the VARIANT: the 4th channel becomes "
+            "`c100_gc_corrected` instead (subtract the polynomial fit "
+            "E[c100 | GC] on the TRAIN fold, divide by the residual "
             "median).\n\n"
             "The default was flipped on 2026-12-15, and the reason is "
             "measured rather than argued "
@@ -1435,6 +1451,24 @@ def main():
         ),
     )
     ap.add_argument(
+        "--gc-correction",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "DEPRECATED. Use `--representation` instead: "
+            f"`--representation {DEFAULT_REPRESENTATION}` is this "
+            "script's default and `--representation gc-corrected` is the "
+            "variant. This flag still works and still means what it "
+            "always meant -- ON selects the GC-corrected channel, OFF "
+            "selects the per-sample-normalised one -- but it warns, and "
+            "combining it with a `--representation` that disagrees with "
+            "it is an error rather than a silent contradiction. It is "
+            "not removed while a published artifact was produced with "
+            "it. The measurement behind the change is in "
+            "`docs/beachhead/GC_ARM_DECISION.md`."
+        ),
+    )
+    ap.add_argument(
         "--include-screening",
         action="store_true",
         help=(
@@ -1448,6 +1482,31 @@ def main():
         ),
     )
     args = ap.parse_args()
+
+    # ── Resolve the coverage channel ──────────────────────────────
+    # Two ways of asking for it: --representation (the one) and the
+    # deprecated --gc-correction/--no-gc-correction (kept, because a
+    # published artifact was produced with it). They are resolved in
+    # ONE place, and two requests that disagree are an error rather
+    # than a silent contradiction.
+    try:
+        representation = resolve_representation(
+            args.representation, args.gc_correction,
+            source="scripts/cross_study_finallydb.py")
+    except ValueError as exc:
+        ap.error(str(exc))
+    if args.gc_correction is not None:
+        print(f"[config] WARNING: --gc-correction/--no-gc-correction is "
+              f"deprecated; use --representation {representation} instead.",
+              file=sys.stderr)
+    # The rest of this script branches on the boolean, so it is set
+    # from the resolved channel -- the flag cannot disagree with the
+    # channel any more.
+    args.gc_correction = (representation == "gc-corrected")
+    args.representation = representation
+    print(f"[config] representation: {representation}"
+          + ("  (GC-corrected variant)"
+             if args.gc_correction else "  (headline channel)"))
 
     # ── Resolve the requested publications list ──
     requested = set(str(p) for p in args.publications)
@@ -1729,6 +1788,11 @@ def main():
             },
             "harmonization": "per-publication z-score StandardScaler fit on train fold only",
             "cv": "5-fold StratifiedKFold, 5-seed pooled OOF",
+            # The channel the run measured on, by name. It is written
+            # here so an artifact says which of the two arms it is
+            # without the reader having to infer it from the file
+            # name, and so the two can be checked against each other.
+            "representation": representation,
             "gc_correction": bool(args.gc_correction),
             "n_bootstrap": N_BOOTSTRAP,
             "bootstrap_seed": BOOTSTRAP_SEED,
@@ -1807,6 +1871,7 @@ def main():
             pooled_n_pos=cohort.get("n_cancer_in_labels"),
             pooled_n_neg=cohort.get("n_healthy_in_labels"),
             specificities_grid=specificities_grid,
+            representation=representation,
         )
         n_rows = len(standalone["per_cancer"])
         n_skipped = sum(1 for r in standalone["per_cancer"].values()

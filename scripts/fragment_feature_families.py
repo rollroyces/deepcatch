@@ -66,6 +66,11 @@ if str(_REPO) not in sys.path:
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
+from representation import (  # noqa: E402
+    DEFAULT_REPRESENTATION,
+    REPRESENTATIONS,
+)
+
 from _paths import NAS_ROOT  # noqa: E402
 
 #: The fragment-length window the repository's extractors use.
@@ -534,8 +539,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                               "balanced subset")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--representation",
-                        choices=("gc-corrected", "per-sample-normalised"),
-                        default="per-sample-normalised",
+                        choices=REPRESENTATIONS,
+                        default=DEFAULT_REPRESENTATION,
                         help="which coverage channel the families are "
                              "measured against "
                              "(docs/beachhead/GC_ARM_DECISION.md)")

@@ -66,6 +66,11 @@ for _path in (_REPO, _HERE):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+from representation import (  # noqa: E402
+    DEFAULT_REPRESENTATION,
+    REPRESENTATIONS,
+)
+
 from _paths import FEATURES_DIR, LABELS_TSV  # noqa: E402
 from cross_study_finallydb import (  # noqa: E402
     DEFAULT_PCA_N, DEFAULT_SEEDS, apply_cell_line_filter, load_labels_multiclass,
@@ -201,8 +206,8 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=DEFAULT_SEEDS)
     ap.add_argument("--pca", type=int, default=DEFAULT_PCA_N)
     ap.add_argument("--representation",
-                    choices=("gc-corrected", "per-sample-normalised"),
-                    default="per-sample-normalised",
+                    choices=REPRESENTATIONS,
+                    default=DEFAULT_REPRESENTATION,
                     help="which coverage channel the cohort is scored on "
                          "(docs/beachhead/GC_ARM_DECISION.md)")
     ap.add_argument("--out-json", default="results/cross_study_extra_cohort.json")

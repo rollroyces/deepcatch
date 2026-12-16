@@ -42,7 +42,7 @@ The ``gc_corrected`` flag is opt-in via a kwarg, so existing callers
 that import ``load5`` (the upstream pipeline) keep working unchanged.
 
 The cross-study script ``scripts/cross_study_finallydb.py`` exposes a
-``--gc-correction`` CLI flag (default ON) that toggles this flag.
+``--representation gc-corrected`` CLI flag that toggles this flag.
 """
 from __future__ import annotations
 import sys as _sys

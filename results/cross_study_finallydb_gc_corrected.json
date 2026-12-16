@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-11-27T23:50:59.569636+00:00",
+  "generated_at": "2026-12-16T06:19:11.141429+00:00",
   "scope": "open-data cross-publication benchmark on FinaleDB publications: ['6', '8'] (['jiang', 'cristiano']). NOT clinical validation. NOT external cohort validation. Pooled OOF on the same cohort that trained the model.",
   "finaledb_api_status": "ok",
   "finaledb_api_reason": "all endpoints reachable",
@@ -32,6 +32,7 @@
     },
     "harmonization": "per-publication z-score StandardScaler fit on train fold only",
     "cv": "5-fold StratifiedKFold, 5-seed pooled OOF",
+    "representation": "gc-corrected",
     "gc_correction": true,
     "n_bootstrap": 1000,
     "bootstrap_seed": 2026,
