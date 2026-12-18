@@ -7,13 +7,13 @@ tags:
   - fragmentomics
   - cancer-detection
 authors:
-  - name: Yu Ching Lam (Independent Researcher)
+  - name: Yu Ching Lam
     orcid: 0009-0008-9113-769X
     affiliation: 1
 affiliations:
-  - name: DeepCatch Project
+  - name: Independent Researcher
     index: 1
-date: 25 November 2026
+date: 18 December 2026
 bibliography: paper/METHODS_PAPER_CITATIONS.bib
 ---
 
@@ -219,20 +219,23 @@ cohort, so it is a feasibility control, not a validation.
 
 # AI usage disclosure
 
-**Tools used.** Generative AI models from OpenAI, Anthropic, Google and
-MiniMax, used through their coding assistants, assisted this work.
+**Tools used.** MiniMax-M4, used through its coding assistant, assisted this work. Muse Spark 1.3 assisted with JOSS submission preparation on 18 December 2026.
 
-**Nature and scope of the assistance.** They wrote and reviewed parts of
+**Nature and scope of the assistance.** MiniMax-M4 wrote and reviewed parts of
 the analysis code, ran the analysis scripts, performed the multi-persona
 audits recorded in `AUDIT_2_FINDINGS.md`, and drafted and edited parts of
 this manuscript. They did not generate, alter or interpret any primary
 data, figure or statistical result: every number reported here is produced
 by the committed code from the committed artifact, and every correction is
-verified by a test that fails when the defect is reintroduced.
+verified by a test that fails when the defect is reintroduced. Muse Spark 1.3 assisted only with organising the JOSS submission materials and completing the submission form; it did not write the software, generate results, or alter the research claims.
 
 **Confirmation of review.** The author reviewed and edited all
 AI-assisted output, made the design decisions -- which channels exist,
 which controls run, and what the artifacts may claim -- and takes full responsibility for the content of this paper.
+
+# Conflicts of interest and funding
+
+The author declares no conflicts of interest and received no specific funding for this work.
 
 # Acknowledgements
 
