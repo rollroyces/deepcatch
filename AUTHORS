@@ -14,6 +14,11 @@ The people named in `TEAM.md` §1.2 contributed through review, data
 provision, discussion or code — each is acknowledged there with what
 they contributed, which is the record that matters for authorship.
 
+- **Chen-Yang Su** — ORCID [0000-0001-6071-4660](https://orcid.org/0000-0001-6071-4660)
+  - Department of Biomedical Data Science, Stanford University, Stanford, CA, USA.
+  - Code contribution: header-aware label/study loading in
+    `train_tumor_naive` and `fusion_ablation` (#8).
+
 ## Adding yourself
 
 If you contribute code, data or a clinical cohort, add your name here

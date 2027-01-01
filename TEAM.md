@@ -59,6 +59,10 @@ contributed code, design, or analysis**:
   mutations used in the panel LLR demo.
 - **OpenAI / Anthropic / Google** — the LLM providers behind the
   AI agents that have been doing 4+ rounds of multi-persona audits.
+- **Chen-Yang Su** (ORCID [0000-0001-6071-4660](https://orcid.org/0000-0001-6071-4660),
+  Department of Biomedical Data Science, Stanford University, Stanford, CA, USA;
+  `@chenyangsu`) — code contribution: header-aware label/study loading in
+  `train_tumor_naive` and `fusion_ablation` (#8).
 
 These are credited as data sources and reviewers, not as authors: the
 manuscripts name the data in their data-availability statements
